@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v77f` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v77g` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,17 +38,17 @@
 
 ---
 
-## 4. État actuel (V8.0-v77f — Biome 7 Ruines C1 : `biome_ruines_buildings.js` ✅)
+## 4. État actuel (V8.0-v77g — Biome 7 Ruines C2 : Archives Z9 + Trône Boss Z10 ✅)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Sanctuaire Dojo, **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, `Z9` *Lac Souterrain*, Relais `Z7`.
 - **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, Boss `magma_brute`), `biome_volcan_render.js` (`73,9 Ko`), Grande Forge-Bastion Z1.
 - **Biome 6 Glacier (`v76a→v76h`, vérifié `Z0..Z9`) ✅ :** `10` zones (BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`), V1 `v76h` validée (`0` erreur console/404).
-- **Biome 7 Ruines (`v77a→v77f`, A1+A2+B1+B2+B3+C1 faites) 🔨 :** `biome_ruines.js` (`46,6 Ko`, `Z0..Z4`) + `biome_ruines_ext.js` (`30,9 Ko`, `Z5..Z10`, BFS `11/11`, `17` liaisons, Boss `steel_brute`). **B1 (`v77c`)** : `4` PNG-8 (`43,5 Ko`) + `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`). **B2 (`v77d`)** : socle 11 zones, douves, gouffre Z10, ponts/escaliers. **B3 (`v77e`)** : `biome_ruines_render.js` (`67,9 Ko`, `0` clé manquante) — piliers, statues, tours, `10` engrenages animés, brasiers/torches/lanternes, barrières, bannières, brume. **C1 (`v77f`)** : `biome_ruines_buildings.js` (`26,4 Ko`, `0` clé manquante, `0` coupe solide `r=0`) — Pavillon des Archives extérieur Z1 (cache hors-écran, dôme bronze, vitraux, colonnes cannelées, portail double, *Veilleur Kael*), arches de cryptes Z1/Z3/Z4/Z6, Grand Portail du Donjon Z8 (borné `r=0`, rideau énergétique violet, brasiers latéraux), hooks `EXT` pour C2.
+- **Biome 7 Ruines (`v77a→v77g`, A1+A2+B1+B2+B3+C1+C2 faites) ✅ :** `biome_ruines.js` (`46,6 Ko`) + `biome_ruines_ext.js` (`30,9 Ko`, `11` zones, BFS `11/11`, `17` liaisons, Boss `steel_brute`). **B1 (`v77c`)** : `4` PNG-8 + `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`). **B2+B3 (`v77d→v77e`)** : `biome_ruines_render.js` (`67,9 Ko`, correctif `resTh` `v77g`). **C1+C2 (`v77f→v77g`)** : `biome_ruines_buildings.js` (`56,7 Ko`) — Pavillon Z1 (*Veilleur Kael*), arches cryptes, Portail Z8, **Archives Z9** (murs/vitraux/rosace/bannières, tapis violet-or & ardoise-or, bibliothèques, étagères, 3 tables dont mécanique animée, pupitres, porte Sud `"S"`, *Archiviste Solène* & *Mécanicien Orin*, `0` chevauchement), **Salle du Trône Z10** (dallage circulaire, Trône sculpté + bannières, **autel runique double contre-rotatif unifié** `T_ALTAR=1` à `15,13`, 4 éclats si Boss vivant, 8 piliers/brasiers), audit `11/11` (`291` `r7.*` actives, `0` manquante, `0` exception).
 - **Passes corrections antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
 - **Prochaine étape :**
-  1. **`v77g` (Biome 7 Ruines — `C2`) :** Intérieur Z9 *Salle des Archives* (+ 2 PNJ *Archiviste Solène* & *Mécanicien Orin*) + Z10 *Salle du Trône* Boss `steel_brute` via `WE._ruinesBldgHelpers.EXT` (total `biome_ruines_buildings.js ≤ 60 Ko`).
+  1. **`v77h` (Biome 7 Ruines — `V1`) :** Inspection visuelle `Z0..Z10` en navigateur réel + corrections éventuelles (`0` erreur console/404).
 
 ---
 

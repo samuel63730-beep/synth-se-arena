@@ -126,7 +126,7 @@
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 6.2832); ctx.fill(); ctx.restore();
   }
   const drawShadow = (ctx, cx, cy, rx, ry, a) => el(ctx, `rgba(10,8,20,${(a || 0.3).toFixed(2)})`, cx, cy, rx, ry);
-  const resTh = (th, s) => (th && ZONE_PROFILES[th]) || (s && s.themeHint && ZONE_PROFILES[s.themeHint] && s.themeHint) || (s && s.areaId && ZONE_PROFILES[s.areaId] && s.areaId) || (ZONE_PROFILES[_theme] ? _theme : "ruines_portique");
+  const resTh = (th, s) => (th && ZONE_PROFILES[th] && th) || (s && s.themeHint && ZONE_PROFILES[s.themeHint] && s.themeHint) || (s && s.areaId && ZONE_PROFILES[s.areaId] && s.areaId) || (ZONE_PROFILES[_theme] ? _theme : "ruines_portique");
   const setCtx = (th, s) => { if (th && ZONE_PROFILES[th]) _theme = th; if (s) _sess = s; };
   const getCell = (s, r, c) => { const g = s && s.grid; return (!g || r < 0 || c < 0 || r >= g.length || c >= g[r].length) ? T_WALL : g[r][c]; };
   const isWall = (s, r, c) => getCell(s, r, c) === T_WALL;
