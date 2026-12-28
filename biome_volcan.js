@@ -241,16 +241,19 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     }
   }
   function addRails(arr, pts) {
+    const push = (px, py, horiz, vert) => {
+      if (!arr.some(e => e.x === px && e.y === py)) arr.push({ x: px, y: py, horiz, vert });
+    };
     for (let i = 0; i < pts.length - 1; i++) {
       let x = pts[i][0], y = pts[i][1];
       const tx = pts[i + 1][0], ty = pts[i + 1][1];
       const dx = Math.sign(tx - x), dy = Math.sign(ty - y);
       while (x !== tx || y !== ty) {
-        arr.push({ x, y, horiz: dx !== 0 && dy === 0, vert: dy !== 0 && dx === 0 });
+        push(x, y, dx !== 0 && dy === 0, dy !== 0 && dx === 0);
         if (x !== tx) x += dx;
         else if (y !== ty) y += dy;
       }
-      arr.push({ x: tx, y: ty, horiz: dx !== 0, vert: dy !== 0 });
+      push(tx, ty, dx !== 0, dy !== 0);
     }
   }
   function ensureReachable(g, sx, sy, tx, ty) {
@@ -422,6 +425,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[12, 13], [12, 18], [20, 18], [38, 18]], 3, T_PATH, true);
     carvePath(g, [[12, 18], [12, 32], [20, 32]], 2, T_PATH, true);
     carvePath(g, [[20, 14], [28, 14], [32, 18]], 2, T_PATH, true);
+    // Éperons rocheux encadrant la bouche de galerie minière Est (y=17..19)
+    fillRect(g, 36, 14, 38, 16, T_WALL);
+    fillRect(g, 36, 20, 38, 23, T_WALL);
     // Protéger la Forge 7x7 et le palier/escalier Nord lors du lissage
     const z1Prot = [];
     for (let y = 5; y <= 11; y++) for (let x = 9; x <= 15; x++) z1Prot.push({ x, y });
@@ -457,7 +463,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       });
     }
     const mineRails = [];
-    addRails(mineRails, [[15, 18], [26, 18], [37, 18]]);
+    addRails(mineRails, [[15, 18], [38, 18]]);
     const fences = [];
     for (let fx = 6; fx <= 11; fx++) fences.push({ x: fx, y: 24 });
     for (let fx = 14; fx <= 17; fx++) fences.push({ x: fx, y: 24 });
@@ -474,6 +480,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 16, y0: 0,  x1: 24, y1: 5,  h: 1 },
           { x0: 32, y0: 5,  x1: 39, y1: 10, h: 2 },
           { x0: 34, y0: 10, x1: 39, y1: 13, h: 1 },
+          { x0: 36, y0: 14, x1: 39, y1: 16, h: 2 },
+          { x0: 36, y0: 20, x1: 39, y1: 23, h: 1 },
           { x0: 0,  y0: 5,  x1: 7,  y1: 24, h: 3 },
           { x0: 0,  y0: 29, x1: 12, y1: 39, h: 2 },
           { x0: 12, y0: 34, x1: 18, y1: 39, h: 1 },
@@ -481,10 +489,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 28, y0: 29, x1: 39, y1: 39, h: 1 }
         ],
         forgeBuilding: { x0: 9, y0: 5, x1: 15, y1: 11, doorX0: 11, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 12, parvisX1: 15, parvisY1: 15 },
-        mineEntries: [{ x: 37, y: 18, dir: "E" }],
+        mineEntries: [{ x: 38, y: 18, dir: "E" }],
         mineRails,
-        minecarts: [{ x: 24, y: 17 }, { x: 33, y: 17 }],
-        lanterns: [{ x: 22, y: 17, kind: "lantern_l" }, { x: 28, y: 17, kind: "lantern_r" }, { x: 35, y: 17, kind: "lantern_l" }],
+        minecarts: [{ x: 16, y: 18, dir: "h" }],
+        lanterns: [
+          { x: 17, y: 16, kind: "lantern_l" },
+          { x: 23, y: 16, kind: "lantern_l" },
+          { x: 34, y: 16, kind: "lantern_r" }
+        ],
         fences,
         props: [
           { x: 9,  y: 13, kind: "coal_bin", w: 20, h: 36, ox: 6, oy: -6 },
@@ -552,8 +564,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       destX: Z5_SE_TO_Z2.x, destY: Z5_SE_TO_Z2.y - 2, destDir: "up"
     });
     const mineRails = [];
-    addRails(mineRails, [[2, 18], [25, 18], [25, 2]]);
-    addRails(mineRails, [[11, 18], [11, 2]]);
+    addRails(mineRails, [[1, 18], [25, 18], [25, 1]]);
+    addRails(mineRails, [[11, 18], [11, 1]]);
     addRails(mineRails, [[20, 18], [20, 26], [27, 26]]);
 
     return makeResult(2, g, 4, 18, {
@@ -567,9 +579,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 27, y0: 12, x1: 35, y1: 16, h: 2 },
           { x0: 0,  y0: 29, x1: 35, y1: 35, h: 2 }
         ],
-        mineEntries: [{ x: 11, y: 1, dir: "N" }, { x: 25, y: 1, dir: "N" }],
+        mineEntries: [{ x: 1, y: 18, dir: "W" }, { x: 11, y: 1, dir: "N" }, { x: 25, y: 1, dir: "N" }],
         mineRails,
-        minecarts: [{ x: 15, y: 17 }, { x: 24, y: 10 }, { x: 10, y: 7 }, { x: 22, y: 26 }],
+        minecarts: [{ x: 15, y: 18, dir: "h" }, { x: 25, y: 10, dir: "v" }, { x: 11, y: 7, dir: "v" }, { x: 26, y: 26, dir: "h" }],
         braziers: [{ x: 9, y: 16 }, { x: 13, y: 16 }, { x: 23, y: 16 }, { x: 27, y: 16 }, { x: 19, y: 24 }, { x: 7, y: 22 }],
         lanterns: [
           { x: 6, y: 16, kind: "lantern_l" }, { x: 10, y: 12, kind: "lantern_l" },
@@ -654,7 +666,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       destX: Z5_WS_TO_Z3.x + 2, destY: Z5_WS_TO_Z3.y, destDir: "right"
     });
     const mineRails = [];
-    addRails(mineRails, [[34, 26], [39, 26]]);
+    addRails(mineRails, [[34, 26], [40, 26]]);
 
     return makeResult(3, g, 20, 37, {
       minibossSpot: { x: 21, y: 21 },
@@ -673,9 +685,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 10, y0: 36, x1: 16, y1: 41, h: 1 },
           { x0: 25, y0: 36, x1: 31, y1: 41, h: 1 }
         ],
-        mineEntries: [{ x: 39, y: 26, dir: "E" }],
+        mineEntries: [{ x: 40, y: 26, dir: "E" }],
         mineRails,
-        minecarts: [{ x: 36, y: 25 }],
+        minecarts: [{ x: 35, y: 26, dir: "h" }],
         volcanoCones: [
           { x: 7,  y: 13, kind: "vent_dark" },   { x: 35, y: 12, kind: "dcone_dark" },
           { x: 16, y: 35, kind: "cone_dark" },   { x: 26, y: 7,  kind: "lavapot_dark" }

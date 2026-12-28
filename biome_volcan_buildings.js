@@ -897,27 +897,164 @@
   }
 
   /* 4. ARCHES DE MINE ORIENTÉES & PORTAILS DE CITADELLE (Z1, Z2, Z3, Z5, Z6) */
+  function mineCliffStyle(theme) {
+    if (theme === "volcan_faille" || theme === "volcan_crete") return { cp: "cliff_basalt", fb: "#4f3b3c", hi: "#7b6260", dk: "#2a1e20" };
+    if (theme === "volcan_galeries") return { cp: "cwall", fb: "#3a2e28", hi: "#5c4a3e", dk: "#1d1614" };
+    return { cp: "cliff_ochre", fb: "#8e5136", hi: "#c78663", dk: "#5b3222" };
+  }
+
+  function drawMineEntriesWall(ctx, sx, sy, r, c, theme, session) {
+    const me = session && session.landmarks && session.landmarks.mineEntries;
+    if (!me) return false;
+    const st = mineCliffStyle(theme);
+    const drawSideRock = (x, y) => {
+      if (st.cp === "cwall") {
+        if (!spr(ctx, "v5.cwall_c", x, y, T, T)) { ctx.fillStyle = st.fb; ctx.fillRect(x, y, T, T); }
+      } else if (!spr(ctx, "v5." + st.cp + "_m" + ((c & 1) ? "1" : "0"), x, y, T, T)) {
+        ctx.fillStyle = st.fb; ctx.fillRect(x, y, T, T);
+      }
+    };
+    for (let i = 0; i < me.length; i++) {
+      const m = me[i];
+      if ((m.dir === "E" && c === m.x + 1) || (m.dir === "W" && c === m.x - 1)) {
+        if (r < m.y - 1 || r > m.y + 1) continue;
+        const isE = m.dir === "E";
+        drawSideRock(sx, sy);
+        if (r === m.y - 1) {
+          // Linteau supérieur de galerie creusé dans la paroi
+          const ox = isE ? sx : sx + 14;
+          ctx.fillStyle = st.dk; ctx.fillRect(isE ? sx : sx + 12, sy + 4, 20, 28);
+          ctx.fillStyle = "#110b0f"; ctx.fillRect(ox, sy + 14, 18, 18);
+          ctx.fillStyle = "#26150c"; ctx.fillRect(isE ? sx : sx + 10, sy + 6, 22, 11);
+          ctx.fillStyle = "#6e4427"; ctx.fillRect(isE ? sx : sx + 11, sy + 7, 20, 8);
+          ctx.fillStyle = "#9a653c"; ctx.fillRect(isE ? sx : sx + 11, sy + 7, 20, 2);
+          ctx.fillStyle = "#3f2616"; ctx.fillRect(isE ? sx : sx + 11, sy + 13, 20, 2);
+          // Contrefiche bois verticale
+          const px = isE ? sx + 14 : sx + 12;
+          ctx.fillStyle = "#26150c"; ctx.fillRect(px, sy + 16, 6, 16);
+          ctx.fillStyle = "#5c3720"; ctx.fillRect(px + 1, sy + 16, 4, 16);
+        } else if (r === m.y) {
+          // Fond sombre du tunnel + étai intérieur bois DERRIÈRE les rails
+          const grad = ctx.createLinearGradient(isE ? sx : sx + T, sy, isE ? sx + T : sx, sy);
+          grad.addColorStop(0, "#120c10"); grad.addColorStop(0.55, "#090609"); grad.addColorStop(1, "#050305");
+          ctx.fillStyle = grad;
+          ctx.fillRect(isE ? sx : sx + 10, sy, 22, T);
+          const ex = isE ? sx + 10 : sx + 17;
+          ctx.fillStyle = "#352014"; ctx.fillRect(ex, sy, 5, 5); ctx.fillRect(ex, sy + 26, 5, 6);
+          ctx.fillStyle = "#1f120b"; ctx.fillRect(ex + 3, sy, 2, 5); ctx.fillRect(ex + 3, sy + 26, 2, 6);
+          // Rails continuant librement dans la pénombre côté entrée
+          ctx.save(); ctx.beginPath(); ctx.rect(isE ? sx : sx + 16, sy, 16, T); ctx.clip();
+          sprClean(ctx, "v5.rail_h", sx, sy, T, T);
+          ctx.fillStyle = "rgba(8,5,9,0.62)";
+          ctx.fillRect(isE ? sx : sx + 16, sy, 16, T);
+          ctx.restore();
+          ctx.fillStyle = st.dk; ctx.fillRect(isE ? sx + 22 : sx + 8, sy, 2, T);
+        } else {
+          // Bas de l'ouverture sombre + sablière/poteau inférieur + socle pierre
+          const ox = isE ? sx : sx + 14;
+          ctx.fillStyle = st.dk; ctx.fillRect(isE ? sx : sx + 12, sy, 20, 26);
+          ctx.fillStyle = "#110b0f"; ctx.fillRect(ox, sy, 18, 16);
+          ctx.fillStyle = "#26150c"; ctx.fillRect(isE ? sx : sx + 10, sy + 14, 22, 10);
+          ctx.fillStyle = "#5c3720"; ctx.fillRect(isE ? sx : sx + 11, sy + 15, 20, 6);
+          ctx.fillStyle = "#8a5a35"; ctx.fillRect(isE ? sx : sx + 11, sy + 15, 20, 2);
+          ctx.fillStyle = "#5a5368"; ctx.fillRect(isE ? sx + 10 : sx + 14, sy + 20, 8, 6);
+          ctx.fillStyle = "#8c84a0"; ctx.fillRect(isE ? sx + 11 : sx + 15, sy + 21, 6, 2);
+        }
+        return true;
+      }
+      if (m.dir === "N" && r === m.y - 1 && c >= m.x - 1 && c <= m.x + 1) {
+        drawSideRock(sx, sy);
+        ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+        sprClean(ctx, "v5.mine_open", sx - (c - (m.x - 1)) * T, sy, T * 3, T * 2);
+        ctx.restore();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function drawMineEntriesPassage(ctx, sx, sy, r, c, t, session) {
+    const me = session && session.landmarks && session.landmarks.mineEntries;
+    if (!me) return false;
+    const p = osc(t, 3.8, 0.5);
+    const drawChev = (cx, cy, dir) => {
+      const o = Math.sin((t || 0) * 4.2) * 1.6;
+      ctx.save();
+      ctx.strokeStyle = `rgba(254, 240, 138, ${(0.78 + 0.22 * p).toFixed(2)})`;
+      ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      if (dir === "E") { ctx.moveTo(cx - 3 + o, cy - 5); ctx.lineTo(cx + 3 + o, cy); ctx.lineTo(cx - 3 + o, cy + 5); }
+      else if (dir === "W") { ctx.moveTo(cx + 3 - o, cy - 5); ctx.lineTo(cx - 3 - o, cy); ctx.lineTo(cx + 3 - o, cy + 5); }
+      else { ctx.moveTo(cx - 5, cy + 3 + o); ctx.lineTo(cx, cy - 3 + o); ctx.lineTo(cx + 5, cy + 3 + o); }
+      ctx.stroke(); ctx.restore();
+    };
+    for (let i = 0; i < me.length; i++) {
+      const m = me[i];
+      if ((m.dir === "E" || m.dir === "W") && c === m.x && r >= m.y - 1 && r <= m.y + 1) {
+        const isE = m.dir === "E";
+        const edgeX = isE ? sx + 16 : sx;
+        if (r === m.y - 1) {
+          // Ombre sous le linteau + poteau avancé bois côté tunnel
+          ctx.fillStyle = "rgba(10,6,10,0.34)";
+          ctx.fillRect(edgeX, sy + 20, 16, 12);
+          ctx.fillStyle = "#26150c"; ctx.fillRect(isE ? sx + 22 : sx, sy + 4, 10, 28);
+          ctx.fillStyle = "#6e4427"; ctx.fillRect(isE ? sx + 23 : sx + 1, sy + 5, 8, 26);
+          ctx.fillStyle = "#9a653c"; ctx.fillRect(isE ? sx + 23 : sx + 1, sy + 5, 2, 24);
+          // Linteau avancé
+          ctx.fillStyle = "#26150c"; ctx.fillRect(isE ? sx + 15 : sx, sy + 6, 17, 10);
+          ctx.fillStyle = "#784c2b"; ctx.fillRect(isE ? sx + 16 : sx, sy + 7, 16, 8);
+          ctx.fillStyle = "#a87043"; ctx.fillRect(isE ? sx + 16 : sx, sy + 7, 16, 2);
+          // Petite lanterne suspendue sous le linteau
+          ctx.fillStyle = "#241e2e"; ctx.fillRect(isE ? sx + 18 : sx + 10, sy + 16, 4, 5);
+          ctx.fillStyle = "#fde047"; ctx.fillRect(isE ? sx + 19 : sx + 11, sy + 17, 2, 3);
+        } else if (r === m.y) {
+          // Dégradé progressif d'entrée de tunnel par-dessus le rail (le rail plonge dans le noir !)
+          const g = ctx.createLinearGradient(isE ? sx + 14 : sx + 18, sy, isE ? sx + T : sx, sy);
+          g.addColorStop(0, "rgba(10,6,10,0)");
+          g.addColorStop(0.55, "rgba(10,6,10,0.48)");
+          g.addColorStop(1, "rgba(8,5,9,0.88)");
+          ctx.fillStyle = g;
+          ctx.fillRect(edgeX, sy, 16, T);
+          drawGlow(ctx, isE ? sx + 16 : sx + 16, sy + 16, 20, "251,146,60", 0.16 + 0.08 * p);
+          drawChev(isE ? sx + 12 : sx + 20, sy + 16, m.dir);
+        } else {
+          // Poteau avancé bois + socle pierre côté tunnel
+          ctx.fillStyle = "rgba(10,6,10,0.30)";
+          ctx.fillRect(edgeX, sy, 16, 12);
+          ctx.fillStyle = "#26150c"; ctx.fillRect(isE ? sx + 22 : sx, sy, 10, 24);
+          ctx.fillStyle = "#6e4427"; ctx.fillRect(isE ? sx + 23 : sx + 1, sy, 8, 22);
+          ctx.fillStyle = "#9a653c"; ctx.fillRect(isE ? sx + 23 : sx + 1, sy, 2, 20);
+          ctx.fillStyle = "#5a5368"; ctx.fillRect(isE ? sx + 20 : sx, sy + 20, 12, 7);
+          ctx.fillStyle = "#8c84a0"; ctx.fillRect(isE ? sx + 21 : sx + 1, sy + 21, 10, 2);
+        }
+        return true;
+      }
+      if (m.dir === "N" && r === m.y && c >= m.x - 1 && c <= m.x + 1) {
+        ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+        sprClean(ctx, "v5.mine_open", sx - (c - (m.x - 1)) * T, sy - T, T * 3, T * 2);
+        ctx.restore();
+        if (c === m.x) {
+          // Laisser le rail vertical transparaître dans le bas de l'ouverture
+          ctx.save(); ctx.beginPath(); ctx.rect(sx, sy + 16, T, 16); ctx.clip();
+          sprClean(ctx, "v5.rail_v", sx, sy, T, T);
+          ctx.fillStyle = "rgba(10,6,10,0.32)"; ctx.fillRect(sx, sy + 16, T, 16);
+          ctx.restore();
+          drawGlow(ctx, sx + 16, sy + 16, 18, "251,146,60", 0.16 + 0.08 * p);
+          drawChev(sx + 16, sy + 18, "N");
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   function drawMineEntriesAt(ctx, sx, sy, r, c, session) {
     const me = session && session.landmarks && session.landmarks.mineEntries;
     if (!me) return false;
     for (let i = 0; i < me.length; i++) {
       const m = me[i];
-      if (m.x === c && m.y === r) {
-        if (m.dir === "N") {
-          sprClean(ctx, "v5.mine_open", sx - 32, sy - 6, 96, 62);
-        } else if (m.dir === "E") {
-          // Cadre boisé Est + deux lanternes encadrant la voie ferrée
-          ctx.fillStyle = "#3f2616";
-          ctx.fillRect(sx + 10, sy - 14, 18, 48);
-          ctx.fillStyle = "#181014";
-          ctx.fillRect(sx + 16, sy - 8, 16, 40);
-          ctx.fillStyle = "#6e4427";
-          ctx.fillRect(sx + 8, sy - 18, 22, 7);
-          sprClean(ctx, "v5.lantern_l", sx - 16, sy - 20, 34, 38);
-          sprClean(ctx, "v5.lantern_l", sx - 16, sy + 14, 34, 38);
-        } else {
-          sprClean(ctx, "v5.mine_arch", sx - 32, sy - 12, 96, 60);
-        }
+      if (m.dir === "S" && m.x === c && m.y === r) {
+        sprClean(ctx, "v5.mine_arch", sx - 32, sy - 12, 96, 68);
         return true;
       }
     }
@@ -1116,7 +1253,7 @@
 
   /* 7. API PUBLIQUE BRANCHÉE SUR BIOME_RENDERERS.volcan */
   WE.VOLCAN_BUILDINGS = {
-    VERSION: "V8.0-v75ay",
+    VERSION: "V8.0-v75az",
     drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme) {
       const session = rc && rc.session;
       if (theme === "volcan_forge") return drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session);
@@ -1154,6 +1291,7 @@
     },
     drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {
       if (drawCaveEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
+      if (drawMineEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
       if (theme === "volcan_forge") return drawZ8Wall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session);
       if (theme === "volcan_forgerons") return drawForgeExtWall(ctx, sx, sy, r, c, t, theme, session);
       return false;
@@ -1192,6 +1330,7 @@
         }
       }
       if (tile === T_PASSAGE && drawCaveEntriesPassage(ctx, sx, sy, r, c, t, theme, session)) return true;
+      if (tile === T_PASSAGE && drawMineEntriesPassage(ctx, sx, sy, r, c, t, session)) return true;
       if (theme === "volcan_cratere" && tile === T_ALTAR) return drawZ7Altar(ctx, sx, sy, r, c, t, session);
       return false;
     },

@@ -176,9 +176,9 @@
       "cwall_fl":[0,19],"cwall_f":[1,19],"cwall_fr":[2,19],
       "cwall_foot_l":[0,20],"cwall_foot_c":[1,20],"cwall_foot_r":[2,20],
       "minecart":[26,15],
-      "rail_tl":[27,13],"rail_h":[28,13],"rail_tr":[29,13],"rail_t":[30,13],
-      "rail_v":[27,14],"rail_x":[30,14],"rail_vr":[29,14],
-      "rail_bl":[27,15],"rail_hb":[28,15],"rail_br":[29,15],"rail_end":[30,15],
+      "rail_tl":[27,13],"rail_h":[28,13],"rail_tr":[29,13],"rail_end_e":[30,13],"rail_end_w":[31,13],
+      "rail_v":[27,14],"rail_vr":[29,14],"rail_end_n":[30,14],"rail_end_s":[31,14],
+      "rail_bl":[27,15],"rail_hb":[28,15],"rail_br":[29,15],"rail_x":[30,15],
       "mbridge_t0":[16,8],"mbridge_t1":[17,8],"mbridge_t2":[18,8],
       "mbridge_b0":[16,9],"mbridge_b1":[17,9],"mbridge_b2":[18,9],
       "mbridge_hl":[19,8],"mbridge_hc":[20,8],"mbridge_hr":[21,8],
@@ -187,11 +187,11 @@
       "crack_plate_0":[6,28],"crack_plate_1":[7,28],"crack_plate_2":[5,29],"crack_plate_3":[7,29]
     });
     addPx(fc, {
-      "mine_arch": [400, 128, 48, 32],
-      "mine_open": [448, 128, 48, 32],
-      "mine_door": [448, 160, 48, 32],
-      "lantern_l": [256, 64,  32, 32],
-      "lantern_r": [288, 64,  32, 32]
+      "mine_arch": [400, 128, 48, 38],
+      "mine_open": [448, 160, 48, 32],
+      "mine_door": [448, 128, 48, 32],
+      "lantern_l": [288, 80,  32, 32],
+      "lantern_r": [320, 80,  32, 32]
     });
     for (var bf = 0; bf < 8; bf++) {
       fc["v5.brazier_" + bf]    = [256 + bf * 16, 416, 16, 32];

@@ -1038,7 +1038,41 @@
   }
 
   /* 9. RAILS AUTO-CONNECTÉS, DALLES RUNIQUES & TOUS LES DÉCORS DE SOL */
-  function drawRailAt(ctx, sx, sy, r, c, rails) {
+  function drawRailBuffer(ctx, sx, sy, side) {
+    // Heurtoir/butoir compact bois & fer côté terminus fermé
+    if (side === "w" || side === "e") {
+      const bx = side === "w" ? sx + 1 : sx + 23;
+      ctx.fillStyle = "rgba(12,6,10,0.34)";
+      ctx.fillRect(bx - 1, sy + 24, 10, 4);
+      ctx.fillStyle = "#2a1912";
+      ctx.fillRect(bx, sy + 4, 8, 23);
+      ctx.fillStyle = "#6e4427";
+      ctx.fillRect(bx + 1, sy + 5, 6, 21);
+      ctx.fillStyle = "#9a653c";
+      ctx.fillRect(bx + 1, sy + 5, 2, 20);
+      ctx.fillStyle = "#7c748c";
+      ctx.fillRect(bx, sy + 6, 8, 3);
+      ctx.fillRect(bx, sy + 20, 8, 3);
+      ctx.fillStyle = "#b4acc4";
+      ctx.fillRect(bx + 1, sy + 6, 2, 2);
+      ctx.fillRect(bx + 1, sy + 20, 2, 2);
+    } else {
+      const by = side === "n" ? sy + 1 : sy + 23;
+      ctx.fillStyle = "rgba(12,6,10,0.34)";
+      ctx.fillRect(sx + 4, by + 6, 24, 4);
+      ctx.fillStyle = "#2a1912";
+      ctx.fillRect(sx + 4, by, 24, 8);
+      ctx.fillStyle = "#6e4427";
+      ctx.fillRect(sx + 5, by + 1, 22, 6);
+      ctx.fillStyle = "#9a653c";
+      ctx.fillRect(sx + 5, by + 1, 22, 2);
+      ctx.fillStyle = "#7c748c";
+      ctx.fillRect(sx + 6, by, 3, 8);
+      ctx.fillRect(sx + 23, by, 3, 8);
+    }
+  }
+
+  function drawRailAt(ctx, sx, sy, r, c, rails, tile) {
     let has = false, nR = false, sR = false, wR = false, eR = false;
     for (let i = 0; i < rails.length; i++) {
       const rl = rails[i];
@@ -1050,22 +1084,92 @@
     }
     if (!has) return;
     const deg = (nR ? 1 : 0) + (sR ? 1 : 0) + (wR ? 1 : 0) + (eR ? 1 : 0);
-    if (deg >= 3) {
-      if (wR || eR) sprClean(ctx, "v5.rail_h", sx, sy, T, T);
-      if (nR || sR) sprClean(ctx, "v5.rail_v", sx, sy, T, T);
-    } else if (sR && eR) {
-      sprClean(ctx, "v5.rail_tl", sx, sy, T, T);
-    } else if (sR && wR) {
-      sprClean(ctx, "v5.rail_tr", sx, sy, T, T);
-    } else if (nR && eR) {
-      sprClean(ctx, "v5.rail_bl", sx, sy, T, T);
-    } else if (nR && wR) {
-      sprClean(ctx, "v5.rail_br", sx, sy, T, T);
-    } else if (nR || sR) {
-      sprClean(ctx, "v5.rail_v", sx, sy, T, T);
-    } else {
-      sprClean(ctx, "v5.rail_h", sx, sy, T, T);
+    if (deg === 4) {
+      sprClean(ctx, "v5.rail_x", sx, sy, T, T);
+    } else if (deg === 3) {
+      if (wR && eR) {
+        sprClean(ctx, "v5.rail_h", sx, sy, T, T);
+        ctx.save(); ctx.beginPath(); ctx.rect(sx, nR ? sy : sy + 16, T, 16); ctx.clip();
+        sprClean(ctx, "v5.rail_v", sx, sy, T, T); ctx.restore();
+      } else {
+        sprClean(ctx, "v5.rail_v", sx, sy, T, T);
+        ctx.save(); ctx.beginPath(); ctx.rect(wR ? sx : sx + 16, sy, 16, T); ctx.clip();
+        sprClean(ctx, "v5.rail_h", sx, sy, T, T); ctx.restore();
+      }
+      ctx.fillStyle = "#9d94b2";
+      ctx.fillRect(sx + 5, sy + 5, 4, 4); ctx.fillRect(sx + 23, sy + 5, 4, 4);
+      ctx.fillRect(sx + 5, sy + 20, 4, 4); ctx.fillRect(sx + 23, sy + 20, 4, 4);
+    } else if (sR && eR) sprClean(ctx, "v5.rail_tl", sx, sy, T, T);
+    else if (sR && wR) sprClean(ctx, "v5.rail_tr", sx, sy, T, T);
+    else if (nR && eR) sprClean(ctx, "v5.rail_bl", sx, sy, T, T);
+    else if (nR && wR) sprClean(ctx, "v5.rail_br", sx, sy, T, T);
+    else if (deg === 1) {
+      if (tile === T_PASSAGE) {
+        sprClean(ctx, (nR || sR) ? "v5.rail_v" : "v5.rail_h", sx, sy, T, T);
+      } else if (eR) {
+        sprClean(ctx, "v5.rail_end_w", sx, sy, T, T); drawRailBuffer(ctx, sx, sy, "w");
+      } else if (wR) {
+        sprClean(ctx, "v5.rail_end_e", sx, sy, T, T); drawRailBuffer(ctx, sx, sy, "e");
+      } else if (sR) {
+        sprClean(ctx, "v5.rail_end_n", sx, sy, T, T); drawRailBuffer(ctx, sx, sy, "n");
+      } else {
+        sprClean(ctx, "v5.rail_end_s", sx, sy, T, T); drawRailBuffer(ctx, sx, sy, "s");
+      }
+    } else if (nR || sR) sprClean(ctx, "v5.rail_v", sx, sy, T, T);
+    else sprClean(ctx, "v5.rail_h", sx, sy, T, T);
+  }
+
+  function drawHorizMinecart(ctx, sx, sy, t, idx) {
+    const x = Math.round(sx), y = Math.round(sy);
+    // Ombre douce sous le châssis, calée sur les rails
+    ctx.fillStyle = "rgba(12,6,10,0.40)";
+    ctx.fillRect(x + 3, y + 24, 26, 4);
+    // Roues fer cerclées posées sur les rails (y+21..27)
+    for (const wx of [x + 6, x + 20]) {
+      ctx.fillStyle = "#241e2e"; ctx.fillRect(wx, y + 21, 6, 6);
+      ctx.fillStyle = "#7b728c"; ctx.fillRect(wx + 1, y + 22, 4, 4);
+      ctx.fillStyle = "#b8b0c8"; ctx.fillRect(wx + 2, y + 23, 2, 2);
     }
+    // Minerai sombre & petites braises qui luisent
+    ctx.fillStyle = "#2a2026";
+    ctx.fillRect(x + 5, y + 4, 22, 6);
+    ctx.fillRect(x + 8, y + 2, 16, 4);
+    const p = osc(t, 3.6, idx * 1.7);
+    ctx.fillStyle = `rgba(249,115,22,${(0.68 + 0.28 * p).toFixed(2)})`;
+    ctx.fillRect(x + 10, y + 4, 3, 2);
+    ctx.fillRect(x + 17, y + 3, 3, 2);
+    ctx.fillStyle = `rgba(254,240,138,${(0.55 + 0.35 * p).toFixed(2)})`;
+    ctx.fillRect(x + 14, y + 5, 2, 2);
+    // Caisse métallique gris-violet assortie aux rails fdr_caves + renforts bois
+    ctx.fillStyle = "#282232"; ctx.fillRect(x + 2, y + 7, 28, 16);
+    ctx.fillStyle = "#5a5368"; ctx.fillRect(x + 3, y + 9, 26, 12);
+    ctx.fillStyle = "#363042"; ctx.fillRect(x + 3, y + 18, 26, 3);
+    ctx.fillStyle = "#8c84a0"; ctx.fillRect(x + 2, y + 7, 28, 3);
+    ctx.fillStyle = "#6e4427";
+    ctx.fillRect(x + 3, y + 10, 4, 10);
+    ctx.fillRect(x + 14, y + 10, 4, 10);
+    ctx.fillRect(x + 25, y + 10, 4, 10);
+    ctx.fillStyle = "#9a653c";
+    ctx.fillRect(x + 4, y + 10, 1, 9);
+    ctx.fillRect(x + 15, y + 10, 1, 9);
+    ctx.fillRect(x + 26, y + 10, 1, 9);
+    // Tampons/crochets latéraux
+    ctx.fillStyle = "#3b3448";
+    ctx.fillRect(x + 1, y + 19, 2, 3);
+    ctx.fillRect(x + 29, y + 19, 2, 3);
+  }
+
+  function isCartHoriz(m, rails) {
+    if (m.dir === "h") return true;
+    if (m.dir === "v") return false;
+    if (!rails) return false;
+    let h = false, v = false;
+    for (let i = 0; i < rails.length; i++) {
+      const rl = rails[i];
+      if (rl.y === m.y && Math.abs(rl.x - m.x) === 1) h = true;
+      else if (rl.x === m.x && Math.abs(rl.y - m.y) === 1) v = true;
+    }
+    return h && !v;
   }
 
   function drawStandingDecor(ctx, sx, sy, r, c, tile, rc, theme) {
@@ -1079,8 +1183,11 @@
       for (let i = 0; i < lm.minecarts.length; i++) {
         const m = lm.minecarts[i];
         if (m.x === c && m.y === r) {
-          drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.36);
-          sprClean(ctx, "v5.minecart", sx + 1, sy - 2, 30, 30);
+          if (isCartHoriz(m, lm.mineRails)) drawHorizMinecart(ctx, sx, sy, t, i);
+          else {
+            drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.36);
+            sprClean(ctx, "v5.minecart", sx + 1, sy - 2, 30, 30);
+          }
         }
       }
     }
@@ -1142,8 +1249,8 @@
       for (let i = 0; i < lm.lanterns.length; i++) {
         const ln = lm.lanterns[i];
         if (ln.x === c && ln.y === r) {
-          drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.30);
-          sprClean(ctx, "v5." + (ln.kind || "lantern_l"), sx - 4, sy - 14, 40, 42);
+          drawShadow(ctx, sx + (ln.kind === "lantern_r" ? 24 : 8), sy + 27, 8, 3.4, 0.30);
+          sprClean(ctx, "v5." + (ln.kind || "lantern_l"), sx - 2, sy - 6, 36, 36);
         }
       }
     }
@@ -1274,7 +1381,7 @@
       }
     }
     // 4. Rails de mine auto-connectés
-    if (lm && lm.mineRails) drawRailAt(ctx, sx, sy, r, c, lm.mineRails);
+    if (lm && lm.mineRails) drawRailAt(ctx, sx, sy, r, c, lm.mineRails, tile);
     // 5. Décors debout (REELLEMENT rendus ici car world_render.js appelle drawGroundDecal sur chaque tuile)
     drawStandingDecor(ctx, sx, sy, r, c, tile, rc, theme);
     // 6. Hook bâtiments (arches de mine, PNJ forge, etc.)
