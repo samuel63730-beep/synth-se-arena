@@ -1,0 +1,279 @@
+/**
+ * biome_glacier_atlas.js — Atlas dédié Biome 6 Glacier (v76c — B1)
+ * Coordonnées pixel-vérifiées : 2 PNG-8 dédiés + 4 planches partagées.
+ *   Dédiées : fd_winter_village (512x560), fd_caves_minerals_medium (320x192)
+ *   Partagées : fdr_winter_village, fdr_water, fdr_caves, fdr_interior
+ * Enregistre les clés g6.* dans MapEngine.SpriteAtlas sans gonfler tile_atlas.js.
+ */
+(function (global) {
+  "use strict";
+
+  function atlas() {
+    var me = global.MapEngine && global.MapEngine.SpriteAtlas;
+    return me || global.SpriteAtlas || null;
+  }
+
+  var SHEETS = Object.freeze({
+    fd_winter_village:        { url: "assets/tiles/fdr/fd_winter_village.png",        tile: 16, cols: 32, rows: 35 },
+    fd_caves_minerals_medium: { url: "assets/tiles/fdr/fd_caves_minerals_medium.png", tile: 16, cols: 20, rows: 12 }
+  });
+  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior"]);
+  var POS9 = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
+
+  function addG(dst, tbl) {
+    Object.keys(tbl).forEach(function (k) {
+      var v = tbl[k];
+      dst["g6." + k] = [v[0] * 16, v[1] * 16, 16, 16];
+    });
+  }
+  function addP(dst, tbl) {
+    Object.keys(tbl).forEach(function (k) { dst["g6." + k] = tbl[k]; });
+  }
+  function add3(dst, p, c0, r0, skipC) {
+    for (var i = 0; i < 9; i++) {
+      if (skipC && i === 4) continue;
+      dst["g6." + p + "_" + POS9[i]] = [(c0 + (i % 3)) * 16, (r0 + (i / 3 | 0)) * 16, 16, 16];
+    }
+  }
+  function addCliff(dst, p, c0, r0) {
+    var nm = [["tl","t","tr"],["ml","m","mr"],["bl","b","br"],["fl","f","fr"]];
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 3; c++) dst["g6." + p + "_" + nm[r][c]] = [(c0 + c) * 16, (r0 + r) * 16, 16, 16];
+    }
+  }
+  function addPool(dst, p, by, fr) {
+    for (var f = 0; f < fr; f++) {
+      for (var i = 0; i < 9; i++) {
+        dst["g6." + p + "_" + POS9[i] + "_" + f] = [(f * 6 + (i % 3)) * 16, (by + (i / 3 | 0)) * 16, 16, 16];
+      }
+    }
+  }
+
+  function buildGlacierCoords() {
+    var d = {
+      fd_winter_village: {}, fd_caves_minerals_medium: {},
+      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}
+    };
+
+    // 1. fd_winter_village (512x560, 32x35)
+    var fv = d.fd_winter_village;
+    addG(fv, {
+      "snow_0":[1,0],"snow_1":[2,0],"snow_2":[3,0],"snow_3":[4,0],"snow_4":[5,0],
+      "snow_5":[0,1],"snow_6":[1,1],"snow_7":[2,1],"snow_8":[3,1],
+      "snow_speck_0":[4,1],"snow_speck_1":[5,1],"snow_speck_2":[1,2],"snow_speck_3":[2,2],
+      "snow_drift_0":[0,3],"snow_drift_1":[1,3],"snow_drift_2":[2,3],"snow_drift_3":[3,3],
+      "ice_dot":[4,7],"ice_circle":[2,4],
+      "pebble_0":[0,8],"pebble_1":[1,8],"pebble_2":[2,8],"pebble_3":[3,8],"pebble_4":[4,8],"pebble_5":[5,8],
+      "snow_peb_0":[6,8],"snow_peb_1":[7,8],"snow_peb_2":[8,8],"snow_peb_3":[9,8],"snow_peb_4":[10,8],"snow_peb_5":[11,8],
+      "snow_rock_0":[0,10],"snow_rock_1":[1,10],"snow_rock_2":[2,10],"snow_rock_3":[3,10],"snow_rock_4":[4,10],"snow_rock_5":[5,10],
+      "ice_rock_0":[6,10],"ice_rock_1":[7,10],"ice_rock_2":[8,10],"ice_rock_3":[9,10],"ice_rock_4":[10,10],"ice_rock_5":[11,10],
+      "sfence_tl":[16,0],"sfence_h":[17,0],"sfence_tr":[18,0],"sfence_v":[16,1],"sfence_bl":[16,2],"sfence_br":[18,2],
+      "wfence_tl":[21,0],"wfence_h":[22,0],"wfence_tr":[23,0],"wfence_v":[21,1],"wfence_bl":[21,2],"wfence_br":[23,2],
+      "ssfence_tl":[16,3],"ssfence_h":[17,3],"ssfence_tr":[18,3],"ssfence_v":[16,4],"ssfence_bl":[16,5],"ssfence_br":[18,5],
+      "swfence_tl":[21,3],"swfence_h":[22,3],"swfence_tr":[23,3],"swfence_v":[21,4],"swfence_bl":[21,5],"swfence_br":[23,5],
+      "sign_w":[12,8],"sign_post":[12,10],"stump_snow":[13,10],"pot_snow":[15,10],
+      "chest_0":[12,27],"chest_1":[13,27],"chest_2":[14,27],"chest_3":[15,27],
+      "chest_open_0":[12,28],"chest_open_1":[13,28],"chest_open_2":[14,28],"chest_open_3":[15,28],
+      "wcliff_c_tl":[26,0],"wcliff_c_t":[27,0],"wcliff_c_tr":[28,0],
+      "wcliff_s_l":[26,4],"wcliff_s_t":[27,4],"wcliff_s_r":[28,4],
+      "cliff_pillar_a":[26,1],"cliff_pillar_b":[26,5]
+    });
+    add3(fv, "ice", 0, 5);
+    add3(fv, "snow_hole", 4, 32, 1);
+    add3(fv, "snow_blob", 7, 32);
+    add3(fv, "snow_circ", 10, 32);
+    add3(fv, "snow_out", 14, 32, 1);
+    add3(fv, "lake_ice", 21, 32);
+    add3(fv, "lake_snow", 24, 32);
+    addCliff(fv, "scliff", 16, 16);
+    addCliff(fv, "scliff_b", 21, 16);
+    addCliff(fv, "icliff", 16, 20);
+    addCliff(fv, "icliff_b", 21, 20);
+    addCliff(fv, "scliff_h", 16, 24);
+    addCliff(fv, "icliff_h", 16, 28);
+    addP(fv, {
+      "flower_0":[96,0,16,32],"flower_1":[112,0,16,32],"flower_2":[128,0,16,32],
+      "flower_3":[144,0,16,32],"flower_4":[160,0,16,32],"flower_5":[176,0,16,32],
+      "pine_sm_a":[192,0,16,32],"pine_sm_b":[208,0,16,32],
+      "pine_round_a":[96,32,32,32],"pine_round_b":[128,32,32,32],"pine_round_c":[160,32,32,32],
+      "pine_round_d":[192,32,32,32],"pine_round_e":[96,64,32,32],"pine_round_f":[144,64,32,32],
+      "pine_lg_a":[416,416,48,48],"pine_lg_b":[464,416,48,48],"pine_lg_c":[416,464,48,48],"pine_lg_d":[464,464,48,48],
+      "lamp_0":[96,96,16,32],"lamp_1":[112,96,16,32],"lamp_2":[128,96,16,32],
+      "lamp_3":[144,96,16,32],"lamp_4":[160,96,16,32],"lamp_5":[176,96,16,32],
+      "lamp_tall_0":[192,192,16,32],"lamp_tall_1":[208,192,16,32],"lamp_tall_2":[224,192,16,32],"lamp_tall_3":[240,192,16,32],
+      "sign_board_a":[192,96,16,32],"sign_board_b":[208,96,16,32],"sign_board_c":[224,96,16,32],
+      "sign_snow_a":[208,128,16,32],"sign_snow_b":[224,128,16,32],"sign_snow_c":[240,128,16,32],
+      "spire_a":[0,192,32,32],"spire_b":[32,192,32,32],"spire_c":[64,192,32,32],
+      "spire_d":[96,192,32,32],"spire_e":[128,192,32,32],"spire_f":[160,192,32,32],
+      "boulder_a":[0,224,32,32],"boulder_b":[32,224,32,32],"boulder_c":[64,224,32,32],
+      "boulder_d":[96,224,32,32],"boulder_e":[128,224,32,32],"boulder_f":[160,224,32,32],
+      "logs_a":[416,128,32,16],"logs_b":[448,128,32,16],"logs_c":[480,128,32,16],
+      "logs_stack_a":[416,144,32,32],"logs_stack_b":[464,144,32,32],
+      "barrel_a":[192,256,16,16],"barrel_b":[208,256,16,16],"barrel_c":[224,256,16,16],
+      "crate_a":[192,352,16,16],"crate_b":[208,352,16,16],"crate_c":[224,352,16,16],
+      "crate_snow_a":[224,368,32,32],"crate_snow_b":[224,400,32,32],
+      "chalet_red_s":[256,96,64,80],"chalet_red_e":[320,112,64,64],
+      "chalet_slate_s":[256,176,64,80],"chalet_slate_e":[320,192,64,64],
+      "chalet_gold_s":[384,176,64,80],"chalet_gold_e":[448,192,64,64],
+      "cabin_red_e":[0,256,64,64],"cabin_gold_e":[64,256,64,64],"cabin_slate_e":[128,256,64,64],
+      "lodge_red":[0,320,64,96],"lodge_gold":[64,320,64,96],"lodge_slate":[128,320,64,96],
+      "chalet_red_s2":[0,416,64,80],"chalet_gold_s2":[64,416,64,80],"chalet_slate_s2":[128,416,64,80]
+    });
+
+    // 2. fd_caves_minerals_medium (320x192, 20x12) — séparateurs cols 4,9,14,19 exclus
+    var cm = d.fd_caves_minerals_medium;
+    for (var f = 0; f < 4; f++) {
+      cm["g6.cry_tall_" + f]  = [f * 16, 128, 16, 32];
+      cm["g6.cry_talla_" + f] = [(5 + f) * 16, 128, 16, 32];
+      cm["g6.cry_wide_" + f]  = [(10 + f) * 16, 128, 16, 32];
+      cm["g6.cry_widea_" + f] = [(15 + f) * 16, 128, 16, 32];
+      cm["g6.ore_cyan_" + f]  = [f * 16, 32, 16, 32];
+      cm["g6.ore_cw_" + f]    = [(10 + f) * 16, 32, 16, 32];
+      cm["g6.ore_gold_" + f]  = [f * 16, 160, 16, 32];
+      cm["g6.ore_slate_" + f] = [f * 16, 96, 16, 32];
+      cm["g6.ore_rock_" + f]  = [(10 + f) * 16, 96, 16, 32];
+    }
+
+    // 3. fdr_winter_village (512x512, 32x32)
+    var fw = d.fdr_winter_village;
+    add3(fw, "stair", 16, 0);
+    add3(fw, "bridge", 19, 0);
+    addG(fw, {
+      "f_snow_0":[0,4],"f_snow_1":[1,4],"f_snow_2":[2,4],"f_snow_3":[3,4],
+      "f_ice_0":[8,4],"f_ice_1":[9,4],"f_ice_2":[10,4],"f_ice_3":[11,4],
+      "f_frost_0":[1,5],"f_frost_1":[2,5],"f_frost_2":[3,5],"f_frost_3":[4,5],
+      "f_snowflake_a":[7,5],"f_snowflake_b":[8,5],
+      "lwall_0":[0,6],"lwall_1":[1,6],"lwall_2":[2,6],"lwall_3":[3,6],"lwall_4":[10,6],"lwall_5":[11,6],
+      "bush_snow_0":[4,8],"bush_snow_1":[5,8],"bush_snow_2":[6,8],"bush_snow_3":[7,8],
+      "wfence2_h":[1,10],"wfence2_p":[2,10],"wfence2_v":[0,11],"wfence2_e":[3,10],
+      "door_wood_c":[28,4],"door_wood_o":[28,6],"door_arch_c":[30,4],"door_arch_o":[30,6]
+    });
+    addP(fw, {
+      "fountain_lg":[256,48,64,64],"fountain_statue":[320,64,32,48],
+      "fountain_sm":[352,64,48,48],"fountain_sm_st":[400,64,48,48],
+      "well_a":[416,0,32,32],"well_b":[448,0,32,32],"well_ice":[480,0,32,32],"ladder_snow":[400,0,16,32],
+      "stall_a":[32,208,32,32],"stall_b":[64,208,32,32],"firewood":[96,208,32,48],
+      "hpost_l":[128,192,32,32],"hpost_r":[160,192,32,32],"hsign_a":[192,224,32,32],"hsign_b":[224,224,32,32],
+      "tree_ice_a":[400,192,32,32],"tree_ice_b":[400,224,32,32],"tree_bare_a":[464,192,32,32],"tree_bare_b":[464,224,32,32],
+      "vh_red_lg":[0,288,128,112],"vh_red_sm":[176,416,64,96],
+      "vh_blue_lg":[256,256,128,96],"vh_blue_sm":[432,352,64,64],
+      "vh_grey_lg":[384,256,128,96],"vh_grey_sm":[432,416,64,80]
+    });
+
+    // 4. fdr_water (384x384, 24x24) — bassins d'eau glaciale pleins 3x3 (0 cercle numéroté)
+    addPool(d.fdr_water, "water", 0, 4);
+    addPool(d.fdr_water, "water2", 4, 4);
+
+    // 5. fdr_caves (512x512, 32x32)
+    var fc = d.fdr_caves;
+    addG(fc, {
+      "cfloor_0":[16,24],"cfloor_1":[17,24],"cfloor_2":[18,24],
+      "cfloor_p0":[19,24],"cfloor_p1":[20,24],"cfloor_p2":[21,24],
+      "cwall_tl":[0,16],"cwall_t":[1,16],"cwall_tr":[2,16],"cwall_l":[0,17],"cwall_c":[1,17],"cwall_r":[2,17],
+      "cwall_bl":[0,18],"cwall_b":[1,18],"cwall_br":[2,18],"cwall_fl":[0,19],"cwall_f":[1,19],"cwall_fr":[2,19],
+      "cwall_foot_l":[0,20],"cwall_foot_c":[1,20],"cwall_foot_r":[2,20],
+      "crock_0":[16,17],"crock_1":[17,17],"crock_2":[18,17],"crock_3":[19,17],
+      "mbridge_t0":[16,8],"mbridge_t1":[17,8],"mbridge_t2":[18,8],
+      "mbridge_b0":[16,9],"mbridge_b1":[17,9],"mbridge_b2":[18,9],
+      "crate":[22,0],"logs":[22,3],"pickaxe":[24,7]
+    });
+    addP(fc, {
+      "carch_a":[0,480,48,32],"carch_open":[96,480,32,32],"cstair_w":[0,416,64,48],
+      "cpillar_a":[288,288,32,32],"cpillar_b":[320,288,32,32],
+      "cstala_a":[384,336,16,32],"cstala_b":[400,336,16,32],
+      "mine_arch":[400,128,48,32],"mine_open":[448,160,48,32]
+    });
+    for (var bf = 0; bf < 8; bf++) {
+      fc["g6.brazier_" + bf] = [256 + bf * 16, 416, 16, 32];
+      fc["g6.brazier_sm_" + bf] = [256 + bf * 16, 464, 16, 16];
+      fc["g6.fcry_" + bf] = [384 + bf * 16, 480, 16, 32];
+    }
+
+    // 6. fdr_interior (768x512, 48x32)
+    var fi = d.fdr_interior;
+    add3(fi, "int_rug", 10, 12);
+    addG(fi, {
+      "int_wood_0":[1,0],"int_wood_1":[2,0],"int_wood_2":[3,0],
+      "int_stone_0":[9,0],"int_stone_1":[10,0],"int_stone_2":[11,0],
+      "int_checker_a":[12,0],"int_checker_b":[14,0],
+      "int_bwall_t":[3,1],"int_bwall_m":[3,2],"int_bwall_b":[3,3],
+      "int_swall_t":[10,1],"int_swall_m":[10,2],"int_swall_b":[10,3],
+      "int_stool":[16,12],"int_pot":[16,8]
+    });
+    addP(fi, {
+      "int_bed_a":[416,160,32,32],"int_bed_b":[448,160,32,32],
+      "int_table_l":[384,200,16,16],"int_table_r":[400,200,16,16],
+      "int_shelf_a":[32,256,32,32],"int_shelf_b":[128,256,32,32],"int_cabinet":[0,256,32,32],
+      "int_win_a":[320,192,16,32],"int_win_b":[336,192,16,32],
+      "int_paint_a":[352,128,32,16],"int_paint_b":[384,128,32,16],
+      "int_door_c":[528,192,32,32],"int_door_o":[576,192,32,32],
+      "int_stairs_d":[704,192,16,32],"int_crate":[496,320,16,32]
+    });
+
+    return d;
+  }
+
+  var COORDS = buildGlacierCoords();
+  var KEYS = Object.freeze(Object.keys(COORDS).reduce(function (acc, sid) {
+    return acc.concat(Object.keys(COORDS[sid]));
+  }, []));
+
+  if (global.TileAtlas && global.TileAtlas.FDR_SHEETS && !Object.isFrozen(global.TileAtlas.FDR_SHEETS)) {
+    Object.keys(SHEETS).forEach(function (sid) {
+      if (!global.TileAtlas.FDR_SHEETS[sid]) global.TileAtlas.FDR_SHEETS[sid] = SHEETS[sid];
+    });
+  }
+
+  function register() {
+    var a = atlas(), count = 0;
+    if (!a || typeof a.defineTile !== "function") return 0;
+    Object.keys(COORDS).forEach(function (sid) {
+      var defs = COORDS[sid];
+      Object.keys(defs).forEach(function (k) {
+        var c = defs[k];
+        if (a.defineTile(k, sid, c[0], c[1], c[2], c[3])) count++;
+      });
+    });
+    return count;
+  }
+
+  var pending = Object.create(null);
+  function loadSheet(sid) {
+    var a = atlas();
+    if (!a) return Promise.resolve({ ok: false, sheetId: sid, image: null });
+    if (SHEETS[sid]) {
+      if (!pending[sid]) pending[sid] = a.loadSheet(sid, SHEETS[sid].url);
+      return pending[sid];
+    }
+    if (SHARED_SHEETS.indexOf(sid) >= 0) {
+      if (global.TileAtlas && typeof global.TileAtlas.loadFdrSheet === "function") return global.TileAtlas.loadFdrSheet(sid);
+      if (!pending[sid]) pending[sid] = a.loadSheet(sid, "assets/tiles/fdr/" + sid + ".png");
+      return pending[sid];
+    }
+    return Promise.resolve({ ok: false, sheetId: sid, image: null });
+  }
+  function loadAll() { return Promise.all(Object.keys(SHEETS).concat(SHARED_SHEETS).map(loadSheet)); }
+  function isReady() {
+    var a = atlas();
+    if (!a || typeof a.hasSheet !== "function") return false;
+    var ids = Object.keys(SHEETS).concat(SHARED_SHEETS);
+    for (var i = 0; i < ids.length; i++) if (!a.hasSheet(ids[i])) return false;
+    return true;
+  }
+  function has(k) {
+    var a = atlas();
+    return (a && typeof a.hasTile === "function") ? a.hasTile(k) : KEYS.indexOf(k) >= 0;
+  }
+
+  var MAPPED = register();
+  loadAll();
+
+  var api = Object.freeze({
+    VERSION: "V8.0-v76c", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
+    register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
+  });
+  global.GlacierAtlas = api;
+  global._WE = global._WE || {};
+  global._WE.GLACIER_ATLAS = api;
+})(typeof window !== "undefined" ? window : this);
