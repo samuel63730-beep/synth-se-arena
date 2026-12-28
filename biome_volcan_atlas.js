@@ -47,6 +47,29 @@
         dst["v5." + prefix + "_" + names[dr][dc]] = [(c0 + dc) * 16, (r0 + dr) * 16, 16, 16];
       }
     }
+    var caps = [["ctl", "ctm", "ctr"], ["cml", "cmm", "cmr"]];
+    for (var cr = 0; cr < 2; cr++) {
+      for (var cc = 0; cc < 3; cc++) {
+        dst["v5." + prefix + "_" + caps[cr][cc]] = [(c0 + cc) * 16, (r0 - 3 + cr) * 16, 16, 16];
+      }
+    }
+    var diag = [
+      ["dtl", "dtc", "dtr"],
+      ["dll", "dlc", "dlr"],
+      ["dfl", "dfc", "dfr"],
+      ["dbl", "dbc", "dbr"]
+    ];
+    for (var yr = 0; yr < 4; yr++) {
+      for (var xr = 0; xr < 3; xr++) {
+        dst["v5." + prefix + "_" + diag[yr][xr]] = [(c0 - 3 + xr) * 16, (r0 - 3 + yr) * 16, 16, 16];
+      }
+    }
+    var ic = [["ic_tl", "ic_tr"], ["ic_ml", "ic_mr"], ["ic_ll", "ic_lr"], ["ic_fl", "ic_fr"]];
+    for (var ir = 0; ir < 4; ir++) {
+      for (var icx = 0; icx < 2; icx++) {
+        dst["v5." + prefix + "_" + ic[ir][icx]] = [(c0 + 4 + icx) * 16, (r0 + ir) * 16, 16, 16];
+      }
+    }
   }
 
   function addPool3x3(dst, prefix, by, frames) {
@@ -101,6 +124,7 @@
       "basalt_top_0":[27,28],"basalt_top_1":[28,28],"basalt_top_2":[27,29],"basalt_top_3":[28,29],
       "pebble_0":[18,17],"pebble_1":[17,16],"pebble_2":[18,16],"pebble_3":[16,17],"pebble_4":[17,17],"pebble_5":[16,18],"pebble_6":[17,18],
       "rock_0":[19,16],"rock_1":[20,16],"rock_2":[21,16],"rock_3":[22,16],"rock_4":[19,17],"rock_5":[20,17],
+      "rock_ash_0":[19,0],"rock_ash_1":[20,0],"rock_ash_2":[21,0],"rock_ash_3":[22,0],"rock_ash_4":[19,1],"rock_ash_5":[20,1],
       "wood_stair_tl":[13,34],"wood_stair_t":[14,34],"wood_stair_tr":[15,34],
       "wood_stair_l":[13,35],"wood_stair_c":[14,35],"wood_stair_r":[15,35],
       "wood_stair_bl":[13,36],"wood_stair_b":[14,36],"wood_stair_br":[15,36],
@@ -116,15 +140,21 @@
     addCliffBlock(dm, "cliff_ash",    26, 11);
     addCliffBlock(dm, "cliff_basalt", 26, 27);
     addPx(dm, {
-      "boulder_a":   [272, 320, 32, 32],
-      "boulder_b":   [304, 320, 32, 32],
-      "boulder_c":   [336, 320, 32, 32],
-      "stele_a":     [416, 256, 16, 32],
-      "stele_b":     [432, 256, 16, 32],
-      "stele_c":     [464, 256, 16, 32],
-      "cave_skull":  [256, 464, 48, 32],
-      "cave_mine":   [304, 464, 48, 32],
-      "cave_jagged": [352, 464, 48, 32]
+      "boulder_a":     [272, 320, 32, 32],
+      "boulder_b":     [304, 320, 32, 32],
+      "boulder_c":     [336, 320, 32, 32],
+      "boulder_d":     [368, 320, 48, 32],
+      "boulder_e":     [368, 352, 48, 32],
+      "boulder_ash_a": [272, 64,  32, 32],
+      "boulder_ash_b": [304, 64,  32, 32],
+      "boulder_ash_c": [336, 64,  32, 32],
+      "boulder_ash_d": [368, 64,  48, 32],
+      "stele_a":       [416, 256, 16, 32],
+      "stele_b":       [432, 256, 16, 32],
+      "stele_c":       [464, 256, 16, 32],
+      "cave_skull":    [256, 464, 48, 32],
+      "cave_mine":     [304, 464, 48, 32],
+      "cave_jagged":   [352, 464, 48, 32]
     });
 
     // 5. fdr_caves (512x512) : sols caverne opaques, murs sombres 5 niveaux, mine & rails, brasiers 8f, cristaux
@@ -311,7 +341,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v75ar",
+    VERSION: "V8.0-v75as",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,

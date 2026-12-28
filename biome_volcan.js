@@ -190,6 +190,30 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const n = g.length;
     for (let i = 0; i < n; i++) { g[0][i] = T_WALL; g[n - 1][i] = T_WALL; g[i][0] = T_WALL; g[i][n - 1] = T_WALL; }
   }
+  function pruneThinCliffSpikes(g, protectedPts) {
+    const n = g.length;
+    const isProt = (x, y) => {
+      if (!protectedPts) return false;
+      for (let i = 0; i < protectedPts.length; i++) {
+        if (protectedPts[i].x === x && protectedPts[i].y === y) return true;
+      }
+      return false;
+    };
+    for (let pass = 0; pass < 2; pass++) {
+      const rem = [];
+      for (let y = 1; y < n - 1; y++) {
+        for (let x = 1; x < n - 1; x++) {
+          if (g[y][x] !== T_WALL || isProt(x, y)) continue;
+          const nW = g[y - 1][x] === T_WALL, sW = g[y + 1][x] === T_WALL;
+          const wW = g[y][x - 1] === T_WALL, eW = g[y][x + 1] === T_WALL;
+          const cnt = (nW ? 1 : 0) + (sW ? 1 : 0) + (wW ? 1 : 0) + (eW ? 1 : 0);
+          if (cnt <= 1) rem.push([x, y]);
+        }
+      }
+      if (!rem.length) break;
+      for (let i = 0; i < rem.length; i++) g[rem[i][1]][rem[i][0]] = T_FLOOR;
+    }
+  }
   function pushPassage(g, list, opts) {
     const w = opts.width || 3;
     const off0 = -Math.floor((w - 1) / 2);
@@ -287,9 +311,15 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Deux premières coulées de lave propres (≥ 4x4, zéro bande fine)
     fillEllipse(g, 11, 20, 3.8, 3.3, T_HAZARD);
     fillEllipse(g, 29, 19, 3.8, 3.4, T_HAZARD);
-    // Massifs basaltiques nets (≥ 3x3 pour éviter toute tranche fine)
-    fillRect(g, 12, 9, 14, 11, T_WALL);
-    fillRect(g, 26, 9, 28, 11, T_WALL);
+    // Massifs asymétriques sculptés (L étagé Ouest & piton découpé Est) + épaulements Nord/Sud
+    fillRect(g, 8, 1, 16, 4, T_WALL);
+    fillRect(g, 24, 1, 32, 4, T_WALL);
+    fillRect(g, 11, 8, 14, 11, T_WALL);
+    fillRect(g, 10, 9, 11, 11, T_WALL);
+    fillRect(g, 26, 8, 29, 10, T_WALL);
+    fillRect(g, 27, 9, 30, 11, T_WALL);
+    fillRect(g, 9, 34, 12, 36, T_WALL);
+    fillRect(g, 27, 34, 30, 36, T_WALL);
     // Hautes braises organiques (zones de rencontre)
     fillEllipse(g, 11, 28, 3.2, 2.2, T_GRASS);
     fillEllipse(g, 29, 25, 3.5, 2.5, T_GRASS);
@@ -301,6 +331,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[20, 27], [30, 27], [35, 21], [34, 14], [29, 13], [20, 13]], 2, T_PATH, true);
     // Escalier monumental montant vers Z1
     fillRect(g, 18, 2, 22, 6, T_PATH);
+    pruneThinCliffSpikes(g);
     sealBorder(g);
 
     const passages = [];
@@ -315,6 +346,19 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 13, y: 26, type: "stele" }, { x: 30, y: 24, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 0, sectorProgress: 0.05, allowForgeShard: false,
       landmarks: {
+        cliffHeights: [
+          { x0: 0,  y0: 0,  x1: 17, y1: 8,  h: 4 },
+          { x0: 23, y0: 0,  x1: 39, y1: 8,  h: 4 },
+          { x0: 17, y0: 0,  x1: 23, y1: 6,  h: 2 },
+          { x0: 10, y0: 7,  x1: 14, y1: 11, h: 2 },
+          { x0: 10, y0: 9,  x1: 11, y1: 11, h: 1 },
+          { x0: 26, y0: 7,  x1: 29, y1: 11, h: 3 },
+          { x0: 29, y0: 10, x1: 31, y1: 12, h: 1 },
+          { x0: 0,  y0: 9,  x1: 8,  y1: 27, h: 3 },
+          { x0: 32, y0: 9,  x1: 39, y1: 27, h: 2 },
+          { x0: 0,  y0: 28, x1: 14, y1: 39, h: 1 },
+          { x0: 25, y0: 28, x1: 39, y1: 39, h: 1 }
+        ],
         stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "ochre" }],
         volcanoCones: [
           { x: 16, y: 11, kind: "cone_dark" }, { x: 24, y: 11, kind: "vent_dark" },
@@ -361,11 +405,22 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 7, 32, 2.5, 2.0, T_GRASS);
     fillEllipse(g, 31, 32, 3.0, 2.2, T_GRASS);
     fillEllipse(g, 29, 9, 2.6, 2.0, T_GRASS);
+    // Grande paroi Nord (toile de fond derrière la Forge & escalier), éperon NE & promontoires Sud
+    fillRect(g, 1, 1, 15, 4, T_WALL);
+    fillRect(g, 25, 1, 38, 4, T_WALL);
+    fillRect(g, 33, 5, 38, 9, T_WALL);
+    fillRect(g, 35, 10, 38, 12, T_WALL);
+    fillRect(g, 13, 35, 17, 38, T_WALL);
+    fillRect(g, 23, 35, 27, 38, T_WALL);
     // Allées & ponts au-dessus du chenal
     carvePath(g, [[20, 38], [20, 29], [20, 24], [20, 1]], 3, T_PATH, true);
     carvePath(g, [[12, 13], [12, 18], [20, 18], [38, 18]], 3, T_PATH, true);
     carvePath(g, [[12, 18], [12, 32], [20, 32]], 2, T_PATH, true);
     carvePath(g, [[20, 14], [28, 14], [32, 18]], 2, T_PATH, true);
+    // Protéger la Forge 7x7 lors du lissage
+    const z1Prot = [];
+    for (let y = 5; y <= 11; y++) for (let x = 9; x <= 15; x++) z1Prot.push({ x, y });
+    pruneThinCliffSpikes(g, z1Prot);
     sealBorder(g);
 
     const passages = [];
@@ -406,6 +461,17 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 16, y: 15, type: "shrine" }, { x: 24, y: 14, type: "stele" }],
       passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.16, allowForgeShard: true,
       landmarks: {
+        cliffHeights: [
+          { x0: 0,  y0: 0,  x1: 18, y1: 4,  h: 4 },
+          { x0: 22, y0: 0,  x1: 39, y1: 4,  h: 4 },
+          { x0: 32, y0: 5,  x1: 39, y1: 10, h: 2 },
+          { x0: 34, y0: 10, x1: 39, y1: 13, h: 1 },
+          { x0: 0,  y0: 5,  x1: 7,  y1: 24, h: 3 },
+          { x0: 0,  y0: 29, x1: 12, y1: 39, h: 2 },
+          { x0: 12, y0: 34, x1: 18, y1: 39, h: 1 },
+          { x0: 22, y0: 34, x1: 28, y1: 39, h: 2 },
+          { x0: 28, y0: 29, x1: 39, y1: 39, h: 1 }
+        ],
         forgeBuilding: { x0: 9, y0: 5, x1: 15, y1: 11, doorX0: 11, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 12, parvisX1: 15, parvisY1: 15 },
         mineEntries: [{ x: 37, y: 18, dir: "E" }],
         mineRails,
@@ -453,6 +519,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[11, 18], [11, 1]], 3, T_PATH, true);
     carvePath(g, [[20, 18], [20, 26], [28, 26]], 2, T_PATH, true);
     carvePath(g, [[6, 20], [6, 26], [19, 26]], 2, T_PATH, true);
+    // Contreforts rocheux sculptés sans gêner rails, coffres ni alcôves
+    fillRect(g, 16, 4, 20, 6, T_WALL);
+    fillRect(g, 29, 13, 33, 15, T_WALL);
+    fillRect(g, 2, 22, 3, 29, T_WALL);
+    pruneThinCliffSpikes(g);
     sealBorder(g);
 
     const passages = [];
@@ -481,6 +552,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 18, y: 20, type: "stele" }, { x: 22, y: 24, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 2, sectorProgress: 0.30, allowForgeShard: true,
       landmarks: {
+        cliffHeights: [
+          { x0: 0,  y0: 0,  x1: 35, y1: 7,  h: 3 },
+          { x0: 14, y0: 4,  x1: 22, y1: 7,  h: 3 },
+          { x0: 27, y0: 12, x1: 35, y1: 16, h: 2 },
+          { x0: 0,  y0: 29, x1: 35, y1: 35, h: 2 }
+        ],
         mineEntries: [{ x: 11, y: 1, dir: "N" }, { x: 25, y: 1, dir: "N" }],
         mineRails,
         minecarts: [{ x: 15, y: 17 }, { x: 24, y: 10 }, { x: 10, y: 7 }, { x: 22, y: 26 }],
@@ -535,6 +612,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[10, 32], [10, 12]], 2, T_PATH, true);
     carvePath(g, [[31, 32], [31, 12]], 2, T_PATH, true);
     carvePath(g, [[20, 32], [34, 32], [34, 26], [40, 26]], 3, T_PATH, true);
+    // Promontoire Nord central, éperons basaltiques latéraux & petits ressauts bas Sud
+    fillRect(g, 16, 1, 25, 5, T_WALL);
+    fillRect(g, 1, 13, 5, 15, T_WALL);
+    fillRect(g, 37, 3, 40, 7, T_WALL);
+    fillRect(g, 11, 37, 15, 39, T_WALL);
+    fillRect(g, 26, 37, 30, 39, T_WALL);
+    pruneThinCliffSpikes(g);
     sealBorder(g);
 
     const passages = [];
@@ -568,6 +652,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 16, y: 33, type: "stele" }, { x: 25, y: 12, type: "shrine" }],
       passages, patrolCount: 4, levelShift: 2, sectorProgress: 0.44, allowForgeShard: true,
       landmarks: {
+        cliffHeights: [
+          { x0: 0,  y0: 0,  x1: 9,  y1: 6,  h: 4 },
+          { x0: 12, y0: 0,  x1: 29, y1: 6,  h: 4 },
+          { x0: 33, y0: 0,  x1: 41, y1: 6,  h: 4 },
+          { x0: 16, y0: 3,  x1: 25, y1: 6,  h: 3 },
+          { x0: 0,  y0: 11, x1: 6,  y1: 17, h: 3 },
+          { x0: 35, y0: 3,  x1: 41, y1: 8,  h: 3 },
+          { x0: 10, y0: 36, x1: 16, y1: 41, h: 1 },
+          { x0: 25, y0: 36, x1: 31, y1: 41, h: 1 }
+        ],
         mineEntries: [{ x: 39, y: 26, dir: "E" }],
         mineRails,
         minecarts: [{ x: 36, y: 25 }],
@@ -601,6 +695,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[18, 36], [18, 22], [18, 1]], 3, T_PATH, true);
     carvePath(g, [[18, 18], [36, 18]], 3, T_PATH, true);
     carvePath(g, [[18, 28], [8, 28], [6, 16], [12, 10], [18, 10]], 2, T_PATH, true);
+    // Terrasses étagées de cendres rosées : paroi Nord, palier NO, butte intérieure & rebord bas SE
+    fillRect(g, 1, 1, 14, 5, T_WALL);
+    fillRect(g, 22, 1, 36, 5, T_WALL);
+    fillRect(g, 1, 6, 5, 11, T_WALL);
+    fillRect(g, 10, 13, 14, 15, T_WALL);
+    fillRect(g, 23, 30, 27, 33, T_WALL);
+    pruneThinCliffSpikes(g);
     sealBorder(g);
 
     const passages = [];
@@ -628,6 +729,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 10, y: 26, type: "stele" }, { x: 21, y: 10, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.56, allowForgeShard: true,
       landmarks: {
+        cliffHeights: [
+          { x0: 0,  y0: 0,  x1: 15, y1: 6,  h: 4 },
+          { x0: 21, y0: 0,  x1: 37, y1: 6,  h: 4 },
+          { x0: 0,  y0: 6,  x1: 6,  y1: 14, h: 3 },
+          { x0: 0,  y0: 15, x1: 5,  y1: 27, h: 2 },
+          { x0: 10, y0: 12, x1: 14, y1: 15, h: 1 },
+          { x0: 22, y0: 29, x1: 28, y1: 34, h: 1 },
+          { x0: 28, y0: 29, x1: 37, y1: 37, h: 2 },
+          { x0: 0,  y0: 29, x1: 14, y1: 37, h: 1 }
+        ],
         stairs: [{ x0: 17, y0: 4, x1: 19, y1: 6, style: "dark" }],
         volcanoCones: [
           { x: 11, y: 14, kind: "vent_ash" },   { x: 15, y: 25, kind: "cone_ash" },
@@ -691,6 +802,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 19, y: 18, type: "shrine" }, { x: 24, y: 24, type: "stele" }],
       passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.70, allowForgeShard: true,
       landmarks: {
+        cliffHeights: [
+          { x0: 0,  y0: 0,  x1: 37, y1: 6,  h: 4 },
+          { x0: 2,  y0: 2,  x1: 7,  y1: 7,  h: 3 },
+          { x0: 30, y0: 2,  x1: 35, y1: 7,  h: 3 }
+        ],
         citadelGate: { x: 19, y: 1 },
         mineEntries: [{ x: 31, y: 35, dir: "S" }],
         pillars: [
@@ -741,6 +857,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[29, 36], [31, 25], [32, 17], [27, 8], [19, 6]], 3, T_PATH, true);
     // Passerelle sud au-dessus du rebord du gouffre
     carvePath(g, [[8, 31], [19, 32], [29, 31]], 2, T_PATH, true);
+    // Crêtes sommitales irrégulières (Nord h=4, éperons O/E h=3) & arête Sud propre (remplace le # isolé en 14,35)
+    fillRect(g, 1, 1, 14, 5, T_WALL);
+    fillRect(g, 24, 1, 36, 5, T_WALL);
+    fillRect(g, 1, 10, 3, 14, T_WALL);
+    fillRect(g, 34, 10, 36, 14, T_WALL);
+    fillRect(g, 13, 33, 24, 35, T_FLOOR);
+    fillRect(g, 14, 35, 23, 36, T_WALL);
+    pruneThinCliffSpikes(g);
     sealBorder(g);
 
     const passages = [];
@@ -765,6 +889,15 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 14, y: 6, type: "stele" }, { x: 24, y: 6, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.84, allowForgeShard: true,
       landmarks: {
+        cliffHeights: [
+          { x0: 0,  y0: 0,  x1: 15, y1: 6,  h: 4 },
+          { x0: 23, y0: 0,  x1: 37, y1: 6,  h: 4 },
+          { x0: 0,  y0: 9,  x1: 5,  y1: 24, h: 3 },
+          { x0: 33, y0: 9,  x1: 37, y1: 24, h: 3 },
+          { x0: 13, y0: 33, x1: 24, y1: 37, h: 2 },
+          { x0: 0,  y0: 28, x1: 6,  y1: 37, h: 1 },
+          { x0: 31, y0: 28, x1: 37, y1: 37, h: 1 }
+        ],
         citadelGate: { x: 19, y: 1 },
         volcanoCones: [
           { x: 10, y: 27, kind: "vent_dark" },    { x: 28, y: 27, kind: "vent_dark" },

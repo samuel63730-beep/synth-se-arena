@@ -49,9 +49,16 @@
   const F_DFLR2  = ["v5.dfloor_3", "v5.dfloor_4", "v5.dfloor_5"];
   const F_FSTONE = ["v5.fstone_0", "v5.fstone_1", "v5.fstone_2"];
   const F_FWOOD  = ["v5.fwood_0", "v5.fwood_1", "v5.fwood_2"];
-  const PEBBLES  = ["v5.pebble_0", "v5.pebble_1", "v5.pebble_2", "v5.pebble_3", "v5.pebble_4", "v5.pebble_5", "v5.pebble_6"];
-  const ROCKS    = ["v5.rock_0", "v5.rock_1", "v5.rock_2", "v5.rock_3", "v5.rock_4", "v5.rock_5"];
-  const BOULDERS = ["v5.boulder_a", "v5.boulder_b", "v5.boulder_c"];
+  const PEBBLES      = ["v5.pebble_0", "v5.pebble_1", "v5.pebble_2", "v5.pebble_3", "v5.pebble_4", "v5.pebble_5", "v5.pebble_6"];
+  const ROCKS        = ["v5.rock_0", "v5.rock_1", "v5.rock_2", "v5.rock_3", "v5.rock_4", "v5.rock_5"];
+  const ROCKS_ASH    = ["v5.rock_ash_0", "v5.rock_ash_1", "v5.rock_ash_2", "v5.rock_ash_3", "v5.rock_ash_4", "v5.rock_ash_5"];
+  const BOULDERS     = ["v5.boulder_a", "v5.boulder_b", "v5.boulder_c", "v5.boulder_d", "v5.boulder_e"];
+  const BOULDERS_ASH = ["v5.boulder_ash_a", "v5.boulder_ash_b", "v5.boulder_ash_c", "v5.boulder_ash_d"];
+  const CLIFF_PAL    = {
+    cliff_ochre:  { rim: "#5b3222", face: "#8e5136", hi: "#c78663", top: "#9e6248", shadow: "rgba(26,12,8,0.34)" },
+    cliff_ash:    { rim: "#50393b", face: "#7d5b5b", hi: "#b89691", top: "#936c6b", shadow: "rgba(24,14,16,0.32)" },
+    cliff_basalt: { rim: "#2a1e20", face: "#4f3b3c", hi: "#7b6260", top: "#5c4545", shadow: "rgba(12,6,10,0.38)" }
+  };
 
   const ZONE_PROFILES = {
     volcan_piemont:   { floor: F_OCHRE,  alt: F_WARM,   path: F_ASH,    lava: "magma", wall: "cliff_ochre",  fc:"#a0644a", pc:"#8f6b5f", wc:"#5e382a", bridge:"wood",  tint:"rgba(255,140,60,0.04)",  embers:14, ash:10 },
@@ -198,10 +205,25 @@
       ctx.fillStyle = prof.fc;
       ctx.fillRect(sx, sy, T, T);
     }
-    // Ombre douce au pied des falaises Nord (profondeur 2.5D)
+    // Ombre douce au pied des falaises Nord (proportionnelle à la hauteur 1..4, rentrée sous les biseaux 45°)
     if (session && isWall(session, r - 1, c)) {
-      ctx.fillStyle = "rgba(14, 8, 10, 0.28)";
-      ctx.fillRect(sx, sy, T, 6);
+      const above = getCliffColInfo(session, r - 1, c, theme);
+      const fh = above ? above.faceH : 2;
+      const sh = fh >= 4 ? 10 : (fh === 3 ? 8 : (fh === 2 ? 6 : 4));
+      const a0 = fh >= 4 ? 0.36 : (fh === 3 ? 0.31 : (fh === 2 ? 0.26 : 0.20));
+      const isLeftBevel = above && above.layer === "base" && fh >= 2 && !isWall(session, r - 1, c - 1) && isWall(session, r - 1, c + 1) && isWall(session, r - 2, c) && !isWall(session, r - 2, c - 1);
+      const isRightBevel = above && above.layer === "base" && fh >= 2 && !isWall(session, r - 1, c + 1) && isWall(session, r - 1, c - 1) && isWall(session, r - 2, c) && !isWall(session, r - 2, c + 1);
+      const ox = isLeftBevel ? 8 : 0;
+      const ow = T - ox - (isRightBevel ? 8 : 0);
+      ctx.fillStyle = `rgba(14, 8, 10, ${a0.toFixed(2)})`;
+      ctx.fillRect(sx + ox, sy, ow, Math.ceil(sh * 0.55));
+      ctx.fillStyle = `rgba(14, 8, 10, ${(a0 * 0.5).toFixed(2)})`;
+      ctx.fillRect(sx + ox, sy + Math.ceil(sh * 0.55), ow, Math.ceil(sh * 0.45));
+    }
+    // Fine ombre rasante Est quand une paroi jouxte à gauche
+    if (session && isWall(session, r, c - 1)) {
+      ctx.fillStyle = "rgba(14, 8, 10, 0.16)";
+      ctx.fillRect(sx, sy, 3, T);
     }
     // Légère lueur chaude rasante le long des berges de lave
     if (session && (getCell(session, r - 1, c) === T_HAZARD || getCell(session, r + 1, c) === T_HAZARD ||
@@ -509,25 +531,136 @@
     if (vb && vb.drawWallDecor) vb.drawWallDecor(ctx, sx, sy, r, c, t, theme, session);
   }
 
-  /* 6. FALAISES & MURS 2.5D (BLOCS 4×5 PIXEL-VÉRIFIÉS, 5 NIVEAUX GROTTE/DONJON) */
+  /* 6. FALAISES & MURS 2.5D MULTI-HAUTEURS (1→4 CASES, BISEAUX 45°, ANGLES RENTRANTS) */
+  function isForgeFootprint(session, r, c) {
+    const fb = session && session.landmarks && session.landmarks.forgeBuilding;
+    return Boolean(fb && c >= fb.x0 && c <= fb.x1 && r >= fb.y0 && r <= fb.y1);
+  }
+
+  function getCliffTargetHeight(session, r, c, rFoot, theme) {
+    const boxes = session && session.landmarks && session.landmarks.cliffHeights;
+    if (boxes && boxes.length) {
+      let found = 0;
+      for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        const hitFoot = c >= b.x0 && c <= b.x1 && rFoot >= b.y0 && rFoot <= b.y1;
+        const hitTile = c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1;
+        if (hitFoot || hitTile) found = b.h;
+      }
+      if (found > 0) return Math.max(1, Math.min(4, found));
+    }
+    const N = (session && session.grid) ? session.grid.length : 40;
+    const band = Math.floor(c / 6);
+    const bh = tileHash(band, Math.floor(rFoot / 6), 557) % 3;
+    if (theme === "volcan_galeries") return bh === 0 ? 3 : 2;
+    if (theme === "volcan_citadelle" || theme === "volcan_cratere") {
+      return rFoot <= 10 ? (bh === 0 ? 4 : 3) : (bh === 0 ? 3 : 2);
+    }
+    if (rFoot <= Math.floor(N * 0.25)) return bh === 0 ? 4 : 3;
+    if (rFoot >= Math.floor(N * 0.72)) return bh === 0 ? 2 : 1;
+    return bh === 0 ? 3 : 2;
+  }
+
+  function getCliffColInfo(session, r, c, theme) {
+    if (!session || !session.grid || !isWall(session, r, c)) return null;
+    if (theme === "volcan_forgerons" && isForgeFootprint(session, r, c)) return null;
+    const N = session.grid.length;
+    let distS = 0, distN = 0;
+    while (distS < 8 && (r + distS + 1) < N && isWall(session, r + distS + 1, c) &&
+           !(theme === "volcan_forgerons" && isForgeFootprint(session, r + distS + 1, c))) distS++;
+    while (distN < 8 && (r - distN - 1) >= 0 && isWall(session, r - distN - 1, c) &&
+           !(theme === "volcan_forgerons" && isForgeFootprint(session, r - distN - 1, c))) distN++;
+    const rFoot = r + distS;
+    const rTop = r - distN;
+    const span = rFoot - rTop + 1;
+    const touchesBottom = (rFoot >= N - 1);
+    const prof = getProf(theme);
+
+    if (touchesBottom && prof.wall !== "cave" && prof.wall !== "dungeon" && prof.wall !== "forge") {
+      return { rFoot, rTop, span, distS, distN, faceH: 0, faceIdx: -1, layer: distN === 0 ? "top" : "plat" };
+    }
+    if (span <= 1) {
+      return { rFoot, rTop, span, distS, distN, faceH: 1, faceIdx: 0, layer: "rock" };
+    }
+    const targetH = getCliffTargetHeight(session, r, c, rFoot, theme);
+    let maxFace;
+    if (prof.wall === "cave") maxFace = Math.min(3, span - 1);
+    else if (prof.wall === "dungeon" || prof.wall === "forge") maxFace = Math.min(4, span - 1);
+    else if (span === 2) maxFace = 1;
+    else if (rTop === 0) maxFace = Math.min(4, span - 1);
+    else maxFace = Math.min(4, span - 2);
+    const faceH = Math.max(1, Math.min(targetH, maxFace));
+
+    let layer, faceIdx = -1;
+    if (distS === 0) layer = "base";
+    else if (distS < faceH) { layer = "face"; faceIdx = distS - 1; }
+    else if (distS === faceH) layer = "lip";
+    else if (distN === 0) layer = "top";
+    else layer = "plat";
+    return { rFoot, rTop, span, distS, distN, faceH, faceIdx, layer };
+  }
+
+  function drawInnerCorner(ctx, sx, sy, pal, corner) {
+    ctx.fillStyle = pal.rim;
+    if (corner === "nw") {
+      ctx.fillRect(sx, sy, 6, 4); ctx.fillRect(sx, sy, 4, 6);
+      ctx.fillStyle = pal.hi; ctx.fillRect(sx + 2, sy + 2, 3, 2);
+    } else if (corner === "ne") {
+      ctx.fillRect(sx + T - 6, sy, 6, 4); ctx.fillRect(sx + T - 4, sy, 4, 6);
+      ctx.fillStyle = pal.hi; ctx.fillRect(sx + T - 5, sy + 2, 3, 2);
+    } else if (corner === "sw") {
+      ctx.fillRect(sx, sy + T - 6, 6, 6);
+      ctx.fillStyle = pal.face; ctx.fillRect(sx + 1, sy + T - 5, 4, 4);
+      ctx.fillStyle = pal.hi; ctx.fillRect(sx + 2, sy + T - 5, 2, 2);
+    } else if (corner === "se") {
+      ctx.fillRect(sx + T - 6, sy + T - 6, 6, 6);
+      ctx.fillStyle = pal.face; ctx.fillRect(sx + T - 5, sy + T - 5, 4, 4);
+      ctx.fillStyle = pal.hi; ctx.fillRect(sx + T - 4, sy + T - 5, 2, 2);
+    }
+  }
+
+  function drawCliffStrata(ctx, sx, sy, pal, distS, faceH, h) {
+    if (faceH < 2) return;
+    // Assombrissement progressif vers la base pour donner du volume aux hautes falaises
+    if (distS === 0 && faceH >= 3) {
+      ctx.fillStyle = "rgba(18, 8, 10, 0.16)";
+      ctx.fillRect(sx, sy + 18, T, T - 18);
+    } else if (distS === 1 && faceH >= 3) {
+      ctx.fillStyle = "rgba(18, 8, 10, 0.08)";
+      ctx.fillRect(sx, sy, T, T);
+    }
+    // Fine strate rocheuse horizontale sur les étages intermédiaires (h >= 3)
+    if (faceH >= 3 && distS >= 1 && distS < faceH) {
+      const syLine = sy + 10 + (h % 6);
+      ctx.fillStyle = pal.shadow;
+      ctx.fillRect(sx, syLine, T, 2);
+      ctx.fillStyle = "rgba(255, 232, 210, 0.08)";
+      ctx.fillRect(sx, syLine - 1, T, 1);
+    }
+  }
+
   function drawVolcanWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {
     const vb = WE.VOLCAN_BUILDINGS;
     if (vb && vb.drawWallTile && vb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
     const prof = getProf(theme);
     const h = tileHash(r, c, 409);
+    const info = getCliffColInfo(session, r, c, theme);
+    const infoW = (session && wW) ? getCliffColInfo(session, r, c - 1, theme) : null;
+    const infoE = (session && eW) ? getCliffColInfo(session, r, c + 1, theme) : null;
 
-    // Murs grotte sombre (Z2 Galeries Minières — 5 niveaux vérifiés)
+    // Murs grotte sombre (Z2 Galeries Minières — hauteurs variées 2..3)
     if (prof.wall === "cave") {
-      const ssW = !session || isWall(session, r + 2, c);
-      const sssW = !session || isWall(session, r + 3, c);
       const col = (!wW) ? "l" : (!eW ? "r" : "c");
       const hcol = (!wW) ? "l" : (!eW ? "r" : "");
-      if (!sW) {
+      const ds = info ? info.distS : (sW ? 2 : 0);
+      const fh = info ? info.faceH : 2;
+      if (!sW || ds === 0) {
         drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
         if (!spr(ctx, "v5.cwall_foot_" + col, sx, sy, T, T)) { ctx.fillStyle = prof.wc; ctx.fillRect(sx, sy, T, T); }
-      } else if (!ssW) {
+      } else if (ds < fh) {
         if (!spr(ctx, "v5.cwall_f" + hcol, sx, sy, T, T)) { ctx.fillStyle = "#5a4236"; ctx.fillRect(sx, sy, T, T); }
-      } else if (!sssW) {
+        if (ds >= 1 && fh >= 3) { ctx.fillStyle = "rgba(18, 10, 12, 0.14)"; ctx.fillRect(sx, sy, T, T); }
+      } else if (ds === fh) {
         if (!spr(ctx, "v5.cwall_b" + hcol, sx, sy, T, T)) { ctx.fillStyle = "#3a2c24"; ctx.fillRect(sx, sy, T, T); }
       } else if (!nW) {
         drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
@@ -535,25 +668,31 @@
       } else {
         if (!spr(ctx, "v5.cwall_" + col, sx, sy, T, T)) { ctx.fillStyle = prof.wc; ctx.fillRect(sx, sy, T, T); }
       }
+      if (info && infoW && (infoW.rFoot > info.rFoot || (infoW.rFoot === info.rFoot && infoW.faceH > info.faceH))) {
+        ctx.fillStyle = "rgba(12, 6, 8, 0.34)"; ctx.fillRect(sx, sy, 4, T);
+      }
+      if (info && infoE && (infoE.rFoot > info.rFoot || (infoE.rFoot === info.rFoot && infoE.faceH > info.faceH))) {
+        ctx.fillStyle = "rgba(12, 6, 8, 0.34)"; ctx.fillRect(sx + T - 4, sy, 4, T);
+      }
       drawWallDecor(ctx, sx, sy, r, c, t, theme, session);
       return true;
     }
 
-    // Murs forteresse sombre (Z5 Citadelle, Z7 Cratère — 5 niveaux vérifiés)
+    // Murs forteresse sombre (Z5 Citadelle, Z7 Cratère — hauteurs variées 2..4)
     if (prof.wall === "dungeon" || prof.wall === "forge") {
-      const ssW = !session || isWall(session, r + 2, c);
-      const sssW = !session || isWall(session, r + 3, c);
       const hcol = (!wW) ? "l" : (!eW ? "r" : "");
-      if (!sW) {
+      const ds = info ? info.distS : (sW ? 2 : 0);
+      const fh = info ? info.faceH : 2;
+      if (!sW || ds === 0) {
         drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
         if (!spr(ctx, "v5.dwall_b" + hcol, sx, sy, T, T)) { ctx.fillStyle = prof.wc; ctx.fillRect(sx, sy, T, T); }
-      } else if (!ssW) {
+      } else if (ds < fh) {
         if (!spr(ctx, "v5.dwall_f" + hcol, sx, sy, T, T)) { ctx.fillStyle = "#4d3a31"; ctx.fillRect(sx, sy, T, T); }
-        // Meurtrières sur 1 face sur 4 dans la Citadelle Z5
-        if (theme === "volcan_citadelle" && hcol === "" && (h % 4) === 0) {
+        if (theme === "volcan_citadelle" && hcol === "" && ds === 1 && (h % 4) === 0) {
           sprClean(ctx, (h & 8) ? "v5.dwin_a" : ((h & 16) ? "v5.dwin_b" : "v5.dwin_c"), sx + 4, sy + 2, 24, 24);
         }
-      } else if (!sssW) {
+        if (fh >= 3 && ds >= 2) { ctx.fillStyle = "rgba(14, 8, 12, 0.16)"; ctx.fillRect(sx, sy, T, T); }
+      } else if (ds === fh) {
         if (!spr(ctx, "v5.dwall_l" + hcol, sx, sy, T, T)) { ctx.fillStyle = "#413028"; ctx.fillRect(sx, sy, T, T); }
       } else if (!nW) {
         drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
@@ -561,25 +700,41 @@
       } else {
         if (!spr(ctx, "v5.dwall_m" + hcol, sx, sy, T, T)) { ctx.fillStyle = prof.wc; ctx.fillRect(sx, sy, T, T); }
       }
+      if (info && infoW && (infoW.rFoot > info.rFoot || (infoW.rFoot === info.rFoot && infoW.faceH > info.faceH))) {
+        ctx.fillStyle = "rgba(12, 6, 8, 0.34)"; ctx.fillRect(sx, sy, 4, T);
+      }
+      if (info && infoE && (infoE.rFoot > info.rFoot || (infoE.rFoot === info.rFoot && infoE.faceH > info.faceH))) {
+        ctx.fillStyle = "rgba(12, 6, 8, 0.34)"; ctx.fillRect(sx + T - 4, sy, 4, T);
+      }
       drawWallDecor(ctx, sx, sy, r, c, t, theme, session);
       return true;
     }
 
-    // Falaises extérieures 4x5 (cliff_ochre, cliff_ash, cliff_basalt)
+    // Falaises extérieures 4x5 multi-hauteurs (cliff_ochre, cliff_ash, cliff_basalt)
     const cp = prof.wall;
+    const pal = CLIFF_PAL[cp] || CLIFF_PAL.cliff_ochre;
+    const isAsh = (cp === "cliff_ash");
+    const rockList = isAsh ? ROCKS_ASH : ROCKS;
+    const boulderList = isAsh ? BOULDERS_ASH : BOULDERS;
+    const nwW = !session || isWall(session, r - 1, c - 1);
+    const neW = !session || isWall(session, r - 1, c + 1);
+    const swW = !session || isWall(session, r + 1, c - 1);
+    const seW = !session || isWall(session, r + 1, c + 1);
     const isEdge = !nW || !sW || !wW || !eW;
     if (isEdge) drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
 
-    // Rochers isolés ou bandes très fines (1 case de haut ou 1 case de large) : vrai rocher sombre
+    // Blocs isolés 1x1 ou bandes fines de 1 case : rochers/boulders adaptés à la palette
     if ((!nW && !sW) || (!wW && !eW)) {
       if (!nW && !sW && !wW && !eW) {
-        drawShadow(ctx, sx + 16, sy + 26, 12, 5, 0.34);
-        if (!sprClean(ctx, BOULDERS[h % BOULDERS.length], sx - 2, sy - 4, 36, 36)) {
+        drawShadow(ctx, sx + 16, sy + 26, 13, 5, 0.34);
+        const bk = boulderList[h % boulderList.length];
+        const wide = bk.endsWith("_d") || bk.endsWith("_e");
+        if (!sprClean(ctx, bk, wide ? sx - 6 : sx - 2, sy - 4, wide ? 44 : 36, 36)) {
           ctx.fillStyle = prof.wc; ctx.fillRect(sx + 4, sy + 6, T - 8, T - 10);
         }
       } else {
         drawShadow(ctx, sx + 16, sy + 26, 11, 4.5, 0.32);
-        if (!sprClean(ctx, ROCKS[h % ROCKS.length], sx + 1, sy, T - 2, T - 2)) {
+        if (!sprClean(ctx, rockList[h % rockList.length], sx + 1, sy, T - 2, T - 2)) {
           ctx.fillStyle = prof.wc; ctx.fillRect(sx + 3, sy + 4, T - 6, T - 8);
         }
       }
@@ -587,27 +742,65 @@
       return true;
     }
 
-    const ssW = !session || isWall(session, r + 2, c);
-    const sssW = !session || isWall(session, r + 3, c);
-    const mid = (h & 1) ? "1" : "0";
+    const layer = info ? info.layer : (!sW ? "base" : (!nW ? "top" : "plat"));
+    const faceH = info ? info.faceH : 2;
+    const distS = info ? info.distS : 0;
+    const mid = ((h + Math.max(0, distS)) & 1) ? "1" : "0";
+    const wPlat = Boolean(infoW && (infoW.layer === "plat" || infoW.layer === "top" || infoW.layer === "lip" || infoW.layer === "face"));
+    const ePlat = Boolean(infoE && (infoE.layer === "plat" || infoE.layer === "top" || infoE.layer === "lip" || infoE.layer === "face"));
     let suf;
-    if (!sW) {
-      suf = (!wW) ? "bl" : (!eW ? "br" : ("b" + mid));
-    } else if (!nW && !ssW) {
-      // Falaise de exactement 2 cases de haut : cap supérieur propre
-      suf = (!wW) ? "tl" : (!eW ? "tr" : ("t" + mid));
-    } else if (!ssW) {
+
+    if (layer === "base" || layer === "rock") {
+      if (layer === "base" && !wW && eW && nW && !nwW && faceH >= 2) suf = "dbl";
+      else if (layer === "base" && !eW && wW && nW && !neW && faceH >= 2) suf = "dbr";
+      else suf = (!wW) ? "bl" : (!eW ? "br" : ("b" + mid));
+    } else if (layer === "face") {
       suf = (!wW) ? "fl" : (!eW ? "fr" : ("f" + mid));
-    } else if (!sssW) {
+    } else if (layer === "lip") {
       suf = (!wW) ? "ll" : (!eW ? "lr" : ("l" + mid));
-    } else if (!nW) {
-      suf = (!wW) ? "tl" : (!eW ? "tr" : ("t" + mid));
+    } else if (layer === "top") {
+      if (!wW && eW && sW && !swW) suf = "ctl";
+      else if (!eW && wW && sW && !seW) suf = "ctr";
+      else suf = (!wW) ? "tl" : (!eW ? "tr" : ("t" + mid));
     } else {
       suf = (!wW) ? "ml" : (!eW ? "mr" : ("m" + mid));
+    }
+
+    // Fond de raccord doux derrière les coins arrondis/biseautés
+    if (suf === "ctl" || suf === "ctr" || suf === "dbl" || suf === "dbr") {
+      drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
     }
     if (!spr(ctx, `v5.${cp}_${suf}`, sx, sy, T, T)) {
       ctx.fillStyle = prof.wc; ctx.fillRect(sx, sy, T, T);
     }
+
+    // Strates & assombrissement de pied sur hautes falaises (h >= 2)
+    if (layer === "base" || layer === "face") {
+      drawCliffStrata(ctx, sx, sy, pal, distS, faceH, h);
+    }
+
+    // Angles rentrants nets sur les plateaux/bords en L
+    if (layer === "plat" || layer === "top" || layer === "lip") {
+      if (nW && wW && !nwW) drawInnerCorner(ctx, sx, sy, pal, "nw");
+      if (nW && eW && !neW) drawInnerCorner(ctx, sx, sy, pal, "ne");
+      if (sW && wW && !swW) drawInnerCorner(ctx, sx, sy, pal, "sw");
+      if (sW && eW && !seW) drawInnerCorner(ctx, sx, sy, pal, "se");
+      // Habillage discret des grands plateaux profonds (jamais sur un bord)
+      if (layer === "plat" && wPlat && ePlat && nW && sW && nwW && neW && swW && seW) {
+        if ((h % 13) === 0) sprClean(ctx, PEBBLES[h % PEBBLES.length], sx + 6, sy + 6, 20, 20);
+        else if ((h % 29) === 0) sprClean(ctx, rockList[h % rockList.length], sx + 4, sy + 4, 24, 24);
+      }
+    }
+
+    // Ombres de crevasse aux décrochements de hauteur ou éperons avancés (coupées proprement sous la corniche)
+    if (info && (layer === "base" || layer === "face" || layer === "lip")) {
+      const leftHigher = infoW && (infoW.rFoot > info.rFoot || (infoW.rFoot === info.rFoot && infoW.faceH > info.faceH));
+      const rightHigher = infoE && (infoE.rFoot > info.rFoot || (infoE.rFoot === info.rFoot && infoE.faceH > info.faceH));
+      const syOff = layer === "lip" ? 16 : 0;
+      if (leftHigher) { ctx.fillStyle = pal.shadow; ctx.fillRect(sx, sy + syOff, 5, T - syOff); }
+      if (rightHigher) { ctx.fillStyle = pal.shadow; ctx.fillRect(sx + T - 5, sy + syOff, 5, T - syOff); }
+    }
+
     drawWallDecor(ctx, sx, sy, r, c, t, theme, session);
     return true;
   }
@@ -1066,9 +1259,9 @@
   };
 
   WE._volcanRenderHelpers = {
-    VERSION: "V8.0-v75ar", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v75as", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
-    getCell, isWall, isLava, isPath, isWalk, getLavaF, getBrazF, osc,
+    getCell, isWall, isLava, isPath, isWalk, getLavaF, getBrazF, osc, getCliffColInfo,
     drawVolcanFloor, drawVolcanPath, drawVolcanLava, drawVolcanBridge, drawVolcanWall, drawPassageMarker
   };
 
