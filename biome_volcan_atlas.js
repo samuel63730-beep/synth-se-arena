@@ -1,8 +1,8 @@
 /**
- * biome_volcan_atlas.js — Atlas dédié Biome 5 Volcan Cendré (v74a — B1 : PNG & Atlas seul)
- * 4 planches PNG-8 propres (0 pixel #ee1c24) dans assets/tiles/fdr/ :
- *   fd_mountains (512x592), fd_mountains_anim (256x144), fd_dungeon_lava (512x256), fd_lava_anim (240x368)
- * + réutilisation : fdr_caves, fdr_overworld, fdr_blacksmith, fdr_interior.
+ * biome_volcan_atlas.js — Atlas dédié Biome 5 Volcan Cendré (v75aq — Refonte Phase 1)
+ * Coordonnées 100 % pixel-vérifiées sur 4 PNG-8 dédiés + 4 planches partagées :
+ *   Dédiées : fd_mountains (512x592), fd_mountains_anim (256x144), fd_dungeon_lava (512x256), fd_lava_anim (240x368)
+ *   Partagées : fdr_caves, fdr_blacksmith, fdr_dungeon, fdr_interior
  * Enregistre toutes les clés v5.* dans MapEngine.SpriteAtlas sans gonfler tile_atlas.js.
  */
 (function (global) {
@@ -20,7 +20,7 @@
     fd_lava_anim:      { url: "assets/tiles/fdr/fd_lava_anim.png",      tile: 16, cols: 15, rows: 23 }
   });
 
-  var SHARED_SHEETS = Object.freeze(["fdr_caves", "fdr_overworld", "fdr_blacksmith", "fdr_interior"]);
+  var SHARED_SHEETS = Object.freeze(["fdr_caves", "fdr_blacksmith", "fdr_dungeon", "fdr_interior"]);
   var POS9 = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
 
   function addGrid(dst, tbl) {
@@ -34,12 +34,28 @@
     Object.keys(tbl).forEach(function (k) { dst["v5." + k] = tbl[k]; });
   }
 
-  function add3x3Frames(dst, prefix, y0, frames, skipCenter) {
+  function addCliffBlock(dst, prefix, c0, r0) {
+    var names = [
+      ["tl", "t0", "t1", "tr"],
+      ["ml", "m0", "m1", "mr"],
+      ["ll", "l0", "l1", "lr"],
+      ["fl", "f0", "f1", "fr"],
+      ["bl", "b0", "b1", "br"]
+    ];
+    for (var dr = 0; dr < 5; dr++) {
+      for (var dc = 0; dc < 4; dc++) {
+        dst["v5." + prefix + "_" + names[dr][dc]] = [(c0 + dc) * 16, (r0 + dr) * 16, 16, 16];
+      }
+    }
+  }
+
+  function addPool3x3(dst, prefix, by, frames) {
     for (var f = 0; f < frames; f++) {
-      var x0 = f * 64;
+      var fx = f * 4;
       for (var i = 0; i < 9; i++) {
-        if (skipCenter && i === 4) continue;
-        dst["v5." + prefix + "_" + POS9[i] + "_" + f] = [x0 + (i % 3) * 16, y0 + Math.floor(i / 3) * 16, 16, 16];
+        var dc = i % 3;
+        var dr = Math.floor(i / 3);
+        dst["v5." + prefix + "_" + POS9[i] + "_" + f] = [(fx + dc) * 16, (by + dr) * 16, 16, 16];
       }
     }
   }
@@ -47,144 +63,165 @@
   function buildVolcanCoords() {
     var d = {
       fd_lava_anim: {}, fd_dungeon_lava: {}, fd_mountains_anim: {}, fd_mountains: {},
-      fdr_caves: {}, fdr_overworld: {}, fdr_blacksmith: {}, fdr_interior: {}
+      fdr_caves: {}, fdr_blacksmith: {}, fdr_dungeon: {}, fdr_interior: {}
     };
 
-    // 1. fd_lava_anim (240x368) : 3 bandes x 4 frames (lave vive, magma, lave basaltique)
-    var la = d.fd_lava_anim;
-    add3x3Frames(la, "lava",  0,   4, false);
-    add3x3Frames(la, "magma", 128, 4, false);
-    add3x3Frames(la, "blava", 256, 4, false);
-    for (var f = 0; f < 4; f++) {
-      var fx = f * 64;
-      la["v5.lava_cap_l_" + f]   = [fx,      48,  16, 16];
-      la["v5.lava_flow_" + f]    = [fx + 16, 48,  16, 16];
-      la["v5.lava_cap_r_" + f]   = [fx + 32, 48,  16, 16];
-      la["v5.lava_fill_a_" + f]  = [fx,      64,  16, 16];
-      la["v5.lava_fill_b_" + f]  = [fx + 16, 64,  16, 16];
-      la["v5.lava_fill_c_" + f]  = [fx + 32, 64,  16, 16];
-      la["v5.lava_ic_l_" + f]    = [fx,      96,  16, 16];
-      la["v5.lava_ic_r_" + f]    = [fx + 32, 96,  16, 16];
-      la["v5.magma_deep_a_" + f] = [fx,      176, 16, 16];
-      la["v5.magma_deep_b_" + f] = [fx + 16, 176, 16, 16];
-      la["v5.magma_deep_c_" + f] = [fx + 32, 176, 16, 16];
-      la["v5.magma_crest_" + f]  = [fx + 16, 192, 16, 16];
-      la["v5.magma_ic_l_" + f]   = [fx,      224, 16, 16];
-      la["v5.magma_ic_r_" + f]   = [fx + 32, 224, 16, 16];
-      la["v5.blava_rim_l_" + f]  = [fx,      304, 16, 16];
-      la["v5.blava_rim_c_" + f]  = [fx + 16, 304, 16, 16];
-      la["v5.blava_rim_r_" + f]  = [fx + 32, 304, 16, 16];
-      la["v5.blava_fill_a_" + f] = [fx,      320, 16, 16];
-      la["v5.blava_fill_b_" + f] = [fx + 16, 320, 16, 16];
-      la["v5.blava_fill_c_" + f] = [fx + 32, 320, 16, 16];
-      la["v5.blava_ic_l_" + f]   = [fx,      352, 16, 16];
-      la["v5.blava_ic_r_" + f]   = [fx + 32, 352, 16, 16];
-    }
+    // 1. fd_lava_anim (240x368) : UNIQUEMENT les bassins pleins 3x3 (rangées by+3..by+5) — 0 trou, 0 chiffre blanc
+    addPool3x3(d.fd_lava_anim, "lava",  3,  4);
+    addPool3x3(d.fd_lava_anim, "magma", 11, 4);
+    addPool3x3(d.fd_lava_anim, "blava", 19, 4);
 
-    // 2. fd_dungeon_lava (512x256) : douves, bassins encaissés & chutes de lave (4 frames)
-    var dl = d.fd_dungeon_lava;
-    add3x3Frames(dl, "dlava_rim", 16,  4, true);
-    add3x3Frames(dl, "dlava",     64,  4, false);
-    add3x3Frames(dl, "plava_rim", 144, 4, true);
-    for (var df = 0; df < 4; df++) {
-      var dx = df * 64;
-      dl["v5.dlava_ic_l_" + df]   = [dx,      112, 16, 16];
-      dl["v5.dlava_ic_r_" + df]   = [dx + 32, 112, 16, 16];
-      dl["v5.lavafall_top_" + df] = [dx + 16, 192, 16, 16];
-      dl["v5.lavafall_l_" + df]   = [dx,      208, 16, 16];
-      dl["v5.lavafall_mid_" + df] = [dx + 16, 208, 16, 16];
-      dl["v5.lavafall_r_" + df]   = [dx + 32, 208, 16, 16];
-      dl["v5.lavafall_bot_" + df] = [dx + 16, 224, 16, 16];
-      dl["v5.plava_ic_l_" + df]   = [dx,      240, 16, 16];
-      dl["v5.plava_ic_r_" + df]   = [dx + 32, 240, 16, 16];
-    }
+    // 2. fd_dungeon_lava (512x256) : moitié gauche orange (cols 0..15), bassin plein 3x3 (rangées 4..6) — 0 acide vert
+    addPool3x3(d.fd_dungeon_lava, "dlava", 4, 4);
 
-    // 3. fd_mountains_anim (256x144, 0 #ee1c24) : 3 frames (x = 16, 96, 176)
+    // 3. fd_mountains_anim (256x144) : 4 frames horizontales, UNIQUEMENT thèmes chauds/sombres (0 eau bleue !)
     var ma = d.fd_mountains_anim;
-    var animRows = [
-      ["vent_lip",16],["cascade_t",32],["cascade_b",48],
-      ["ridge_rim",64],["fumarole_t",80],["fumarole_m",96],["fumarole_b",112]
-    ];
-    for (var af = 0; af < 3; af++) {
-      var ax = 16 + af * 80;
-      for (var ar = 0; ar < animRows.length; ar++) {
-        var rn = animRows[ar][0], ry = animRows[ar][1];
-        ma["v5." + rn + "_a_" + af] = [ax,      ry, 16, 16];
-        ma["v5." + rn + "_b_" + af] = [ax + 16, ry, 16, 16];
-        ma["v5." + rn + "_c_" + af] = [ax + 32, ry, 16, 16];
-        ma["v5." + rn + "_d_" + af] = [ax + 48, ry, 16, 16];
+    for (var f = 0; f < 4; f++) {
+      ma["v5.lavapot_dark_" + f]  = [(11 + f) * 16, 1 * 16, 16, 16];
+      ma["v5.lavapot_ash_" + f]   = [(6 + f) * 16,  1 * 16, 16, 16];
+      ma["v5.cone_ash_" + f]      = [(1 + f) * 16,  4 * 16, 16, 16];
+      ma["v5.vent_ash_" + f]      = [(11 + f) * 16, 4 * 16, 16, 16];
+      ma["v5.cone_dark_" + f]     = [(1 + f) * 16,  3 * 16, 16, 16];
+      ma["v5.dcone_dark_" + f]    = [(6 + f) * 16,  3 * 16, 16, 16];
+      ma["v5.vent_dark_" + f]     = [(11 + f) * 16, 3 * 16, 16, 16];
+      ma["v5.pedestal_fire_" + f] = [(11 + f) * 16, 7 * 16, 16, 16];
+    }
+
+    // 4. fd_mountains (512x592) : sols 100 % opaques, 3 falaises 4x5, vrais ponts/escaliers, rochers & grottes sombres
+    var dm = d.fd_mountains;
+    addGrid(dm, {
+      "warm_soil_0":[4,0],"warm_soil_1":[5,0],"warm_soil_2":[6,0],
+      "ochre_mesa_0":[11,28],"ochre_mesa_1":[12,28],"ochre_mesa_2":[11,29],"ochre_mesa_3":[12,29],
+      "ash_rose_0":[7,0],"ash_rose_1":[8,0],"ash_rose_2":[9,0],
+      "dark_soil_0":[3,1],"dark_soil_1":[4,1],"dark_soil_2":[5,1],
+      "ash_plat_0":[17,9],"ash_plat_1":[18,9],"ash_plat_2":[19,9],
+      "basalt_0":[17,25],"basalt_1":[18,25],"basalt_2":[19,25],"basalt_3":[18,26],
+      "basalt_top_0":[27,28],"basalt_top_1":[28,28],"basalt_top_2":[27,29],"basalt_top_3":[28,29],
+      "pebble_0":[16,16],"pebble_1":[17,16],"pebble_2":[18,16],"pebble_3":[16,17],"pebble_4":[17,17],
+      "rock_0":[19,16],"rock_1":[20,16],"rock_2":[21,16],"rock_3":[22,16],
+      "wood_stair_tl":[13,34],"wood_stair_t":[14,34],"wood_stair_tr":[15,34],
+      "wood_stair_l":[13,35],"wood_stair_c":[14,35],"wood_stair_r":[15,35],
+      "wood_stair_bl":[13,36],"wood_stair_b":[14,36],"wood_stair_br":[15,36],
+      "wood_bridge_tl":[16,34],"wood_bridge_t":[17,34],"wood_bridge_tr":[18,34],
+      "wood_bridge_l":[16,35],"wood_bridge_c":[17,35],"wood_bridge_r":[18,35],
+      "wood_bridge_bl":[16,36],"wood_bridge_b":[17,36],"wood_bridge_br":[18,36],
+      "stair_ochre_l0":[8,9],"stair_ochre_r0":[9,9],"stair_ochre_l1":[8,10],"stair_ochre_r1":[9,10],"stair_ochre_l2":[8,11],"stair_ochre_r2":[9,11],
+      "stair_dark_l0":[8,13],"stair_dark_r0":[9,13],"stair_dark_l1":[8,14],"stair_dark_r1":[9,14],"stair_dark_l2":[8,15],"stair_dark_r2":[9,15],
+      "sign_0":[7,34],"sign_1":[7,35],"sign_2":[7,36],
+      "fence_h":[9,34],"fence_v":[8,35],"fence_p":[8,34]
+    });
+    addCliffBlock(dm, "cliff_ochre",  10, 27);
+    addCliffBlock(dm, "cliff_ash",    26, 11);
+    addCliffBlock(dm, "cliff_basalt", 26, 27);
+    addPx(dm, {
+      "boulder_a":   [272, 320, 32, 32],
+      "boulder_b":   [304, 320, 32, 32],
+      "boulder_c":   [336, 320, 32, 32],
+      "stele_a":     [416, 256, 16, 32],
+      "stele_b":     [432, 256, 16, 32],
+      "stele_c":     [464, 256, 16, 32],
+      "cave_skull":  [256, 464, 48, 32],
+      "cave_mine":   [304, 464, 48, 32],
+      "cave_jagged": [352, 464, 48, 32]
+    });
+
+    // 5. fdr_caves (512x512) : sols caverne opaques, murs sombres, mine & rails, brasiers 8f, cristaux
+    var fc = d.fdr_caves;
+    addGrid(fc, {
+      "cave_warm_0":[16,24],"cave_warm_1":[17,24],"cave_warm_2":[18,24],
+      "cave_mid_0":[19,24],"cave_mid_1":[20,24],"cave_mid_2":[21,24],
+      "cave_dark_0":[22,24],"cave_dark_1":[23,24],"cave_dark_2":[24,24],
+      "cave_dark_3":[22,25],"cave_dark_4":[24,25],
+      "cwall_tl":[0,16],"cwall_t":[1,16],"cwall_tr":[2,16],
+      "cwall_l":[0,17],"cwall_c":[1,17],"cwall_r":[2,17],
+      "cwall_fl":[0,18],"cwall_f":[1,18],"cwall_fr":[2,18],
+      "cwall_bl":[0,19],"cwall_b":[1,19],"cwall_br":[2,19],
+      "cwall_foot_l":[0,20],"cwall_foot_c":[1,20],"cwall_foot_r":[2,20],
+      "minecart":[26,15],
+      "rail_tl":[27,13],"rail_h":[28,13],"rail_tr":[29,13],
+      "rail_v":[27,14],"rail_x":[28,14],"rail_vr":[29,14],
+      "rail_bl":[27,15],"rail_hb":[28,15],"rail_br":[29,15],
+      "mbridge_t0":[16,8],"mbridge_t1":[17,8],"mbridge_t2":[18,8],
+      "mbridge_b0":[16,9],"mbridge_b1":[17,9],"mbridge_b2":[18,9],
+      "pickaxe":[24,7],"crate":[22,0],"logs":[18,1]
+    });
+    addPx(fc, {
+      "mine_arch": [400, 128, 48, 32],
+      "mine_open": [448, 128, 48, 32],
+      "mine_door": [448, 160, 48, 32],
+      "lantern_l": [256, 64,  32, 32],
+      "lantern_r": [288, 64,  32, 32]
+    });
+    for (var bf = 0; bf < 8; bf++) {
+      fc["v5.brazier_" + bf]    = [256 + bf * 16, 416, 16, 32];
+      fc["v5.brazier_sm_" + bf] = [256 + bf * 16, 464, 16, 16];
+      fc["v5.crystal_" + bf]    = [384 + bf * 16, 480, 16, 32];
+    }
+
+    // 6. fdr_blacksmith (512x256) : Forge extérieure 7x8 (tranches individuelles) + intérieur Z8
+    var fb = d.fdr_blacksmith;
+    for (var foy = 0; foy < 8; foy++) {
+      for (var fox = 0; fox < 7; fox++) {
+        fb["v5.forge_s_" + fox + "_" + foy] = [(7 + fox) * 16, foy * 16, 16, 16];
       }
     }
-
-    // 4. fd_mountains (512x592) : basalte, cendres, falaises, porches, ponts, fissures
-    addGrid(d.fd_mountains, {
-      "basalt_tl":[17,24],"basalt_t0":[18,24],"basalt_t1":[19,24],"basalt_fill_0":[18,25],"basalt_fill_1":[19,25],
-      "basalt_fill_2":[20,25],"basalt_fill_3":[21,25],"basalt_l":[17,25],"basalt_bl":[17,27],"basalt_b0":[18,27],
-      "basalt_b1":[19,27],"basalt_face_l":[17,28],"basalt_face_0":[18,28],"basalt_face_1":[19,28],"basalt_face_2":[20,28],
-      "cliff_top_0":[19,16],"cliff_top_1":[20,16],"cliff_top_r":[22,16],"cliff_mid_l":[17,18],"cliff_mid_0":[20,18],
-      "cliff_mid_1":[21,18],"cliff_mid_r":[22,18],"cliff_wall_0":[18,21],"cliff_wall_1":[20,21],"cliff_wall_2":[22,21],
-      "cliff_wall_3":[24,21],"cliff_base_0":[18,23],"cliff_base_1":[20,23],"cliff_base_2":[22,23],"cliff_base_3":[24,23],
-      "wall_top_0":[23,24],"wall_top_1":[24,24],"wall_top_2":[25,24],"wall_rim_0":[23,27],"wall_rim_1":[26,27],
-      "wall_rim_2":[28,27],"wall_face_0":[26,28],"wall_face_1":[27,28],"wall_face_2":[28,28],"wall_face_3":[29,28],
-      "wall_low_0":[26,30],"wall_low_1":[27,30],"wall_low_2":[28,30],"wall_foot_0":[26,31],"wall_foot_1":[27,31],
-      "wall_foot_2":[28,31],"wall_foot_3":[29,31],"tube_arch_l":[17,29],"tube_arch_c":[18,29],"tube_arch_r":[19,29],
-      "tube_open_l":[17,30],"tube_open_c":[18,30],"tube_open_r":[19,30],"ash_tl":[17,8],"ash_t":[18,8],
-      "ash_fill_0":[18,9],"ash_fill_1":[19,9],"ash_fill_2":[20,9],"ash_fill_3":[21,9],"ash_rim_l":[17,10],
-      "ash_rim_c":[18,10],"ash_wall_0":[18,11],"ash_wall_1":[19,11],"ash_wall_2":[20,11],"scoria_0":[0,4],
-      "scoria_1":[1,4],"scoria_2":[8,4],"scoria_3":[10,4],"path_cinder_0":[0,12],"path_cinder_1":[1,12],
-      "path_cinder_2":[2,12],"path_ochre_0":[8,9],"path_ochre_1":[9,9],"path_ochre_2":[10,9],"path_ochre_3":[11,9],
-      "slope_warm_0":[17,5],"slope_warm_1":[18,5],"slope_warm_2":[19,5],"slope_warm_3":[20,5],"obsid_0":[3,16],
-      "obsid_1":[4,16],"obsid_2":[5,16],"obsid_wall_0":[3,21],"obsid_wall_1":[4,21],"obsid_wall_2":[5,21],
-      "bridge_h_l":[7,24],"bridge_h_c":[8,24],"bridge_h_r":[9,24],"bridge_deck_0":[7,25],"bridge_deck_1":[8,25],
-      "bridge_deck_2":[9,25],"bridge_v_t":[10,27],"bridge_v_m":[10,28],"bridge_v_b":[10,29],"ramp_0":[7,27],
-      "ramp_1":[8,27],"ramp_2":[9,27],"scaffold_0":[10,30],"scaffold_1":[11,30],"scaffold_2":[12,30],
-      "plank_a":[7,33],"plank_b":[8,33],"plank_c":[9,33],"rock_prop_0":[7,34],"rock_prop_1":[8,34],
-      "rock_prop_2":[10,34],"rock_prop_3":[12,34],"ember_vent_a":[19,33],"ember_vent_b":[20,33],"ember_vent_c":[21,33],
-      "ember_vent_d":[22,33],"magma_crack_a":[19,34],"magma_crack_b":[20,34],"magma_crack_c":[21,34],"magma_crack_d":[22,34]
+    addGrid(fb, {
+      "fstone_0":[22,1],"fstone_1":[23,1],"fstone_2":[24,1],
+      "fwood_0":[22,0],"fwood_1":[23,0],"fwood_2":[24,0],
+      "furnace_sm":[27,10],
+      "forge_sign":[7,12]
     });
-    addPx(d.fd_mountains, {
-      "tube_mouth_a":[272,464,48,32],"tube_mouth_b":[320,464,48,32],"tube_mouth_c":[368,464,48,32],"ash_cave_a":[272,208,48,32],
-      "ash_cave_b":[320,208,48,32],"obsid_cave":[0,464,48,32],"rock_large_a":[224,544,32,32],"magma_crater":[304,528,48,48]
+    addPx(fb, {
+      "forge_ext":     [112, 0,   112, 128],
+      "forge_chimney": [112, 128, 16,  32],
+      "furnace_a":     [448, 176, 32,  48],
+      "furnace_b":     [480, 176, 32,  48],
+      "anvil_a":       [400, 128, 32,  16],
+      "anvil_b":       [400, 144, 32,  16],
+      "coal_bin":      [480, 32,  16,  32],
+      "quench_bin":    [496, 32,  16,  32],
+      "coal_wide":     [480, 80,  32,  16],
+      "quench_wide":   [480, 96,  32,  16],
+      "case_armor":    [384, 32,  32,  32],
+      "case_shield":   [416, 32,  32,  32],
+      "sword_rack":    [400, 96,  32,  16],
+      "workbench":     [432, 80,  48,  32],
+      "crates_sm":     [352, 176, 32,  16]
     });
 
-    // 5. Réutilisation fdr_caves (Boyau Z2, rochers, cristaux d'obsidienne, brasiers)
-    addPx(d.fdr_caves, {
-      "cave_arch_tl":[0,0,24,16],"cave_arch_tr":[24,0,24,16],"cave_arch_bl":[0,16,24,16],"cave_arch_br":[24,16,24,16],
-      "cave_open_l":[0,96,24,16],"cave_open_r":[24,96,24,16],"cave_pillar_a":[384,416,16,16],"cave_pillar_b":[400,416,16,16],
-      "obsidian_crys_a":[384,484,16,28],"obsidian_crys_b":[400,484,16,28],"basalt_rock_a":[384,65,16,13],"basalt_rock_b":[400,66,16,12],
-      "cave_rim":[384,112,16,16],"brazier_0":[256,464,16,15],"brazier_1":[272,464,16,15],"brazier_2":[288,464,16,15],
-      "brazier_3":[304,464,16,15]
+    // 7. fdr_dungeon (512x512) : moitié droite sombre (cols 16..31) — Citadelle Z5 & Cratère Z7
+    var fd = d.fdr_dungeon;
+    addGrid(fd, {
+      "dfloor_0":[17,0],"dfloor_1":[18,0],"dfloor_2":[19,0],
+      "dfloor_3":[27,0],"dfloor_4":[28,0],"dfloor_5":[29,0],
+      "dwall_top":[17,2],"dwall_mid":[17,4],"dwall_face":[17,5],
+      "dwall_base":[17,6],"dwall_l":[16,5],"dwall_r":[18,5]
     });
-    addGrid(d.fdr_caves, {
-      "cave_floor_0":[23,11],"cave_floor_1":[18,12],"cave_floor_2":[22,12],"cave_floor_3":[23,12],
-      "cave_wall_0":[3,0],"cave_wall_1":[4,0],"cave_wall_2":[5,0],"cave_wall_3":[1,1]
+    addPx(fd, {
+      "dgate_open": [448, 160, 48, 32],
+      "dgate_iron": [448, 128, 48, 32],
+      "orb_fire":   [288, 416, 16, 32],
+      "dpillar":    [288, 160, 16, 32]
     });
+    for (var bi = 0; bi < 4; bi++) {
+      fd["v5.banner_" + bi]  = [304 + bi * 16, 192, 16, 32];
+      fd["v5.banner_t" + bi] = [304 + bi * 16, 224, 16, 32];
+    }
+    for (var tf = 0; tf < 8; tf++) {
+      fd["v5.dtorch_" + tf] = [256 + tf * 16, 448, 16, 32];
+    }
 
-    // 6. Réutilisation fdr_overworld (accents rocheux / braises volcaniques)
-    addGrid(d.fdr_overworld, {
-      "ow_rock_0":[10,1],"ow_rock_1":[11,1],"ow_rock_2":[22,1],"ow_rock_3":[24,1],"ow_rock_4":[10,2],
-      "ow_rock_5":[22,2],"ow_ground_0":[0,0],"ow_ground_1":[1,0],"ow_ground_2":[2,0],"ow_ground_3":[3,0],
-      "ow_ember_0":[16,0],"ow_ember_1":[17,0],"ow_ember_2":[19,0],"ow_ember_3":[20,0]
-    });
-
-    // 7. Réutilisation fdr_blacksmith (Forge Z1 extérieur & Z8 atelier)
-    addGrid(d.fdr_blacksmith, {
-      "forge_hearth_0":[7,0],"forge_hearth_1":[8,0],"forge_hearth_2":[9,0],"forge_hearth_3":[10,0],"forge_hearth_4":[11,0],
-      "forge_hearth_5":[12,0],"forge_quench_0":[22,1],"forge_quench_1":[23,1],"forge_iron_0":[17,0],"forge_iron_1":[19,0],
-      "forge_iron_2":[21,0],"forge_iron_3":[16,1],"forge_iron_4":[17,1],"forge_iron_5":[18,1],"forge_stone_0":[16,0],
-      "forge_stone_1":[18,0],"forge_stone_2":[20,0],"forge_stone_3":[30,1],"forge_stone_4":[16,2],"forge_stone_5":[17,2],
-      "forge_wood_0":[25,0],"forge_wood_1":[28,0],"forge_wood_2":[29,0],"forge_wood_3":[31,0],"forge_wood_4":[7,1],
-      "forge_wood_5":[8,1]
-    });
-
-    // 8. Réutilisation fdr_interior (Refuge Z8 : tapis, tables, cartes, couchettes, étagères)
+    // 8. fdr_interior (512x512) : coin repos de la Forge Z8 (tapis, tables, cartes, couchettes)
     addPx(d.fdr_interior, {
-      "int_rug_tl":[0,192,16,16],"int_rug_tm":[16,192,16,16],"int_rug_tr":[32,192,16,16],"int_rug_ml":[0,208,16,16],
-      "int_rug_mm":[16,208,16,16],"int_rug_mr":[32,208,16,16],"int_rug_bl":[0,224,16,16],"int_rug_bm":[16,224,16,16],
-      "int_rug_br":[32,224,16,16],"int_table_l":[384,200,16,16],"int_table_r":[400,200,16,16],"int_map_a":[320,138,16,12],
-      "int_map_b":[352,138,16,12],"int_map_c":[368,138,16,12],"int_bunk_l":[386,160,14,24],"int_bunk_r":[400,160,14,24],
-      "int_bunk_alt_l":[448,160,14,24],"int_bunk_alt_r":[462,160,14,24],"int_shelf_a":[384,96,16,24],"int_shelf_b":[400,96,16,24],
-      "int_crate":[368,483,16,10],"int_pot_a":[274,458,13,12],"int_pot_b":[418,480,12,16]
+      "int_rug_tl":[0,192,16,16],"int_rug_tm":[16,192,16,16],"int_rug_tr":[32,192,16,16],
+      "int_rug_ml":[0,208,16,16],"int_rug_mm":[16,208,16,16],"int_rug_mr":[32,208,16,16],
+      "int_rug_bl":[0,224,16,16],"int_rug_bm":[16,224,16,16],"int_rug_br":[32,224,16,16],
+      "int_table_l":[384,200,16,16],"int_table_r":[400,200,16,16],
+      "int_map_a":[320,138,16,12],"int_map_b":[352,138,16,12],"int_map_c":[368,138,16,12],
+      "int_bunk_l":[386,160,14,24],"int_bunk_r":[400,160,14,24],
+      "int_bunk_alt_l":[448,160,14,24],"int_bunk_alt_r":[462,160,14,24],
+      "int_shelf_a":[384,96,16,24],"int_shelf_b":[400,96,16,24],
+      "int_crate":[368,483,16,10]
     });
 
     return d;
@@ -197,7 +234,6 @@
     }, [])
   );
 
-  // Déclaration des 4 feuilles dans TileAtlas.FDR_SHEETS si extensible (sans modifier tile_atlas.js)
   if (global.TileAtlas && global.TileAtlas.FDR_SHEETS && !Object.isFrozen(global.TileAtlas.FDR_SHEETS)) {
     Object.keys(SHEETS).forEach(function (sid) {
       if (!global.TileAtlas.FDR_SHEETS[sid]) global.TileAtlas.FDR_SHEETS[sid] = SHEETS[sid];
@@ -260,7 +296,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v74a",
+    VERSION: "V8.0-v75aq",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,

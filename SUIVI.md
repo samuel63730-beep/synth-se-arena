@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v75ap` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v75aq` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,18 +38,19 @@
 
 ---
 
-## 4. État actuel (V8.0-v75ap — Entrées grottes Z3/Z4 100 % nettes & Lac Souterrain Z9)
+## 4. État actuel (V8.0-v75aq — Refonte Volcan Phase 1/3 : Vision unique 9 zones & socle propre)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
-- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). **`v75aa→v75an`** : refonte E→O, Grotte `Z8`, falaises Nord `Z3/Z4`, cataracte, mesas, décors/panneaux/cactus/Temple, `14` sorties `3` cases, pontons unifiés alignés, voûtes `Z3/Z4`, salles `Z2/Z8` nettes (`cwall_*`), Relais `Z7`. **`v75ao→v75ap`** : nouvelle zone `Z9` *Grotte du Lac Souterrain* (chaussée centrale entourée d'un vaste lac souterrain, tunnels `Z2↔Z9↔Z8`, reflets turquoise) + suppression définitive du trait extérieur sur les voûtes `Z3/Z4` (clip `d4.mesa_fm` aligné sur le pas `32 px`, vérifié en rendu réel).
-- **Biome 5 Volcan Cendré — 100 % CLOS (`v73→v75b`) ✅ :** `biome_volcan.js` (`58,1 Ko`, `9/9` zones `Z0..Z8`, BFS `9/9`, `44` `T_PASSAGE`, `27` coffres, `18` POI, `2` bivouacs, Boss `magma_brute`), `biome_volcan_atlas.js` (`13,9 Ko`, `627` clés `v5.*`, 4 PNG-8 dédiés), `biome_volcan_render.js` (`56,2 Ko`, sols/lave 4f/falaises/décors/particules), `biome_volcan_buildings.js` (`43,3 Ko`, Forge `Z1/Z8`, grottes `Z0/Z2`, bastions `Z6`, Cœur du Cratère `Z7`). Audit `9/9` OK.
-- **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2` (rochers décollés paroi Nord), Grande Falaise & Source 3 étages `Z4` (raccords clippés sans fente), hautes herbes organiques et angles murs Crypte Boss `Z5` propres *(détails archivés dans `HISTORIQUE.md`)*.
-- **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet Terrier, Z1 Cabane de l'Herboriste (lucarne centrée, sans voiles sombres ni mousse toit), Z2 Terrier inversé (entrée/sortie Sud), Z3 ruines 2.5D + pontons 2-cases, Z4 Ravine des Chutes, Z5 Arbre-Monde, collisions `T_WALL` (`20` props) & hautes herbes organiques.
-- **Passe Corrections Biome 1 Prairie — `v75c→v75f` ✅ :** Z0 (lisière forestière Sud + sentier terrestre 2 cases, suppression sable, rivière 3 cases) ; Z4 *Vallon Sauvage* (ruisseau 3 cases, pont horizontal auto-orienté + garde-corps symétriques Z0/Z3/Z4/Z5, refonte des 2 ruines pierre/ardoise et centrage lucarne *Vieille Demeure*). Validé utilisateur.
-- **Prochaine chaîne micro-atomique — Biome 6 Glacier (`10` zones `Z0..Z9`, `v76a→v78b`) :**
-  1. **`v76a` (A1 — Data Glacier `Z0..Z4` + squelette `biome_glacier.js`, `≤ 30 Ko`, `0` PNG) :** métadonnées `10` zones (`glacier`, niv. `26–31`), builders `Z0..Z4`, passages/collisions/POI/coffres/miniboss, liaison `CONNECTED_BIOMES.glacier` + `index.html`.
-  2. **`v76b` (A2 — Data Glacier `Z5..Z9` + BFS `10/10`)** → **`v77a` (B1 — 2 PNG + `biome_glacier_atlas.js`)** → **`v77b` (B2 — Rendu Socle)** → **`v77c` (B3 — Décors)** → **`v78a/b` (C1/C2 — Bâtiments & Boss)**.
+- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). Refonte E→O, Grotte `Z8`, `Z9` *Grotte du Lac Souterrain*, voûtes `Z3/Z4` nettes, Relais `Z7`.
+- **Biome 5 Volcan Cendré — REFONTE EN COURS (Phase 1/3 `v75aq`) 🚧 :** Nouvelle architecture verticale unique **Sud → Nord** en 3 paliers + **Galeries Minières interconnectées `Z2`** + **Crête en anneau `Z6`** + **Arène circulaire Boss `Z7` (`magma_brute`)** + **Forge `Z1/Z8`**. `biome_volcan_atlas.js` (`13 Ko`, coords 100 % vérifiées, 0 trou noir lave, 0 toit rouge au sol, 0 eau bleue), `biome_volcan_render.js` (`29 Ko`, falaises 4×5, lave 4f opaque, rails/brasiers/torches/bannières), `biome_volcan.js` (`40 Ko`, BFS `9/9`, `0` anomalie), `biome_volcan_buildings.js` (`13 Ko`, Forge pixel-art complète `Z1` + intérieur `Z8` hauts-fourneaux/enclumes/vitrines/couchettes). **Palier 1 (`Z0/Z1/Z8`) fini & vérifié visuellement.**
+- **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2`, Grande Falaise `Z4`, hautes herbes & Crypte Boss `Z5` *(archivé dans `HISTORIQUE.md`)*.
+- **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet, Z1 Cabane, Z2 Terrier inversé, Z3 ruines, Z4 Ravine, Z5 Arbre-Monde, collisions `T_WALL` & hautes herbes.
+- **Passe Corrections Biome 1 Prairie — `v75c→v75f` ✅ :** Z0 & Z4 *Vallon Sauvage* validés utilisateur.
+- **Prochaines étapes — Fin de la Refonte Volcan puis Biome 6 Glacier :**
+  1. **`v75ar` (Volcan Phase 2/3 — Sculpture `Z2 Galeries Minières`, `Z3 Faille du Magma`, `Z4 Flanc des Fumeurs`) :** détails riches, reliefs, décors miniers, ponts/rives, vérification visuelle `Z2–Z4`.
+  2. **`v75as` (Volcan Phase 3/3 — Sculpture `Z5 Citadelle d'Obsidienne`, `Z6 Crête des Cendres`, `Z7 Cœur du Cratère`) :** remparts, douves, décors cratère, finition Boss & audit complet `9/9`.
+  3. **`v76a→v78b` (Biome 6 Glacier, `10` zones `Z0..Z9`) :** `A1` Data `Z0..Z4` → `A2` Data `Z5..Z9` → `B1` PNG/Atlas → `B2/B3` Rendu → `C1/C2` Bâtiments & Boss.
 
 ---
 
