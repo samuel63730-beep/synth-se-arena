@@ -28,6 +28,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const Z6_SIZE = 26;
   const Z7_SIZE = 22;
   const Z8_SIZE = 26;
+  const Z9_SIZE = 32;
 
   // Pivots bidirectionnels : 3-cases centrés (inter-zones) & 2-cases (portes/grottes)
   const Z0_WEST_TO_Z1   = { x: 1,  y: 24 }; // (1, 23..25) -> Z1 Est
@@ -39,6 +40,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const Z1_RELAY_DOOR   = { x: 8,  y: 9  }; // Double porte NO (8..9, 9) -> Z7
 
   const Z2_SOUTH_TO_Z3  = { x: 7,  y: 25 }; // Sortie SO (7..8, 25) -> Z3 Mesa NE
+  const Z2_WEST_TO_Z9   = { x: 1,  y: 10 }; // Tunnel Ouest (1, 10..11) -> Z9 Est
 
   const Z3_SOUTH_TO_Z0  = { x: 24, y: 42 }; // (23..25, 42) -> Z0 Nord
   const Z3_WEST_TO_Z4   = { x: 1,  y: 18 }; // (1, 17..19)  -> Z4 Est
@@ -57,6 +59,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
   const Z7_EXIT         = { x: 10, y: 19 }; // Double sortie (10..11, 19) -> Z1 Parvis Relais
   const Z8_SOUTH_TO_Z4  = { x: 12, y: 23 }; // Sortie Sud (12..13, 23) -> Z4 Falaise NE (droite cascade)
+  const Z8_EAST_TO_Z9   = { x: 24, y: 19 }; // Tunnel Est (24, 19..20) -> Z9 Ouest
+
+  const Z9_WEST_TO_Z8   = { x: 1,  y: 15 }; // Tunnel Ouest (1, 15..16) -> Z8 Est
+  const Z9_EAST_TO_Z2   = { x: 30, y: 15 }; // Tunnel Est (30, 15..16) -> Z2 Ouest
 
   // Profil irrégulier de la grande falaise Nord du Grand Erg Z3 (44 colonnes, 0..43)
   // Uniquement des décrochements >= 2 cases pour des raccords de paroi 2.5D 100 % propres
@@ -172,7 +178,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       hasBoss: false,
       isAnnex: true,
       sub: "Galerie souterraine en S sous la Mesa de l'Erg, cours d'eau infiltré et Caveau de l'Ambre",
-      hint: "Remontez la galerie Ouest puis franchissez le ruisseau souterrain jusqu'au Caveau de l'Ambre."
+      hint: "Remontez la galerie jusqu'au Caveau de l'Ambre ou empruntez le tunnel Ouest vers la Grotte du Lac Souterrain."
     },
     {
       id: "desert_erg",
@@ -238,7 +244,18 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       hasBoss: false,
       isAnnex: true,
       sub: "Caverne creusée dans la falaise à droite de la cascade, vasque souterraine et sanctuaire de cristal",
-      hint: "Traversez la vasque souterraine par le ponton jusqu'au Sanctuaire de Cristal au Nord."
+      hint: "Traversez la vasque vers le Sanctuaire de Cristal ou prenez le tunnel Est vers la Grotte du Lac Souterrain."
+    },
+    {
+      id: "desert_lac_souterrain",
+      name: "Grotte du Lac Souterrain",
+      role: "annex",
+      kind: "galerie",
+      icon: "🌊",
+      hasBoss: false,
+      isAnnex: true,
+      sub: "Vaste lac souterrain traversé par un chemin central reliant la Caverne des Sables (E) et la Grotte de la Cataracte (O)",
+      hint: "Suivez le chemin central au milieu du lac souterrain pour relier la Caverne des Sables (E) à la Grotte de la Cataracte (O)."
     }
   ];
 
@@ -287,6 +304,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     { id: "galerie_embruns",  name: "Galerie des Embruns",   icon: "💧", lvOffset: 1, bounds: { x0: 0,  y0: 17, x1: 26, y1: 26 } },
     { id: "vasque_souterr",   name: "Vasque Souterraine",    icon: "🌊", lvOffset: 2, bounds: { x0: 0,  y0: 10, x1: 26, y1: 16 } },
     { id: "sanct_cristal",    name: "Sanctuaire de Cristal", icon: "💎", lvOffset: 2, bounds: { x0: 0,  y0: 0,  x1: 26, y1: 9  } }
+  ];
+  const Z9_SUBZONES = [
+    { id: "tunnel_est",    name: "Tunnel des Sables",       icon: "🕳️", lvOffset: 2, bounds: { x0: 25, y0: 1, x1: 30, y1: 30 } },
+    { id: "chaussee_lac",  name: "Chaussée du Lac",         icon: "🌊", lvOffset: 2, bounds: { x0: 7,  y0: 1, x1: 24, y1: 30 } },
+    { id: "tunnel_ouest",  name: "Tunnel de la Cataracte",  icon: "💎", lvOffset: 2, bounds: { x0: 1,  y0: 1, x1: 6,  y1: 30 } }
   ];
 
   /* ==========================================================================
@@ -741,7 +763,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(grid, 13, 10, 15, 11, T_BRIDGE);
 
     fillRect(grid, 7,  10, 8,  24, T_PATH);
-    fillRect(grid, 7,  10, 12, 11, T_PATH);
+    fillRect(grid, 2,  10, 12, 11, T_PATH);
     fillRect(grid, 16, 10, 21, 11, T_PATH);
     fillRect(grid, 20, 10, 21, 20, T_PATH);
 
@@ -766,6 +788,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       label: "🏛️ Remonter vers le Grand Erg",
       destX: Z3_CAVERN_TO_Z2.x, destY: Z3_CAVERN_TO_Z2.y + 2, destDir: "down"
     });
+    // Tunnel Ouest (1, 10..11) -> Z9 Grotte du Lac Souterrain Est (28, 15..16)
+    pushDualPassage(grid, passages, {
+      id: "passage_desert_z2_to_z9", axis: "y",
+      x: Z2_WEST_TO_Z9.x, y: Z2_WEST_TO_Z9.y, approachDx: 1,
+      targetSectorIndex: 9, direction: "branch", kind: "cavern_tunnel",
+      label: "🌊 Grotte du Lac Souterrain",
+      destX: Z9_EAST_TO_Z2.x - 2, destY: Z9_EAST_TO_Z2.y, destDir: "left"
+    });
 
     const startX = 7, startY = 23;
     const minibossSpot = { x: 21, y: 8 };
@@ -783,6 +813,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const targets = [
       Z2_SOUTH_TO_Z3, { x: Z2_SOUTH_TO_Z3.x + 1, y: Z2_SOUTH_TO_Z3.y },
+      Z2_WEST_TO_Z9, { x: Z2_WEST_TO_Z9.x, y: Z2_WEST_TO_Z9.y + 1 },
       minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots
     ];
     for (const pt of targets) ensureReachable(grid, startX, startY, pt.x, pt.y);
@@ -1414,17 +1445,18 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(grid, 8,  11, 17, 15, T_HAZARD);
     fillRect(grid, 12, 11, 13, 15, T_BRIDGE);
 
-    // Piste de dalles 2 cases reliant l'entrée Sud au Sanctuaire de Cristal
+    // Piste de dalles 2 cases reliant l'entrée Sud au Sanctuaire de Cristal + embranchement Est vers Z9
     fillRect(grid, 12, 16, 13, 22, T_PATH);
     fillRect(grid, 12, 5,  13, 10, T_PATH);
+    fillRect(grid, 14, 19, 23, 20, T_PATH);
 
     const cavernProps = [
       { x: 10, y: 20, kind: "brazier" },    { x: 15, y: 20, kind: "brazier" },
       { x: 9,  y: 7,  kind: "brazier" },    { x: 16, y: 7,  kind: "brazier" },
       { x: 10, y: 5,  kind: "crystal" },    { x: 15, y: 5,  kind: "crystal" },
-      { x: 19, y: 11, kind: "crystal" },    { x: 22, y: 18, kind: "crystal" },
+      { x: 19, y: 11, kind: "crystal" },    { x: 23, y: 17, kind: "crystal" },
       { x: 3,  y: 12, kind: "stalagmite" }, { x: 7,  y: 18, kind: "stalagmite" },
-      { x: 18, y: 20, kind: "stalagmite" }, { x: 7,  y: 11, kind: "rock" },
+      { x: 18, y: 21, kind: "stalagmite" }, { x: 7,  y: 11, kind: "rock" },
       { x: 19, y: 16, kind: "rock" }
     ];
     placeSolidProps(grid, [cavernProps]);
@@ -1439,13 +1471,21 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       label: "💧 Canyon des Mirages",
       destX: Z4_CAVERN_TO_Z8.x, destY: Z4_CAVERN_TO_Z8.y + 2, destDir: "down"
     });
+    // Tunnel Est (24, 19..20) -> Z9 Grotte du Lac Souterrain Ouest (3, 15..16)
+    pushDualPassage(grid, passages, {
+      id: "passage_desert_z8_to_z9", axis: "y",
+      x: Z8_EAST_TO_Z9.x, y: Z8_EAST_TO_Z9.y, approachDx: -1,
+      targetSectorIndex: 9, direction: "branch", kind: "cavern_tunnel",
+      label: "🌊 Grotte du Lac Souterrain",
+      destX: Z9_WEST_TO_Z8.x + 2, destY: Z9_WEST_TO_Z8.y, destDir: "right"
+    });
 
     const startX = 12, startY = 21;
     const minibossSpot = { x: 13, y: 7 };
     const guardianChestSpot = { x: 13, y: 4 };
     const chestSpots = [
       { x: 4,  y: 13 },
-      { x: 21, y: 19 },
+      { x: 21, y: 17 },
       { x: 19, y: 13 }
     ];
     const poiSpots = [
@@ -1459,6 +1499,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const targets = [
       Z8_SOUTH_TO_Z4, { x: Z8_SOUTH_TO_Z4.x + 1, y: Z8_SOUTH_TO_Z4.y },
+      Z8_EAST_TO_Z9, { x: Z8_EAST_TO_Z9.x, y: Z8_EAST_TO_Z9.y + 1 },
       minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots
     ];
     for (const pt of targets) ensureReachable(grid, startX, startY, pt.x, pt.y);
@@ -1491,10 +1532,119 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     };
   }
 
+  /* ==========================================================================
+     Z9 : GROTTE DU LAC SOUTERRAIN (32×32 — PASSAGE CENTRAL RELIANT Z2 ↔ Z8)
+     ========================================================================== */
+  function buildDesertLacSouterrain(zone, rng) {
+    const N = Z9_SIZE;
+    const grid = createGrid(N, T_WALL);
+
+    // Vaste lac souterrain entourant un chemin central droit (murs Nord/Sud épais de 5 cases)
+    fillRect(grid, 2, 5, 29, 26, T_HAZARD);
+    fillRect(grid, 2, 14, 4, 17, T_FLOOR);   // Quai Ouest (vers Z8)
+    fillRect(grid, 27, 14, 29, 17, T_FLOOR); // Quai Est (vers Z2)
+    fillRect(grid, 14, 13, 17, 18, T_FLOOR); // Belvédère central au milieu du lac
+    fillRect(grid, 2, 15, 29, 16, T_PATH);   // Chaussée centrale Ouest <-> Est
+
+    const cavernProps = [
+      // Brasiers des deux quais d'accès
+      { x: 3,  y: 14, kind: "brazier" }, { x: 3,  y: 17, kind: "brazier" },
+      { x: 28, y: 14, kind: "brazier" }, { x: 28, y: 17, kind: "brazier" },
+      // Encadrement du belvédère central
+      { x: 14, y: 13, kind: "brazier" }, { x: 17, y: 13, kind: "brazier" },
+      { x: 14, y: 18, kind: "crystal" }, { x: 17, y: 18, kind: "crystal" },
+      // Cristaux, stalagmites et rochers émergeant du lac Nord
+      { x: 7,  y: 8,  kind: "crystal" }, { x: 12, y: 9,  kind: "stalagmite" },
+      { x: 19, y: 9,  kind: "stalagmite" }, { x: 24, y: 8, kind: "crystal" },
+      { x: 9,  y: 11, kind: "rock" },    { x: 22, y: 11, kind: "rock" },
+      // Cristaux, stalagmites et rochers émergeant du lac Sud
+      { x: 7,  y: 23, kind: "crystal" }, { x: 12, y: 22, kind: "stalagmite" },
+      { x: 19, y: 22, kind: "stalagmite" }, { x: 24, y: 23, kind: "crystal" },
+      { x: 9,  y: 20, kind: "rock" },    { x: 22, y: 20, kind: "rock" }
+    ];
+    placeSolidProps(grid, [cavernProps]);
+    sealOuterBorder(grid);
+
+    const passages = [];
+    // Tunnel Est (30, 15..16) -> Z2 Caverne des Sables Ouest (3, 10..11)
+    pushDualPassage(grid, passages, {
+      id: "passage_desert_z9_to_z2", axis: "y",
+      x: Z9_EAST_TO_Z2.x, y: Z9_EAST_TO_Z2.y, approachDx: -1,
+      targetSectorIndex: 2, direction: "prev", kind: "cavern_tunnel",
+      label: "🕳️ Caverne des Sables",
+      destX: Z2_WEST_TO_Z9.x + 2, destY: Z2_WEST_TO_Z9.y, destDir: "right"
+    });
+    // Tunnel Ouest (1, 15..16) -> Z8 Grotte de la Cataracte Est (22, 19..20)
+    pushDualPassage(grid, passages, {
+      id: "passage_desert_z9_to_z8", axis: "y",
+      x: Z9_WEST_TO_Z8.x, y: Z9_WEST_TO_Z8.y, approachDx: 1,
+      targetSectorIndex: 8, direction: "next", kind: "cavern_tunnel",
+      label: "💎 Grotte de la Cataracte",
+      destX: Z8_EAST_TO_Z9.x - 2, destY: Z8_EAST_TO_Z9.y, destDir: "left"
+    });
+
+    const startX = 28, startY = 15;
+    const chestSpots = [
+      { x: 16, y: 18 },
+      { x: 2,  y: 17 },
+      { x: 29, y: 14 }
+    ];
+    const poiSpots = [
+      { x: 15, y: 13, type: "spring" },
+      { x: 2,  y: 14, type: "stele" }
+    ];
+    clearSpots(grid, [
+      { x: startX, y: startY }, { x: startX, y: startY + 1 },
+      ...chestSpots, ...poiSpots
+    ], T_FLOOR);
+    // Réaffirmer la continuité de la chaussée centrale Ouest <-> Est
+    fillRect(grid, 2, 15, 29, 16, T_PATH);
+
+    const targets = [
+      Z9_EAST_TO_Z2, { x: Z9_EAST_TO_Z2.x, y: Z9_EAST_TO_Z2.y + 1 },
+      Z9_WEST_TO_Z8, { x: Z9_WEST_TO_Z8.x, y: Z9_WEST_TO_Z8.y + 1 },
+      ...chestSpots, ...poiSpots
+    ];
+    for (const pt of targets) ensureReachable(grid, startX, startY, pt.x, pt.y);
+    pruneIsolatedWalkablePockets(grid, startX, startY);
+
+    return {
+      mapSize: N, grid, startX, startY,
+      bossX: -1, bossY: -1, hasBoss: false,
+      hasMiniboss: false,
+      chestSpots, poiSpots,
+      passages,
+      sectorMeta: {
+        sectorIndex: 9, sectorCount: DESERT_AREAS.length,
+        id: "desert_lac_souterrain", name: "Grotte du Lac Souterrain",
+        role: "annex", kind: "galerie", icon: "🌊",
+        hasBoss: false, isConnectedBiome: true, isAnnex: true
+      },
+      isConnectedBiome: true, isAnnex: true,
+      areaId: "desert_lac_souterrain", themeHint: "desert_caverne",
+      subzones: Z9_SUBZONES,
+      patrolCount: 3, chestCount: 3, levelShift: 2, sectorProgress: 0.60,
+      allowForgeShard: true,
+      landmarks: {
+        amberVault: { x0: 14, y0: 13, x1: 17, y1: 18 },
+        waterCenter: { x: 15.5, y: 15.5 },
+        amberCenter: { x: 15.5, y: 15.5 },
+        lakeGlows: [
+          { x: 15.5, y: 9.5,  r: 120 },
+          { x: 15.5, y: 21.5, r: 120 },
+          { x: 8,    y: 15.5, r: 84 },
+          { x: 23,   y: 15.5, r: 84 }
+        ],
+        cavernProps
+      }
+    };
+  }
+
   function findSubzoneAt(areaIndex, x, y) {
     const map = [
       Z0_SUBZONES, Z1_SUBZONES, Z2_SUBZONES, Z3_SUBZONES,
-      Z4_SUBZONES, Z5_SUBZONES, Z6_SUBZONES, Z7_SUBZONES, Z8_SUBZONES
+      Z4_SUBZONES, Z5_SUBZONES, Z6_SUBZONES, Z7_SUBZONES,
+      Z8_SUBZONES, Z9_SUBZONES
     ];
     const list = map[areaIndex | 0] || Z0_SUBZONES;
     for (const sz of list) {
@@ -1514,6 +1664,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     if (idx === 6) return buildDesertTemple(zone, rng);
     if (idx === 7) return buildDesertRelais(zone, rng);
     if (idx === 8) return buildDesertGrotteCataracte(zone, rng);
+    if (idx === 9) return buildDesertLacSouterrain(zone, rng);
     return buildDesertPorte(zone, rng);
   }
 
@@ -1533,12 +1684,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     AREA_ROCKY_RECTS,
     Z0_WEST_TO_Z1, Z0_NORTH_TO_Z3,
     Z1_EAST_TO_Z0, Z1_NORTH_TO_Z4, Z1_WEST_TO_Z5, Z1_RELAY_DOOR,
-    Z2_SOUTH_TO_Z3,
+    Z2_SOUTH_TO_Z3, Z2_WEST_TO_Z9,
     Z3_SOUTH_TO_Z0, Z3_WEST_TO_Z4, Z3_CAVERN_TO_Z2,
     Z4_EAST_TO_Z3, Z4_SOUTH_TO_Z1, Z4_WEST_TO_Z5, Z4_CAVERN_TO_Z8,
     Z5_EN_TO_Z4, Z5_ES_TO_Z1, Z5_WEST_TO_Z6,
     Z6_EAST_TO_Z5,
     Z7_EXIT,
-    Z8_SOUTH_TO_Z4
+    Z8_SOUTH_TO_Z4, Z8_EAST_TO_Z9,
+    Z9_WEST_TO_Z8, Z9_EAST_TO_Z2
   };
 })();

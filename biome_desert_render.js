@@ -228,7 +228,7 @@
   }
 
   function isSpecialDoorKind(kind) {
-    return kind === "cavern_mouth" || kind === "cavern_exit" || kind === "relay_door" || kind === "relay_exit";
+    return kind === "cavern_mouth" || kind === "cavern_exit" || kind === "cavern_tunnel" || kind === "relay_door" || kind === "relay_exit";
   }
 
   function getPassageDir(session, p) {
@@ -1374,15 +1374,49 @@
     return true;
   }
 
-  function drawCaverneSouthExit(c2d, sx, sy, t) {
+  function drawCavernePassageRelief(c2d, sx, sy, r, c, t, session) {
+    const p = findPassageAt(session, r, c);
+    const cols = (session && session.grid && session.grid[0]) ? session.grid[0].length : 28;
+    const isTunnel = Boolean((p && p.kind === "cavern_tunnel") || c <= 2 || c >= cols - 3);
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
+
     c2d.save();
+    if (isTunnel) {
+      const isWest = (c <= 2);
+      const glow = isWest
+        ? c2d.createLinearGradient(sx, sy, sx + TILE_PX, sy)
+        : c2d.createLinearGradient(sx + TILE_PX, sy, sx, sy);
+      glow.addColorStop(0, `rgba(125, 211, 252, ${(0.52 + 0.14 * pulse).toFixed(2)})`);
+      glow.addColorStop(0.6, `rgba(56, 189, 248, ${(0.20 + 0.08 * pulse).toFixed(2)})`);
+      glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+      c2d.fillStyle = glow;
+      c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+
+      const bob = Math.sin(t * 3.2) * 1.8;
+      c2d.strokeStyle = `rgba(224, 242, 254, ${(0.76 + 0.22 * pulse).toFixed(2)})`;
+      c2d.lineWidth = 2.2;
+      c2d.lineCap = "round";
+      c2d.beginPath();
+      if (isWest) {
+        c2d.moveTo(sx + 19 - bob, sy + 11);
+        c2d.lineTo(sx + 13 - bob, sy + 16);
+        c2d.lineTo(sx + 19 - bob, sy + 21);
+      } else {
+        c2d.moveTo(sx + 13 + bob, sy + 11);
+        c2d.lineTo(sx + 19 + bob, sy + 16);
+        c2d.lineTo(sx + 13 + bob, sy + 21);
+      }
+      c2d.stroke();
+      c2d.restore();
+      return true;
+    }
+
     const cone = c2d.createLinearGradient(sx, sy + TILE_PX, sx, sy - 6);
     cone.addColorStop(0, `rgba(254, 243, 199, ${(0.56 + 0.14 * pulse).toFixed(2)})`);
     cone.addColorStop(0.6, `rgba(245, 158, 11, ${(0.22 + 0.08 * pulse).toFixed(2)})`);
     cone.addColorStop(1, "rgba(245, 158, 11, 0)");
     c2d.fillStyle = cone;
-    c2d.fillRect(sx - 2, sy - 6, TILE_PX + 4, TILE_PX + 6);
+    c2d.fillRect(sx, sy - 6, TILE_PX, TILE_PX + 6);
     const bob = Math.sin(t * 3.2) * 1.8;
     c2d.strokeStyle = `rgba(254, 252, 232, ${(0.74 + 0.22 * pulse).toFixed(2)})`;
     c2d.lineWidth = 2.2;
@@ -1658,7 +1692,7 @@
       if (!ready("d4.ochre_0")) return false;
       const session = rc && rc.session;
       setContext("desert_caverne", session);
-      if (tile === T_PASSAGE) return drawCaverneSouthExit(ctx, sx, sy, rc.t);
+      if (tile === T_PASSAGE) return drawCavernePassageRelief(ctx, sx, sy, r, c, rc.t, session);
       return false;
     },
     drawTallGrassForeground() {

@@ -141,10 +141,9 @@
         if (dy >= 22) spanRect(hw - 4, sy + dy, h, "#1a140d");
       }
     } else {
-      spanRect(26, sy, 30, "#4f2c12");
-      spanRect(24, sy, 30, "#2d2416");
-      spanRect(20, sy, 28, "#1a140d");
-      spanRect(22, sy + 28, 4, "rgba(156, 114, 68, 0.78)");
+      spanRect(26, sy, TILE_PX, "#4f2c12");
+      spanRect(24, sy, TILE_PX, "#2d2416");
+      spanRect(20, sy, TILE_PX, "#1a140d");
     }
   }
 
@@ -178,28 +177,30 @@
     const cx = (c === cm.x0) ? (sx + TILE_PX) : sx;
     drawSandstoneCavernUnified(c2d, cx, sy, false);
 
-    /* Un seul halo doux centré (rayon 15, jamais coupé en haut) et un seul chevron */
-    const pulse = 0.24 + 0.12 * Math.sin(t * 2.6);
-    const grad = c2d.createRadialGradient(cx, sy + 18, 2, cx, sy + 18, 15);
-    grad.addColorStop(0, `rgba(56, 189, 248, ${pulse.toFixed(2)})`);
-    grad.addColorStop(0.55, `rgba(245, 158, 11, ${(pulse * 0.45).toFixed(2)})`);
-    grad.addColorStop(1, "rgba(56, 189, 248, 0)");
-    c2d.save();
-    c2d.fillStyle = grad;
-    c2d.beginPath();
-    c2d.arc(cx, sy + 18, 15, 0, Math.PI * 2);
-    c2d.fill();
+    /* Un seul halo doux centré (rayon 14, contenu dans la rangée) et un seul chevron */
+    if (c === cm.x1) {
+      const pulse = 0.24 + 0.12 * Math.sin(t * 2.6);
+      const grad = c2d.createRadialGradient(cx, sy + 17, 2, cx, sy + 17, 14);
+      grad.addColorStop(0, `rgba(56, 189, 248, ${pulse.toFixed(2)})`);
+      grad.addColorStop(0.55, `rgba(245, 158, 11, ${(pulse * 0.45).toFixed(2)})`);
+      grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      c2d.save();
+      c2d.fillStyle = grad;
+      c2d.beginPath();
+      c2d.arc(cx, sy + 17, 14, 0, Math.PI * 2);
+      c2d.fill();
 
-    const bob = Math.sin(t * 3.2) * 1.6;
-    c2d.strokeStyle = "rgba(254, 243, 199, 0.90)";
-    c2d.lineWidth = 2.2;
-    c2d.lineCap = "round";
-    c2d.beginPath();
-    c2d.moveTo(cx - 6, sy + 21 - bob);
-    c2d.lineTo(cx, sy + 15 - bob);
-    c2d.lineTo(cx + 6, sy + 21 - bob);
-    c2d.stroke();
-    c2d.restore();
+      const bob = Math.sin(t * 3.2) * 1.6;
+      c2d.strokeStyle = "rgba(254, 243, 199, 0.90)";
+      c2d.lineWidth = 2.2;
+      c2d.lineCap = "round";
+      c2d.beginPath();
+      c2d.moveTo(cx - 6, sy + 20 - bob);
+      c2d.lineTo(cx, sy + 14 - bob);
+      c2d.lineTo(cx + 6, sy + 20 - bob);
+      c2d.stroke();
+      c2d.restore();
+    }
     return true;
   }
 
@@ -407,9 +408,9 @@
       c2d.fillRect(sx, sy, TILE_PX, 6);
     }
 
-    /* Seuil rocheux sculpté dynamique à la double sortie Sud */
-    const ex = (lm && lm.cavernExit) || { x0: 7, x1: 8, y: 25 };
-    if (tile === T_PASSAGE && (c === ex.x0 || c === ex.x1)) {
+    /* Seuil rocheux sculpté dynamique à la double sortie Sud uniquement */
+    const ex = lm && lm.cavernExit;
+    if (ex && tile === T_PASSAGE && r === ex.y && (c === ex.x0 || c === ex.x1)) {
       const isL = (c === ex.x0);
       spr(c2d, isL ? "d4b.tstep_l" : "d4b.tstep_r", sx, sy + 8, TILE_PX, 24);
     }
@@ -483,6 +484,30 @@
         }
         return true;
       }
+    }
+
+    /* Ouverture Est/Ouest des tunnels souterrains vers la Grotte du Lac (Z2/Z8/Z9) */
+    const g = session && session.grid;
+    const cols = (g && g[0]) ? g[0].length : 0;
+    const isWestEdgeTunnel = (c === 0 && getCell(session, r, 1) === T_PASSAGE);
+    const isEastEdgeTunnel = (cols > 0 && c === cols - 1 && getCell(session, r, cols - 2) === T_PASSAGE);
+    if (isWestEdgeTunnel || isEastEdgeTunnel) {
+      spr(c2d, "d4.ochre_0", sx, sy, TILE_PX, TILE_PX);
+      c2d.fillStyle = "rgba(18, 12, 8, 0.28)";
+      c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+      const fade = isWestEdgeTunnel
+        ? c2d.createLinearGradient(sx, sy, sx + TILE_PX, sy)
+        : c2d.createLinearGradient(sx + TILE_PX, sy, sx, sy);
+      fade.addColorStop(0, "#1a130d");
+      fade.addColorStop(0.65, "rgba(26, 19, 13, 0.65)");
+      fade.addColorStop(1, "rgba(26, 19, 13, 0)");
+      c2d.fillStyle = fade;
+      c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+      if (isWallCell(session, r - 1, c)) {
+        c2d.fillStyle = "rgba(16, 10, 6, 0.36)";
+        c2d.fillRect(sx, sy, TILE_PX, 6);
+      }
+      return true;
     }
 
     /* Parois gréseuses stratifiées pixel-art 100 % nettes (d4.cwall_*) */
@@ -1262,6 +1287,19 @@
       ag.addColorStop(1, "rgba(245, 158, 11, 0)");
       ctx.fillStyle = ag;
       ctx.beginPath(); ctx.arc(ax, ay, 96, 0, Math.PI * 2); ctx.fill();
+
+      if (lm && Array.isArray(lm.lakeGlows)) {
+        for (let i = 0; i < lm.lakeGlows.length; i++) {
+          const lg = lm.lakeGlows[i];
+          const lx = lg.x * TILE_PX - camX + 16, ly = lg.y * TILE_PX - camY + 16;
+          const lr = (lg.r || 96) + 6 * Math.sin(t * 2.0 + i);
+          const lgrad = ctx.createRadialGradient(lx, ly, 8, lx, ly, lr);
+          lgrad.addColorStop(0, "rgba(56, 189, 248, 0.16)");
+          lgrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+          ctx.fillStyle = lgrad;
+          ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+        }
+      }
 
       ctx.restore();
       return true;
