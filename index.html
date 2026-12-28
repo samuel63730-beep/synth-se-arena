@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SYNTHÈSE ARENA — V8.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="rpg-fullscreen-mode">
+    <!-- BOUTON PAUSE DISCRET & BANDEAU ZONE FUGACE (V8.0 — 0 CHIFFRE) -->
+    <button type="button" id="btn-pause-menu" onclick="PauseMenu.toggle()" aria-label="Ouvrir le menu" aria-expanded="false" title="Menu (Échap)">☰ Menu</button>
+    <div id="zone-banner" role="status" aria-live="polite" class="hidden"></div>
+
+    <!-- BARRE CONTEXTUELLE DE RETOUR AU VILLAGE (VUES SERVICES HORS VILLAGE/EXPLORATION/COMBAT) -->
+    <div id="rpg-return-bar" class="hidden" aria-hidden="true">
+      <button type="button" onclick="PauseMenu.returnToVillage()" class="rpg-btn rpg-btn-gold px-2.5 py-1.5 text-xs font-extrabold shrink-0">← Village</button>
+      <span id="rpg-return-title">🏘️ Village</span>
+    </div>
+    <!-- FIXED TOP BAR -->
+    <header class="hud-topbar flex items-center justify-between gap-1.5 shrink-0 z-20">
+      <div class="flex flex-col min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[12px] font-extrabold tracking-tight text-[#f5b942] truncate">SYNTHÈSE ARENA</span>
+          <span class="font-stat text-[9px] px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/50 text-amber-300 font-bold shrink-0">V8.0</span>
+        </div>
+        <div class="hud-resources-row font-stat">
+          <span class="hud-pill hud-pill-gold" title="Or disponible">🪙<span id="hud-gold">350</span></span>
+          <span class="hud-pill hud-pill-shards" title="Éclats d'Éveil">💠<span id="hud-shards">0</span></span>
+          <span class="hud-pill hud-pill-pma" title="Points de Maîtrise">🎓<span id="hud-pma">0</span></span>
+          <span class="hud-pill hud-pill-rank" title="Rang Dojo">🥋<span id="hud-rank">-</span></span>
+        </div>
+      </div>
+      <div class="hud-quick-actions">
+        <button onclick="openHelpModal()" class="rpg-btn hud-action-btn border-sky-400/60 text-sky-200" title="Guide &amp; Encyclopédie rapide" aria-label="Aide">
+          <span>❓</span>
+        </button>
+        <button onclick="toggleSound()" id="btn-sound" class="rpg-btn hud-action-btn" title="Activer/Couper la musique et les effets sonores Web Audio" aria-label="Son">
+          🔊
+        </button>
+        <button onclick="openShopModal()" class="rpg-btn rpg-btn-gold hud-action-btn" title="Boutique du Camp" aria-label="Boutique">
+          <span>🛒</span>
+        </button>
+        <button onclick="openSaveModal()" class="rpg-btn hud-action-btn" title="Sauvegarde" aria-label="Sauvegarde">
+          <span>💾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN VIEWPORT -->
+    <main id="main-content"></main>
+
+    <!-- FIXED BOTTOM NAVIGATION (6 TABS WITH NOTIFICATION BADGES) -->
+    <nav id="bottom-nav" class="grid grid-cols-6 bg-[#0e1422]/95 backdrop-blur-md border-t border-slate-700/70 shrink-0 z-20">
+      <button onclick="switchTab('adventure')" id="nav-adventure" class="relative py-2 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 transition-colors">
+        <span class="nav-tab-icon text-sm leading-none mb-1">🗺️</span><span>Aventure</span>
+      </button>
+      <button onclick="switchTab('team')" id="nav-team" class="relative py-2 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 transition-colors">
+        <span id="badge-team" class="hidden absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#0e1422] shadow-[0_0_6px_#4ade80]"></span>
+        <span class="nav-tab-icon text-sm leading-none mb-1">⚔️</span><span>Équipe</span>
+      </button>
+      <button onclick="switchTab('synthesis')" id="nav-synthesis" class="relative py-2 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 transition-colors">
+        <span class="nav-tab-icon text-sm leading-none mb-1">🧬</span><span>Synthèse</span>
+      </button>
+      <button onclick="switchTab('hq')" id="nav-hq" class="relative py-2 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 transition-colors">
+        <span id="badge-hq" class="hidden absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#0e1422] shadow-[0_0_6px_#fbbf24]"></span>
+        <span class="nav-tab-icon text-sm leading-none mb-1">🏰</span><span>Camp</span>
+      </button>
+      <button onclick="switchTab('dojo')" id="nav-dojo" class="relative py-2 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 transition-colors">
+        <span id="badge-dojo" class="hidden absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full bg-purple-400 border border-[#0e1422] shadow-[0_0_6px_#c084fc]"></span>
+        <span class="nav-tab-icon text-sm leading-none mb-1">🥋</span><span>Dojo</span>
+      </button>
+      <button onclick="switchTab('bestiary')" id="nav-bestiary" class="relative py-2 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 transition-colors">
+        <span class="nav-tab-icon text-sm leading-none mb-1">📖</span><span>Bestiaire</span>
+      </button>
+    </nav>
+
+    <!-- PAUSE MENU OVERLAY (z-[35] sous #modal-overlay z-40) -->
+    <div id="pause-overlay" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true" class="hidden fixed inset-0 z-[35] flex items-center justify-center p-3">
+      <div id="pause-content" class="rpg-panel-gold modal-enter w-full max-w-[440px] max-h-[88dvh] overflow-y-auto p-3.5 relative"></div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-box" role="status" aria-live="polite" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-[440px] w-[90%] px-3.5 py-2 rounded-xl border border-[#f5b942] bg-[#0e1422]/95 backdrop-blur-md text-center text-xs font-bold text-amber-200 shadow-2xl"></div>
+
+    <!-- GENERIC MODAL OVERLAY -->
+    <div id="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" data-dismissible="false" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-40 flex items-center justify-center p-3">
+      <div id="modal-content" class="rpg-panel-gold modal-enter w-full max-w-[440px] max-h-[86dvh] overflow-y-auto p-4 relative"></div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="data_core.js"></script>
+  <script src="data_monsters.js"></script>
+  <script src="data_monsters_high.js"></script>
+  <script src="data_world.js"></script>
+  <script src="monster_sprites.js"></script>
+  <script src="arena_canvas.js"></script>
+  <script src="combat_ui.js"></script>
+  <script src="combat_engine.js"></script>
+<script src="combat_ai_end.js"></script>
+  <script src="world_biomes.js"></script>
+<script src="world_biomes_ext.js"></script>
+<script src="biome_prairie.js"></script>
+  <script src="biome_foret.js"></script>
+  <script src="biome_marais.js"></script>
+  <script src="biome_desert.js"></script>
+  <script src="biome_volcan.js"></script>
+  <script src="world_gen.js"></script>
+  <script src="map_engine.js"></script>
+  <script src="map_renderer.js"></script>
+  <script src="tile_atlas.js"></script>
+  <script src="biome_volcan_atlas.js"></script>
+  <script src="world_render_terrain.js"></script>
+  <script src="world_render_walls.js"></script>
+<script src="biome_prairie_render.js"></script>
+<script src="biome_prairie_buildings.js"></script>
+  <script src="biome_foret_render.js"></script>
+  <script src="biome_foret_buildings.js"></script>
+  <script src="biome_marais_render.js"></script>
+<script src="biome_marais_buildings.js"></script>
+  <script src="biome_desert_render.js"></script>
+  <script src="biome_desert_buildings.js"></script>
+  <script src="biome_volcan_render.js"></script>
+  <script src="biome_volcan_buildings.js"></script>
+  <script src="world_render_sprites.js"></script>
+<script src="world_render.js"></script>
+  <script src="world_interactions.js"></script>
+  <script src="world_engine.js"></script>
+  <script src="village_data.js"></script>
+  <script src="village_interiors_data.js"></script>
+  <script src="village_west_interiors.js"></script>
+  <script src="village_interiors_render.js"></script>
+<script src="village_interiors.js"></script>
+  <script src="village_sanctuary.js"></script>
+  <script src="village_west.js"></script>
+  <script src="village_render.js"></script>
+<script src="village.js"></script>
+  <script src="pause_menu.js"></script>
+  <script src="app_core.js"></script>
+  <script src="app_save_quests.js"></script>
+  <script src="app_ui_shop.js"></script>
+  <script src="app_adventure_team.js"></script>
+  <script src="app_synthesis.js"></script>
+  <script src="app_hq.js"></script>
+  <script src="app_dojo_bestiary.js"></script>
+</body>
+</html>
