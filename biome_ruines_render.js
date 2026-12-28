@@ -23,13 +23,14 @@
   };
   const inBox = (b, c, r, pad) => b && c >= b.x0 - (pad || 0) && c <= b.x1 + (pad || 0) && r >= b.y0 - (pad || 0) && r <= b.y1 + (pad || 0);
 
-  /* TABLES DE CLÉS r7.* (pixel-vérifiées dans biome_ruines_atlas.js) */
-  const F_CF_S = seq("s_cf_", 10), F_CF_W = seq("w_cf_", 10);
-  const F_DF_S = seq("df_s_", 7), F_DF_B = seq("df_b_", 7), F_DF_M = seq("df_m_", 5), F_DF_W = seq("df_w_", 5), F_DF_BS = seq("df_bs_", 5);
-  const F_RD_P = seq("rd_fp_", 5), F_RD_G = seq("rd_fg_", 5), F_RD_D = seq("rd_fd_", 5);
-  const F_RC_S = seq("rc_fs_", 5), F_RC_W = seq("rc_fw_", 5);
-  const F_MECH_S = seq("mech_s_", 6), F_MECH_W = seq("mech_w_", 6), F_MECH_B = seq("mech_b_", 6), F_GRATE = seq("floor_grate_", 6);
-  const F_IWOOD = seq("int_wood_", 3), F_ISTONE_G = seq("int_stone_g_", 3), F_ISTONE_B = seq("int_stone_b_", 3);
+  /* TABLES DE CLÉS r7.* (pixel-vérifiées propres : 0 croix +, 0 flèche ←↑→, 0 fissure lourde) */
+  const F_CF_S = ["r7.s_cf_0"], F_CF_W = ["r7.w_cf_0"];
+  const F_DF_S = ["r7.df_s_0"], F_DF_B = ["r7.df_b_0"];
+  const F_DF_M = ["r7.df_m_0", "r7.df_m_1", "r7.df_m_2"], F_DF_W = ["r7.df_w_0", "r7.df_w_1", "r7.df_w_2"], F_DF_BS = ["r7.df_bs_0", "r7.df_bs_1", "r7.df_bs_2"];
+  const F_RD_P = ["r7.rd_fp_0"], F_RD_G = ["r7.rd_fg_0"], F_RD_D = ["r7.rd_fd_0"];
+  const F_RC_S = ["r7.rc_fs_0"], F_RC_W = ["r7.rc_fw_0"];
+  const F_MECH_S = ["r7.mech_s_0"], F_MECH_W = ["r7.mech_w_0"], F_MECH_B = ["r7.mech_b_0"], F_GRATE = seq("floor_grate_", 6);
+  const F_IWOOD = seq("int_wood_", 3), F_ISTONE_G = F_IWOOD, F_ISTONE_B = seq("int_stone_b_", 3);
   const F_PEB = seq("pebble_", 6), F_RUB = seq("rubble_", 6);
   const F_ROCK_S = seq("rock_sm_", 4), F_ROCK_M = seq("rock_md_", 4), F_BOULD = seq("boulder_", 4);
   const F_CRATE_M = seq("crate_m_", 4), F_CRATE_O = seq("crate_o_", 4);
@@ -55,9 +56,9 @@
   };
 
   const ZONE_PROFILES = {
-    ruines_portique:    { floor:F_CF_W, alt:F_RC_W, path:F_DF_W, w:"water",  wall:"ruined_w", br:"warm",   pil:"w", fc:"#544c47", pc:"#6c625b", wc:"#222938", bc:"rgba(28,22,20,.34)", tint:"rgba(116,88,158,.08)", mist:.34, motes:20, mRgb:"204,182,244", gCol:"#4e705c", gHi:"#82a68f", spk:0 },
+    ruines_portique:    { floor:F_CF_W, alt:F_RC_W, path:F_RD_G, w:"water",  wall:"ruined_w", br:"warm",   pil:"w", fc:"#544c47", pc:"#68605e", wc:"#222938", bc:"rgba(28,22,20,.32)", tint:"rgba(116,88,158,.08)", mist:.34, motes:20, mRgb:"204,182,244", gCol:"#4e705c", gHi:"#82a68f", spk:0 },
     ruines_cour:        { floor:F_RC_S, alt:F_CF_S, path:F_DF_S, w:"water",  wall:"ruined_s", br:"slate",  pil:"s", fc:"#4b4e5e", pc:"#63677a", wc:"#1e2636", bc:"rgba(24,24,36,.32)", tint:"rgba(108,86,156,.07)", mist:.24, motes:18, mRgb:"192,172,240", gCol:"#4c6b5a", gHi:"#82a38f", spk:0 },
-    ruines_aqueduc:     { floor:F_CF_S, alt:F_RC_S, path:F_DF_W, w:"water2", wall:"ruined_s", br:"slate",  pil:"s", fc:"#4a4e5e", pc:"#65636e", wc:"#182436", bc:"rgba(20,24,38,.34)", tint:"rgba(92,102,168,.1)",  mist:.48, motes:22, mRgb:"168,198,246", gCol:"#426661", gHi:"#7aa69f", spk:0 },
+    ruines_aqueduc:     { floor:F_CF_S, alt:F_RC_S, path:F_DF_B, w:"water2", wall:"ruined_s", br:"slate",  pil:"s", fc:"#4a4e5e", pc:"#585d72", wc:"#182436", bc:"rgba(20,24,38,.34)", tint:"rgba(92,102,168,.1)",  mist:.48, motes:22, mRgb:"168,198,246", gCol:"#426661", gHi:"#7aa69f", spk:0 },
     ruines_cloitre:     { floor:F_RD_P, alt:F_RC_S, path:F_DF_B, w:"water2", wall:"ruined_s", br:"slate",  pil:"m", fc:"#464159", pc:"#5b5572", wc:"#1a2033", bc:"rgba(22,18,36,.36)", tint:"rgba(124,78,176,.13)", mist:.42, motes:26, mRgb:"202,158,252", gCol:"#594d7d", gHi:"#9280bd", spk:0 },
     ruines_cryptes:     { floor:F_DF_M, alt:F_RD_D, path:F_DF_S, w:"water2", wall:"crypt",    br:"slate",  pil:"b", fc:"#2e2d3b", pc:"#444257", wc:"#121829", bc:"rgba(12,10,22,.44)", tint:"rgba(84,48,148,.2)",   mist:.58, motes:30, mRgb:"182,134,252", gCol:"#634890", gHi:"#a886e0", spk:0 },
     ruines_remparts:    { floor:F_RC_S, alt:F_CF_W, path:F_DF_S, w:"water2", wall:"rampart",  br:"slate",  pil:"s", fc:"#494d5c", pc:"#616578", wc:"#1a2335", bc:"rgba(22,22,34,.36)", tint:"rgba(104,92,152,.1)",  mist:.44, motes:22, mRgb:"196,184,234", gCol:"#4b6a58", gHi:"#7fa18c", spk:0 },
@@ -303,12 +304,11 @@
     const wv = Math.sin(r * .27 + c * .21) + Math.cos(r * .23 - c * .29);
     const arr = wv > (th === "ruines_cloitre" || th === "ruines_antichambre" || th === "ruines_trone" ? .35 : .65) ? P.alt : P.floor;
     sprT(ctx, arr[h % arr.length], sx, sy, P.fc);
-    if (th === "ruines_portique" && h % 13 === 0) spr(ctx, "r7.cf_dirt", sx, sy, T, T);
-    else if (th === "ruines_engrenages" && h % 9 === 0) spr(ctx, F_GRATE[(h >>> 3) % 6], sx, sy, T, T);
+    if (th === "ruines_engrenages" && h % 23 === 0) spr(ctx, F_GRATE[(h >>> 3) % 6], sx, sy, T, T);
     else if (th === "ruines_cryptes") fr(ctx, "rgba(22,14,38,.24)", sx, sy, T, T);
     else if (th === "ruines_cloitre") fr(ctx, "rgba(88,56,128,.1)", sx, sy, T, T);
-    else if (th === "ruines_trone") fr(ctx, "rgba(74,40,124,.16)", sx, sy, T, T);
-    if (h % 23 === 0 && th !== "ruines_engrenages" && th !== "ruines_trone") sprClean(ctx, (h & 1) ? F_PEB[h % 6] : F_RUB[h % 6], sx + 4, sy + 6, 22, 22);
+    else if (th === "ruines_trone") fr(ctx, "rgba(74,40,124,.22)", sx, sy, T, T);
+    if (h % 29 === 0 && th !== "ruines_engrenages" && th !== "ruines_trone") sprClean(ctx, (h & 1) ? F_PEB[h % 6] : F_RUB[h % 6], sx + 4, sy + 6, 20, 20);
     if (th === "ruines_antichambre" && (r === 13 || r === 17) && (c === 15 || c === 20)) sprClean(ctx, R_RUNE_GL[(Math.floor((t || 0) * 3) + c) & 7], sx, sy, T, T);
     drawGearsInTile(ctx, sx, sy, r, c, t, s);
     if (s && isWall(s, r - 1, c)) {
@@ -346,23 +346,21 @@
       const lmC = s && s.landmarks && s.landmarks.carpets;
       const n = s ? (nP || Boolean(boxAt(lmC, r - 1, c))) : nP, sv = s ? (sP || Boolean(boxAt(lmC, r + 1, c))) : sP;
       const w = s ? (wP || Boolean(boxAt(lmC, r, c - 1))) : wP, e = s ? (eP || Boolean(boxAt(lmC, r, c + 1))) : eP;
-      sprT(ctx, "r7.rug_red_" + p9(n, sv, w, e), sx, sy, "#5b3263");
-      fr(ctx, "rgba(104,48,148,.28)", sx, sy, T, T);
-      if (!n || !sv || !w || !e) rim(ctx, "rgba(222,188,104,.52)", sx, sy, n, sv, w, e, 2);
+      fr(ctx, "#52216b", sx, sy, T, T); fr(ctx, (r + c) & 1 ? "rgba(255,220,255,.04)" : "rgba(18,6,34,.08)", sx, sy, T, T);
+      if (!n || !sv || !w || !e) rim(ctx, "rgba(232,196,108,.78)", sx, sy, n, sv, w, e, 2);
       return;
     }
     const arr = th === "ruines_trone" ? F_RD_P : th === "ruines_engrenages" ? F_MECH_B : P.path;
     sprT(ctx, arr[h % arr.length], sx, sy, P.pc);
     if (th === "ruines_trone") {
       fr(ctx, "rgba(136,84,210,.18)", sx, sy, T, T);
-      if ((c === 14 || c === 16) && r >= 18 && r <= 29) fr(ctx, "rgba(220,188,112,.22)", c === 14 ? sx + 2 : sx + T - 4, sy, 2, T);
+      if ((c === 14 || c === 16) && r >= 7 && r <= 29 && (r < 10 || r > 17)) fr(ctx, "rgba(232,196,112,.45)", c === 14 ? sx + 2 : sx + T - 4, sy, 2, T);
     } else if (th === "ruines_antichambre") fr(ctx, "rgba(128,86,196,.12)", sx, sy, T, T);
     else if (th === "ruines_engrenages") fr(ctx, "rgba(168,128,76,.14)", sx, sy, T, T);
     else if (th === "ruines_cryptes") fr(ctx, "rgba(92,66,154,.14)", sx, sy, T, T);
     rim(ctx, P.bc, sx, sy, nP, sP, wP, eP, 2);
     ctx.fillStyle = th === "ruines_trone" ? "rgba(224,194,255,.2)" : "rgba(212,208,232,.12)";
     if (!nP) ctx.fillRect(sx, sy + 2, T, 1); if (!wP) ctx.fillRect(sx + 2, sy, 1, T);
-    if ((th === "ruines_cloitre" || th === "ruines_antichambre" || th === "ruines_trone") && h % 19 === 0) spr(ctx, R_RUNE_P[(h >>> 3) & 3], sx, sy, T, T);
     drawGearsInTile(ctx, sx, sy, r, c, t, s);
   }
 
@@ -428,10 +426,10 @@
     const bt = prof(th).br, warm = bt === "warm", mech = bt === "mech", thr = bt === "throne";
     let ok = false;
     if (!h && !mech && !thr) ok = spr(ctx, `r7.${warm ? "w" : "s"}_cbridge_${!wB && eB ? "l" : !eB && wB ? "r" : "d"}`, sx, sy, T, T);
-    else if (mech) ok = spr(ctx, F_MECH_B[(r + c) % 6], sx, sy, T, T);
+    else if (mech) ok = spr(ctx, F_MECH_B[(r + c) % F_MECH_B.length], sx, sy, T, T);
     else { const dk = thr ? F_RD_P : warm ? F_DF_W : F_RC_S; ok = spr(ctx, dk[(r * 3 + c) % dk.length], sx, sy, T, T); }
     if (!ok) fr(ctx, warm ? "#6f6459" : mech ? "#5a534a" : thr ? "#544870" : "#595d72", sx, sy, T, T);
-    if (thr) { fr(ctx, "rgba(136,84,208,.16)", sx, sy, T, T); if (c === 14 || c === 16) fr(ctx, "rgba(222,188,108,.28)", c === 14 ? sx + 4 : sx + T - 6, sy, 2, T); }
+    if (thr) { fr(ctx, "rgba(136,84,208,.18)", sx, sy, T, T); if (c === 14 || c === 16) fr(ctx, "rgba(232,196,112,.48)", c === 14 ? sx + 2 : sx + T - 4, sy, 2, T); }
     fr(ctx, "rgba(18,16,28,.26)", sx, sy + 15, T, 1); fr(ctx, "rgba(18,16,28,.2)", sx + 15, sy, 1, T);
     const pD = thr ? "#1c152e" : mech ? "#242228" : "#222330", pM = thr ? "#5a4685" : mech ? "#7a6852" : warm ? "#8a7b6e" : "#6c708a", pH = thr ? "#b89ee6" : mech ? "#c4ab82" : warm ? "#c2b4a4" : "#aeb4cf";
     const barH = y => { fr(ctx, pD, sx, y, T, 5); fr(ctx, pM, sx, y + 1, T, 2); fr(ctx, pH, sx + 2, y + 1, 10, 1); fr(ctx, pH, sx + 20, y + 1, 10, 1); };
@@ -519,8 +517,14 @@
       fr(ctx, P.rim, sx, sy + T - 3, T, 3);
       // Bannières & torches murales espacées (cryptes, engrenages, antichambre, trône)
       if ((k === "throne" || th === "ruines_antichambre") && c % 6 === 2 && wW && eW) {
-        const bf = Math.floor((t || 0) * 3.5 + c) % 5;
-        sprClean(ctx, (c % 12 === 2 ? A_BNR_SR : A_BNR_SG)[bf], sx + 4, sy - 4, 24, 34);
+        const sw = Math.sin((t || 0) * 2.2 + c) * 1.4;
+        fr(ctx, "#c89a4e", sx + 7, sy - 2, 18, 3);
+        ctx.fillStyle = "#481f6e"; ctx.beginPath();
+        ctx.moveTo(sx + 9, sy + 1); ctx.lineTo(sx + 23, sy + 1);
+        ctx.lineTo(sx + 23 + sw, sy + 24); ctx.lineTo(sx + 16 + sw, sy + 29); ctx.lineTo(sx + 9 + sw, sy + 24);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#e6c06e"; ctx.lineWidth = 1.2; ctx.stroke();
+        fr(ctx, "#f0ce82", sx + 15 + sw * 0.4, sy + 8, 2, 8); fr(ctx, "#f0ce82", sx + 13 + sw * 0.4, sy + 11, 6, 2);
       } else if ((k === "crypt" || k === "mech" || th === "ruines_bastion") && c % 7 === 3 && wW && eW && r > 0) {
         drawTorchSprite(ctx, sx + 2, sy - 8, t, k !== "mech", true);
       }
@@ -984,8 +988,9 @@
         if (tile === T_BRIDGE) { drawRuinesBridge(ctx, sx, sy, r, c, t, nb, th, s); return true; }
         drawRuinesFloor(ctx, sx, sy, r, c, th, s, t);
         if (tile === T_GRASS) {
-          el(ctx, th === "ruines_cryptes" ? "rgba(68,52,108,.48)" : th === "ruines_engrenages" ? "rgba(74,78,68,.44)" : "rgba(54,76,62,.52)", sx + 16, sy + 18, 13.5, 9.5);
-          el(ctx, "rgba(26,34,32,.3)", sx + 16, sy + 22, 11.5, 5.2);
+          const mc = th === "ruines_cryptes" ? "rgba(68,52,108,.36)" : th === "ruines_engrenages" ? "rgba(74,80,68,.34)" : "rgba(56,82,66,.38)";
+          fr(ctx, mc, sx + 4, sy + 14, 24, 12); fr(ctx, mc, sx + 8, sy + 11, 16, 18);
+          fr(ctx, "rgba(130,174,142,.18)", sx + 7, sy + 15, 7, 5); fr(ctx, "rgba(130,174,142,.16)", sx + 18, sy + 19, 8, 5);
         } else if (isPathTile(tile)) drawRuinesPath(ctx, sx, sy, r, c, nb, th, s, t);
         return true;
       },

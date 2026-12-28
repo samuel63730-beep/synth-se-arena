@@ -406,8 +406,8 @@
   }
 
   /* 6. Z9 — SALLE DES ARCHIVES ANCIENNES (INTÉRIEUR & 2 PNJ) */
-  const Z9_WOOD = ["r7.int_wood_0", "r7.int_wood_1", "r7.int_wood_2"], Z9_ST_B = ["r7.int_stone_b_0", "r7.int_stone_b_1", "r7.int_stone_b_2"], Z9_ST_G = ["r7.int_stone_g_0", "r7.int_stone_g_1", "r7.int_stone_g_2"];
-  const Z10_FL = ["r7.rd_fg_0", "r7.rd_fg_1", "r7.rd_fg_2", "r7.rd_fg_3", "r7.rd_fg_4"], Z10_BS = ["r7.df_bs_0", "r7.df_bs_1", "r7.df_bs_2", "r7.df_bs_3", "r7.df_bs_4"], Z10_PT = ["r7.rd_fp_0", "r7.rd_fp_1", "r7.rd_fp_2", "r7.rd_fp_3", "r7.rd_fp_4"];
+  const Z9_WOOD = ["r7.int_wood_0", "r7.int_wood_1", "r7.int_wood_2"], Z9_ST_B = ["r7.int_stone_b_0", "r7.int_stone_b_1", "r7.int_stone_b_2"], Z9_ST_G = Z9_WOOD;
+  const Z10_FL = ["r7.rd_fg_0"], Z10_BS = ["r7.df_bs_0", "r7.df_bs_1", "r7.df_bs_2"], Z10_PT = ["r7.rd_fp_0"];
   const p9Key = (n, s, w, e) => (!n && !w ? "tl" : !n && !e ? "tr" : !s && !w ? "bl" : !s && !e ? "br" : !n ? "t" : !s ? "b" : !w ? "l" : !e ? "r" : "c");
   const carpetAt = (lm, r, c) => { if (!lm || !lm.carpets) return null; for (let i = 0; i < lm.carpets.length; i++) if (inRect(c, r, lm.carpets[i])) return lm.carpets[i]; return null; };
 
@@ -415,9 +415,9 @@
     if (tile !== T_FLOOR && tile !== T_PATH) return false;
     const lm = s && s.landmarks, h = h2(r, c, 709);
     const eastBay = c >= 14 && c <= 19 && r >= 6 && r <= 17, swBay = c >= 3 && c <= 7 && r >= 14 && r <= 18;
-    sprT(ctx, (eastBay ? Z9_ST_B : swBay ? Z9_ST_G : Z9_WOOD)[h % 3], sx, sy, eastBay ? "#393d50" : swBay ? "#4a4658" : "#5e4330");
-    if (!eastBay && !swBay) { fr(ctx, "rgba(255,222,168,.06)", sx, sy + (r & 1 ? 6 : 14), T, 2); fr(ctx, "rgba(26,16,10,.2)", sx, sy + 15, T, 1); fr(ctx, "rgba(26,16,10,.18)", sx, sy + 31, T, 1); }
-    else if (eastBay) {
+    sprT(ctx, (eastBay ? Z9_ST_B : swBay ? Z9_ST_G : Z9_WOOD)[h % 3], sx, sy, eastBay ? "#393d50" : "#5e4330");
+    if (!eastBay) { fr(ctx, "rgba(255,222,168,.06)", sx, sy + (r & 1 ? 6 : 14), T, 2); fr(ctx, "rgba(26,16,10,.2)", sx, sy + 15, T, 1); fr(ctx, "rgba(26,16,10,.18)", sx, sy + 31, T, 1); }
+    else {
       fr(ctx, "rgba(42,36,68,.22)", sx, sy, T, T);
       if (c === 14) fr(ctx, "rgba(208,168,94,.34)", sx, sy, 2, T);
       if (r === 6 || r === 17) fr(ctx, "rgba(208,168,94,.3)", sx, r === 6 ? sy : sy + T - 2, T, 2);
@@ -426,18 +426,18 @@
     if (cp || tile === T_PATH) {
       const same = (rr, cc) => { const o = carpetAt(lm, rr, cc); return Boolean(o && (!cp || o.style === cp.style)) || (getC(s, rr, cc) === T_PATH && (!cp || cp.style === "violet_gold")); };
       const n = same(r - 1, c), sv = same(r + 1, c), w = same(r, c - 1), e = same(r, c + 1), sl = cp && cp.style === "slate_gold";
-      sprT(ctx, (sl ? "r7.rug_blue_" : "r7.rug_red_") + p9Key(n, sv, w, e), sx, sy, sl ? "#38365e" : "#4f2766");
-      fr(ctx, sl ? "rgba(58,48,108,.38)" : "rgba(104,36,148,.44)", sx, sy, T, T);
-      const gc = sl ? "#d4af64" : "#f0ca72", gd = "rgba(220,178,92,.52)";
+      fr(ctx, sl ? "#363c66" : "#5a2373", sx, sy, T, T);
+      fr(ctx, (r + c) & 1 ? (sl ? "rgba(180,200,255,.04)" : "rgba(255,212,255,.04)") : "rgba(12,6,26,.09)", sx, sy, T, T);
+      const gc = sl ? "#d4af64" : "#f0ca72", gd = "rgba(220,178,92,.48)";
       if (!n) { fr(ctx, gc, sx, sy + 1, T, 2); fr(ctx, gd, sx, sy + 4, T, 1); }
       if (!sv) { fr(ctx, gc, sx, sy + T - 3, T, 2); fr(ctx, gd, sx, sy + T - 5, T, 1); }
       if (!w) { fr(ctx, gc, sx + 1, sy, 2, T); fr(ctx, gd, sx + 4, sy, 1, T); }
       if (!e) { fr(ctx, gc, sx + T - 3, sy, 2, T); fr(ctx, gd, sx + T - 5, sy, 1, T); }
       if (tile === T_PATH && (c === 10 || c === 11) && r % 3 === 1 && r >= 7 && r <= 18) {
         const dx = c === 10 ? sx + T - 1 : sx + 1;
-        fr(ctx, "rgba(244,206,118,.46)", dx - 2, sy + 12, 4, 8); fr(ctx, "rgba(218,162,255,.45)", dx - 1, sy + 14, 2, 4);
+        fr(ctx, "rgba(244,206,118,.58)", dx - 2, sy + 12, 4, 8); fr(ctx, "rgba(228,178,255,.62)", dx - 1, sy + 14, 2, 4);
       }
-      if (sl && c === 15 && r === 11) { ctx.save(); ctx.strokeStyle = "rgba(232,196,112,.42)"; ctx.lineWidth = 1.2; ctx.strokeRect(sx + 8, sy + 8, 16, 16); ctx.restore(); }
+      if (sl && c === 15 && r === 11) { ctx.save(); ctx.strokeStyle = "rgba(232,196,112,.48)"; ctx.lineWidth = 1.2; ctx.strokeRect(sx + 6, sy + 6, 20, 20); ctx.restore(); }
     }
     if (getC(s, r - 1, c) === T_WALL) { fr(ctx, "rgba(14,10,22,.38)", sx, sy, T, 6); fr(ctx, "rgba(14,10,22,.16)", sx, sy + 6, T, 5); }
     if (getC(s, r, c - 1) === T_WALL) fr(ctx, "rgba(14,10,22,.22)", sx, sy, 4, T);
@@ -543,12 +543,38 @@
       else if (!tx && ty === 1) { fr(ctx, "#fcf2d4", sx + 8, sy + 6, 18, 14); fr(ctx, "#6b4730", sx + 16, sy + 6, 2, 14); fr(ctx, "#4e3422", sx + 10, sy + 9, 5, 1); fr(ctx, "#4e3422", sx + 19, sy + 11, 5, 1); }
       else { fr(ctx, "#2e354d", sx + 6, sy + 10, 10, 12); fr(ctx, "#e8c87a", sx + 18, sy + 12, 5, 5); fr(ctx, "#ffffff", sx + 22, sy + 6, 2, 8); }
     } else if (isMap) {
-      const pL = isL ? 4 : 0, pR = isR ? 4 : 0, pT = isT ? 6 : 0, pB = isB ? 9 : 0;
-      fr(ctx, "#e6cc98", sx + pL, sy + pT, T - pL - pR, T - pT - pB); fr(ctx, "#f4e0b4", sx + pL + 1, sy + pT + 1, Math.max(0, T - pL - pR - 2), Math.max(0, T - pT - pB - 2));
-      if (!ty && tx >= 1 && tx <= 2) { fr(ctx, "#7e3ca8", sx + 2, sy + 18, 28, 2); fr(ctx, "#c89a4e", sx + 12, sy + 10, 6, 6); }
-      if (ty === 1 && !tx) { el(ctx, "#c89a4e", sx + 16, sy + 12, 6, 6); el(ctx, "#f4e0b4", sx + 16, sy + 12, 4, 4); fr(ctx, "#a8384a", sx + 15, sy + 7, 2, 5); }
-      if (ty === 1 && tx === 3) sprClean(ctx, "r7.int_scroll_b", sx + 6, sy + 4, 16, 16);
-      if (!ty && tx === 3) { el(ctx, "#c89a4e", sx + 16, sy + 14, 5, 5); el(ctx, "#d8f0ff", sx + 16, sy + 14, 3, 3); }
+      const pL = isL ? 4 : 0, pR = isR ? 4 : 0, pT = isT ? 5 : 0, pB = isB ? 8 : 0;
+      const mw = T - pL - pR, mh = T - pT - pB;
+      if (isL) fr(ctx, "#523524", sx + pL - 2, sy + pT - (isT ? 2 : 0), 2, mh + (isT ? 2 : 0) + (isB ? 2 : 0));
+      if (isR) fr(ctx, "#523524", sx + T - pR, sy + pT - (isT ? 2 : 0), 2, mh + (isT ? 2 : 0) + (isB ? 2 : 0));
+      if (isT) fr(ctx, "#523524", sx + pL, sy + pT - 2, mw, 2);
+      if (isB) fr(ctx, "#523524", sx + pL, sy + T - pB, mw, 2);
+      fr(ctx, "#d8bc86", sx + pL, sy + pT, mw, mh);
+      fr(ctx, "#ecd6a8", sx + pL + (isL ? 1 : 0), sy + pT + (isT ? 1 : 0), Math.max(0, mw - (isL ? 1 : 0) - (isR ? 1 : 0)), Math.max(0, mh - (isT ? 1 : 0) - (isB ? 1 : 0)));
+      if (!ty && !tx) {
+        fr(ctx, "#7fa0ba", sx + 6, sy + 9, 18, 14); fr(ctx, "#b8a074", sx + 12, sy + 12, 12, 8);
+        el(ctx, "#c89a4e", sx + 22, sy + 15, 2, 2); fr(ctx, "#6b4730", sx + 6, sy + 8, 22, 1);
+      } else if (!ty && tx === 1) {
+        fr(ctx, "#7fa0ba", sx + 2, sy + 19, 28, 7); fr(ctx, "#c2aa7c", sx + 4, sy + 9, 24, 12);
+        fr(ctx, "#5c4a36", sx + 9, sy + 13, 3, 2); fr(ctx, "#5c4a36", sx + 14, sy + 11, 4, 2); fr(ctx, "#5c4a36", sx + 20, sy + 13, 3, 2);
+        fr(ctx, "#7e3ca8", sx + 6, sy + 17, 22, 2);
+      } else if (!ty && tx === 2) {
+        fr(ctx, "#c2aa7c", sx + 2, sy + 8, 26, 15); fr(ctx, "#7e3ca8", sx + 2, sy + 17, 16, 2);
+        el(ctx, "#8c2d42", sx + 20, sy + 15, 4, 4); el(ctx, "#f0ce82", sx + 20, sy + 15, 2, 2);
+        fr(ctx, "#5c3b28", sx + 2, sy + 22, 26, 2);
+      } else if (!ty && tx === 3) {
+        el(ctx, "#c89a4e", sx + 16, sy + 14, 6, 6); el(ctx, "#d8f0ff", sx + 16, sy + 14, 3.5, 3.5);
+        fr(ctx, "#5c3b28", sx + 5, sy + 21, 14, 2);
+      } else if (ty === 1 && !tx) {
+        el(ctx, "#c89a4e", sx + 16, sy + 12, 7, 7); el(ctx, "#f4e0b4", sx + 16, sy + 12, 4.5, 4.5);
+        fr(ctx, "#a8384a", sx + 15, sy + 6, 2, 6); fr(ctx, "#2e354d", sx + 15, sy + 12, 2, 5); fr(ctx, "#5c4a36", sx + 11, sy + 11, 10, 2);
+      } else if (ty === 1 && tx === 1) {
+        fr(ctx, "#7fa0ba", sx + 2, sy + 2, 18, 12); fr(ctx, "#8c6d46", sx + 12, sy + 8, 18, 8);
+        fr(ctx, "#c89a4e", sx + 6, sy + 17, 20, 2);
+      } else if (ty === 1 && tx === 2) {
+        fr(ctx, "#8c6d46", sx + 2, sy + 6, 22, 10); fr(ctx, "#a8384a", sx + 14, sy + 10, 3, 3);
+        fr(ctx, "#5c4a36", sx + 6, sy + 16, 16, 1);
+      } else if (ty === 1 && tx === 3) sprClean(ctx, "r7.int_scroll_b", sx + 6, sy + 4, 16, 16);
     } else if (isClk) {
       if (!tx && !ty) { fr(ctx, "#e6d2a4", sx + 5, sy + 6, 22, 20); fr(ctx, "#2c4c7d", sx + 7, sy + 8, 18, 16); fr(ctx, "#e6f2ff", sx + 9, sy + 11, 14, 1); fr(ctx, "#e6f2ff", sx + 9, sy + 15, 10, 1); }
       else if (tx >= 1 && !ty) {
@@ -590,12 +616,16 @@
     const h = h2(r, c, 977), dais = r >= 4 && r <= 6 && c >= 12 && c <= 19;
     const dx = c + 0.5 - 15.5, dy = r + 0.5 - 13.5, dist = Math.hypot(dx, dy);
     if (tile === T_PATH) {
-      sprT(ctx, Z10_PT[h % 5], sx, sy, "#473763"); fr(ctx, "rgba(96,38,148,.44)", sx, sy, T, T);
+      sprT(ctx, Z10_PT[h % Z10_PT.length], sx, sy, "#473763"); fr(ctx, "rgba(96,38,148,.46)", sx, sy, T, T);
       if (getC(s, r, c - 1) !== T_PATH) { fr(ctx, "#d8b060", sx + 1, sy, 2, T); fr(ctx, "rgba(244,218,148,.48)", sx + 5, sy, 1, T); }
       if (getC(s, r, c + 1) !== T_PATH) { fr(ctx, "#d8b060", sx + T - 3, sy, 2, T); fr(ctx, "rgba(244,218,148,.48)", sx + T - 6, sy, 1, T); }
-      if (c === 15 && r >= 18 && r <= 29 && r % 3 === 0) { fr(ctx, "rgba(232,192,104,.42)", sx + 10, sy + 10, 12, 12); fr(ctx, "rgba(188,122,255,.52)", sx + 13, sy + 13, 6, 6); }
-      if (c === 15 && r >= 7 && r <= 29) fr(ctx, "rgba(188,122,255,.20)", sx + 15, sy, 2, T);
-    } else { sprT(ctx, ((r + c) & 1 ? Z10_BS : Z10_FL)[h % 5], sx, sy, "#2f2a42"); fr(ctx, dais ? "rgba(64,34,98,.44)" : "rgba(42,26,72,.26)", sx, sy, T, T); }
+      if (c === 15 && r >= 18 && r <= 29 && r % 3 === 0) { fr(ctx, "rgba(232,192,104,.46)", sx + 10, sy + 10, 12, 12); fr(ctx, "rgba(188,122,255,.56)", sx + 13, sy + 13, 6, 6); }
+      if (c === 15 && r >= 7 && r <= 29) fr(ctx, "rgba(188,122,255,.22)", sx + 15, sy, 2, T);
+    } else {
+      const alt = ((r + c) & 1) ? Z10_BS : Z10_FL;
+      sprT(ctx, alt[h % alt.length], sx, sy, "#2f2a42");
+      fr(ctx, dais ? "rgba(64,34,98,.48)" : (((r + c) & 1) ? "rgba(38,24,68,.38)" : "rgba(56,36,92,.36)"), sx, sy, T, T);
+    }
     if (dais) {
       if (r === 6) { fr(ctx, "#c89a4e", sx, sy + T - 4, T, 2); fr(ctx, "#140e24", sx, sy + T - 2, T, 2); }
       if (c === 12) fr(ctx, "#c89a4e", sx + 1, sy, 2, T); if (c === 19) fr(ctx, "#c89a4e", sx + T - 3, sy, 2, T);

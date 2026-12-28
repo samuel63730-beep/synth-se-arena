@@ -1180,8 +1180,15 @@
       }
     }
     if (!isTower && Array.isArray(session.passages) && session.player) {
+      const bestPsg = new Map();
       for (const psg of session.passages) {
-        if (Math.abs(session.player.x - psg.x) + Math.abs(session.player.y - psg.y) > 2) continue;
+        const dist = Math.abs(session.player.x - psg.x) + Math.abs(session.player.y - psg.y);
+        if (dist > 2) continue;
+        const gk = `${psg.targetSectorIndex}:${psg.direction || "next"}:${psg.kind || ""}`;
+        const prev = bestPsg.get(gk);
+        if (!prev || dist < prev.dist) bestPsg.set(gk, { psg, dist });
+      }
+      for (const { psg } of bestPsg.values()) {
         const lbl = fs ? (psg.direction === "prev" ? "⬅️ Retour" : "➡️ Passage") : psg.label;
         drawFloatingBadge(lbl, psg.x, psg.y, camX, camY, psg.direction === "prev" ? "#38bdf8" : "#34d399", psg.direction === "prev" ? "#bae6fd" : "#a7f3d0");
       }
