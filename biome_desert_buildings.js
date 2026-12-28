@@ -115,36 +115,36 @@
   }
 
   /* ==========================================================================
-     1. ENTRÉES DE GROTTES (Z3/Z4) : VOÛTE EN GRÈS NATUREL DU DÉSERT (fd_desert)
+     1. ENTRÉES DE GROTTES (Z3/Z4) : VOÛTE UNIFIÉE EN GRÈS NATUREL (0 TRAIT CENTRAL)
      ========================================================================== */
   const CAVERN_ARCH_TOP_ROWS = [
     [18, 14], [20, 18], [22, 20], [24, 22], [26, 22], [28, 24], [30, 24]
   ];
 
-  function drawSandstoneCavernHalf(c2d, sx, sy, isLeft, isTop) {
-    const halfRect = (w, y, h, color) => {
-      if (w <= 0) return;
+  function drawSandstoneCavernUnified(c2d, cx, sy, isTop) {
+    const spanRect = (hw, y, h, color) => {
+      if (hw <= 0) return;
       c2d.fillStyle = color;
-      const x = isLeft ? (sx + TILE_PX - w) : sx;
-      c2d.fillRect(x, y, w, h);
+      c2d.fillRect(cx - hw, y, hw * 2, h);
     };
     if (isTop) {
       for (let i = 0; i < CAVERN_ARCH_TOP_ROWS.length; i++) {
         const [dy, hw] = CAVERN_ARCH_TOP_ROWS[i];
-        if (i < 6) halfRect(hw + 4, sy + dy - 4, 4, "#e59952");
-        halfRect(hw + 2, sy + dy - 2, 2, "#8c4b1e");
+        if (i < 6) spanRect(hw + 4, sy + dy - 4, 4, "#e59952");
+        spanRect(hw + 2, sy + dy - 2, 2, "#8c4b1e");
       }
       for (let i = 0; i < CAVERN_ARCH_TOP_ROWS.length; i++) {
         const [dy, hw] = CAVERN_ARCH_TOP_ROWS[i];
-        halfRect(hw + 2, sy + dy, 2, "#4f2c12");
-        halfRect(hw, sy + dy, 2, "#2d2416");
-        if (dy >= 22) halfRect(hw - 4, sy + dy, 2, "#1a140d");
+        const h = (dy === 30) ? 4 : 2; /* +2 px de recouvrement sur la rangée inférieure */
+        spanRect(hw + 2, sy + dy, h, "#4f2c12");
+        spanRect(hw, sy + dy, h, "#2d2416");
+        if (dy >= 22) spanRect(hw - 4, sy + dy, h, "#1a140d");
       }
     } else {
-      halfRect(26, sy, 30, "#4f2c12");
-      halfRect(24, sy, 30, "#2d2416");
-      halfRect(20, sy, 28, "#1a140d");
-      halfRect(22, sy + 28, 4, "rgba(156, 114, 68, 0.78)");
+      spanRect(26, sy, 30, "#4f2c12");
+      spanRect(24, sy, 30, "#2d2416");
+      spanRect(20, sy, 28, "#1a140d");
+      spanRect(22, sy + 28, 4, "rgba(156, 114, 68, 0.78)");
     }
   }
 
@@ -155,10 +155,11 @@
     const mr = lm && lm.mesaRect;
     if (!cm || !mr) return false;
 
-    /* Linteau rocheux sculpté au-dessus de la double bouche (c=cm.x0..cm.x1, r=cm.y-1) */
+    /* Linteau rocheux sculpté d'un seul bloc au-dessus de la double bouche */
     if (r === cm.y - 1 && (c === cm.x0 || c === cm.x1)) {
       spr(c2d, "d4.mesa_fm", sx, sy, TILE_PX, TILE_PX);
-      drawSandstoneCavernHalf(c2d, sx, sy, c === cm.x0, true);
+      const cx = (c === cm.x0) ? (sx + TILE_PX) : sx;
+      drawSandstoneCavernUnified(c2d, cx, sy, true);
       return true;
     }
     return false;
@@ -169,33 +170,34 @@
     const cm = lm && lm.cavernMouth;
     if (!cm || r !== cm.y || (c !== cm.x0 && c !== cm.x1)) return false;
 
-    const isL = (c === cm.x0);
     const h = H();
     if (h && h.drawDesertBaseFloor) {
       h.drawDesertBaseFloor(c2d, sx, sy, r, c, (session && session.themeHint) || "desert_erg", session);
     }
     spr(c2d, "d4.mesa_bm", sx, sy, TILE_PX, TILE_PX);
-    drawSandstoneCavernHalf(c2d, sx, sy, isL, false);
+    const cx = (c === cm.x0) ? (sx + TILE_PX) : sx;
+    drawSandstoneCavernUnified(c2d, cx, sy, false);
 
-    /* Souffle frais turquoise/ambre émanant des profondeurs */
-    const pulse = 0.28 + 0.14 * Math.sin(t * 2.6);
-    const gx = isL ? sx + TILE_PX : sx;
-    const grad = c2d.createRadialGradient(gx, sy + 18, 2, gx, sy + 18, 24);
+    /* Un seul halo doux centré (rayon 15, jamais coupé en haut) et un seul chevron */
+    const pulse = 0.24 + 0.12 * Math.sin(t * 2.6);
+    const grad = c2d.createRadialGradient(cx, sy + 18, 2, cx, sy + 18, 15);
     grad.addColorStop(0, `rgba(56, 189, 248, ${pulse.toFixed(2)})`);
-    grad.addColorStop(0.55, `rgba(245, 158, 11, ${(pulse * 0.5).toFixed(2)})`);
+    grad.addColorStop(0.55, `rgba(245, 158, 11, ${(pulse * 0.45).toFixed(2)})`);
     grad.addColorStop(1, "rgba(56, 189, 248, 0)");
     c2d.save();
     c2d.fillStyle = grad;
-    c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+    c2d.beginPath();
+    c2d.arc(cx, sy + 18, 15, 0, Math.PI * 2);
+    c2d.fill();
 
     const bob = Math.sin(t * 3.2) * 1.6;
-    c2d.strokeStyle = "rgba(254, 243, 199, 0.88)";
-    c2d.lineWidth = 2.1;
+    c2d.strokeStyle = "rgba(254, 243, 199, 0.90)";
+    c2d.lineWidth = 2.2;
     c2d.lineCap = "round";
     c2d.beginPath();
-    c2d.moveTo(sx + 11, sy + 21 - bob);
-    c2d.lineTo(sx + 16, sy + 15 - bob);
-    c2d.lineTo(sx + 21, sy + 21 - bob);
+    c2d.moveTo(cx - 6, sy + 21 - bob);
+    c2d.lineTo(cx, sy + 15 - bob);
+    c2d.lineTo(cx + 6, sy + 21 - bob);
     c2d.stroke();
     c2d.restore();
     return true;
@@ -373,7 +375,7 @@
 
     const th = tileHash(r, c, 947);
     spr(c2d, (th % 4 === 0) ? "d4.ochre_1" : "d4.ochre_0", sx, sy, TILE_PX, TILE_PX);
-    c2d.fillStyle = "rgba(18, 12, 8, 0.24)";
+    c2d.fillStyle = "rgba(18, 12, 8, 0.22)";
     c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
 
     if (tile === T_HAZARD) {
@@ -389,7 +391,7 @@
     if (tile === T_FLOOR && isAmberVaultFloor(r, c, session) && ready("d4b.tfloor_0")) {
       c2d.save();
       c2d.globalAlpha = 0.84;
-      const centerSpot = (c === ac.x && (r === ac.y - 1 || r === ac.y || r === ac.y + 2));
+      const centerSpot = (c === Math.round(ac.x) && (r === Math.round(ac.y) - 1 || r === Math.round(ac.y) || r === Math.round(ac.y) + 2));
       const fk = centerSpot ? "d4b.tfloor_orn_a" : ((th & 1) ? "d4b.tfloor_1" : "d4b.tfloor_worn");
       spr(c2d, fk, sx, sy, TILE_PX, TILE_PX);
       c2d.restore();
@@ -399,15 +401,13 @@
       if (h && h.drawDesertPath) h.drawDesertPath(c2d, sx, sy, r, c, nb, "desert_caverne", session);
     }
 
-    /* Margelle minérale gréseuse le long du ruisseau souterrain */
-    if ((tile === T_FLOOR || tile === T_PATH) && isAdjacentToWater(session, r, c) && ready("d4b.cave_rim")) {
-      c2d.save();
-      c2d.globalAlpha = 0.55;
-      sprClean(c2d, (th & 1) ? "d4b.cave_rim" : "d4.peb_a", sx + 3, sy + 3, 26, 26);
-      c2d.restore();
+    /* Ombre douce au pied des parois Nord pour ancrer le relief souterrain */
+    if (isWallCell(session, r - 1, c)) {
+      c2d.fillStyle = "rgba(16, 10, 6, 0.24)";
+      c2d.fillRect(sx, sy, TILE_PX, 6);
     }
 
-    /* Seuil rocheux sculpté dynamique à la double sortie Sud-Ouest */
+    /* Seuil rocheux sculpté dynamique à la double sortie Sud */
     const ex = (lm && lm.cavernExit) || { x0: 7, x1: 8, y: 25 };
     if (tile === T_PASSAGE && (c === ex.x0 || c === ex.x1)) {
       const isL = (c === ex.x0);
@@ -426,8 +426,12 @@
 
     if (prop) {
       spr(c2d, (th % 4 === 0) ? "d4.ochre_1" : "d4.ochre_0", sx, sy, TILE_PX, TILE_PX);
-      c2d.fillStyle = "rgba(18, 12, 8, 0.24)";
+      c2d.fillStyle = "rgba(18, 12, 8, 0.22)";
       c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+      if (isWallCell(session, r - 1, c)) {
+        c2d.fillStyle = "rgba(16, 10, 6, 0.24)";
+        c2d.fillRect(sx, sy, TILE_PX, 6);
+      }
 
       if (prop.kind === "brazier") {
         drawShadow(c2d, sx + 16, sy + 28, 12, 4.5);
@@ -438,7 +442,6 @@
         return true;
       }
       if (prop.kind === "obelisk") {
-        /* Relique pharaonique d'Ambre (16, 6) */
         drawShadow(c2d, sx + 16, sy + 28, 13, 5);
         sprClean(c2d, "d4b.col_solar", sx, sy - 18, 32, 48);
         const glow = 0.24 + 0.14 * Math.sin((t || 0) * 2.8 + prop.index);
@@ -447,6 +450,13 @@
         g.addColorStop(1, "rgba(245, 158, 11, 0)");
         c2d.fillStyle = g;
         c2d.beginPath(); c2d.arc(sx + 16, sy - 10, 10, 0, Math.PI * 2); c2d.fill();
+        return true;
+      }
+      if (prop.kind === "pillar") {
+        drawShadow(c2d, sx + 16, sy + 28, 13, 5, 0.30);
+        if (!sprClean(c2d, "d4b.ruin_stump_a", sx, sy - 18, 32, 48)) {
+          sprClean(c2d, "d4.crock_a", sx, sy + 1, 32, 30);
+        }
         return true;
       }
       if (prop.kind === "rock") {
@@ -466,7 +476,6 @@
       if (prop.kind === "stalagmite") {
         drawShadow(c2d, sx + 16, sy + 28, 13, 5);
         if (c >= 16 && ready("d4b.amber_crys_a")) {
-          /* Cristaux d'ambre brut du Caveau Est */
           sprClean(c2d, "d4.crock_b", sx + 1, sy + 2, 30, 28);
           sprClean(c2d, "d4b.amber_crys_a", sx + 2, sy - 30, 28, 58);
         } else if (!sprClean(c2d, (prop.index & 1) ? "d4b.stal_b" : "d4b.stal_a", sx, sy - 30, 32, 60)) {
@@ -476,45 +485,66 @@
       }
     }
 
-    /* Parois gréseuses stratifiées + veines d'ambre dans la chambre Est Z2 */
+    /* Parois gréseuses stratifiées pixel-art 100 % nettes (d4.cwall_*) */
     const s2W = isWallCell(session, r + 2, c);
-    const inAmberChamber = Boolean(lm && lm.amberCenter && c >= 15 && r >= 2 && r <= 17);
+    const s3W = isWallCell(session, r + 3, c);
 
     if (!sW) {
       if (!wW || !eW) {
         spr(c2d, "d4.ochre_0", sx, sy, TILE_PX, TILE_PX);
-        c2d.fillStyle = "rgba(18, 12, 8, 0.24)";
+        c2d.fillStyle = "rgba(18, 12, 8, 0.22)";
         c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
       }
       const bk = (!wW && eW) ? "d4.cwall_bl" : ((wW && !eW) ? "d4.cwall_br" : "d4.cwall_bm");
       spr(c2d, bk, sx, sy, TILE_PX, TILE_PX);
-      if (inAmberChamber && (th % 4 === 0) && ready("d4b.amber_col_b")) {
-        c2d.save();
-        c2d.globalAlpha = 0.78;
-        sprClean(c2d, (th & 4) ? "d4b.amber_col_a" : "d4b.amber_col_b", sx + 2, sy + 1, 28, 28);
-        c2d.restore();
-      }
       return true;
     }
 
     if (!s2W) {
       if (!wW || !eW) {
         spr(c2d, "d4.ochre_0", sx, sy, TILE_PX, TILE_PX);
-        c2d.fillStyle = "rgba(18, 12, 8, 0.24)";
+        c2d.fillStyle = "rgba(18, 12, 8, 0.22)";
         c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
       }
       const fk = (!wW && eW) ? "d4.cwall_fl" : ((wW && !eW) ? "d4.cwall_fr" : "d4.cwall_fm");
       spr(c2d, fk, sx, sy, TILE_PX, TILE_PX);
-      c2d.fillStyle = "#1a130e";
-      c2d.fillRect(sx, sy, TILE_PX, 4);
       return true;
     }
 
-    c2d.fillStyle = "#18110c";
+    /* Plafond rocheux sombre encadré par les vraies bordures sculptées d4.cwall_* */
+    c2d.fillStyle = "#1a130d";
     c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
-    if (!wW) { c2d.fillStyle = "#5c4932"; c2d.fillRect(sx, sy, 5, TILE_PX); }
-    if (!eW) { c2d.fillStyle = "#5c4932"; c2d.fillRect(sx + TILE_PX - 5, sy, 5, TILE_PX); }
-    if (!nW) { c2d.fillStyle = "#5c4932"; c2d.fillRect(sx, sy, TILE_PX, 5); }
+    const isTopRim = !nW;
+    const isBotRim = !s3W;
+    const isLeftRim = !wW;
+    const isRightRim = !eW;
+
+    let rimKey = null;
+    if (isTopRim && isLeftRim) rimKey = "d4.cwall_tl";
+    else if (isTopRim && isRightRim) rimKey = "d4.cwall_tr";
+    else if (isTopRim) rimKey = "d4.cwall_tm";
+    else if (isBotRim && isLeftRim) rimKey = "d4.cwall_sl";
+    else if (isBotRim && isRightRim) rimKey = "d4.cwall_sr";
+    else if (isBotRim) rimKey = "d4.cwall_sm";
+    else if (isLeftRim) rimKey = "d4.cwall_ml";
+    else if (isRightRim) rimKey = "d4.cwall_mr";
+
+    if (rimKey) {
+      spr(c2d, rimKey, sx, sy, TILE_PX, TILE_PX);
+      return true;
+    }
+
+    /* Raccords d'angles rentrants 8×8 lorsque la diagonale s'ouvre sur une salle */
+    const drawInnerBevel = (bx, by, ox, oy) => {
+      c2d.fillStyle = "#7c613b";
+      c2d.fillRect(bx, by, 8, 8);
+      c2d.fillStyle = "#bda06d";
+      c2d.fillRect(bx + ox, by + oy, 4, 4);
+    };
+    if (!isWallCell(session, r - 1, c - 1)) drawInnerBevel(sx, sy, 0, 0);
+    if (!isWallCell(session, r - 1, c + 1)) drawInnerBevel(sx + TILE_PX - 8, sy, 4, 0);
+    if (!isWallCell(session, r + 3, c - 1) || !isWallCell(session, r + 2, c - 1)) drawInnerBevel(sx, sy + TILE_PX - 8, 0, 4);
+    if (!isWallCell(session, r + 3, c + 1) || !isWallCell(session, r + 2, c + 1)) drawInnerBevel(sx + TILE_PX - 8, sy + TILE_PX - 8, 4, 4);
     return true;
   }
 
@@ -871,16 +901,34 @@
      ========================================================================== */
   function drawRelaisGround(c2d, sx, sy, r, c, tile, session) {
     ensureBuildingSheets();
+    void session;
 
-    /* Dallage frais en terre cuite & pierre blonde */
-    const stoneKey = ((r + c) & 1) ? "interior.fdr.floor.stone.1" : "interior.fdr.floor.stone.0";
-    if (!spr(c2d, stoneKey, sx, sy, TILE_PX, TILE_PX)) {
-      c2d.fillStyle = ((r + c) & 1) ? "#cfa775" : "#c29966";
-      c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+    /* Parquet chaud & pierre blonde d'auberge désertique */
+    const floorKey = ((r + c) & 1) ? "interior.fdr.floor.parquet.1" : "interior.fdr.floor.parquet.0";
+    if (!spr(c2d, floorKey, sx, sy, TILE_PX, TILE_PX)) {
+      const stoneKey = ((r + c) & 1) ? "interior.fdr.floor.stone.1" : "interior.fdr.floor.stone.0";
+      if (!spr(c2d, stoneKey, sx, sy, TILE_PX, TILE_PX)) {
+        c2d.fillStyle = ((r + c) & 1) ? "#cfa775" : "#c29966";
+        c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+      }
     }
     /* Patine chaude d'adobe */
-    c2d.fillStyle = "rgba(217, 154, 84, 0.14)";
+    c2d.fillStyle = "rgba(217, 154, 84, 0.10)";
     c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+
+    /* Ombres douces au pied des murs pour ancrer la pièce */
+    if (r === 4 && c >= 3 && c <= 18) {
+      c2d.fillStyle = "rgba(28, 14, 6, 0.24)";
+      c2d.fillRect(sx, sy, TILE_PX, 6);
+    }
+    if (c === 3 && r >= 4 && r <= 18) {
+      c2d.fillStyle = "rgba(28, 14, 6, 0.16)";
+      c2d.fillRect(sx, sy, 5, TILE_PX);
+    }
+    if (c === 18 && r >= 4 && r <= 18) {
+      c2d.fillStyle = "rgba(28, 14, 6, 0.16)";
+      c2d.fillRect(sx + TILE_PX - 5, sy, 5, TILE_PX);
+    }
 
     /* Grand tapis nomade à franges dorées sur l'allée centrale [9..12 × 8..17] */
     if (c >= 9 && c <= 12 && r >= 8 && r <= 17) {
@@ -910,7 +958,7 @@
     /* Tapis de seuil à la double sortie Sud (c=10..11, r=19) */
     if (tile === T_PASSAGE && (c === 10 || c === 11)) {
       const isL = (c === 10);
-      spr(c2d, isL ? "d4b.steps_adobe" : "d4b.steps_adobe", sx, sy, TILE_PX, TILE_PX);
+      spr(c2d, "d4b.steps_adobe", sx, sy, TILE_PX, TILE_PX);
       spr(c2d, isL ? "interior.fdr.exit_mat.l" : "interior.fdr.exit_mat.r", sx, sy, TILE_PX, TILE_PX);
     }
     return true;
@@ -960,10 +1008,11 @@
 
   function drawRelaisWall(c2d, sx, sy, r, c, t, nW, sW, wW, eW, session) {
     ensureBuildingSheets();
+    void nW; void sW; void wW; void eW;
     const lm = session && session.landmarks;
     const prop = lm ? findPropInList(lm.relayProps, r, c) : null;
 
-    /* 1. Props intérieurs ponctuels (tonneaux d'épices, braseros chauds, plantes d'oasis) */
+    /* 1. Props intérieurs chaleureux (bibliothèques, plantes en pot, malles, caisses, lanternes) */
     if (prop) {
       drawRelaisGround(c2d, sx, sy, r, c, T_FLOOR, session);
       if (prop.kind === "jar_spice") {
@@ -976,15 +1025,46 @@
         sprClean(c2d, "d4b.sack_grain", sx + 4, sy + 4, 24, 24);
         return true;
       }
-      if (prop.kind === "lantern") {
-        drawShadow(c2d, sx + 16, sy + 27, 11, 4.5);
-        const f = Math.floor((t || 0) * 6.0 + prop.index) & 3;
-        sprClean(c2d, "d4.braz_" + f, sx, sy - 2, 32, 32);
+      if (prop.kind === "bookcase") {
+        drawShadow(c2d, sx + 16, sy + 28, 14, 4.5, 0.28);
+        const bk = (prop.index & 1) ? "d4b.bookcase_b" : "d4b.bookcase_a";
+        if (!sprClean(c2d, bk, sx + 1, sy - 20, 30, 50)) {
+          sprClean(c2d, "d4b.cupboard_w", sx + 1, sy - 20, 30, 50);
+        }
+        return true;
+      }
+      if (prop.kind === "plant_tall") {
+        drawShadow(c2d, sx + 16, sy + 28, 11, 4.2, 0.26);
+        if (!sprClean(c2d, "d4b.pot_plant_b", sx + 2, sy - 16, 28, 46)) {
+          sprClean(c2d, "d4.obush_1", sx + 1, sy - 2, 30, 30);
+        }
         return true;
       }
       if (prop.kind === "plant") {
         drawShadow(c2d, sx + 16, sy + 27, 10, 4);
-        sprClean(c2d, "d4.obush_1", sx + 1, sy - 2, 30, 30);
+        if (!sprClean(c2d, "d4b.pot_plant_a", sx + 2, sy - 4, 28, 34)) {
+          sprClean(c2d, "d4.obush_1", sx + 1, sy - 2, 30, 30);
+        }
+        return true;
+      }
+      if (prop.kind === "trunk") {
+        drawShadow(c2d, sx + 16, sy + 28, 12, 4.5, 0.28);
+        if (!sprClean(c2d, "d4b.trunk_lg", sx + 2, sy + 2, 28, 28)) {
+          sprClean(c2d, "d4b.sack_grain", sx + 4, sy + 4, 24, 24);
+        }
+        return true;
+      }
+      if (prop.kind === "crate_pile") {
+        drawShadow(c2d, sx + 16, sy + 28, 13, 4.5, 0.28);
+        if (!sprClean(c2d, "d4b.crate_stack", sx + 1, sy + 4, 30, 24)) {
+          sprClean(c2d, "d4b.sack_spice", sx + 4, sy + 4, 24, 24);
+        }
+        return true;
+      }
+      if (prop.kind === "lantern") {
+        drawShadow(c2d, sx + 16, sy + 27, 11, 4.5);
+        const f = Math.floor((t || 0) * 6.0 + prop.index) & 3;
+        sprClean(c2d, "d4.braz_" + f, sx, sy - 2, 32, 32);
         return true;
       }
     }
@@ -997,10 +1077,10 @@
       if (r === 7 && (c === 10 || c === 11)) {
         const isL = (c === 10);
         drawShadow(c2d, sx + 16, sy + 28, 16, 5, 0.28);
-        if (!spr(c2d, isL ? "d4b.tbl_sand_l" : "d4b.tbl_sand_r", sx, sy + 2, TILE_PX, TILE_PX - 2)) {
+        if (!sprClean(c2d, isL ? "d4b.tbl_sand_l" : "d4b.tbl_sand_r", sx, sy - 10, TILE_PX, 40)) {
           spr(c2d, isL ? "interior.fdr.counter.wood.1_0" : "interior.fdr.counter.wood.1_3", sx, sy, TILE_PX, TILE_PX);
         }
-        sprClean(c2d, isL ? "d4b.pot_spice_a" : "d4b.pot_spice_b", sx + 6, sy - 4, 20, 20);
+        sprClean(c2d, isL ? "d4b.pot_spice_a" : "d4b.pot_spice_b", sx + 6, sy - 12, 20, 20);
         return true;
       }
 
@@ -1008,12 +1088,12 @@
       if (r === 10 && (c === 4 || c === 5)) {
         const isL = (c === 4);
         drawShadow(c2d, sx + 16, sy + 28, 15, 5, 0.26);
-        spr(c2d, isL ? "d4b.tbl_wood_l" : "d4b.tbl_wood_r", sx, sy + 3, TILE_PX, TILE_PX - 3);
-        sprClean(c2d, isL ? "d4b.map_dunes" : "d4b.map_oasis", sx + 2, sy - 1, 28, 20);
+        sprClean(c2d, isL ? "d4b.tbl_wood_l" : "d4b.tbl_wood_r", sx, sy - 10, TILE_PX, 40);
+        sprClean(c2d, isL ? "d4b.map_dunes" : "d4b.map_oasis", sx + 2, sy - 9, 28, 20);
         if (!isL) {
           c2d.fillStyle = "#f59e0b";
           c2d.beginPath();
-          c2d.arc(sx + 23, sy + 7, 3.5, 0, Math.PI * 2);
+          c2d.arc(sx + 23, sy - 1, 3.2, 0, Math.PI * 2);
           c2d.fill();
         }
         return true;
@@ -1023,20 +1103,20 @@
       if (r === 10 && (c === 16 || c === 17)) {
         const isL = (c === 16);
         drawShadow(c2d, sx + 16, sy + 28, 15, 5, 0.26);
-        spr(c2d, isL ? "d4b.tbl_sand_l" : "d4b.tbl_sand_r", sx, sy + 3, TILE_PX, TILE_PX - 3);
-        sprClean(c2d, isL ? "d4b.sack_spice" : "d4b.pot_spice_b", sx + 6, sy - 4, 20, 20);
+        sprClean(c2d, isL ? "d4b.tbl_sand_l" : "d4b.tbl_sand_r", sx, sy - 10, TILE_PX, 40);
+        sprClean(c2d, isL ? "d4b.sack_spice" : "d4b.pot_spice_b", sx + 6, sy - 11, 20, 20);
         return true;
       }
 
-      /* Couchettes nomades Ouest (c=3..4, r=14) & Est (c=17..18, r=14) */
+      /* Couchettes nomades Ouest (c=3..4, r=14) & Est (c=17..18, r=14) avec têtes de lit complètes */
       if (r === 14 && (c === 3 || c === 4 || c === 17 || c === 18)) {
         const isWest = (c <= 4);
         const isL = (c === 3 || c === 17);
-        drawShadow(c2d, sx + 16, sy + 28, 16, 5, 0.26);
+        drawShadow(c2d, sx + 16, sy + 29, 16, 5, 0.26);
         const bedKey = isWest
           ? (isL ? "d4b.bed_turq_l" : "d4b.bed_turq_r")
           : (isL ? "d4b.bed_gold_l" : "d4b.bed_gold_r");
-        if (!sprClean(c2d, bedKey, sx, sy - 8, TILE_PX, TILE_PX + 8)) {
+        if (!sprClean(c2d, bedKey, sx, sy - 14, TILE_PX, 46)) {
           c2d.fillStyle = isWest ? "#0e7490" : "#b45309";
           c2d.fillRect(sx + 2, sy + 2, TILE_PX - 4, TILE_PX - 4);
         }
@@ -1044,7 +1124,7 @@
       }
     }
 
-    /* 3. Mur Nord intérieur en adobe propre (r = 2 haut, r = 3 soubassement, c = 3..18) */
+    /* 3. Mur Nord intérieur en adobe chaud (r = 2 haut, r = 3 soubassement, c = 3..18) */
     if ((r === 2 || r === 3) && c >= 3 && c <= 18) {
       const pos = (c === 3) ? "l" : ((c === 18) ? "r" : "m");
       const wallKey = "d4b.wall_st" + pos;
@@ -1061,7 +1141,7 @@
         } else if (c >= 9 && c <= 12) {
           sprClean(c2d, (c & 1) ? "d4b.shelf_spice" : "d4b.shelf_jars", sx + 1, sy + 8, 30, 24);
         } else if (c === 16 || c === 17) {
-          sprClean(c2d, (c === 16) ? "d4b.shelf_jars" : "d4b.shelf_spice", sx + 1, sy + 8, 30, 24);
+          sprClean(c2d, (c === 16) ? "d4b.win_arch" : "d4b.win_mouch_b", sx + 4, sy + 8, 24, 20);
         }
         return true;
       }
@@ -1069,37 +1149,37 @@
       if (!spr(c2d, wallKey, sx, sy, TILE_PX, TILE_PX)) {
         spr(c2d, "interior.fdr.wall.cream.bot." + pos, sx, sy, TILE_PX, TILE_PX);
       }
-      c2d.fillStyle = "rgba(74, 40, 18, 0.22)";
+      c2d.fillStyle = "#5c3318";
       c2d.fillRect(sx, sy + TILE_PX - 4, TILE_PX, 4);
+      c2d.fillStyle = "rgba(255, 220, 175, 0.16)";
+      c2d.fillRect(sx, sy + TILE_PX - 5, TILE_PX, 1);
       return true;
     }
 
-    /* 4. Encadrement en maçonnerie d'adobe autour de la salle (c=2, c=19, r=1, r=19 hors porte 10..11) */
+    /* 4. Cadre mural bois d'intérieur (c=2, c=19, r=1, r=19 hors double sortie 10..11) */
     if (r >= 1 && r <= 19 && c >= 2 && c <= 19) {
-      if (r === 1) {
-        const k = (c === 2) ? "d4b.adobe_rtl" : ((c === 19) ? "d4b.adobe_rtr" : "d4b.adobe_rtm");
-        if (spr(c2d, k, sx, sy, TILE_PX, TILE_PX)) return true;
-      } else if (r === 19) {
-        const k = (c === 2) ? "d4b.adobe_cfl" : ((c === 19) ? "d4b.adobe_cfr" : "d4b.adobe_cfm");
-        if (spr(c2d, k, sx, sy, TILE_PX, TILE_PX)) {
-          if (c === 9 || c === 12) {
-            /* Montants encadrant la double sortie Sud (10..11, 19) */
-            c2d.fillStyle = "#4a2812";
-            c2d.fillRect(c === 9 ? sx + TILE_PX - 6 : sx, sy, 6, TILE_PX);
-          }
-          return true;
+      c2d.fillStyle = "#160f0a";
+      c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
+      let fk = null;
+      if (r === 1) fk = (c === 2) ? "d4b.ifrm_tl" : ((c === 19) ? "d4b.ifrm_tr" : "d4b.ifrm_t");
+      else if (r === 19) fk = (c === 2) ? "d4b.ifrm_bl" : ((c === 19) ? "d4b.ifrm_br" : "d4b.ifrm_b");
+      else if (c === 2) fk = "d4b.ifrm_l";
+      else if (c === 19) fk = "d4b.ifrm_r";
+
+      if (fk && spr(c2d, fk, sx, sy, TILE_PX, TILE_PX)) {
+        if (r === 19 && (c === 9 || c === 12)) {
+          c2d.fillStyle = "#4a2812";
+          c2d.fillRect(c === 9 ? sx + TILE_PX - 6 : sx, sy, 6, TILE_PX);
         }
-      } else if (c === 2 || c === 19) {
-        const k = (c === 2) ? "d4b.adobe_ml" : "d4b.adobe_mr";
-        if (spr(c2d, k, sx, sy, TILE_PX, TILE_PX)) return true;
+        return true;
       }
-      c2d.fillStyle = "#6e4423";
+      c2d.fillStyle = "#5c3b20";
       c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
       return true;
     }
 
-    /* 5. Vide extérieur sombre au-delà des murs d'adobe */
-    c2d.fillStyle = "#120c08";
+    /* 5. Vide extérieur sombre au-delà de la pièce */
+    c2d.fillStyle = "#160f0a";
     c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
     return true;
   }
@@ -1117,13 +1197,14 @@
       ctx.fillRect(0, 0, viewW, viewH);
       ctx.globalCompositeOperation = "lighter";
 
-      /* Halos chaleureux des lanternes, moucharabiehs Nord et comptoir aux épices */
+      /* Halos chaleureux des lanternes, moucharabiehs Nord, fenêtres et comptoir aux épices */
       const glowPts = [
         { x: 8,    y: 12, r: 68, col: "rgba(251, 191, 36, 0.24)" },
         { x: 13,   y: 12, r: 68, col: "rgba(251, 191, 36, 0.24)" },
         { x: 10.5, y: 7,  r: 62, col: "rgba(245, 158, 11, 0.20)" },
         { x: 7,    y: 3,  r: 48, col: "rgba(254, 240, 138, 0.18)" },
         { x: 14,   y: 3,  r: 48, col: "rgba(254, 240, 138, 0.18)" },
+        { x: 16.5, y: 3,  r: 50, col: "rgba(254, 243, 199, 0.18)" },
         { x: 10.5, y: 19, r: 64, col: "rgba(254, 243, 199, 0.22)" }
       ];
       for (let i = 0; i < glowPts.length; i++) {

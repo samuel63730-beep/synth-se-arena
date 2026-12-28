@@ -727,17 +727,17 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const N = Z2_SIZE;
     const grid = createGrid(N, T_WALL);
 
-    // Tracé souterrain asymétrique en S (entrée SO -> galerie NO -> ruisseau -> Caveau NE -> poche SE)
-    fillEllipse(grid, 8,  22, 4.8, 3.8, T_FLOOR); // Vestibule Sud-Ouest
-    fillEllipse(grid, 7,  16, 3.4, 3.2, T_FLOOR); // Boyau montant Ouest
-    fillEllipse(grid, 7,  10, 4.6, 5.4, T_FLOOR); // Salle des Sources Ouest
-    fillEllipse(grid, 14, 11, 4.2, 5.6, T_FLOOR); // Faille du Ruisseau Souterrain
-    fillEllipse(grid, 21, 9,  5.0, 5.2, T_FLOOR); // Caveau de l'Ambre Nord-Est (Miniboss)
-    fillEllipse(grid, 21, 15, 2.8, 2.6, T_FLOOR); // Goulet cristallin Est
-    fillEllipse(grid, 21, 20, 4.4, 3.8, T_FLOOR); // Poche d'Ambre Sud-Est
+    // Chambres rectangulaires étagées (parois épaisses >= 4 cases au Nord pour un rendu 2.5D net)
+    fillRect(grid, 4,  18, 12, 24, T_FLOOR); // Vestibule Sud-Ouest (sortie 7..8, 25)
+    fillRect(grid, 5,  14, 10, 18, T_FLOOR); // Boyau montant Ouest
+    fillRect(grid, 3,  5,  11, 14, T_FLOOR); // Salle des Sources Ouest
+    fillRect(grid, 11, 6,  17, 15, T_FLOOR); // Faille du Ruisseau Souterrain
+    fillRect(grid, 17, 4,  25, 13, T_FLOOR); // Caveau de l'Ambre Nord-Est (Miniboss)
+    fillRect(grid, 19, 13, 23, 17, T_FLOOR); // Goulet cristallin Est
+    fillRect(grid, 17, 17, 25, 23, T_FLOOR); // Poche d'Ambre Sud-Est
 
-    // Ruisseau souterrain nord-sud coupant la galerie centrale + ponton horizontal 2 cases aligné
-    fillEllipse(grid, 14, 11, 1.8, 5.0, T_HAZARD);
+    // Ruisseau souterrain rectangulaire net + ponton horizontal 2 cases aligné
+    fillRect(grid, 13, 6,  15, 15, T_HAZARD);
     fillRect(grid, 13, 10, 15, 11, T_BRIDGE);
 
     fillRect(grid, 7,  10, 8,  24, T_PATH);
@@ -747,9 +747,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const cavernProps = [
       { x: 5,  y: 22, kind: "brazier" },    { x: 10, y: 22, kind: "brazier" },
-      { x: 19, y: 6,  kind: "brazier" },    { x: 23, y: 6,  kind: "brazier" },
-      { x: 5,  y: 8,  kind: "stalagmite" }, { x: 23, y: 19, kind: "stalagmite" },
-      { x: 18, y: 7,  kind: "obelisk" }
+      { x: 18, y: 5,  kind: "brazier" },    { x: 24, y: 5,  kind: "brazier" },
+      { x: 4,  y: 7,  kind: "stalagmite" }, { x: 10, y: 7,  kind: "stalagmite" },
+      { x: 24, y: 18, kind: "stalagmite" }, { x: 18, y: 9,  kind: "crystal" },
+      { x: 24, y: 12, kind: "crystal" },    { x: 18, y: 22, kind: "crystal" },
+      { x: 4,  y: 19, kind: "rock" },       { x: 24, y: 22, kind: "rock" },
+      { x: 19, y: 6,  kind: "obelisk" },    { x: 23, y: 12, kind: "pillar" }
     ];
     placeSolidProps(grid, [cavernProps]);
     sealOuterBorder(grid);
@@ -1329,9 +1332,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     grid[14][17] = T_WALL; grid[14][18] = T_WALL;
 
     const relayProps = [
-      { x: 3,  y: 6,  kind: "jar_spice" }, { x: 18, y: 6,  kind: "jar_water" },
-      { x: 8,  y: 12, kind: "lantern" },   { x: 13, y: 12, kind: "lantern" },
-      { x: 6,  y: 4,  kind: "plant" },     { x: 15, y: 4,  kind: "plant" }
+      { x: 3,  y: 6,  kind: "jar_spice" },  { x: 18, y: 6,  kind: "jar_water" },
+      { x: 7,  y: 4,  kind: "bookcase" },   { x: 14, y: 4,  kind: "bookcase" },
+      { x: 6,  y: 4,  kind: "plant_tall" }, { x: 15, y: 4,  kind: "plant_tall" },
+      { x: 8,  y: 12, kind: "lantern" },    { x: 13, y: 12, kind: "lantern" },
+      { x: 8,  y: 18, kind: "plant" },      { x: 13, y: 18, kind: "plant" },
+      { x: 17, y: 18, kind: "trunk" },      { x: 18, y: 17, kind: "crate_pile" }
     ];
     placeSolidProps(grid, [relayProps]);
     sealOuterBorder(grid);
@@ -1397,24 +1403,15 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const N = Z8_SIZE;
     const grid = createGrid(N, T_WALL);
 
-    // Chambres organiques creusées sous la falaise de grès rouge
-    fillEllipse(grid, 13, 20, 6.2, 4.0, T_FLOOR); // Galerie des Embruns (entrée Sud)
-    fillEllipse(grid, 13, 13, 8.8, 4.6, T_FLOOR); // Grande salle centrale
-    fillEllipse(grid, 13, 6,  6.8, 3.6, T_FLOOR); // Sanctuaire de Cristal (Nord)
-    fillEllipse(grid, 5,  13, 3.2, 3.4, T_FLOOR); // Alcôve secrète Ouest
-    fillEllipse(grid, 21, 18, 3.0, 2.8, T_FLOOR); // Poche cristalline Sud-Est
+    // Chambres rectangulaires étagées (murs Nord épais >= 4 cases pour des parois 2.5D propres)
+    fillRect(grid, 7,  17, 18, 22, T_FLOOR); // Galerie des Embruns (entrée Sud 12..13, 23)
+    fillRect(grid, 6,  10, 20, 17, T_FLOOR); // Grande salle de la Vasque Souterraine
+    fillRect(grid, 2,  11, 6,  15, T_FLOOR); // Alcôve secrète Ouest (coffre 4,13)
+    fillRect(grid, 18, 17, 23, 21, T_FLOOR); // Poche cristalline Sud-Est (coffre 21,19)
+    fillRect(grid, 7,  4,  18, 10, T_FLOOR); // Sanctuaire de Cristal (Nord)
 
-    // Couloirs de liaison
-    fillRect(grid, 11, 17, 14, 23, T_FLOOR);
-    fillRect(grid, 11, 8,  14, 17, T_FLOOR);
-    fillRect(grid, 7,  12, 10, 14, T_FLOOR);
-    fillRect(grid, 17, 16, 20, 19, T_FLOOR);
-
-    // Vasque souterraine alimentée par les infiltrations de la Grande Cataracte
-    fillEllipse(grid, 13, 13, 5.2, 2.8, T_HAZARD);
-    fillRect(grid, 8, 12, 18, 14, T_HAZARD);
-
-    // Ponton central 2 cases aligné sur la sortie Sud (12..13, 23) & le Sanctuaire Nord
+    // Vasque souterraine rectangulaire propre + ponton 2 cases aligné sur la sortie Sud
+    fillRect(grid, 8,  11, 17, 15, T_HAZARD);
     fillRect(grid, 12, 11, 13, 15, T_BRIDGE);
 
     // Piste de dalles 2 cases reliant l'entrée Sud au Sanctuaire de Cristal
@@ -1422,11 +1419,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(grid, 12, 5,  13, 10, T_PATH);
 
     const cavernProps = [
-      { x: 10, y: 20, kind: "brazier" }, { x: 15, y: 20, kind: "brazier" },
-      { x: 9,  y: 6,  kind: "brazier" }, { x: 17, y: 6,  kind: "brazier" },
-      { x: 19, y: 11, kind: "rock" },    { x: 7,  y: 16, kind: "rock" },
-      { x: 19, y: 21, kind: "rock" },    { x: 15, y: 4,  kind: "crystal" },
-      { x: 10, y: 4,  kind: "crystal" }
+      { x: 10, y: 20, kind: "brazier" },    { x: 15, y: 20, kind: "brazier" },
+      { x: 9,  y: 7,  kind: "brazier" },    { x: 16, y: 7,  kind: "brazier" },
+      { x: 10, y: 5,  kind: "crystal" },    { x: 15, y: 5,  kind: "crystal" },
+      { x: 19, y: 11, kind: "crystal" },    { x: 22, y: 18, kind: "crystal" },
+      { x: 3,  y: 12, kind: "stalagmite" }, { x: 7,  y: 18, kind: "stalagmite" },
+      { x: 18, y: 20, kind: "stalagmite" }, { x: 7,  y: 11, kind: "rock" },
+      { x: 19, y: 16, kind: "rock" }
     ];
     placeSolidProps(grid, [cavernProps]);
     sealOuterBorder(grid);
@@ -1442,12 +1441,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
 
     const startX = 12, startY = 21;
-    const minibossSpot = { x: 13, y: 6 };
-    const guardianChestSpot = { x: 13, y: 3 };
+    const minibossSpot = { x: 13, y: 7 };
+    const guardianChestSpot = { x: 13, y: 4 };
     const chestSpots = [
       { x: 4,  y: 13 },
-      { x: 21, y: 18 },
-      { x: 20, y: 13 }
+      { x: 21, y: 19 },
+      { x: 19, y: 13 }
     ];
     const poiSpots = [
       { x: 8,  y: 19, type: "spring" },
@@ -1484,7 +1483,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       allowForgeShard: true,
       landmarks: {
         cavernExit: { x0: Z8_SOUTH_TO_Z4.x, x1: Z8_SOUTH_TO_Z4.x + 1, y: Z8_SOUTH_TO_Z4.y },
-        amberVault: { x0: 8, y0: 2, x1: 18, y1: 9 },
+        amberVault: { x0: 8, y0: 4, x1: 17, y1: 9 },
+        waterCenter: { x: 12.5, y: 13 },
+        amberCenter: { x: 12.5, y: 6.5 },
         cavernProps
       }
     };
