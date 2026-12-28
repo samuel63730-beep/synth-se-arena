@@ -16,8 +16,9 @@
   const VH = WE._volcanRenderHelpers;
   if (!VH) return;
 
-  const T_WALL  = WE.T_WALL  !== undefined ? WE.T_WALL  : 2;
-  const T_ALTAR = WE.T_ALTAR !== undefined ? WE.T_ALTAR : 7;
+  const T_WALL    = WE.T_WALL    !== undefined ? WE.T_WALL    : 2;
+  const T_ALTAR   = WE.T_ALTAR   !== undefined ? WE.T_ALTAR   : 7;
+  const T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
   const T       = WE.TILE_PX || 32;
   const { spr, sprClean, drawGlow, drawShadow, osc, drawVolcanFloor, isWall } = VH;
 
@@ -326,9 +327,83 @@
     }
   }
 
+  /* 6b. ENTRÉES DE GROTTES VOLCANIQUES CREUSÉES DANS LA FALAISE (Z0, Z1, Z4) */
+  function drawCaveEntriesWall(ctx, sx, sy, r, c, theme, session) {
+    const ces = session && session.landmarks && session.landmarks.caveEntries;
+    if (!ces || !ces.length) return false;
+    for (let i = 0; i < ces.length; i++) {
+      const ce = ces[i];
+      const st = ce.style || "ochre";
+      const cp = st === "ash" ? "cliff_ash" : (st === "basalt" ? "cliff_basalt" : "cliff_ochre");
+      const fb = st === "ash" ? "#7d5b5b" : (st === "basalt" ? "#4f3b3c" : "#8e5136");
+      const archKey = "v5.cave_arch_" + st;
+      if (r === ce.y - 2 && c >= ce.x - 1 && c <= ce.x + 1) {
+        if (!spr(ctx, "v5." + cp + "_m" + ((c & 1) ? "1" : "0"), sx, sy, T, T)) {
+          ctx.fillStyle = fb; ctx.fillRect(sx, sy, T, T);
+        }
+        return true;
+      }
+      if (r === ce.y - 1 && c >= ce.x - 1 && c <= ce.x + 1) {
+        if (!spr(ctx, "v5." + cp + "_l" + ((c & 1) ? "1" : "0"), sx, sy, T, T)) {
+          ctx.fillStyle = fb; ctx.fillRect(sx, sy, T, T);
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx, sy, T, T);
+        ctx.clip();
+        sprClean(ctx, archKey, sx - (c - (ce.x - 1)) * T, sy, T * 3, T * 2);
+        ctx.restore();
+        return true;
+      }
+      if (r === ce.y && (c === ce.x - 2 || c === ce.x + 2)) {
+        drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
+        if (!spr(ctx, "v5." + cp + "_b" + ((c & 1) ? "1" : "0"), sx, sy, T, T)) {
+          ctx.fillStyle = fb; ctx.fillRect(sx, sy, T, T);
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function drawCaveEntriesPassage(ctx, sx, sy, r, c, t, theme, session) {
+    const ces = session && session.landmarks && session.landmarks.caveEntries;
+    if (!ces || !ces.length) return false;
+    void theme;
+    for (let i = 0; i < ces.length; i++) {
+      const ce = ces[i];
+      if (r === ce.y && c >= ce.x - 1 && c <= ce.x + 1) {
+        const archKey = "v5.cave_arch_" + (ce.style || "ochre");
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(sx, sy, T, T);
+        ctx.clip();
+        sprClean(ctx, archKey, sx - (c - (ce.x - 1)) * T, sy - T, T * 3, T * 2);
+        ctx.restore();
+        if (c === ce.x) {
+          drawGlow(ctx, sx + 16, sy + 14, 18, "251,146,60", 0.16 + 0.08 * osc(t, 3.2, 0));
+          const oy = Math.sin((t || 0) * 4.2) * 1.4;
+          ctx.save();
+          ctx.strokeStyle = `rgba(254, 240, 138, ${(0.72 + 0.22 * osc(t, 3.8, 0)).toFixed(2)})`;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(sx + 10, sy + 22 + oy);
+          ctx.lineTo(sx + 16, sy + 16 + oy);
+          ctx.lineTo(sx + 22, sy + 22 + oy);
+          ctx.stroke();
+          ctx.restore();
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   /* 7. API PUBLIQUE BRANCHÉE SUR BIOME_RENDERERS.volcan */
   WE.VOLCAN_BUILDINGS = {
-    VERSION: "V8.0-v75ar",
+    VERSION: "V8.0-v75aw",
     drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme) {
       const session = rc && rc.session;
       if (theme === "volcan_forge") return drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session);
@@ -365,6 +440,7 @@
       return false;
     },
     drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {
+      if (drawCaveEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
       if (theme === "volcan_forge") return drawZ8Wall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session);
       if (theme === "volcan_forgerons") return drawForgeExtWall(ctx, sx, sy, r, c, t, theme, session);
       return false;
@@ -378,6 +454,7 @@
     drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme) {
       const session = rc && rc.session;
       const t = (rc && rc.t) || 0;
+      if (tile === T_PASSAGE && drawCaveEntriesPassage(ctx, sx, sy, r, c, t, theme, session)) return true;
       if (theme === "volcan_cratere" && tile === T_ALTAR) return drawZ7Altar(ctx, sx, sy, r, c, t, session);
       return false;
     },

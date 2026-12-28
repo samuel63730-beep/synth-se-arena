@@ -133,8 +133,8 @@
       "wood_bridge_tl":[16,34],"wood_bridge_t":[17,34],"wood_bridge_tr":[18,34],
       "wood_bridge_l":[16,35],"wood_bridge_c":[17,35],"wood_bridge_r":[18,35],
       "wood_bridge_bl":[16,36],"wood_bridge_b":[17,36],"wood_bridge_br":[18,36],
-      "stair_ochre_l0":[8,9],"stair_ochre_r0":[9,9],"stair_ochre_l1":[8,10],"stair_ochre_r1":[9,10],"stair_ochre_l2":[8,11],"stair_ochre_r2":[9,11],
-      "stair_dark_l0":[8,13],"stair_dark_r0":[9,13],"stair_dark_l1":[8,14],"stair_dark_r1":[9,14],"stair_dark_l2":[8,15],"stair_dark_r2":[9,15],
+      "stair_ochre_l0":[8,9],"stair_ochre_r0":[9,9],"stair_ochre_l1":[8,9],"stair_ochre_r1":[9,9],"stair_ochre_l2":[8,10],"stair_ochre_r2":[9,10],
+      "stair_dark_l0":[8,14],"stair_dark_r0":[9,14],"stair_dark_l1":[8,14],"stair_dark_r1":[9,14],"stair_dark_l2":[8,15],"stair_dark_r2":[9,15],
       "sign_0":[7,34],"sign_1":[7,35],"sign_2":[7,36],
       "sfence_tl":[26,21],"sfence_h":[27,21],"sfence_tr":[28,21],
       "sfence_v":[26,22],"sfence_bl":[26,23],"sfence_br":[28,23],"sfence_p":[29,23]
@@ -157,7 +157,10 @@
       "stele_c":       [464, 256, 16, 32],
       "cave_skull":    [256, 464, 48, 32],
       "cave_mine":     [304, 464, 48, 32],
-      "cave_jagged":   [352, 464, 48, 32]
+      "cave_jagged":      [352, 464, 48, 32],
+      "cave_arch_ash":    [128, 24,  32, 24],
+      "cave_arch_ochre":  [128, 104, 32, 24],
+      "cave_arch_basalt": [128, 184, 32, 24]
     });
 
     // 5. fdr_caves (512x512) : sols caverne opaques, murs sombres 5 niveaux, mine & rails, brasiers 8f, cristaux
@@ -345,7 +348,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v75av",
+    VERSION: "V8.0-v75aw",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,

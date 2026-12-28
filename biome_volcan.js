@@ -17,11 +17,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const SIZES = [40, 40, 36, 42, 38, 38, 38, 32, 22];
 
   /* Points de passage partagés (toutes les liaisons sont bidirectionnelles) */
-  const Z0_N_TO_Z1   = { x: 20, y: 1 };
+  const Z0_N_TO_Z1   = { x: 20, y: 2 };
   const Z1_S_TO_Z0   = { x: 20, y: 38 };
   const Z1_FORGE     = { x: 12, y: 12 };
   const Z1_E_TO_Z2   = { x: 38, y: 18 };
-  const Z1_N_TO_Z3   = { x: 20, y: 1 };
+  const Z1_N_TO_Z3   = { x: 20, y: 2 };
   const Z2_W_TO_Z1   = { x: 1,  y: 18 };
   const Z2_NW_TO_Z3  = { x: 11, y: 1 };
   const Z2_NE_TO_Z5  = { x: 25, y: 1 };
@@ -31,7 +31,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const Z3_NE_TO_Z5  = { x: 31, y: 1 };
   const Z4_S_TO_Z3   = { x: 18, y: 36 };
   const Z4_E_TO_Z5   = { x: 36, y: 18 };
-  const Z4_N_TO_Z6   = { x: 18, y: 1 };
+  const Z4_N_TO_Z6   = { x: 18, y: 2 };
   const Z5_WS_TO_Z3  = { x: 1,  y: 26 };
   const Z5_WN_TO_Z4  = { x: 1,  y: 12 };
   const Z5_SE_TO_Z2  = { x: 31, y: 36 };
@@ -308,7 +308,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   function buildZ0() {
     const N = SIZES[0], g = createGrid(N, T_WALL);
     // Vallée volcanique sculptée en grands paliers nets (pas de dents-de-scie 1×1, zéro trou en y=38)
-    fillRect(g, 15, 2,  25, 6,  T_FLOOR); // Seuil escalier Nord
+    fillRect(g, 15, 3,  25, 3,  T_FLOOR); // Palier supérieur devant l'entrée de grotte
     fillRect(g, 8,  6,  32, 14, T_FLOOR); // Haute vallée
     fillRect(g, 4,  13, 36, 26, T_FLOOR); // Grande vallée centrale
     fillRect(g, 3,  16, 8,  23, T_FLOOR); // Crique Ouest
@@ -328,15 +328,17 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Hautes braises organiques (zones de rencontre)
     fillEllipse(g, 10, 26, 2.8, 1.8, T_GRASS);
     fillEllipse(g, 29, 25, 3.5, 2.5, T_GRASS);
-    fillEllipse(g, 24, 13, 2.8, 2.0, T_GRASS);
-    fillEllipse(g, 15, 14, 2.6, 1.9, T_GRASS);
+    fillEllipse(g, 16, 17, 2.2, 1.8, T_GRASS);
+    fillEllipse(g, 23, 17, 2.2, 1.8, T_GRASS);
     // Chaussée principale Sud -> Nord + boucle Ouest + promontoire Est
-    carvePath(g, [[20, 36], [20, 28], [20, 18], [20, 1]], 3, T_PATH, true);
+    carvePath(g, [[20, 36], [20, 28], [20, 18], [20, 3]], 3, T_PATH, true);
     carvePath(g, [[20, 29], [15, 29], [10, 29], [6, 25], [6, 17], [10, 13], [20, 13]], 2, T_PATH, true);
     carvePath(g, [[20, 27], [30, 27], [35, 21], [34, 14], [29, 13], [20, 13]], 2, T_PATH, true);
-    // Escalier monumental montant vers Z1
-    fillRect(g, 18, 2, 22, 6, T_PATH);
-    cleanCliffContours(g);
+    // Escalier monumental encastré dans la falaise vers la grotte Nord
+    fillRect(g, 19, 3, 21, 6, T_PATH);
+    const z0Prot = [];
+    for (let y = 1; y <= 5; y++) for (let x = 15; x <= 25; x++) z0Prot.push({ x, y });
+    cleanCliffContours(g, z0Prot);
     sealBorder(g);
 
     const passages = [];
@@ -352,9 +354,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       passages, patrolCount: 3, levelShift: 0, sectorProgress: 0.05, allowForgeShard: false,
       landmarks: {
         cliffHeights: [
-          { x0: 0,  y0: 0,  x1: 17, y1: 8,  h: 4 },
-          { x0: 23, y0: 0,  x1: 39, y1: 8,  h: 4 },
-          { x0: 17, y0: 0,  x1: 23, y1: 6,  h: 2 },
+          { x0: 0,  y0: 0,  x1: 14, y1: 8,  h: 4 },
+          { x0: 26, y0: 0,  x1: 39, y1: 8,  h: 4 },
+          { x0: 15, y0: 0,  x1: 25, y1: 5,  h: 1 },
           { x0: 10, y0: 7,  x1: 14, y1: 11, h: 2 },
           { x0: 10, y0: 9,  x1: 11, y1: 11, h: 1 },
           { x0: 26, y0: 7,  x1: 29, y1: 11, h: 3 },
@@ -364,17 +366,18 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 0,  y0: 28, x1: 14, y1: 39, h: 1 },
           { x0: 25, y0: 28, x1: 39, y1: 39, h: 1 }
         ],
-        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "ochre" }],
+        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 5, style: "ochre" }],
+        caveEntries: [{ x: 20, y: 2, style: "ochre" }],
         volcanoCones: [
           { x: 16, y: 11, kind: "cone_dark" }, { x: 24, y: 11, kind: "vent_dark" },
-          { x: 29, y: 29, kind: "cone_ash" },  { x: 8,  y: 12, kind: "lavapot_ash" },
+          { x: 29, y: 29, kind: "cone_ash" },  { x: 16, y: 7,  kind: "lavapot_ash" },
           { x: 16, y: 21, kind: "lavapot_dark" }, { x: 24, y: 20, kind: "lavapot_dark" }
         ],
         boulders: [
           { x: 23, y: 33, kind: "boulder_a" }, { x: 16, y: 24, kind: "boulder_b" },
           { x: 31, y: 29, kind: "boulder_c" }
         ],
-        braziers: [{ x: 18, y: 6 }, { x: 22, y: 6 }, { x: 19, y: 34 }, { x: 21, y: 34 }],
+        braziers: [{ x: 17, y: 3 }, { x: 23, y: 3 }, { x: 18, y: 6 }, { x: 22, y: 6 }, { x: 19, y: 34 }, { x: 21, y: 34 }],
         steles: [{ x: 12, y: 24, kind: "stele_a" }, { x: 24, y: 24, kind: "stele_b" }],
         fences: [
           { x: 11, y: 31 }, { x: 12, y: 31 }, { x: 13, y: 31 }, { x: 14, y: 31 }, { x: 15, y: 31 },
@@ -396,9 +399,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   function buildZ1() {
     const N = SIZES[1], g = createGrid(N, T_WALL);
     // Terrasses villageoises sculptées en paliers nets (zéro dent-de-scie 1×1)
-    fillRect(g, 16, 2,  24, 12, T_FLOOR); // Parvis Nord & escalier
-    fillRect(g, 6,  5,  16, 12, T_FLOOR); // Cour autour de la Grande Forge
-    fillRect(g, 24, 5,  33, 14, T_FLOOR); // Terrasse Nord-Est
+    fillRect(g, 16, 3,  24, 3,  T_FLOOR); // Palier supérieur devant la grotte Nord
+    fillRect(g, 16, 6,  24, 12, T_FLOOR); // Parvis Nord & pied d'escalier
+    fillRect(g, 6,  5,  15, 12, T_FLOOR); // Cour autour de la Grande Forge
+    fillRect(g, 25, 5,  33, 14, T_FLOOR); // Terrasse Nord-Est
     fillRect(g, 5,  11, 34, 29, T_FLOOR); // Grande terrasse du village
     fillRect(g, 28, 14, 38, 23, T_FLOOR); // Voie minière Est
     fillRect(g, 7,  29, 33, 34, T_FLOOR); // Terrasse Sud
@@ -414,13 +418,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 31, 32, 3.0, 2.2, T_GRASS);
     fillEllipse(g, 29, 9, 2.6, 2.0, T_GRASS);
     // Allées & ponts au-dessus du chenal
-    carvePath(g, [[20, 38], [20, 29], [20, 24], [20, 1]], 3, T_PATH, true);
+    carvePath(g, [[20, 38], [20, 29], [20, 24], [20, 3]], 3, T_PATH, true);
     carvePath(g, [[12, 13], [12, 18], [20, 18], [38, 18]], 3, T_PATH, true);
     carvePath(g, [[12, 18], [12, 32], [20, 32]], 2, T_PATH, true);
     carvePath(g, [[20, 14], [28, 14], [32, 18]], 2, T_PATH, true);
-    // Protéger la Forge 7x7 lors du lissage
+    // Protéger la Forge 7x7 et le palier/escalier Nord lors du lissage
     const z1Prot = [];
     for (let y = 5; y <= 11; y++) for (let x = 9; x <= 15; x++) z1Prot.push({ x, y });
+    for (let y = 1; y <= 5; y++) for (let x = 16; x <= 24; x++) z1Prot.push({ x, y });
     cleanCliffContours(g, z1Prot);
     sealBorder(g);
 
@@ -428,7 +433,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     pushPassage(g, passages, {
       id: "v_z1_to_z0", axis: "x", x: Z1_S_TO_Z0.x, y: Z1_S_TO_Z0.y, approachDy: -1,
       target: 0, dir: "prev", kind: "stair_down", label: "🌋 Piémont Volcanique",
-      destX: Z0_N_TO_Z1.x, destY: Z0_N_TO_Z1.y + 2, destDir: "down"
+      destX: Z0_N_TO_Z1.x, destY: Z0_N_TO_Z1.y + 1, destDir: "down"
     });
     pushPassage(g, passages, {
       id: "v_z1_to_z3", axis: "x", x: Z1_N_TO_Z3.x, y: Z1_N_TO_Z3.y, approachDy: 1,
@@ -464,8 +469,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.16, allowForgeShard: true,
       landmarks: {
         cliffHeights: [
-          { x0: 0,  y0: 0,  x1: 18, y1: 4,  h: 4 },
-          { x0: 22, y0: 0,  x1: 39, y1: 4,  h: 4 },
+          { x0: 0,  y0: 0,  x1: 15, y1: 4,  h: 4 },
+          { x0: 25, y0: 0,  x1: 39, y1: 4,  h: 4 },
+          { x0: 16, y0: 0,  x1: 24, y1: 5,  h: 1 },
           { x0: 32, y0: 5,  x1: 39, y1: 10, h: 2 },
           { x0: 34, y0: 10, x1: 39, y1: 13, h: 1 },
           { x0: 0,  y0: 5,  x1: 7,  y1: 24, h: 3 },
@@ -491,7 +497,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         npcSpots: [
           { id: "apprenti_volcan", name: "Apprenti Forgeron Taro", role: "apprentice", x: 16, y: 14, dir: "left" }
         ],
-        stairs: [{ x0: 19, y0: 3, x1: 21, y1: 5, style: "ochre" }],
+        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 5, style: "ochre" }],
+        caveEntries: [{ x: 20, y: 2, style: "ochre" }],
         braziers: [{ x: 10, y: 14 }, { x: 14, y: 14 }, { x: 18, y: 24 }, { x: 22, y: 24 }, { x: 18, y: 6 }, { x: 22, y: 6 }],
         volcanoCones: [{ x: 6, y: 22, kind: "lavapot_dark" }, { x: 33, y: 22, kind: "lavapot_dark" }],
         signs: [{ x: 23, y: 33, text: "O : Forge · E : Mine · N : Faille" }]
@@ -629,7 +636,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     pushPassage(g, passages, {
       id: "v_z3_to_z1", axis: "x", x: Z3_S_TO_Z1.x, y: Z3_S_TO_Z1.y, approachDy: -1,
       target: 1, dir: "prev", kind: "stair_down", label: "⚒️ Village des Forgerons",
-      destX: Z1_N_TO_Z3.x, destY: Z1_N_TO_Z3.y + 2, destDir: "down"
+      destX: Z1_N_TO_Z3.x, destY: Z1_N_TO_Z3.y + 1, destDir: "down"
     });
     pushPassage(g, passages, {
       id: "v_z3_to_z2", axis: "y", x: Z3_E_TO_Z2.x, y: Z3_E_TO_Z2.y, approachDx: -1,
@@ -670,8 +677,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         mineRails,
         minecarts: [{ x: 36, y: 25 }],
         volcanoCones: [
-          { x: 6,  y: 13, kind: "vent_dark" },   { x: 35, y: 12, kind: "dcone_dark" },
-          { x: 15, y: 36, kind: "cone_dark" },   { x: 26, y: 7,  kind: "lavapot_dark" }
+          { x: 7,  y: 13, kind: "vent_dark" },   { x: 35, y: 12, kind: "dcone_dark" },
+          { x: 16, y: 35, kind: "cone_dark" },   { x: 26, y: 7,  kind: "lavapot_dark" }
         ],
         boulders: [{ x: 14, y: 35, kind: "boulder_b" }, { x: 27, y: 35, kind: "boulder_c" }],
         steles: [{ x: 19, y: 18, kind: "stele_b" }, { x: 23, y: 18, kind: "stele_c" }],
@@ -688,7 +695,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   function buildZ4() {
     const N = SIZES[4], g = createGrid(N, T_WALL);
     // Terrasses étagées de cendres rosées en paliers larges (zéro dent-de-scie 1×1)
-    fillRect(g, 15, 2,  21, 6,  T_FLOOR); // Pente Nord vers escalier
+    fillRect(g, 14, 3,  22, 3,  T_FLOOR); // Palier supérieur devant la grotte Nord
     fillRect(g, 8,  6,  31, 11, T_FLOOR); // Palier supérieur
     fillRect(g, 4,  11, 34, 27, T_FLOOR); // Grande terrasse médiane (inclut coffre 32,26)
     fillRect(g, 24, 15, 36, 21, T_FLOOR); // Accès pont suspendu Est
@@ -702,13 +709,15 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 12, 10, 3.4, 2.5, T_GRASS);
     fillEllipse(g, 13, 30, 3.2, 2.2, T_GRASS);
     fillEllipse(g, 32, 12, 2.5, 2.5, T_GRASS);
-    carvePath(g, [[18, 36], [18, 22], [18, 1]], 3, T_PATH, true);
+    carvePath(g, [[18, 36], [18, 22], [18, 3]], 3, T_PATH, true);
     carvePath(g, [[18, 18], [36, 18]], 3, T_PATH, true);
     carvePath(g, [[18, 28], [8, 28], [6, 16], [12, 10], [18, 10]], 2, T_PATH, true);
     // Butte-terrasse intérieure & rebord bas SE
     fillRect(g, 10, 13, 14, 15, T_WALL);
     fillRect(g, 24, 29, 28, 32, T_WALL);
-    cleanCliffContours(g);
+    const z4Prot = [];
+    for (let y = 1; y <= 5; y++) for (let x = 14; x <= 22; x++) z4Prot.push({ x, y });
+    cleanCliffContours(g, z4Prot);
     sealBorder(g);
 
     const passages = [];
@@ -737,8 +746,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.56, allowForgeShard: true,
       landmarks: {
         cliffHeights: [
-          { x0: 0,  y0: 0,  x1: 15, y1: 6,  h: 4 },
-          { x0: 21, y0: 0,  x1: 37, y1: 6,  h: 4 },
+          { x0: 0,  y0: 0,  x1: 13, y1: 6,  h: 4 },
+          { x0: 23, y0: 0,  x1: 37, y1: 6,  h: 4 },
+          { x0: 14, y0: 0,  x1: 22, y1: 5,  h: 1 },
           { x0: 0,  y0: 6,  x1: 6,  y1: 14, h: 3 },
           { x0: 0,  y0: 15, x1: 5,  y1: 27, h: 2 },
           { x0: 10, y0: 12, x1: 14, y1: 15, h: 1 },
@@ -746,11 +756,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 28, y0: 29, x1: 37, y1: 37, h: 2 },
           { x0: 0,  y0: 29, x1: 14, y1: 37, h: 1 }
         ],
-        stairs: [{ x0: 17, y0: 4, x1: 19, y1: 6, style: "dark" }],
+        stairs: [{ x0: 17, y0: 4, x1: 19, y1: 5, style: "dark" }],
+        caveEntries: [{ x: 18, y: 2, style: "ash" }],
         volcanoCones: [
           { x: 11, y: 14, kind: "vent_ash" },   { x: 15, y: 25, kind: "cone_ash" },
           { x: 22, y: 24, kind: "lavapot_ash" },{ x: 31, y: 22, kind: "vent_ash" },
-          { x: 8,  y: 23, kind: "dcone_ash" },  { x: 21, y: 13, kind: "cone_ash" }
+          { x: 13, y: 24, kind: "dcone_ash" },  { x: 21, y: 13, kind: "cone_ash" }
         ],
         steles: [{ x: 16, y: 15, kind: "stele_a" }, { x: 16, y: 31, kind: "stele_b" }],
         fences,
@@ -876,7 +887,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     pushPassage(g, passages, {
       id: "v_z6_to_z4", axis: "x", x: Z6_SW_TO_Z4.x, y: Z6_SW_TO_Z4.y, approachDy: -1,
       target: 4, dir: "prev", kind: "stair_down", label: "💨 Flanc des Fumeurs",
-      destX: Z4_N_TO_Z6.x, destY: Z4_N_TO_Z6.y + 2, destDir: "down"
+      destX: Z4_N_TO_Z6.x, destY: Z4_N_TO_Z6.y + 1, destDir: "down"
     });
     pushPassage(g, passages, {
       id: "v_z6_to_z5", axis: "x", x: Z6_SE_TO_Z5.x, y: Z6_SE_TO_Z5.y, approachDy: -1,

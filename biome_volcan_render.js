@@ -250,7 +250,7 @@
     const h = tileHash(r, c, 317);
     const stair = findStair(session, r, c);
     if (stair) {
-      const row = Math.min(2, Math.max(0, r - stair.y0));
+      const row = (r === stair.y1) ? 2 : (r === stair.y0 ? 0 : 1);
       const w = stair.x1 - stair.x0 + 1;
       if (stair.style === "wood") {
         const rx = r === stair.y0 ? "t" : (r === stair.y1 ? "b" : "");
@@ -1429,7 +1429,7 @@
   };
 
   WE._volcanRenderHelpers = {
-    VERSION: "V8.0-v75au", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v75aw", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isLava, isPath, isWalk, getLavaF, getBrazF, osc, getCliffColInfo,
     drawVolcanFloor, drawVolcanPath, drawVolcanLava, drawVolcanBridge, drawVolcanWall, drawPassageMarker
