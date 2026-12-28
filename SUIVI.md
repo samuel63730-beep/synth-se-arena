@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v77b` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v77c` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -19,10 +19,10 @@
 
 ---
 
-## 2. Architecture active (62 fichiers de code + 2 docs)
+## 2. Architecture active (63 fichiers de code + 2 docs)
 
-- **Chargement (`index.html`, `9,6 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `62` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier`, `biome_glacier_ext`, `biome_ruines`, `biome_ruines_ext`, `world_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_glacier_render`→`biome_glacier_buildings`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*`, `pause_menu`, `app_*`).
-- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `GLACIER_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `window.VolcanAtlas` (`627` clés `v5.*`, 4 PNG-8 dédiés + 4 partagés) + `window.GlacierAtlas` (`584` clés `g6.*`, 2 PNG-8 dédiés + 4 partagés), `window.returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
+- **Chargement (`index.html`, `9,7 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `63` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier`, `biome_glacier_ext`, `biome_ruines`, `biome_ruines_ext`, `world_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_glacier_render`→`biome_glacier_buildings`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*`, `pause_menu`, `app_*`).
+- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `GLACIER_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `window.VolcanAtlas` (`627` clés `v5.*`, 4 PNG-8 dédiés + 4 partagés) + `window.GlacierAtlas` (`584` clés `g6.*`, 2 PNG-8 dédiés + 4 partagés) + `window.RuinesAtlas` (`824` clés `r7.*`, 4 PNG-8 dédiés + 5 partagés), `window.returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
 
 ---
 
@@ -38,19 +38,19 @@
 
 ---
 
-## 4. État actuel (V8.0-v77b — Biome 7 Ruines A1+A2 : `11/11` zones + BFS `11/11` ✅)
+## 4. État actuel (V8.0-v77c — Biome 7 Ruines B1 : 4 PNG-8 + `biome_ruines_atlas.js`, `824` clés `r7.*` ✅)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). Refonte E→O, Grotte `Z8`, `Z9` *Grotte du Lac Souterrain*, voûtes `Z3/Z4` nettes, Relais `Z7`.
 - **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, `thinLava=0`, `spikes=0`, Boss `magma_brute`). **Rendu `v75as→v75az`** : `biome_volcan_atlas.js` (arches, escaliers, rails, `mine_open`/`mine_arch`, lanternes allumées), `biome_volcan_render.js` (`73,9 Ko`), `biome_volcan.js`, `biome_volcan_buildings.js` (Grande Forge-Bastion Z1, galeries E/O/N).
 - **Biome 6 Glacier (`v76a→v76h`, 100 % clos & vérifié visuellement `Z0..Z9`) ✅ :** `biome_glacier.js` (`44,5 Ko`, `Z0..Z4`), `biome_glacier_ext.js` (`28,4 Ko`, `Z5..Z9`, BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`). **V1 (`v76h`)** : inspection visuelle en jeu `Z0..Z9` (`0` erreur console/404), ombres nuages retirées, neiges/routes lissées (0 pois bleus / 0 feuillages `f_frost` / 0 boue Z7/Z9), sapins ronds entiers, panneaux 16×16 simples, pont 1 rangée Z3 propre, lanternes allumées, *Éclaireuse Astrid* en Z1 (doublon *Freya* résolu), intérieur Z8 épuré (plancher bois homogène, alcôve cartes en pierre ardoise, 0 lampe dans les tables, autel décalé), Sanctuaire Z9 propre (`1` tuile autel, 0 ovale parasite, 0 lanterne chevauchante).
-- **Biome 7 Ruines (`v77a→v77b`, A1+A2 faites) 🔨 :** `biome_ruines.js` (`46,6 Ko`, `Z0..Z4`) + `biome_ruines_ext.js` (`30,9 Ko`, `Z5..Z10` complets : Remparts, Engrenages, Parvis, Antichambre + `dungeonGate`, Archives `22×22` 2 PNJ / `0` chevauchement, Salle du Trône `32×32` `1` autel Boss `steel_brute`). `11/11` zones, `17` liaisons bidirectionnelles, BFS `11/11`, `thinHaz=0`, `wallSpikes=0`.
+- **Biome 7 Ruines (`v77a→v77c`, A1+A2+B1 faites) 🔨 :** `biome_ruines.js` (`46,6 Ko`, `Z0..Z4`) + `biome_ruines_ext.js` (`30,9 Ko`, `Z5..Z10`, BFS `11/11`, `17` liaisons, Boss `steel_brute`). **B1 (`v77c`)** : `4` PNG-8 lossless (`43,5 Ko` total, `diff=0`) + `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`, `0` OOB/vide/doublon/croix rouge, 0 code de rendu).
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2`, Grande Falaise `Z4`, hautes herbes & Crypte Boss `Z5` *(archivé dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet, Z1 Cabane, Z2 Terrier inversé, Z3 ruines, Z4 Ravine, Z5 Arbre-Monde, collisions `T_WALL` & hautes herbes.
 - **Passe Corrections Biome 1 Prairie — `v75c→v75f` ✅ :** Z0 & Z4 *Vallon Sauvage* validés utilisateur.
 - **Prochaine étape :**
-  1. **`v77c` (Biome 7 Ruines — `B1`) :** Export PIL `4` PNG-8 manquants (`FDR_Dungeon_Animations`, `FD_Dungeon`, `FD_Dungeon_Doors`, `FD_Castle`) + `biome_ruines_atlas.js` (`≤ 15 Ko`, 0 rendu).
+  1. **`v77d` (Biome 7 Ruines — `B2`) :** Rendu socle `biome_ruines_render.js` (sols dalles/crypte/mécanique/trône, douves sombres animées, murs, escaliers, ponts, hook `BIOME_RENDERERS`).
 
 ---
 
@@ -69,7 +69,7 @@
 | **1–4** | `7/7/7/8` | Tous exportés (`v35→v72`) | *(Prairie ✅, Forêt ✅, Marais ⏸️, Désert ✅)* |
 | **5. Volcan** | **`9`** | `fdr_caves`, `fdr_overworld`, `fdr_blacksmith`, `fdr_interior`, `fd_mountains`, `fd_mountains_anim`, `fd_dungeon_lava`, `fd_lava_anim` | *(Volcan 100 % clos `v75b` ✅)* |
 | **6. Glacier** | **`10`** | `fdr_winter_village`, `fdr_water`, `fdr_caves`, `fdr_interior`, `fd_winter_village`, `fd_caves_minerals_medium` | *(Export B1 ✅ `v76c`)* |
-| **7. Ruines** | **`11`** | `fdr_dungeon`, `fdr_castle`, `fdr_caves` | `FDR_Dungeon_Animations`, `FD_Dungeon`, `FD_Dungeon_Doors`, `FD_Castle` **(4)** |
+| **7. Ruines** | **`11`** | `fdr_dungeon`, `fdr_castle`, `fdr_caves`, `fdr_interior`, `fdr_water`, `fdr_dungeon_animations`, `fd_dungeon`, `fd_dungeon_doors`, `fd_castle` | *(Export B1 ✅ `v77c`)* |
 | **8. Sanctuaire** | **`12`** | `fdr_castle`, `fdr_enchanted_forest`, `fdr_enchanted_grounds` | `FDR_Enchanted_Forest_Blue`, `FDR_Enchanted_Grounds_Blue`, `FD_Dreams`, `FD_Animated_Dream`, `FD_Castle_Animations` **(5)** |
 
 ### Ordre des chantiers après les 8 Biomes
