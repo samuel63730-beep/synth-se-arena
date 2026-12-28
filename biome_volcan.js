@@ -374,7 +374,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 16, y: 21, kind: "lavapot_dark" }, { x: 24, y: 20, kind: "lavapot_dark" }
         ],
         boulders: [
-          { x: 23, y: 33, kind: "boulder_a" }, { x: 16, y: 24, kind: "boulder_b" },
+          { x: 25, y: 33, kind: "boulder_a" }, { x: 16, y: 24, kind: "boulder_b" },
           { x: 31, y: 29, kind: "boulder_c" }
         ],
         braziers: [{ x: 17, y: 3 }, { x: 23, y: 3 }, { x: 18, y: 6 }, { x: 22, y: 6 }, { x: 19, y: 34 }, { x: 21, y: 34 }],

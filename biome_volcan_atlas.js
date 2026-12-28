@@ -183,7 +183,7 @@
       "mbridge_b0":[16,9],"mbridge_b1":[17,9],"mbridge_b2":[18,9],
       "mbridge_hl":[19,8],"mbridge_hc":[20,8],"mbridge_hr":[21,8],
       "mbridge_hbl":[19,9],"mbridge_hbc":[20,9],"mbridge_hbr":[21,9],
-      "pickaxe":[24,7],"crate":[22,0],"logs":[18,1],
+      "pickaxe":[24,7],"crate":[22,0],"logs":[22,3],
       "crack_plate_0":[6,28],"crack_plate_1":[7,28],"crack_plate_2":[5,29],"crack_plate_3":[7,29]
     });
     addPx(fc, {
