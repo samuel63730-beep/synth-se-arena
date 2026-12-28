@@ -50,7 +50,7 @@
     const eyes = c => { fr(ctx, c, x + 6, y + 7, 2, 2); fr(ctx, c, x + 12, y + 7, 2, 2); };
 
     if (npc.role === "guide") {
-      // Éclaireuse Freya (Z1) : cape rouge boréale + fourrure + bâton-lanterne cyan
+      // Éclaireuse Astrid (Z1) : cape rouge boréale + fourrure + bâton-lanterne cyan
       boot("#1e1b26"); fr(ctx, "#7f1d2f", x + 2, y + 12, 16, 14); fr(ctx, "#b91c3c", x + 4, y + 13, 12, 11);
       fr(ctx, "#e2e8f0", x + 2, y + 11, 16, 3); fr(ctx, "#f1f5f9", x + 8, y + 14, 4, 11); fr(ctx, "#5c3422", x + 2, y + 19, 16, 2);
       fr(ctx, "#f5d0b5", x + 5, y + 4, 10, 8); eyes("#1e293b");
@@ -565,8 +565,10 @@
       f("rgba(255,190,110,0.08)", 0, 0, T, T);
       if (r === 6) f("rgba(26,32,42,0.34)", 0, T - 2, T, 2); if (c === 8) f("rgba(26,32,42,0.28)", 0, 0, 2, T); if (c === 12) f("rgba(26,32,42,0.28)", T - 2, 0, 2, T);
     } else if (c >= 13 && c <= 17 && r >= 7 && r <= 10) {
-      if (!spr(ctx, (r === 7 || r === 10) ? "g6.int_checker_" + ((c & 1) ? "a" : "b") : "g6.int_stone_" + (h % 3), sx, sy, T, T)) f("#5f7488", 0, 0, T, T);
-      f("rgba(24,42,68,0.12)", 0, 0, T, T);
+      if (!spr(ctx, "g6.int_stone_0", sx, sy, T, T)) f("#5f7488", 0, 0, T, T);
+      f("rgba(24,42,68,0.16)", 0, 0, T, T);
+      if (r === 7) f("rgba(234,179,8,0.30)", 0, 0, T, 2); if (r === 10) f("rgba(234,179,8,0.30)", 0, T - 2, T, 2);
+      if (c === 13) f("rgba(234,179,8,0.22)", 0, 0, 2, T); if (c === 17) f("rgba(234,179,8,0.22)", T - 2, 0, 2, T);
     } else {
       if (!spr(ctx, "g6.int_wood_" + (h % 3), sx, sy, T, T)) f("#7e5638", 0, 0, T, T);
       f("rgba(42,24,12,0.12)", 0, 15, T, 1); if (c === rm.x0) f("rgba(24,14,8,0.22)", 0, 0, 4, T); if (c === rm.x1) f("rgba(24,14,8,0.22)", T - 4, 0, 4, T);
@@ -746,15 +748,15 @@
     const ba = s && s.landmarks && s.landmarks.bossAltar; if (!ba || tile === T_WALL) return false;
     const f = (col, x, y, w, h) => fr(ctx, col, sx + x, sy + y, w, h), d = Math.hypot(c - ba.x, r - ba.y);
     if (tile === T_ALTAR || d <= 3.6) {
-      if (!spr(ctx, tile === T_ALTAR ? "g6.f_ice_2" : "g6.f_frost_" + ((r + c) & 3), sx, sy, T, T)) f("#8dbfe6", 0, 0, T, T);
-      f(tile === T_ALTAR ? "rgba(218,246,255,0.42)" : "rgba(186,230,253,0.22)", 0, 0, T, T);
-      f("rgba(30,68,108,0.20)", 0, T - 1, T, 1); f("rgba(30,68,108,0.20)", T - 1, 0, 1, T);
-      if (d >= 2.8 && d <= 3.55) f("rgba(234,179,8,0.20)", 2, 2, T - 4, T - 4);
+      if (!spr(ctx, tile === T_ALTAR ? "g6.f_ice_0" : "g6.f_snow_0", sx, sy, T, T)) f("#8dbfe6", 0, 0, T, T);
+      f(tile === T_ALTAR ? "rgba(186,232,255,0.45)" : "rgba(186,230,253,0.22)", 0, 0, T, T);
+      f("rgba(30,68,108,0.10)", 0, T - 1, T, 1); f("rgba(30,68,108,0.10)", T - 1, 0, 1, T);
+      if (d >= 2.8 && d <= 3.55) f("rgba(234,179,8,0.18)", 2, 2, T - 4, T - 4);
       return true;
     }
     if (c >= 14 && c <= 16 && r >= 17 && r <= 22) {
-      if (!spr(ctx, "g6.f_ice_" + ((r + c) & 3), sx, sy, T, T)) f("#9bc9eb", 0, 0, T, T);
-      f("rgba(230,246,255,0.26)", 0, 0, T, T); f("rgba(24,52,84,0.22)", 0, 15, T, 1);
+      if (!spr(ctx, "g6.f_ice_0", sx, sy, T, T)) f("#9bc9eb", 0, 0, T, T);
+      f("rgba(230,246,255,0.26)", 0, 0, T, T); f("rgba(24,52,84,0.08)", 0, 15, T, 1);
       if (c === 14) { f("#1f3e60", 0, 0, 3, T); f("#eab308", 4, 0, 2, T); }
       if (c === 16) { f("#1f3e60", T - 3, 0, 3, T); f("#eab308", T - 6, 0, 2, T); }
       return true;

@@ -58,8 +58,8 @@
     // 1. fd_winter_village (512x560, 32x35)
     var fv = d.fd_winter_village;
     addG(fv, {
-      "snow_0":[1,0],"snow_1":[2,0],"snow_2":[3,0],"snow_3":[4,0],"snow_4":[5,0],
-      "snow_5":[0,1],"snow_6":[1,1],"snow_7":[2,1],"snow_8":[3,1],
+      "snow_0":[1,0],"snow_1":[1,0],"snow_2":[1,0],"snow_3":[1,0],"snow_4":[1,0],
+      "snow_5":[1,0],"snow_6":[1,0],"snow_7":[1,0],"snow_8":[1,0],
       "snow_speck_0":[4,1],"snow_speck_1":[5,1],"snow_speck_2":[1,2],"snow_speck_3":[2,2],
       "snow_drift_0":[0,3],"snow_drift_1":[1,3],"snow_drift_2":[2,3],"snow_drift_3":[3,3],
       "ice_dot":[4,7],"ice_circle":[2,4],
@@ -95,14 +95,14 @@
       "flower_0":[96,0,16,32],"flower_1":[112,0,16,32],"flower_2":[128,0,16,32],
       "flower_3":[144,0,16,32],"flower_4":[160,0,16,32],"flower_5":[176,0,16,32],
       "pine_sm_a":[192,0,16,32],"pine_sm_b":[208,0,16,32],
-      "pine_round_a":[96,32,32,32],"pine_round_b":[128,32,32,32],"pine_round_c":[160,32,32,32],
-      "pine_round_d":[192,32,32,32],"pine_round_e":[96,64,32,32],"pine_round_f":[144,64,32,32],
+      "pine_round_a":[96,32,32,32],"pine_round_b":[96,64,32,32],"pine_round_c":[144,64,32,32],
+      "pine_round_d":[208,64,32,32],"pine_round_e":[96,64,32,32],"pine_round_f":[144,64,32,32],
       "pine_lg_a":[416,416,48,48],"pine_lg_b":[464,416,48,48],"pine_lg_c":[416,464,48,48],"pine_lg_d":[464,464,48,48],
       "lamp_0":[96,96,16,32],"lamp_1":[112,96,16,32],"lamp_2":[128,96,16,32],
       "lamp_3":[144,96,16,32],"lamp_4":[160,96,16,32],"lamp_5":[176,96,16,32],
       "lamp_tall_0":[192,192,16,32],"lamp_tall_1":[208,192,16,32],"lamp_tall_2":[224,192,16,32],"lamp_tall_3":[240,192,16,32],
-      "sign_board_a":[192,96,16,32],"sign_board_b":[208,96,16,32],"sign_board_c":[224,96,16,32],
-      "sign_snow_a":[208,128,16,32],"sign_snow_b":[224,128,16,32],"sign_snow_c":[240,128,16,32],
+      "sign_board_a":[208,96,16,16],"sign_board_b":[224,96,16,16],"sign_board_c":[208,112,16,16],
+      "sign_snow_a":[208,128,16,16],"sign_snow_b":[224,128,16,16],"sign_snow_c":[224,144,16,16],
       "spire_a":[0,192,32,32],"spire_b":[32,192,32,32],"spire_c":[64,192,32,32],
       "spire_d":[96,192,32,32],"spire_e":[128,192,32,32],"spire_f":[160,192,32,32],
       "boulder_a":[0,224,32,32],"boulder_b":[32,224,32,32],"boulder_c":[64,224,32,32],
@@ -139,9 +139,9 @@
     add3(fw, "stair", 16, 0);
     add3(fw, "bridge", 19, 0);
     addG(fw, {
-      "f_snow_0":[0,4],"f_snow_1":[1,4],"f_snow_2":[2,4],"f_snow_3":[3,4],
-      "f_ice_0":[8,4],"f_ice_1":[9,4],"f_ice_2":[10,4],"f_ice_3":[11,4],
-      "f_frost_0":[1,5],"f_frost_1":[2,5],"f_frost_2":[3,5],"f_frost_3":[4,5],
+      "f_snow_0":[0,4],"f_snow_1":[0,4],"f_snow_2":[0,4],"f_snow_3":[0,4],
+      "f_ice_0":[8,4],"f_ice_1":[8,4],"f_ice_2":[8,4],"f_ice_3":[8,4],
+      "f_frost_0":[8,4],"f_frost_1":[8,4],"f_frost_2":[8,4],"f_frost_3":[8,4],
       "f_snowflake_a":[7,5],"f_snowflake_b":[8,5],
       "lwall_0":[0,6],"lwall_1":[1,6],"lwall_2":[2,6],"lwall_3":[3,6],"lwall_4":[10,6],"lwall_5":[11,6],
       "bush_snow_0":[4,8],"bush_snow_1":[5,8],"bush_snow_2":[6,8],"bush_snow_3":[7,8],
@@ -193,8 +193,8 @@
     var fi = d.fdr_interior;
     add3(fi, "int_rug", 10, 12);
     addG(fi, {
-      "int_wood_0":[1,0],"int_wood_1":[2,0],"int_wood_2":[3,0],
-      "int_stone_0":[9,0],"int_stone_1":[10,0],"int_stone_2":[11,0],
+      "int_wood_0":[1,0],"int_wood_1":[1,0],"int_wood_2":[1,0],
+      "int_stone_0":[9,0],"int_stone_1":[9,0],"int_stone_2":[9,0],
       "int_checker_a":[12,0],"int_checker_b":[14,0],
       "int_bwall_t":[3,1],"int_bwall_m":[3,2],"int_bwall_b":[3,3],
       "int_swall_t":[10,1],"int_swall_m":[10,2],"int_swall_b":[10,3],

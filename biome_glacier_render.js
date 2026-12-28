@@ -52,9 +52,9 @@
     glacier_caverne: { floor:F_CFLOOR, alt:F_CFLOOR_P, path:F_CFLOOR_P, water:"water2", wall:"cave", bridge:"mine", fc:"#3f5369", pc:"#56708c", wc:"#1a2838", borderCol:"rgba(14,28,46,0.34)", tint:"rgba(42,102,168,0.16)", snow:0, wind:0, aurora:false, sparkle:true },
     glacier_foret: { floor:F_SNOW, alt:F_FSNOW, path:F_FSNOW, water:"water", wall:"scliff", bridge:"wood", fc:"#dcebf6", pc:"#abc6dc", wc:"#47627d", borderCol:"rgba(52,82,114,0.20)", tint:"rgba(165,212,250,0.08)", snow:0.90, wind:19, aurora:false, sparkle:false },
     glacier_corniche: { floor:F_SNOW, alt:F_FICE, path:F_FFROST, water:"water2", wall:"icliff", bridge:"wood", fc:"#cce0f2", pc:"#94bad6", wc:"#2d587c", borderCol:"rgba(32,68,108,0.26)", tint:"rgba(90,168,236,0.12)", snow:1, wind:26, aurora:true, sparkle:false },
-    glacier_citadelle: { floor:F_FICE, alt:F_CFLOOR_P, path:F_FFROST, water:"water2", wall:"rampart", bridge:"stone", fc:"#a8cbe6", pc:"#89b2d1", wc:"#2b4561", borderCol:"rgba(22,48,78,0.30)", tint:"rgba(96,162,226,0.12)", snow:0.45, wind:14, aurora:false, sparkle:false },
+    glacier_citadelle: { floor:F_FICE, alt:F_FSNOW, path:F_FFROST, water:"water2", wall:"rampart", bridge:"stone", fc:"#a8cbe6", pc:"#89b2d1", wc:"#2b4561", borderCol:"rgba(22,48,78,0.22)", tint:"rgba(96,162,226,0.08)", snow:0.45, wind:14, aurora:false, sparkle:false },
     glacier_chalet: { floor:F_IWOOD, alt:F_ISTONE, path:F_IWOOD, water:"water", wall:"interior", bridge:"wood", fc:"#8a6242", pc:"#9e4b45", wc:"#3d2b20", borderCol:"rgba(42,24,14,0.24)", tint:"rgba(255,196,120,0.07)", snow:0, wind:0, aurora:false, sparkle:false },
-    glacier_sanctuaire: { floor:F_FICE, alt:F_CFLOOR_P, path:F_FFROST, water:"water2", wall:"rampart", bridge:"stone", fc:"#9cc3e3", pc:"#c2def5", wc:"#243d59", borderCol:"rgba(32,68,112,0.30)", tint:"rgba(84,160,242,0.14)", snow:0.55, wind:12, aurora:true, sparkle:true }
+    glacier_sanctuaire: { floor:F_FICE, alt:F_FSNOW, path:F_FFROST, water:"water2", wall:"rampart", bridge:"stone", fc:"#9cc3e3", pc:"#c2def5", wc:"#243d59", borderCol:"rgba(32,68,112,0.20)", tint:"rgba(84,160,242,0.10)", snow:0.55, wind:12, aurora:true, sparkle:true }
   };
   const ZONE_IDS = Object.keys(ZONE_PROFILES);
 
@@ -208,20 +208,17 @@
       return;
     }
     const wave = Math.sin(r * 0.29 + c * 0.22) + Math.cos(r * 0.19 - c * 0.27);
-    const alt = (th === "glacier_citadelle" || th === "glacier_sanctuaire") ? ((r + c) % 5 === 0 || wave > 0.65) : wave > 0.68;
+    const alt = (th === "glacier_citadelle" || th === "glacier_sanctuaire") ? wave > 0.45 : wave > 0.72;
     const arr = alt ? prof.alt : prof.floor;
     if (!spr(ctx, arr[h % arr.length], sx, sy, T, T)) fr(ctx, prof.fc, sx, sy, T, T);
     if (th === "glacier_caverne") fr(ctx, "rgba(56,126,198,0.18)", sx, sy, T, T);
-    else if (th === "glacier_sanctuaire") fr(ctx, ((r + c) & 1) ? "rgba(165,222,255,0.10)" : "rgba(62,132,198,0.08)", sx, sy, T, T);
-    if (th !== "glacier_caverne" && h % 13 === 0) spr(ctx, F_SPECK[(h >>> 4) % 4], sx, sy, T, T);
-    else if ((th === "glacier_foret" || th === "glacier_debarcadere") && h % 19 === 0) spr(ctx, F_DRIFT[(h >>> 4) % 4], sx, sy, T, T);
+    else if (th === "glacier_sanctuaire") fr(ctx, "rgba(180,224,255,0.08)", sx, sy, T, T);
+    if (th !== "glacier_caverne" && h % 29 === 0) spr(ctx, F_SPECK[(h >>> 4) % 4], sx, sy, T, T);
+    else if ((th === "glacier_foret" || th === "glacier_debarcadere") && h % 37 === 0) spr(ctx, F_DRIFT[(h >>> 4) % 4], sx, sy, T, T);
     if (s && isWall(s, r - 1, c)) {
       const sh = (th === "glacier_caverne" || th === "glacier_citadelle") ? 8 : 6, hs = Math.ceil(sh * 0.55);
       fr(ctx, th === "glacier_caverne" ? "rgba(8,16,28,0.36)" : "rgba(32,58,92,0.24)", sx, sy, T, hs);
       fr(ctx, th === "glacier_caverne" ? "rgba(8,16,28,0.18)" : "rgba(32,58,92,0.11)", sx, sy + hs, T, sh - hs);
-    }
-    if (s && th !== "glacier_chalet" && (getCell(s, r - 1, c) === T_HAZARD || getCell(s, r + 1, c) === T_HAZARD || getCell(s, r, c - 1) === T_HAZARD || getCell(s, r, c + 1) === T_HAZARD)) {
-      fr(ctx, "rgba(186,232,255,0.16)", sx, sy, T, T);
     }
   }
 
@@ -271,9 +268,9 @@
     const arr = useIce ? F_FICE : th === "glacier_caverne" ? F_CFLOOR_P : prof.path;
     if (!spr(ctx, arr[h % arr.length], sx, sy, T, T)) fr(ctx, prof.pc, sx, sy, T, T);
     if (useIce) {
-      fr(ctx, th === "glacier_sanctuaire" ? "rgba(218,242,255,0.22)" : "rgba(195,228,252,0.14)", sx, sy, T, T);
-      fr(ctx, "rgba(30,62,98,0.16)", sx, sy + 15, T, 1); ctx.fillRect(sx + 15, sy, 1, T);
-    } else fr(ctx, th === "glacier_caverne" ? "rgba(74,152,224,0.16)" : "rgba(122,166,206,0.14)", sx, sy, T, T);
+      fr(ctx, th === "glacier_sanctuaire" ? "rgba(218,242,255,0.26)" : "rgba(195,228,252,0.18)", sx, sy, T, T);
+      fr(ctx, "rgba(30,62,98,0.08)", sx, sy + T - 1, T, 1); ctx.fillRect(sx + T - 1, sy, 1, T);
+    } else fr(ctx, th === "glacier_caverne" ? "rgba(74,152,224,0.14)" : "rgba(148,194,232,0.18)", sx, sy, T, T);
     drawRim(ctx, prof.borderCol, sx, sy, nP, sP, wP, eP, 2);
     ctx.fillStyle = "rgba(240,250,255,0.18)";
     if (!nP) ctx.fillRect(sx, sy + 2, T, 1); if (!wP) ctx.fillRect(sx + 2, sy, 1, T);
@@ -365,7 +362,7 @@
     } else if (style === "mine" && !horiz && spr(ctx, `g6.mbridge_${!sBr ? "b" : "t"}${!wBr ? "0" : !eBr ? "2" : "1"}`, sx, sy, T, T)) {
       ctx.fillStyle = "#243140"; if (wHaz) ctx.fillRect(sx, sy, 3, T); if (eHaz) ctx.fillRect(sx + T - 3, sy, 3, T);
     } else if (!horiz) {
-      const row = !nBr ? "t" : !sBr ? "b" : "", col = !wBr ? "l" : !eBr ? "r" : (row ? "" : "c");
+      const row = (!nBr && !sBr) ? "" : !nBr ? "t" : !sBr ? "b" : "", col = !wBr ? "l" : !eBr ? "r" : (row ? "" : "c");
       if (!spr(ctx, `g6.bridge_${row}${col}`, sx, sy, T, T) && !spr(ctx, `g6.bridge_${col || "c"}`, sx, sy, T, T)) {
         fr(ctx, "#7a5335", sx, sy, T, T); ctx.fillStyle = "#9e714c";
         for (let py = 0; py < T; py += 8) ctx.fillRect(sx + 2, sy + py + 1, T - 4, 6);
@@ -548,7 +545,9 @@
     if (!sprClean(ctx, key, sx + 5, sy - 12, 22, 42)) {
       fr(ctx, "#3d4f63", sx + 14, sy + 2, 4, 25); fr(ctx, "#fcd34d", sx + 12, sy - 2, 8, 7);
     }
-    drawGlow(ctx, sx + 16, sy + 2, 18, "255,204,112", 0.18 + 0.08 * p);
+    fr(ctx, "rgba(255,236,153,0.92)", sx + 13, sy - 5, 6, 4);
+    fr(ctx, "rgba(255,255,230,0.90)", sx + 14, sy - 4, 4, 2);
+    drawGlow(ctx, sx + 16, sy - 2, 22 + p * 4, "255,204,112", 0.26 + 0.08 * p);
   }
   function drawBrazier(ctx, sx, sy, r, c, t, th) {
     const f = Math.floor((t || 0) * 8 + (r * 3 + c * 5)) & 7, p = osc(t, 6.2, r * 0.9 + c * 1.3);
@@ -563,7 +562,7 @@
   function drawSign(ctx, sx, sy, r, c, th) {
     const h = tileHash(r, c, 443), pool = th === "glacier_caverne" ? F_SIGN : F_SIGN_S;
     drawShadow(ctx, sx + 16, sy + 27, 8, 3.2, 0.26);
-    if (!sprClean(ctx, pool[h % pool.length], sx + 4, sy - 8, 24, 38)) {
+    if (!sprClean(ctx, pool[h % pool.length], sx + 3, sy + 1, 26, 26)) {
       fr(ctx, "#5b3b24", sx + 14, sy + 12, 4, 15); fr(ctx, "#8c613d", sx + 7, sy + 4, 18, 11); fr(ctx, "#eaf5ff", sx + 7, sy + 4, 18, 2);
     }
   }

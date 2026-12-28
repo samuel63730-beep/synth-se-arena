@@ -344,7 +344,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         fences,
         props: [{ x: 9, y: 13, kind: "firewood" }, { x: 15, y: 13, kind: "crate_snow" }, { x: 27, y: 21, kind: "snowman" }, { x: 31, y: 17, kind: "barrel_ice" }],
         npcSpots: [
-          { id: "guide_glacier", name: "Éclaireuse Freya", role: "guide", x: 16, y: 14, dir: "right" },
+          { id: "guide_glacier", name: "Éclaireuse Astrid", role: "guide", x: 16, y: 14, dir: "right" },
           { id: "pecheur_hameau", name: "Vieux Pêcheur Bjorn", role: "fisher", x: 23, y: 22, dir: "down" }
         ],
         signs: [{ x: 23, y: 33, text: "O : Caverne · N : Crevasses · E : Banquise" }]
@@ -446,9 +446,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         caveEntries: [{ x: 1, y: 20, dir: "W", style: "ice" }],
         stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "ice" }, { x0: 18, y0: 33, x1: 20, y1: 35, style: "snow" }],
         bridges: [{ x0: 18, y0: 24, x1: 20, y1: 27, orient: "v" }, { x0: 19, y0: 13, x1: 21, y1: 16, orient: "v" }, { x0: 31, y0: 17, x1: 33, y1: 22, orient: "v" }],
-        crystals: [{ x: 5, y: 18 }, { x: 5, y: 22 }, { x: 18, y: 18 }, { x: 22, y: 22 }, { x: 35, y: 10 }, { x: 7, y: 11 }],
+        crystals: [{ x: 6, y: 17 }, { x: 6, y: 23 }, { x: 18, y: 18 }, { x: 22, y: 22 }, { x: 35, y: 10 }, { x: 7, y: 11 }],
         boulders: [{ x: 14, y: 34, kind: "ice_rock_b" }, { x: 27, y: 31, kind: "ice_rock_a" }, { x: 29, y: 7, kind: "ice_rock_b" }],
-        lanterns: [{ x: 17, y: 17 }, { x: 23, y: 17 }, { x: 17, y: 23 }, { x: 23, y: 23 }, { x: 18, y: 5 }, { x: 22, y: 5 }, { x: 4, y: 19 }],
+        lanterns: [{ x: 17, y: 17 }, { x: 23, y: 17 }, { x: 17, y: 23 }, { x: 23, y: 23 }, { x: 18, y: 5 }, { x: 22, y: 5 }, { x: 4, y: 18 }],
         signs: [{ x: 22, y: 34, text: "O : Caverne · E : Pinède · N : Corniche" }]
       }
     });

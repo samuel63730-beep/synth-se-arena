@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v76g` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v76h` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,18 +38,18 @@
 
 ---
 
-## 4. État actuel (V8.0-v76g — Biome 6 Glacier C2 : Intérieur Z8, Sanctuaire Boss Z9 & Audit 10/10)
+## 4. État actuel (V8.0-v76h — Biome 6 Glacier V1 : Inspection visuelle Z0..Z9 & corrections — 100 % clos ✅)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). Refonte E→O, Grotte `Z8`, `Z9` *Grotte du Lac Souterrain*, voûtes `Z3/Z4` nettes, Relais `Z7`.
-- **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, `thinLava=0`, `spikes=0`, Boss `magma_brute`). **Rendu `v75as→v75az`** : `biome_volcan_atlas.js` (arches de grotte, escaliers propres, clés `rail_end_*`/`rail_x`, `mine_open`/`mine_arch`, `lantern_l`/`r` allumées corrigées), `biome_volcan_render.js` (`73,9 Ko`, escaliers 2 rangées, falaises lissées, croûte de basalte + fissures braise, rails en T/X sans débord, butoirs bois/fer, wagonnets de profil sur rails à braises), `biome_volcan.js` (paliers nets `Z0..Z6`, éperons encadrant la mine Est Z1, rails continus jusque dans les passages Z1/Z2/Z3, wagonnets sur rails, lanternes dégagées hors voie), `biome_volcan_buildings.js` (voûtes unifiées, **Grande Forge-Bastion volcanique `112×128` unique en Z1**, **bouches de galerie E/O/N superposées** sans coupure de rail ni ellipses violettes).
-- **Biome 6 Glacier (`v76a→v76g`, Data + B1 + B2 + B3 + C1 + C2 ✅) 🚧 :** `biome_glacier.js` (`44,5 Ko`, `Z0..Z4`) + `biome_glacier_ext.js` (`28,6 Ko`, `Z5..Z9`, BFS `10/10`, Boss `snow_hare`). **B1 (`v76c`)** : `biome_glacier_atlas.js` (`14,0 Ko`, `584` clés `g6.*`). **B2–B3 (`v76d→v76e`)** : `biome_glacier_render.js` (`67,2 Ko`, sols/lacs/ponts/falaises, décors, cristaux, neige graduée, aurores `Z6/Z9`). **C1–C2 (`v76f→v76g`)** : `biome_glacier_buildings.js` (`57,7 Ko`, Grand Chalet `Z1` + PNJ Freya & Bjorn, 6 arches caverne, Grand Portail `Z7/Z9`, **Intérieur Refuge Boréal `Z8`** avec murs/fenêtres givrées, cheminée animée, tapis royal bleu, `15/15` meubles, 2 PNJ *Gardienne Freya* & *Cartographe Torvald*, **Sanctuaire Boss `Z9`** avec double cercle runique cyan/or tournant, 8 piliers cristal/or, brasiers & voile boréal ; audit `10/10` bidirectionnel, `0` clé `g6.*` manquante, smoke-render `13 536` tuiles OK ; note : doublon de prénom *Freya* entre Z1 et Z8 à trancher en `v76h`).
+- **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, `thinLava=0`, `spikes=0`, Boss `magma_brute`). **Rendu `v75as→v75az`** : `biome_volcan_atlas.js` (arches, escaliers, rails, `mine_open`/`mine_arch`, lanternes allumées), `biome_volcan_render.js` (`73,9 Ko`), `biome_volcan.js`, `biome_volcan_buildings.js` (Grande Forge-Bastion Z1, galeries E/O/N).
+- **Biome 6 Glacier (`v76a→v76h`, 100 % clos & vérifié visuellement `Z0..Z9`) ✅ :** `biome_glacier.js` (`44,5 Ko`, `Z0..Z4`), `biome_glacier_ext.js` (`28,4 Ko`, `Z5..Z9`, BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`). **V1 (`v76h`)** : inspection visuelle en jeu `Z0..Z9` (`0` erreur console/404), ombres nuages retirées, neiges/routes lissées (0 pois bleus / 0 feuillages `f_frost` / 0 boue Z7/Z9), sapins ronds entiers, panneaux 16×16 simples, pont 1 rangée Z3 propre, lanternes allumées, *Éclaireuse Astrid* en Z1 (doublon *Freya* résolu), intérieur Z8 épuré (plancher bois homogène, alcôve cartes en pierre ardoise, 0 lampe dans les tables, autel décalé), Sanctuaire Z9 propre (`1` tuile autel, 0 ovale parasite, 0 lanterne chevauchante).
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2`, Grande Falaise `Z4`, hautes herbes & Crypte Boss `Z5` *(archivé dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet, Z1 Cabane, Z2 Terrier inversé, Z3 ruines, Z4 Ravine, Z5 Arbre-Monde, collisions `T_WALL` & hautes herbes.
 - **Passe Corrections Biome 1 Prairie — `v75c→v75f` ✅ :** Z0 & Z4 *Vallon Sauvage* validés utilisateur.
 - **Prochaine étape :**
-  1. **`v76h` (Biome 6 Glacier — `V1`) :** inspection visuelle zone par zone `Z0..Z9` dans le jeu + corrections éventuelles (et décision sur le prénom en doublon *Freya* Z1/Z8).
+  1. **`v77a` (Biome 7 Ruines — `A1`) :** `biome_ruines.js` (`Z0..Z4` + squelette 11 zones, passages, collisions, POI/coffres/miniboss, liaison `CONNECTED_BIOMES.ruines` + `index.html`).
 
 ---
 
@@ -79,4 +79,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_render.js` (`73,9 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `data_core.js` (`71,0 Ko`), `world_render.js` (`70,6 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_glacier_render.js` (`67,2 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_render.js` (`73,9 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `data_core.js` (`71,0 Ko`), `world_render.js` (`70,6 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).

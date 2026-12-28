@@ -413,7 +413,7 @@
     const chests = [], pois = [];
     placeChest(chests, 3, 7);
     placeChest(chests, 18, 12);
-    placePoi(pois, 10, 7, "shrine");
+    placePoi(pois, 13, 6, "shrine");
 
     return makeResult(8, g, 10, 17, {
       chestSpots: chests, poiSpots: pois, passages,
@@ -445,11 +445,10 @@
           { kind: "nightstand", x: 18, y: 14 }, { kind: "nightstand", x: 18, y: 17 },
           // Coin bois & banc d'accueil (Sud-Ouest)
           { kind: "bench", x: 4, y: 15, w: 2, h: 1 },
-          { kind: "firewood", x: 3, y: 17, w: 2, h: 1 },
-          { kind: "crate_snow", x: 6, y: 18, w: 1, h: 1 }
+          { kind: "firewood", x: 3, y: 17, w: 2, h: 1 }
         ],
         lanterns: [
-          { x: 8, y: 4 }, { x: 13, y: 4 }, { x: 5, y: 10 }, { x: 15, y: 9 }, { x: 8, y: 18 }, { x: 13, y: 18 }
+          { x: 8, y: 4 }, { x: 13, y: 4 }, { x: 8, y: 18 }, { x: 13, y: 18 }
         ],
         npcSpots: [
           { id: "gardienne_freya", name: "Gardienne Freya", role: "keeper", x: 8, y: 7, dir: "down" },
@@ -479,7 +478,7 @@
     fillRect(g, 14, 17, 16, 21, T_PATH);
     // Aire dallée et autel runique givré centrés sur le Boss (15, 13)
     fillEllipse(g, 15, 13, 4.2, 3.6, T_PATH);
-    fillEllipse(g, 15, 13, 2.2, 2.0, T_ALTAR);
+    g[13][15] = T_ALTAR;
 
     protectRect(prot, 1, 1, 4, 4);
     protectRect(prot, N - 5, 1, N - 2, 4);
@@ -525,12 +524,9 @@
           { x: 12, y: 10 }, { x: 19, y: 10 }
         ],
         crystals: [
-          { x: 10, y: 8 }, { x: 21, y: 8 }, { x: 15, y: 7 },
-          { x: 7, y: 16 }, { x: 24, y: 16 }, { x: 15, y: 8 }
+          { x: 15, y: 7 }, { x: 7, y: 16 }, { x: 24, y: 16 }
         ],
-        lanterns: [
-          { x: 12, y: 19 }, { x: 18, y: 19 }, { x: 13, y: 11 }, { x: 18, y: 11 }
-        ],
+        lanterns: [],
         citadelGate: { x0: 14, x1: 16, y: 30, style: "frost_monumental" }
       }
     });
