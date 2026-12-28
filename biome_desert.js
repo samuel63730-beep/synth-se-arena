@@ -29,31 +29,31 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const Z7_SIZE = 22;
   const Z8_SIZE = 26;
 
-  // Pivots bidirectionnels 2-cases (progression Est -> Ouest avec embranchements à gauche)
-  const Z0_WEST_TO_Z1   = { x: 1,  y: 24 }; // (1, 24..25) -> Z1 Est
-  const Z0_NORTH_TO_Z3  = { x: 24, y: 1  }; // (24..25, 1) -> Z3 Sud
+  // Pivots bidirectionnels : 3-cases centrés (inter-zones) & 2-cases (portes/grottes)
+  const Z0_WEST_TO_Z1   = { x: 1,  y: 24 }; // (1, 23..25) -> Z1 Est
+  const Z0_NORTH_TO_Z3  = { x: 24, y: 1  }; // (23..25, 1) -> Z3 Sud
 
-  const Z1_EAST_TO_Z0   = { x: 32, y: 22 }; // (32, 22..23) -> Z0 Ouest
-  const Z1_NORTH_TO_Z4  = { x: 20, y: 1  }; // (20..21, 1)  -> Z4 Sud
-  const Z1_WEST_TO_Z5   = { x: 1,  y: 20 }; // (1, 20..21)  -> Z5 Est-Sud
+  const Z1_EAST_TO_Z0   = { x: 32, y: 22 }; // (32, 21..23) -> Z0 Ouest
+  const Z1_NORTH_TO_Z4  = { x: 20, y: 1  }; // (19..21, 1)  -> Z4 Sud
+  const Z1_WEST_TO_Z5   = { x: 1,  y: 20 }; // (1, 19..21)  -> Z5 Est-Sud
   const Z1_RELAY_DOOR   = { x: 8,  y: 9  }; // Double porte NO (8..9, 9) -> Z7
 
   const Z2_SOUTH_TO_Z3  = { x: 7,  y: 25 }; // Sortie SO (7..8, 25) -> Z3 Mesa NE
 
-  const Z3_SOUTH_TO_Z0  = { x: 24, y: 42 }; // (24..25, 42) -> Z0 Nord
-  const Z3_WEST_TO_Z4   = { x: 1,  y: 18 }; // (1, 18..19)  -> Z4 Est
+  const Z3_SOUTH_TO_Z0  = { x: 24, y: 42 }; // (23..25, 42) -> Z0 Nord
+  const Z3_WEST_TO_Z4   = { x: 1,  y: 18 }; // (1, 17..19)  -> Z4 Est
   const Z3_CAVERN_TO_Z2 = { x: 32, y: 10 }; // Bouche Mesa NE (32..33, 10) -> Z2
 
-  const Z4_EAST_TO_Z3   = { x: 32, y: 20 }; // (32, 20..21) -> Z3 Ouest
-  const Z4_SOUTH_TO_Z1  = { x: 22, y: 32 }; // (22..23, 32) -> Z1 Nord
-  const Z4_WEST_TO_Z5   = { x: 1,  y: 18 }; // (1, 18..19)  -> Z5 Est-Nord
+  const Z4_EAST_TO_Z3   = { x: 32, y: 20 }; // (32, 19..21) -> Z3 Ouest
+  const Z4_SOUTH_TO_Z1  = { x: 22, y: 32 }; // (21..23, 32) -> Z1 Nord
+  const Z4_WEST_TO_Z5   = { x: 1,  y: 18 }; // (1, 17..19)  -> Z5 Est-Nord
   const Z4_CAVERN_TO_Z8 = { x: 26, y: 10 }; // Bouche Falaise NE à droite de la cascade (26..27, 10) -> Z8
 
-  const Z5_EN_TO_Z4     = { x: 34, y: 10 }; // (34, 10..11) -> Z4 Ouest
-  const Z5_ES_TO_Z1     = { x: 34, y: 25 }; // (34, 25..26) -> Z1 Ouest
-  const Z5_WEST_TO_Z6   = { x: 1,  y: 18 }; // (1, 18..19)  -> Z6 Est
+  const Z5_EN_TO_Z4     = { x: 34, y: 10 }; // (34, 9..11)  -> Z4 Ouest
+  const Z5_ES_TO_Z1     = { x: 34, y: 25 }; // (34, 24..26) -> Z1 Ouest
+  const Z5_WEST_TO_Z6   = { x: 1,  y: 18 }; // (1, 17..19)  -> Z6 Est
 
-  const Z6_EAST_TO_Z5   = { x: 24, y: 13 }; // (24, 13..14) -> Z5 Ouest
+  const Z6_EAST_TO_Z5   = { x: 24, y: 13 }; // (24, 12..14) -> Z5 Ouest
 
   const Z7_EXIT         = { x: 10, y: 19 }; // Double sortie (10..11, 19) -> Z1 Parvis Relais
   const Z8_SOUTH_TO_Z4  = { x: 12, y: 23 }; // Sortie Sud (12..13, 23) -> Z4 Falaise NE (droite cascade)
@@ -238,7 +238,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       hasBoss: false,
       isAnnex: true,
       sub: "Caverne creusée dans la falaise à droite de la cascade, vasque souterraine et sanctuaire de cristal",
-      hint: "Traversez la vasque souterraine par les pontons jusqu'au Sanctuaire de Cristal au Nord."
+      hint: "Traversez la vasque souterraine par le ponton jusqu'au Sanctuaire de Cristal au Nord."
     }
   ];
 
@@ -435,6 +435,34 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       });
     }
   }
+  function pushTriplePassage(grid, passages, cfg) {
+    const isH = cfg.axis === "x";
+    for (let d = -1; d <= 1; d++) {
+      const idx = d + 1;
+      const px = isH ? cfg.x + d : cfg.x;
+      const py = isH ? cfg.y : cfg.y + d;
+      const dx = isH ? cfg.destX + d : cfg.destX;
+      const dy = isH ? cfg.destY : cfg.destY + d;
+      grid[py][px] = T_PASSAGE;
+      const ax = px + (cfg.approachDx || 0);
+      const ay = py + (cfg.approachDy || 0);
+      if (inBounds(grid, ax, ay, 1) && (grid[ay][ax] === T_WALL || grid[ay][ax] === T_HAZARD)) {
+        grid[ay][ax] = T_PATH;
+      }
+      passages.push({
+        id: `${cfg.id}_${idx}`,
+        x: px,
+        y: py,
+        targetSectorIndex: cfg.targetSectorIndex,
+        direction: cfg.direction,
+        kind: cfg.kind || "passage",
+        label: cfg.label,
+        destX: dx,
+        destY: dy,
+        destDir: cfg.destDir
+      });
+    }
+  }
 
   /* ==========================================================================
      Z0 : PORTE DES DUNES (44×44 — ARRIVÉE SE, CRÊTE CENTRALE, CHOTT NO, SORTIES O & N)
@@ -459,7 +487,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 6,  16, 2.8, 2.5, T_HAZARD);
     fillEllipse(grid, 12, 17, 4.8, 2.2, T_FLOOR);  // Échancrure Sud formant le croissant d'eau
     fillEllipse(grid, 11, 6,  6.4, 3.4, T_FLOOR);  // Berge Nord du Chott
-    placeVBridge(grid, 12, 9, 16, 1);              // Ponton unique franchissant le croissant
+    placeVBridge(grid, 12, 10, 14, 1);              // Ponton unique franchissant le croissant
 
     // Touffes d'herbes arides
     fillEllipse(grid, 21, 35, 4.6, 3.0, T_GRASS, T_FLOOR);
@@ -469,12 +497,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     // Pistes caravanières vers la gauche (Ouest -> Z1) et le Nord (-> Z3)
     carvePathLine(grid, 37, 36, 24, 33, 1);
-    carvePathLine(grid, 24, 33, 10, 25, 1);
-    carvePathLine(grid, 10, 25, 2,  24, 1);
-    carvePathLine(grid, 11, 24, 12, 17, 1);
+    carvePathLine(grid, 24, 33, 10, 24, 1);
+    carvePathLine(grid, 10, 24, 2,  24, 1);
+    carvePathLine(grid, 11, 24, 12, 16, 1);
     carvePathLine(grid, 34, 36, 34, 20, 1);
-    carvePathLine(grid, 34, 20, 25, 13, 1);
-    carvePathLine(grid, 25, 13, 24, 2,  1);
+    carvePathLine(grid, 34, 20, 24, 13, 1);
+    carvePathLine(grid, 24, 13, 24, 2,  1);
 
     // Crête tabulaire centrale [19..27 × 18..24] & Éperon NE [32..39 × 8..13]
     fillRect(grid, 19, 18, 27, 24, T_WALL);
@@ -494,16 +522,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealOuterBorder(grid);
 
     const passages = [];
-    // Gauche (Ouest) -> Z1 Oasis des Palmiers (Est 32, 22..23 -> arrivée 30, 22..23)
-    pushDualPassage(grid, passages, {
+    // Gauche (Ouest) -> Z1 Oasis des Palmiers (Est 32, 21..23 -> arrivée 30, 21..23)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z0_to_z1", axis: "y",
       x: Z0_WEST_TO_Z1.x, y: Z0_WEST_TO_Z1.y, approachDx: 1,
       targetSectorIndex: 1, direction: "next", kind: "piste",
       label: "🌴 Oasis des Palmiers",
       destX: Z1_EAST_TO_Z0.x - 2, destY: Z1_EAST_TO_Z0.y, destDir: "left"
     });
-    // Nord -> Z3 Grand Erg des Colonnes (Sud 24..25, 42 -> arrivée 24..25, 40)
-    pushDualPassage(grid, passages, {
+    // Nord -> Z3 Grand Erg des Colonnes (Sud 23..25, 42 -> arrivée 23..25, 40)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z0_to_z3", axis: "x",
       x: Z0_NORTH_TO_Z3.x, y: Z0_NORTH_TO_Z3.y, approachDy: 1,
       targetSectorIndex: 3, direction: "next", kind: "piste",
@@ -526,8 +554,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const targets = [
       campSpot,
-      Z0_WEST_TO_Z1,  { x: Z0_WEST_TO_Z1.x, y: Z0_WEST_TO_Z1.y + 1 },
-      Z0_NORTH_TO_Z3, { x: Z0_NORTH_TO_Z3.x + 1, y: Z0_NORTH_TO_Z3.y },
+      { x: Z0_WEST_TO_Z1.x, y: Z0_WEST_TO_Z1.y - 1 },   Z0_WEST_TO_Z1,   { x: Z0_WEST_TO_Z1.x, y: Z0_WEST_TO_Z1.y + 1 },
+      { x: Z0_NORTH_TO_Z3.x - 1, y: Z0_NORTH_TO_Z3.y }, Z0_NORTH_TO_Z3,  { x: Z0_NORTH_TO_Z3.x + 1, y: Z0_NORTH_TO_Z3.y },
       minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots
     ];
     for (const pt of targets) ensureReachable(grid, startX, startY, pt.x, pt.y);
@@ -571,11 +599,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(grid, 1,  18, 8,  23, T_FLOOR); // Passe Ouest à gauche (-> Z5 Vallée des Rois)
     fillRect(grid, 4,  3,  15, 14, T_FLOOR); // Esplanade Nord-Ouest du Relais Caravanier
 
-    // Lagune asymétrique au Sud + presqu'île aux palmiers du Gardien
+    // Lagune asymétrique au Sud + presqu'île aux palmiers du Gardien + quai Nord 3 cases
     fillEllipse(grid, 17, 22, 8.6, 7.2, T_HAZARD);
     fillEllipse(grid, 17, 24, 4.4, 3.0, T_FLOOR);
-    placeHBridge(grid, 21, 26, 23, 1); // Rive Est <-> Îlot Sud
-    placeVBridge(grid, 15, 14, 21, 1); // Parvis Relais NO <-> Îlot Sud
+    fillRect(grid, 16, 21, 18, 22, T_FLOOR);
+    placeHBridge(grid, 22, 25, 23, 1); // Rive Est <-> Îlot Sud
+    placeVBridge(grid, 17, 15, 20, 1); // Parvis Relais NO <-> Îlot Sud
 
     // Herbes fraîches d'oasis (clairière dégagée autour du Miniboss central)
     fillEllipse(grid, 26, 11, 3.4, 2.4, T_GRASS, T_FLOOR);
@@ -588,14 +617,15 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(grid, 5, 10, 12, 12, T_PATH);
 
     // Pistes reliant l'Est (Z0), le Nord (Z4), le Relais (NO) et la gauche (Ouest -> Z5)
-    carvePathLine(grid, 31, 22, 26, 15, 1);
+    carvePathLine(grid, 31, 22, 28, 22, 1);
+    carvePathLine(grid, 28, 22, 26, 15, 1);
     carvePathLine(grid, 26, 15, 20, 9,  1);
     carvePathLine(grid, 20, 9,  20, 2,  1);
     carvePathLine(grid, 20, 11, 9,  11, 1);
     carvePathLine(grid, 7,  12, 5,  20, 1);
     carvePathLine(grid, 5,  20, 2,  20, 1);
-    carvePathLine(grid, 15, 14, 15, 11, 1); // Raccord ponton Nord <-> piste du Relais
-    carvePathLine(grid, 26, 23, 31, 22, 1); // Raccord ponton Est <-> piste d'arrivée Est
+    carvePathLine(grid, 17, 14, 17, 11, 1); // Raccord ponton Nord <-> piste du Relais
+    carvePathLine(grid, 26, 23, 28, 22, 1); // Raccord ponton Est <-> piste d'arrivée Est
     fillRect(grid, 5, 4, 12, 9, T_WALL);
 
     const oasisProps = [
@@ -608,24 +638,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealOuterBorder(grid);
 
     const passages = [];
-    // Est -> Z0 Porte des Dunes Ouest (1, 24..25 -> arrivée 3, 24..25)
-    pushDualPassage(grid, passages, {
+    // Est -> Z0 Porte des Dunes Ouest (1, 23..25 -> arrivée 3, 23..25)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z1_to_z0", axis: "y",
       x: Z1_EAST_TO_Z0.x, y: Z1_EAST_TO_Z0.y, approachDx: -1,
       targetSectorIndex: 0, direction: "prev", kind: "piste",
       label: "🏜️ Porte des Dunes",
       destX: Z0_WEST_TO_Z1.x + 2, destY: Z0_WEST_TO_Z1.y, destDir: "right"
     });
-    // Nord -> Z4 Canyon des Mirages Sud (22..23, 32 -> arrivée 22..23, 30)
-    pushDualPassage(grid, passages, {
+    // Nord -> Z4 Canyon des Mirages Sud (21..23, 32 -> arrivée 21..23, 30)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z1_to_z4", axis: "x",
       x: Z1_NORTH_TO_Z4.x, y: Z1_NORTH_TO_Z4.y, approachDy: 1,
       targetSectorIndex: 4, direction: "next", kind: "ravine",
       label: "💧 Canyon des Mirages",
       destX: Z4_SOUTH_TO_Z1.x, destY: Z4_SOUTH_TO_Z1.y - 2, destDir: "up"
     });
-    // Gauche (Ouest) -> Z5 Vallée des Rois Est-Sud (34, 25..26 -> arrivée 32, 25..26)
-    pushDualPassage(grid, passages, {
+    // Gauche (Ouest) -> Z5 Vallée des Rois Est-Sud (34, 24..26 -> arrivée 32, 24..26)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z1_to_z5", axis: "y",
       x: Z1_WEST_TO_Z5.x, y: Z1_WEST_TO_Z5.y, approachDx: 1,
       targetSectorIndex: 5, direction: "next", kind: "necropole",
@@ -647,7 +677,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const chestSpots = [
       { x: 14, y: 4 },
       { x: 29, y: 9 },
-      { x: 6,  y: 28 }
+      { x: 8,  y: 27 }
     ];
     const poiSpots = [
       { x: 19, y: 24, type: "spring" },
@@ -656,9 +686,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     clearSpots(grid, [{ x: startX, y: startY }, minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots], T_FLOOR);
 
     const targets = [
-      Z1_EAST_TO_Z0,  { x: Z1_EAST_TO_Z0.x, y: Z1_EAST_TO_Z0.y + 1 },
-      Z1_NORTH_TO_Z4, { x: Z1_NORTH_TO_Z4.x + 1, y: Z1_NORTH_TO_Z4.y },
-      Z1_WEST_TO_Z5,  { x: Z1_WEST_TO_Z5.x, y: Z1_WEST_TO_Z5.y + 1 },
+      { x: Z1_EAST_TO_Z0.x, y: Z1_EAST_TO_Z0.y - 1 },   Z1_EAST_TO_Z0,   { x: Z1_EAST_TO_Z0.x, y: Z1_EAST_TO_Z0.y + 1 },
+      { x: Z1_NORTH_TO_Z4.x - 1, y: Z1_NORTH_TO_Z4.y }, Z1_NORTH_TO_Z4,  { x: Z1_NORTH_TO_Z4.x + 1, y: Z1_NORTH_TO_Z4.y },
+      { x: Z1_WEST_TO_Z5.x, y: Z1_WEST_TO_Z5.y - 1 },   Z1_WEST_TO_Z5,   { x: Z1_WEST_TO_Z5.x, y: Z1_WEST_TO_Z5.y + 1 },
       { x: Z1_RELAY_DOOR.x, y: Z1_RELAY_DOOR.y + 1 }, { x: Z1_RELAY_DOOR.x + 1, y: Z1_RELAY_DOOR.y + 1 },
       minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots
     ];
@@ -705,9 +735,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 21, 15, 2.8, 2.6, T_FLOOR); // Goulet cristallin Est
     fillEllipse(grid, 21, 20, 4.4, 3.8, T_FLOOR); // Poche d'Ambre Sud-Est
 
-    // Ruisseau souterrain nord-sud coupant la galerie centrale + passerelle horizontale
-    fillEllipse(grid, 14, 11, 2.0, 5.0, T_HAZARD);
-    placeHBridge(grid, 11, 17, 11, 0);
+    // Ruisseau souterrain nord-sud coupant la galerie centrale + ponton horizontal 3 cases
+    fillEllipse(grid, 14, 11, 1.8, 5.0, T_HAZARD);
+    placeHBridge(grid, 13, 15, 11, 1);
 
     carvePathLine(grid, 7,  24, 7,  11, 0);
     carvePathLine(grid, 8,  11, 20, 9,  0);
@@ -840,16 +870,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealOuterBorder(grid);
 
     const passages = [];
-    // Sud -> Z0 Porte des Dunes Nord (24..25, 1 -> arrivée 24..25, 3)
-    pushDualPassage(grid, passages, {
+    // Sud -> Z0 Porte des Dunes Nord (23..25, 1 -> arrivée 23..25, 3)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z3_to_z0", axis: "x",
       x: Z3_SOUTH_TO_Z0.x, y: Z3_SOUTH_TO_Z0.y, approachDy: -1,
       targetSectorIndex: 0, direction: "prev", kind: "piste",
       label: "🏜️ Porte des Dunes",
       destX: Z0_NORTH_TO_Z3.x, destY: Z0_NORTH_TO_Z3.y + 2, destDir: "down"
     });
-    // Gauche (Ouest) -> Z4 Canyon des Mirages Est (32, 20..21 -> arrivée 30, 20..21)
-    pushDualPassage(grid, passages, {
+    // Gauche (Ouest) -> Z4 Canyon des Mirages Est (32, 19..21 -> arrivée 30, 19..21)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z3_to_z4", axis: "y",
       x: Z3_WEST_TO_Z4.x, y: Z3_WEST_TO_Z4.y, approachDx: 1,
       targetSectorIndex: 4, direction: "next", kind: "ravine",
@@ -871,7 +901,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const chestSpots = [
       { x: 38, y: 9 },
       { x: 7,  y: 10 },
-      { x: 38, y: 35 }
+      { x: 35, y: 35 }
     ];
     const poiSpots = [
       { x: 18, y: 28, type: "stele" },
@@ -880,8 +910,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     clearSpots(grid, [{ x: startX, y: startY }, minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots], T_FLOOR);
 
     const targets = [
-      Z3_SOUTH_TO_Z0, { x: Z3_SOUTH_TO_Z0.x + 1, y: Z3_SOUTH_TO_Z0.y },
-      Z3_WEST_TO_Z4,  { x: Z3_WEST_TO_Z4.x, y: Z3_WEST_TO_Z4.y + 1 },
+      { x: Z3_SOUTH_TO_Z0.x - 1, y: Z3_SOUTH_TO_Z0.y }, Z3_SOUTH_TO_Z0, { x: Z3_SOUTH_TO_Z0.x + 1, y: Z3_SOUTH_TO_Z0.y },
+      { x: Z3_WEST_TO_Z4.x, y: Z3_WEST_TO_Z4.y - 1 },   Z3_WEST_TO_Z4,  { x: Z3_WEST_TO_Z4.x, y: Z3_WEST_TO_Z4.y + 1 },
       { x: Z3_CAVERN_TO_Z2.x, y: Z3_CAVERN_TO_Z2.y + 1 }, { x: Z3_CAVERN_TO_Z2.x + 1, y: Z3_CAVERN_TO_Z2.y + 1 },
       minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots
     ];
@@ -922,6 +952,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const grid = createGrid(N, T_WALL);
 
     fillRect(grid, 2, 3, 31, 31, T_FLOOR);
+    fillRect(grid, 1, 16, 3, 20, T_FLOOR);
+    fillRect(grid, 30, 18, 32, 22, T_FLOOR);
+    fillRect(grid, 20, 30, 24, 32, T_FLOOR);
 
     // Dégagement continu au pied de la falaise Nord irrégulière (criques & parvis)
     for (let x = 2; x <= 31; x++) {
@@ -939,14 +972,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Grand bassin de réception central sous la Cataracte (14..20) + bras d'oued s'écoulant au Sud-Est
     // (La rive Ouest x=2..9 reste une corniche rocheuse sèche menant vers la gauche !)
     fillRect(grid, 12, 11, 22, 14, T_HAZARD);
-    fillEllipse(grid, 17, 16, 7.4, 5.4, T_HAZARD);
+    fillEllipse(grid, 17, 16, 7.6, 5.4, T_HAZARD);
     fillRect(grid, 22, 14, 32, 17, T_HAZARD);
 
-    // Îlot rocheux des Brumes au pied de la grande cascade + 3 pontons propres
+    // Îlot rocheux des Brumes au pied de la grande cascade + 3 pontons propres strictement sur l'eau
     fillRect(grid, 15, 14, 19, 17, T_FLOOR);
     placeHBridge(grid, 10, 14, 15, 1); // Corniche sèche Ouest <-> Îlot de la Cataracte
-    placeVBridge(grid, 17, 18, 22, 1); // Îlot de la Cataracte <-> Esplanade Sud
-    placeVBridge(grid, 27, 13, 18, 1); // Berge Est <-> Alcôve secrète au pied de la falaise NE
+    placeVBridge(grid, 17, 18, 21, 1); // Îlot de la Cataracte <-> Esplanade Sud
+    placeVBridge(grid, 27, 14, 17, 1); // Berge Est <-> Alcôve secrète au pied de la falaise NE
 
     // Broussailles fraîches du canyon
     fillEllipse(grid, 14, 27, 3.6, 2.4, T_GRASS, T_FLOOR);
@@ -954,8 +987,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 5,  14, 2.6, 2.2, T_GRASS, T_FLOOR);
 
     // Pistes contournant proprement la rive Sud du bassin sans créer de moignons sur l'eau
-    carvePathLine(grid, 31, 20, 25, 21, 1);
-    carvePathLine(grid, 25, 21, 22, 23, 1);
+    carvePathLine(grid, 31, 20, 28, 20, 1);
+    carvePathLine(grid, 28, 20, 25, 21, 1);
+    carvePathLine(grid, 25, 21, 25, 23, 1);
+    carvePathLine(grid, 25, 23, 22, 23, 1);
     carvePathLine(grid, 22, 31, 22, 23, 1);
     carvePathLine(grid, 22, 23, 17, 23, 1);
     carvePathLine(grid, 17, 23, 9,  22, 1);
@@ -977,24 +1012,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealOuterBorder(grid);
 
     const passages = [];
-    // Est -> Z3 Grand Erg Ouest (1, 18..19 -> arrivée 3, 18..19)
-    pushDualPassage(grid, passages, {
+    // Est -> Z3 Grand Erg Ouest (1, 17..19 -> arrivée 3, 17..19)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z4_to_z3", axis: "y",
       x: Z4_EAST_TO_Z3.x, y: Z4_EAST_TO_Z3.y, approachDx: -1,
       targetSectorIndex: 3, direction: "prev", kind: "piste",
       label: "🏛️ Grand Erg des Colonnes",
       destX: Z3_WEST_TO_Z4.x + 2, destY: Z3_WEST_TO_Z4.y, destDir: "right"
     });
-    // Sud -> Z1 Oasis Nord (20..21, 1 -> arrivée 20..21, 3)
-    pushDualPassage(grid, passages, {
+    // Sud -> Z1 Oasis Nord (19..21, 1 -> arrivée 19..21, 3)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z4_to_z1", axis: "x",
       x: Z4_SOUTH_TO_Z1.x, y: Z4_SOUTH_TO_Z1.y, approachDy: -1,
       targetSectorIndex: 1, direction: "prev", kind: "piste",
       label: "🌴 Oasis des Palmiers",
       destX: Z1_NORTH_TO_Z4.x, destY: Z1_NORTH_TO_Z4.y + 2, destDir: "down"
     });
-    // Gauche (Ouest) -> Z5 Vallée des Rois Est-Nord (34, 10..11 -> arrivée 32, 10..11)
-    pushDualPassage(grid, passages, {
+    // Gauche (Ouest) -> Z5 Vallée des Rois Est-Nord (34, 9..11 -> arrivée 32, 9..11)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z4_to_z5", axis: "y",
       x: Z4_WEST_TO_Z5.x, y: Z4_WEST_TO_Z5.y, approachDx: 1,
       targetSectorIndex: 5, direction: "next", kind: "necropole",
@@ -1009,8 +1044,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       label: "💎 Grotte de la Cataracte",
       destX: Z8_SOUTH_TO_Z4.x, destY: Z8_SOUTH_TO_Z4.y - 2, destDir: "up"
     });
-    // Parvis dallé devant la nouvelle bouche de grotte reliant le ponton Est (26..28, 13..18)
-    fillRect(grid, 26, 11, 27, 12, T_PATH);
+    // Parvis dallé devant la bouche de grotte & raccord Sud du ponton Est (26..28, 14..17)
+    fillRect(grid, 26, 11, 28, 13, T_PATH);
+    fillRect(grid, 26, 18, 28, 20, T_PATH);
 
     const startX = 22, startY = 30;
     const minibossSpot = { x: 17, y: 16 };
@@ -1027,9 +1063,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     clearSpots(grid, [{ x: startX, y: startY }, minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots], T_FLOOR);
 
     const targets = [
-      Z4_EAST_TO_Z3,  { x: Z4_EAST_TO_Z3.x, y: Z4_EAST_TO_Z3.y + 1 },
-      Z4_SOUTH_TO_Z1, { x: Z4_SOUTH_TO_Z1.x + 1, y: Z4_SOUTH_TO_Z1.y },
-      Z4_WEST_TO_Z5,  { x: Z4_WEST_TO_Z5.x, y: Z4_WEST_TO_Z5.y + 1 },
+      { x: Z4_EAST_TO_Z3.x, y: Z4_EAST_TO_Z3.y - 1 },   Z4_EAST_TO_Z3,   { x: Z4_EAST_TO_Z3.x, y: Z4_EAST_TO_Z3.y + 1 },
+      { x: Z4_SOUTH_TO_Z1.x - 1, y: Z4_SOUTH_TO_Z1.y }, Z4_SOUTH_TO_Z1,  { x: Z4_SOUTH_TO_Z1.x + 1, y: Z4_SOUTH_TO_Z1.y },
+      { x: Z4_WEST_TO_Z5.x, y: Z4_WEST_TO_Z5.y - 1 },   Z4_WEST_TO_Z5,   { x: Z4_WEST_TO_Z5.x, y: Z4_WEST_TO_Z5.y + 1 },
       { x: Z4_CAVERN_TO_Z8.x, y: Z4_CAVERN_TO_Z8.y + 1 }, { x: Z4_CAVERN_TO_Z8.x + 1, y: Z4_CAVERN_TO_Z8.y + 1 },
       minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots
     ];
@@ -1085,17 +1121,19 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Deux longs canaux sacrés parallèles bordant la Voie des Obélisques
     fillRect(grid, 12, 11, 25, 14, T_HAZARD);
     fillRect(grid, 12, 22, 25, 25, T_HAZARD);
-    placeVBridge(grid, 18, 10, 15, 1); // Pont vers la Terrasse Pharaonique Nord
-    placeVBridge(grid, 18, 21, 26, 1); // Pont vers les Sables Sacrés Sud
+    placeVBridge(grid, 18, 11, 14, 1); // Pont vers la Terrasse Pharaonique Nord
+    placeVBridge(grid, 18, 22, 25, 1); // Pont vers les Sables Sacrés Sud
 
     // Broussailles désertiques
     fillEllipse(grid, 27, 18, 3.4, 2.4, T_GRASS, T_FLOOR);
     fillEllipse(grid, 14, 30, 3.8, 2.4, T_GRASS, T_FLOOR);
     fillEllipse(grid, 24, 6,  3.4, 2.2, T_GRASS, T_FLOOR);
 
-    // Voie sacrée Est -> Ouest & bretelles Est-Nord / Est-Sud
-    carvePathLine(grid, 33, 10, 28, 18, 1);
-    carvePathLine(grid, 33, 25, 28, 18, 1);
+    // Voie sacrée Est -> Ouest & bretelles Est-Nord / Est-Sud droites sur 3 cases
+    carvePathLine(grid, 33, 10, 31, 10, 1);
+    carvePathLine(grid, 31, 10, 28, 18, 1);
+    carvePathLine(grid, 33, 25, 31, 25, 1);
+    carvePathLine(grid, 31, 25, 28, 18, 1);
     carvePathLine(grid, 28, 18, 2,  18, 1);
     fillRect(grid, 5, 14, 7, 17, T_PATH); // Esplanade accueillante du Bivouac Ouest
     carvePathLine(grid, 18, 15, 18, 21, 1); // Raccord ponts Nord/Sud <-> Voie Royale
@@ -1116,24 +1154,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealOuterBorder(grid);
 
     const passages = [];
-    // Est-Nord -> Z4 Canyon Ouest (1, 18..19 -> arrivée 3, 18..19)
-    pushDualPassage(grid, passages, {
+    // Est-Nord -> Z4 Canyon Ouest (1, 17..19 -> arrivée 3, 17..19)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z5_to_z4", axis: "y",
       x: Z5_EN_TO_Z4.x, y: Z5_EN_TO_Z4.y, approachDx: -1,
       targetSectorIndex: 4, direction: "prev", kind: "ravine",
       label: "💧 Canyon des Mirages",
       destX: Z4_WEST_TO_Z5.x + 2, destY: Z4_WEST_TO_Z5.y, destDir: "right"
     });
-    // Est-Sud -> Z1 Oasis Ouest (1, 20..21 -> arrivée 3, 20..21)
-    pushDualPassage(grid, passages, {
+    // Est-Sud -> Z1 Oasis Ouest (1, 19..21 -> arrivée 3, 19..21)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z5_to_z1", axis: "y",
       x: Z5_ES_TO_Z1.x, y: Z5_ES_TO_Z1.y, approachDx: -1,
       targetSectorIndex: 1, direction: "prev", kind: "piste",
       label: "🌴 Oasis des Palmiers",
       destX: Z1_WEST_TO_Z5.x + 2, destY: Z1_WEST_TO_Z5.y, destDir: "right"
     });
-    // Gauche (Ouest) -> Z6 Temple Solaire Est (24, 13..14 -> arrivée 22, 13..14)
-    pushDualPassage(grid, passages, {
+    // Gauche (Ouest) -> Z6 Temple Solaire Est (24, 12..14 -> arrivée 22, 12..14)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z5_to_z6", axis: "y",
       x: Z5_WEST_TO_Z6.x, y: Z5_WEST_TO_Z6.y, approachDx: 1,
       targetSectorIndex: 6, direction: "next", kind: "sanctuaire",
@@ -1157,9 +1195,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const targets = [
       campSpot,
-      Z5_EN_TO_Z4,   { x: Z5_EN_TO_Z4.x, y: Z5_EN_TO_Z4.y + 1 },
-      Z5_ES_TO_Z1,   { x: Z5_ES_TO_Z1.x, y: Z5_ES_TO_Z1.y + 1 },
-      Z5_WEST_TO_Z6, { x: Z5_WEST_TO_Z6.x, y: Z5_WEST_TO_Z6.y + 1 },
+      { x: Z5_EN_TO_Z4.x, y: Z5_EN_TO_Z4.y - 1 },     Z5_EN_TO_Z4,   { x: Z5_EN_TO_Z4.x, y: Z5_EN_TO_Z4.y + 1 },
+      { x: Z5_ES_TO_Z1.x, y: Z5_ES_TO_Z1.y - 1 },     Z5_ES_TO_Z1,   { x: Z5_ES_TO_Z1.x, y: Z5_ES_TO_Z1.y + 1 },
+      { x: Z5_WEST_TO_Z6.x, y: Z5_WEST_TO_Z6.y - 1 }, Z5_WEST_TO_Z6, { x: Z5_WEST_TO_Z6.x, y: Z5_WEST_TO_Z6.y + 1 },
       minibossSpot, guardianChestSpot, ...chestSpots, ...poiSpots
     ];
     for (const pt of targets) ensureReachable(grid, startX, startY, pt.x, pt.y);
@@ -1221,8 +1259,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealOuterBorder(grid);
 
     const passages = [];
-    // Est -> Z5 Vallée des Rois Ouest (1, 18..19 -> arrivée 3, 18..19)
-    pushDualPassage(grid, passages, {
+    // Est -> Z5 Vallée des Rois Ouest (1, 17..19 -> arrivée 3, 17..19)
+    pushTriplePassage(grid, passages, {
       id: "passage_desert_z6_to_z5", axis: "y",
       x: Z6_EAST_TO_Z5.x, y: Z6_EAST_TO_Z5.y, approachDx: -1,
       targetSectorIndex: 5, direction: "prev", kind: "necropole",
@@ -1241,7 +1279,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     clearSpots(grid, [{ x: startX, y: startY }, ...chestSpots, ...poiSpots], T_FLOOR);
 
     const targets = [
-      Z6_EAST_TO_Z5, { x: Z6_EAST_TO_Z5.x, y: Z6_EAST_TO_Z5.y + 1 },
+      { x: Z6_EAST_TO_Z5.x, y: Z6_EAST_TO_Z5.y - 1 }, Z6_EAST_TO_Z5, { x: Z6_EAST_TO_Z5.x, y: Z6_EAST_TO_Z5.y + 1 },
       { x: bossX, y: bossY }, ...chestSpots, ...poiSpots
     ];
     for (const pt of targets) ensureReachable(grid, startX, startY, pt.x, pt.y);
@@ -1375,13 +1413,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 13, 13, 5.2, 2.8, T_HAZARD);
     fillRect(grid, 8, 12, 18, 14, T_HAZARD);
 
-    // Pontons traversant la vasque souterraine (centre + accès alcôve Ouest)
-    placeVBridge(grid, 12, 10, 16, 1); // Ponton central Nord <-> Sud
-    placeHBridge(grid, 7,  11, 13, 0); // Passerelle vers l'alcôve Ouest
+    // Ponton central traversant strictement la vasque souterraine (l'alcôve Ouest est accessible à sec)
+    placeVBridge(grid, 12, 11, 15, 1);
 
     // Piste de dalles reliant l'entrée Sud au Sanctuaire de Cristal
-    carvePathLine(grid, 12, 22, 12, 17, 1);
-    carvePathLine(grid, 12, 9,  12, 5,  1);
+    carvePathLine(grid, 12, 22, 12, 16, 1);
+    carvePathLine(grid, 12, 10, 12, 5,  1);
 
     const cavernProps = [
       { x: 10, y: 20, kind: "brazier" }, { x: 15, y: 20, kind: "brazier" },

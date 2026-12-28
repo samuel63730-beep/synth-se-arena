@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v75ak` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v75al` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,11 +38,11 @@
 
 ---
 
-## 4. État actuel (V8.0-v75ak — Refonte Décors, Colonnes, Panneaux & Cactus Désert Z0..Z8)
+## 4. État actuel (V8.0-v75al — Passages 3 cases, Grottes Grès & Pontons Unifiés Désert Z0..Z8)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
-- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ak`) ✅ :** `8` Régions, `biome_desert*.js` (`9` zones `Z0..Z8`, BFS `9/9`, `40` `T_PASSAGE`, Boss `sand_tiger`). **`v75aa→v75aj`** : refonte E→O, Grotte `Z8`, falaises Nord `Z3/Z4`, cataracte, mesas clippées (`Z0/Z3/Z4/Z5`). **`v75ak` (Refonte Décors, Colonnes, Panneaux & Cactus)** : colonnes sculptées/brisées (`d4b.col_full`/`ruin_stump_a/b`), obélisques à gemmes & halo (`col_lapis`/`col_solar`), brasiers complets (`tbraz_0..3`), panneaux sur épaules de sortie (plus enterrés), cactus simples (`cactus_ta..td`, `asag_`), tonneaux (`jar_*`), rochers 3D & pitons (`rock_a..f`, `spire_a/b`), arche/stalagmites `Z0/Z2/Z8`, porte symétrique/auvent/mobilier Relais `Z1/Z7`, bannières/dalles Temple `Z6` (BFS `9/9`, `0` erreur).
+- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75al`) ✅ :** `8` Régions, `biome_desert*.js` (`9` zones `Z0..Z8`, BFS `9/9`, `54` `T_PASSAGE`, Boss `sand_tiger`). **`v75aa→v75ak`** : refonte E→O, Grotte `Z8`, falaises Nord `Z3/Z4`, cataracte, mesas clippées, colonnes/obélisques/brasiers, panneaux sur épaules, cactus, jarres, rochers/pitons, Relais & Temple. **`v75al`** : `14` sorties inter-zones en `3` cases alignées aux routes (`pushTriplePassage`), entrées de grottes `Z3/Z4` sculptées en grès naturel `fd_desert` sans rochers latéraux buggés, pontons H/V `100 %` unifiés (`fd_desert`, `11` clusters `3` cases, `0` tuile hors eau, suppression passerelles inutiles `Z1/Z8`).
 - **Biome 5 Volcan Cendré — 100 % CLOS (`v73→v75b`) ✅ :** `biome_volcan.js` (`58,1 Ko`, `9/9` zones `Z0..Z8`, BFS `9/9`, `44` `T_PASSAGE`, `27` coffres, `18` POI, `2` bivouacs, Boss `magma_brute`), `biome_volcan_atlas.js` (`13,9 Ko`, `627` clés `v5.*`, 4 PNG-8 dédiés), `biome_volcan_render.js` (`56,2 Ko`, sols/lave 4f/falaises/décors/particules), `biome_volcan_buildings.js` (`43,3 Ko`, Forge `Z1/Z8`, grottes `Z0/Z2`, bastions `Z6`, Cœur du Cratère `Z7`). Audit `9/9` OK.
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2` (rochers décollés paroi Nord), Grande Falaise & Source 3 étages `Z4` (raccords clippés sans fente), hautes herbes organiques et angles murs Crypte Boss `Z5` propres *(détails archivés dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet Terrier, Z1 Cabane de l'Herboriste (lucarne centrée, sans voiles sombres ni mousse toit), Z2 Terrier inversé (entrée/sortie Sud), Z3 ruines 2.5D + pontons 2-cases, Z4 Ravine des Chutes, Z5 Arbre-Monde, collisions `T_WALL` (`20` props) & hautes herbes organiques.
@@ -79,4 +79,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`76,3 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`71,7 Ko`), `data_core.js` (`71,0 Ko`), `world_render.js` (`70,6 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_desert.js` (`66,4 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`76,3 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`71,5 Ko`), `data_core.js` (`71,0 Ko`), `world_render.js` (`70,6 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `biome_desert.js` (`68,5 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).

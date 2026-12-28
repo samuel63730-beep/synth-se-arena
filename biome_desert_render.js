@@ -577,60 +577,53 @@
                    : (waterNS && !waterWE) ? false
                    : ((y1 - y0) > (x1 - x0));
 
-    const hasWaterAround = nb[0] === T_HAZARD || nb[1] === T_HAZARD || nb[2] === T_HAZARD || nb[3] === T_HAZARD;
-    if (hasWaterAround || (vertical ? (bN && bS) : (bW && bE))) {
-      drawOasisWater(c2d, sx, sy, r, c, t, nb, theme, session);
-    } else {
-      drawDesertPath(c2d, sx, sy, r, c, nb, theme, session);
-    }
+    drawOasisWater(c2d, sx, sy, r, c, t, nb, theme, session);
 
     c2d.fillStyle = "rgba(18, 32, 48, 0.30)";
     if (vertical) {
-      c2d.fillRect(sx + (!bW ? 2 : 0), sy, TILE_PX - (!bW ? 2 : 0) - (!bE ? 2 : 0), TILE_PX + (!bS ? 3 : 0));
+      c2d.fillRect(sx + (!bW ? 2 : 0), sy, TILE_PX - (!bW ? 2 : 0) - (!bE ? 2 : 0), TILE_PX);
     } else {
-      c2d.fillRect(sx - (!bW ? 2 : 0), sy + 4, TILE_PX + (!bW ? 2 : 0) + (!bE ? 2 : 0), TILE_PX - 2);
+      c2d.fillRect(sx, sy + 2, TILE_PX, TILE_PX - 2);
     }
 
     if (vertical) {
       const isSingleCol = !bW && !bE;
-      const extTop = !bN ? 5 : 0;
-      const extBot = !bS ? 5 : 0;
-      const dy = sy - extTop;
-      const dh = TILE_PX + extTop + extBot;
       if (isSingleCol) {
-        const ok1 = spr(c2d, "d4.vbr_1l", sx, dy, HALF_PX, dh);
-        const ok2 = spr(c2d, "d4.vbr_1r", sx + HALF_PX, dy, HALF_PX, dh);
+        const ok1 = spr(c2d, "d4.vbr_1l", sx, sy, HALF_PX, TILE_PX);
+        const ok2 = spr(c2d, "d4.vbr_1r", sx + HALF_PX, sy, HALF_PX, TILE_PX);
         if (!ok1 || !ok2) {
           c2d.fillStyle = "#945d3d";
-          c2d.fillRect(sx + 2, dy, TILE_PX - 4, dh);
+          c2d.fillRect(sx + 2, sy, TILE_PX - 4, TILE_PX);
         }
       } else {
         const key = !bW ? "d4.vbr_l" : (!bE ? "d4.vbr_r" : "d4.vbr_m");
-        if (!spr(c2d, key, sx, dy, TILE_PX, dh)) {
+        if (!spr(c2d, key, sx, sy, TILE_PX, TILE_PX)) {
           c2d.fillStyle = "#945d3d";
-          c2d.fillRect(sx, dy, TILE_PX, dh);
+          c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
         }
       }
+      c2d.fillStyle = "#4a250e";
+      if (!bN) c2d.fillRect(sx, sy, TILE_PX, 2);
+      if (!bS) c2d.fillRect(sx, sy + TILE_PX - 2, TILE_PX, 2);
     } else {
       const isSingleRow = !bN && !bS;
-      const extL = !bW ? 5 : 0;
-      const extR = !bE ? 5 : 0;
-      const dx = sx - extL;
-      const dw = TILE_PX + extL + extR;
       if (isSingleRow) {
-        const ok1 = spr(c2d, "d4.hbr_1t", dx, sy, dw, HALF_PX);
-        const ok2 = spr(c2d, "d4.hbr_1b", dx, sy + HALF_PX, dw, HALF_PX);
+        const ok1 = spr(c2d, "d4.hbr_1t", sx, sy, TILE_PX, HALF_PX);
+        const ok2 = spr(c2d, "d4.hbr_1b", sx, sy + HALF_PX, TILE_PX, HALF_PX);
         if (!ok1 || !ok2) {
           c2d.fillStyle = "#945d3d";
-          c2d.fillRect(dx, sy + 2, dw, TILE_PX - 4);
+          c2d.fillRect(sx, sy + 2, TILE_PX, TILE_PX - 4);
         }
       } else {
         const rowChar = !bN ? "t" : (!bS ? "b" : "m");
-        if (!spr(c2d, "d4.hbr_" + rowChar + "m", dx, sy, dw, TILE_PX)) {
+        if (!spr(c2d, "d4.hbr_" + rowChar + "m", sx, sy, TILE_PX, TILE_PX)) {
           c2d.fillStyle = "#945d3d";
-          c2d.fillRect(dx, sy + 2, dw, TILE_PX - 4);
+          c2d.fillRect(sx, sy + 2, TILE_PX, TILE_PX - 4);
         }
       }
+      c2d.fillStyle = "#4a250e";
+      if (!bW) c2d.fillRect(sx, sy, 2, TILE_PX);
+      if (!bE) c2d.fillRect(sx + TILE_PX - 2, sy, 2, TILE_PX);
     }
   }
 

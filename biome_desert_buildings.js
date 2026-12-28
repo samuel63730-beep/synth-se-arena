@@ -115,34 +115,50 @@
   }
 
   /* ==========================================================================
-     1. Z0 PORTE DES DUNES : PORCHE / ARCHE ROCHEUSE DE LA CAVERNE (14..15, 34..35)
+     1. ENTRÉES DE GROTTES (Z3/Z4) : VOÛTE EN GRÈS NATUREL DU DÉSERT (fd_desert)
      ========================================================================== */
+  const CAVERN_ARCH_TOP_ROWS = [
+    [18, 14], [20, 18], [22, 20], [24, 22], [26, 22], [28, 24], [30, 24]
+  ];
+
+  function drawSandstoneCavernHalf(c2d, sx, sy, isLeft, isTop) {
+    const halfRect = (w, y, h, color) => {
+      if (w <= 0) return;
+      c2d.fillStyle = color;
+      const x = isLeft ? (sx + TILE_PX - w) : sx;
+      c2d.fillRect(x, y, w, h);
+    };
+    if (isTop) {
+      for (let i = 0; i < CAVERN_ARCH_TOP_ROWS.length; i++) {
+        const [dy, hw] = CAVERN_ARCH_TOP_ROWS[i];
+        if (i < 6) halfRect(hw + 4, sy + dy - 4, 4, "#e59952");
+        halfRect(hw + 2, sy + dy - 2, 2, "#8c4b1e");
+      }
+      for (let i = 0; i < CAVERN_ARCH_TOP_ROWS.length; i++) {
+        const [dy, hw] = CAVERN_ARCH_TOP_ROWS[i];
+        halfRect(hw + 2, sy + dy, 2, "#4f2c12");
+        halfRect(hw, sy + dy, 2, "#2d2416");
+        if (dy >= 22) halfRect(hw - 4, sy + dy, 2, "#1a140d");
+      }
+    } else {
+      halfRect(26, sy, 30, "#4f2c12");
+      halfRect(24, sy, 30, "#2d2416");
+      halfRect(20, sy, 28, "#1a140d");
+      halfRect(22, sy + 28, 4, "rgba(156, 114, 68, 0.78)");
+    }
+  }
+
   function drawZ0CavernArchWall(c2d, sx, sy, r, c, t, session) {
+    void t;
     const lm = session && session.landmarks;
     const cm = lm && lm.cavernMouth;
     const mr = lm && lm.mesaRect;
     if (!cm || !mr) return false;
 
-    /* Linteau rocheux sculpté au-dessus de la double bouche (c=14..15, r=34) */
+    /* Linteau rocheux sculpté au-dessus de la double bouche (c=cm.x0..cm.x1, r=cm.y-1) */
     if (r === cm.y - 1 && (c === cm.x0 || c === cm.x1)) {
-      const isL = (c === cm.x0);
       spr(c2d, "d4.mesa_fm", sx, sy, TILE_PX, TILE_PX);
-      const archKey = isL ? "d4b.carch_tl" : "d4b.carch_tr";
-      if (!spr(c2d, archKey, sx, sy, TILE_PX, TILE_PX)) {
-        c2d.fillStyle = "#4a2811";
-        c2d.fillRect(sx, sy + 10, TILE_PX, TILE_PX - 10);
-      }
-      return true;
-    }
-
-    /* Contreforts gréseux encadrant la bouche de la caverne (c=13 & c=16, r=35) */
-    if (r === cm.y && (c === cm.x0 - 1 || c === cm.x1 + 1)) {
-      const h = H();
-      if (h && h.drawDesertBaseFloor) h.drawDesertBaseFloor(c2d, sx, sy, r, c, (session && session.themeHint) || "desert_erg", session);
-      spr(c2d, "d4.mesa_bm", sx, sy, TILE_PX, TILE_PX);
-      const isLeftButtress = (c === cm.x0 - 1);
-      drawShadow(c2d, sx + 16, sy + 26, 12, 4.5, 0.28);
-      sprClean(c2d, isLeftButtress ? "d4.rock_b" : "d4.rock_d", sx + 2, sy + 2, 28, 28);
+      drawSandstoneCavernHalf(c2d, sx, sy, c === cm.x0, true);
       return true;
     }
     return false;
@@ -154,14 +170,12 @@
     if (!cm || r !== cm.y || (c !== cm.x0 && c !== cm.x1)) return false;
 
     const isL = (c === cm.x0);
-    spr(c2d, "d4.mesa_bm", sx, sy, TILE_PX, TILE_PX);
-    /* Seuil dallé de grès ocre s'enfonçant sous la voûte */
-    spr(c2d, isL ? "d4b.tstep_l" : "d4b.tstep_r", sx, sy + 8, TILE_PX, 24);
-    const archKey = isL ? "d4b.carch_bl" : "d4b.carch_br";
-    if (!spr(c2d, archKey, sx, sy, TILE_PX, TILE_PX)) {
-      c2d.fillStyle = "#140d09";
-      c2d.fillRect(isL ? sx + 8 : sx, sy, TILE_PX - 8, TILE_PX - 4);
+    const h = H();
+    if (h && h.drawDesertBaseFloor) {
+      h.drawDesertBaseFloor(c2d, sx, sy, r, c, (session && session.themeHint) || "desert_erg", session);
     }
+    spr(c2d, "d4.mesa_bm", sx, sy, TILE_PX, TILE_PX);
+    drawSandstoneCavernHalf(c2d, sx, sy, isL, false);
 
     /* Souffle frais turquoise/ambre émanant des profondeurs */
     const pulse = 0.28 + 0.14 * Math.sin(t * 2.6);
