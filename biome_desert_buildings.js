@@ -331,6 +331,13 @@
      ========================================================================== */
   function isAmberVaultFloor(r, c, session) {
     const lm = session && session.landmarks;
+    if (lm && lm.amberVault) {
+      const av = lm.amberVault;
+      const cx = (av.x0 + av.x1) * 0.5, cy = (av.y0 + av.y1) * 0.5;
+      const dx = (c - cx) / 4.2;
+      const dy = (r - cy) / 2.6;
+      return (dx * dx + dy * dy) <= 1.0;
+    }
     const ac = (lm && lm.amberCenter) || { x: 21, y: 9 };
     const dx = (c - ac.x) / 3.5;
     const dy = (r - ac.y) / 3.6;
@@ -365,7 +372,7 @@
       return true;
     }
 
-    const ac = (lm && lm.amberCenter) || { x: 21, y: 9 };
+    const ac = (lm && lm.amberCenter) || (lm && lm.amberVault ? { x: (lm.amberVault.x0 + lm.amberVault.x1) >> 1, y: (lm.amberVault.y0 + lm.amberVault.y1) >> 1 } : { x: 21, y: 9 });
     if (tile === T_FLOOR && isAmberVaultFloor(r, c, session) && ready("d4b.tfloor_0")) {
       c2d.save();
       c2d.globalAlpha = 0.84;
@@ -425,24 +432,38 @@
         sprClean(c2d, "d4b.col_solar", sx, sy - 34, 32, 44);
         return true;
       }
+      if (prop.kind === "rock") {
+        drawShadow(c2d, sx + 16, sy + 26, 12, 4.5);
+        const rk = ["d4.crock_a", "d4.crock_b", "d4.crock_c", "d4.crock_d"][th & 3];
+        sprClean(c2d, rk, sx, sy - 1, 32, 32);
+        return true;
+      }
+      if (prop.kind === "crystal") {
+        drawShadow(c2d, sx + 16, sy + 27, 12, 4.5);
+        sprClean(c2d, "d4.crock_b", sx + 1, sy + 2, 30, 28);
+        if (ready("d4b.amber_crys_b")) {
+          sprClean(c2d, (prop.index & 1) ? "d4b.amber_crys_a" : "d4b.amber_crys_b", sx + 3, sy - 22, 26, 46);
+        }
+        return true;
+      }
       if (prop.kind === "stalagmite") {
-        drawShadow(c2d, sx + 16, sy + 28, 14, 5);
+        drawShadow(c2d, sx + 16, sy + 28, 13, 5);
         if (c >= 16 && ready("d4b.amber_crys_a")) {
-          /* Cristaux d'ambre brut du Caveau Est (23, 13) */
+          /* Cristaux d'ambre brut du Caveau Est */
           sprClean(c2d, "d4b.amber_col_a", sx, sy - 4, 32, 32);
           sprClean(c2d, "d4b.amber_crys_a", sx + 1, sy - 30, 30, 52);
         } else {
-          /* Stalagmite humide & cristaux turquoise près de la Vasque Ouest (5, 8) */
-          sprClean(c2d, "d4.cbutte", sx - 8, sy - 30, 48, 58);
-          sprClean(c2d, "d4b.amber_crys_b", sx + 6, sy - 10, 22, 38);
+          /* Rocher et cristal souterrain propres (sans faux bloc de falaise d4.cbutte) */
+          sprClean(c2d, "d4.crock_a", sx, sy + 1, 32, 30);
+          if (ready("d4b.amber_crys_b")) sprClean(c2d, "d4b.amber_crys_b", sx + 5, sy - 20, 22, 42);
         }
         return true;
       }
     }
 
-    /* Parois gréseuses stratifiées + veines d'ambre dans la chambre Est (c >= 15, r <= 17) */
+    /* Parois gréseuses stratifiées + veines d'ambre dans la chambre Est Z2 */
     const s2W = isWallCell(session, r + 2, c);
-    const inAmberChamber = (c >= 15 && r >= 2 && r <= 17);
+    const inAmberChamber = Boolean(lm && lm.amberCenter && c >= 15 && r >= 2 && r <= 17);
 
     if (!sW) {
       if (!wW || !eW) {
@@ -485,6 +506,30 @@
   /* ==========================================================================
      4. MONUMENTS PHARAONIQUES : Z3 COLONNADE, Z5 ALLÉE D'OBÉLISQUES & Z6 TEMPLE SOLAIRE
      ========================================================================== */
+  function drawSandstoneShaft(c2d, sx, sy, w, h, accentColor) {
+    const x0 = Math.round(sx + (TILE_PX - w) * 0.5);
+    c2d.fillStyle = "#5c3618";
+    c2d.fillRect(x0 - 1, sy, w + 2, h);
+    c2d.fillStyle = "#d9b47e";
+    c2d.fillRect(x0, sy, w, h);
+    c2d.fillStyle = "#f4dcb0";
+    c2d.fillRect(x0 + 2, sy, 4, h);
+    c2d.fillStyle = "#b88952";
+    c2d.fillRect(x0 + w - 5, sy, 5, h);
+    /* Cannelures verticales & joints de tambours en grès */
+    c2d.fillStyle = "rgba(92, 54, 24, 0.34)";
+    c2d.fillRect(x0 + 6, sy + 2, 1, h - 4);
+    c2d.fillRect(x0 + w - 7, sy + 2, 1, h - 4);
+    for (let y = sy + 12; y < sy + h - 6; y += 14) {
+      c2d.fillRect(x0, y, w, 1);
+    }
+    if (accentColor) {
+      c2d.fillStyle = accentColor;
+      c2d.fillRect(x0, sy + 4, w, 3);
+      c2d.fillRect(x0, sy + h - 8, w, 3);
+    }
+  }
+
   function drawMonumentalColumn(c2d, sx, sy, r, c, theme, broken) {
     drawShadow(c2d, sx + 16, sy + 28, 14, 5.5, 0.30);
     if (broken && ready("d4b.ruin_stump_a")) {
@@ -496,7 +541,7 @@
       ? (((r + c) & 1) ? "d4b.ped_ruby" : "d4b.ped_lapis")
       : "d4b.ped_gold";
     sprClean(c2d, pedKey, sx, sy + 2, 32, 28);
-    sprClean(c2d, "d4.pillar_s", sx, sy - 42, 32, 68);
+    drawSandstoneShaft(c2d, sx, sy - 34, 18, 42, (theme === "desert_temple") ? "#d97706" : "#b45309");
     const capKey = (theme === "desert_temple") ? "d4b.col_solar" : "d4b.col_gold";
     sprClean(c2d, capKey, sx + 1, sy - 50, 30, 32);
     return true;
@@ -506,7 +551,7 @@
     drawShadow(c2d, sx + 16, sy + 28, 14, 5.5, 0.32);
     const useLapis = ((index + c) & 1) === 0;
     sprClean(c2d, useLapis ? "d4b.ped_lapis" : "d4b.ped_ruby", sx, sy + 2, 32, 28);
-    sprClean(c2d, "d4.pillar_s", sx + 1, sy - 40, 30, 64);
+    drawSandstoneShaft(c2d, sx, sy - 36, 16, 44, useLapis ? "#2563eb" : "#dc2626");
     sprClean(c2d, useLapis ? "d4b.col_lapis" : "d4b.col_solar", sx + 1, sy - 48, 30, 38);
 
     /* Pyramidion d'or poli coiffant l'obélisque + reflet solaire */

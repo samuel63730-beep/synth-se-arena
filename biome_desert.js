@@ -59,16 +59,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const Z8_SOUTH_TO_Z4  = { x: 12, y: 23 }; // Sortie Sud (12..13, 23) -> Z4 Falaise NE (droite cascade)
 
   // Profil irrégulier de la grande falaise Nord du Grand Erg Z3 (44 colonnes, 0..43)
-  // La bouche de la Caverne des Sables (32..33, 10) s'imbrique dans le massif NE (29..36, yBot=10)
+  // Uniquement des décrochements >= 2 cases pour des raccords de paroi 2.5D 100 % propres
+  // La bouche de la Caverne des Sables (32..33, 10) s'imbrique dans le grand massif NE (25..36, yBot=10)
   const ERG_NORTH_CLIFF_Y = [
-    11, 11, 11, 11, 11, 11,           // 0..5   : promontoire rocheux Nord-Ouest
+    10, 10, 10, 10, 10, 10,           // 0..5   : promontoire rocheux Nord-Ouest
     8,  8,  8,  8,  8,  8,  8,        // 6..12  : crique Nord-Ouest (source & coffre)
     10, 10, 10, 10, 10,               // 13..17 : éperon gréseux intermédiaire
     7,  7,  7,  7,  7,  7,  7,        // 18..24 : renfoncement central profond
-    9,  9,  9,  9,                    // 25..28 : épaulement Ouest du massif de la grotte
-    10, 10, 10, 10, 10, 10, 10, 10,   // 29..36 : massif de la Caverne (bouche imbriquée 32..33, 10)
-    8,  8,  8,                        // 37..39 : alcôve Est au pied de la falaise
-    11, 11, 11, 11                    // 40..43 : contrefort Nord-Est fermant la bordure
+    10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, // 25..36 : grand massif de la Caverne (bouche 32..33, 10)
+    8,  8,  8,                        // 37..39 : alcôve Est au pied de la falaise (coffre 38,9)
+    10, 10, 10, 10                    // 40..43 : contrefort Nord-Est fermant la bordure
   ];
 
   function getErgNorthCliffBottom(c) {
@@ -83,15 +83,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   }
 
   // Profil irrégulier de la grande falaise Nord du Canyon des Mirages Z4 (34 colonnes, 0..33)
-  // S'étend de bout en bout (0..33, y=0..yBot) : Cataracte (14..20, yBot=10) & Grotte Z8 (26..27, 10) imbriquées
+  // Sauts >= 2 cases uniquement : Cataracte (14..20, yBot=10) & Grotte Z8 (26..27, 10) sur un massif continu
   const CANYON_NORTH_CLIFF_Y = [
-    11, 11, 11, 11,                   // 0..3   : promontoire Nord-Ouest fermant la bordure gauche
-    9,  9,  9,  9,  9,                // 4..8   : crique Nord-Ouest (coffre 5,12)
-    10, 10, 10, 10,                   // 9..12  : épaulement Ouest de la cataracte (palmier 10,12)
-    10, 10, 10, 10, 10, 10, 10, 10, 10, // 13..21 : massif de la Grande Cataracte (14..20, 4..10)
-    9,  9,                            // 22..23 : renfoncement entre cascade et massif de la grotte
-    10, 10, 10, 10, 10, 10,           // 24..29 : massif de la Grotte Z8 (bouche 26..27, 10 ; palmier 24,12 ; coffre 29,12)
-    11, 11, 11, 11                    // 30..33 : contrefort Nord-Est fermant la bordure droite jusqu'au bout
+    10, 10, 10, 10,                   // 0..3   : promontoire Nord-Ouest fermant la bordure gauche
+    8,  8,  8,  8,  8,  8,            // 4..9   : crique Nord-Ouest dégagée (coffre 5,12)
+    10, 10, 10, 10, 10, 10, 10, 10, 10, 10, // 10..19 : massif Ouest & Grande Cataracte (14..20)
+    10, 10, 10, 10, 10, 10, 10, 10, 10, 10, // 20..29 : continuité vers la Grotte Z8 (26..27, 10) & coffre 29,12
+    12, 12, 12, 12                    // 30..33 : contrefort Nord-Est fermant la bordure droite au-dessus de l'oued
   ];
 
   function getCanyonNorthCliffBottom(c) {
@@ -111,7 +109,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       [19, 18, 27, 24], // Grande crête tabulaire centrale séparant le défilé Est et le chott NO
       [32, 8,  39, 13]  // Éperon gréseux Nord-Est
     ],
-    desert_erg: [],     // Remplacé par la grande falaise Nord irrégulière continue (ERG_NORTH_CLIFF_Y)
+    desert_erg: [
+      [20, 20, 26, 24], // Mesa tabulaire centrale du Grand Erg
+      [33, 27, 38, 31]  // Mesa tabulaire Sud-Est du Grand Erg
+    ],
     desert_canyon: [
       [3,  25, 8,  30]  // Mesa rocheuse Sud-Ouest du canyon sec (Falaise Nord gérée par CANYON_NORTH_CLIFF_Y)
     ],
@@ -800,9 +801,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Petite résurgence désertique dans la crique Nord-Ouest au pied de la falaise
     fillEllipse(grid, 10, 12, 2.8, 1.9, T_HAZARD);
 
-    // Affleurements gréseux internes sculptés par le vent
-    fillEllipse(grid, 23, 22, 4.2, 2.5, T_WALL);
-    fillEllipse(grid, 35, 29, 3.6, 2.2, T_WALL);
+    // Deux mesas tabulaires internes propres (raccordées dans AREA_ROCKY_RECTS.desert_erg)
+    fillRect(grid, 20, 20, 26, 24, T_WALL);
+    fillRect(grid, 33, 27, 38, 31, T_WALL);
 
     // Broussailles des dunes
     fillEllipse(grid, 29, 35, 4.6, 3.0, T_GRASS, T_FLOOR);
@@ -818,7 +819,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePathLine(grid, 24, 30, 32, 24, 1);
     carvePathLine(grid, 32, 24, 32, 12, 1);
 
-    // Grande Falaise Nord irrégulière sur toute la largeur (bouche de la Caverne imbriquée en 32..33, 10)
+    // Réaffirmer les 2 mesas internes + la Grande Falaise Nord irrégulière (bouche Caverne en 32..33, 10)
+    fillRect(grid, 20, 20, 26, 24, T_WALL);
+    fillRect(grid, 33, 27, 38, 31, T_WALL);
     for (let x = 0; x < N; x++) {
       const yB = getErgNorthCliffBottom(x);
       for (let y = 0; y <= yB; y++) grid[y][x] = T_WALL;
@@ -1051,8 +1054,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       patrolCount: 5, chestCount: 3, levelShift: 2, sectorProgress: 0.68,
       allowForgeShard: true,
       landmarks: {
-        // Une seule grande cataracte monumentale de 7 cases de large au centre de la falaise Nord
-        waterfalls: [{ x0: 14, x1: 20, yTop: 4, yBot: 10 }],
+        // Rivière d'altitude (y=0..7) se jetant en Grande Cataracte alignée sur la falaise (y=8..10)
+        waterfalls: [{ x0: 14, x1: 20, yTop: 8, yBot: 10, riverTop: 0 }],
         // Grotte creusée dans la falaise Nord à droite de la cascade (falaise continue 0..33)
         cavernMouth: { x0: Z4_CAVERN_TO_Z8.x, x1: Z4_CAVERN_TO_Z8.x + 1, y: Z4_CAVERN_TO_Z8.y },
         mesaRect: { x0: 1, y0: 0, x1: 32, y1: 10 },

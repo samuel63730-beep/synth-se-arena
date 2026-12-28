@@ -186,6 +186,20 @@
     return null;
   }
 
+  function isPlateauRiverTile(r, c, session) {
+    const lm = getLandmarks(session);
+    if (!lm || !lm.waterfalls) return null;
+    for (let i = 0; i < lm.waterfalls.length; i++) {
+      const wf = lm.waterfalls[i];
+      if (wf.riverTop === undefined) continue;
+      const y0 = wf.yTop !== undefined ? wf.yTop : wf.y0;
+      if (c >= wf.x0 && c <= wf.x1 && r >= wf.riverTop && r < y0) {
+        return { x0: wf.x0, x1: wf.x1, y0: wf.riverTop, y1: y0 - 1 };
+      }
+    }
+    return null;
+  }
+
   function findLandmarkPropAt(lm, r, c) {
     if (!lm) return null;
     const keys = [
@@ -405,17 +419,20 @@
   function drawOasisWaterfall(c2d, sx, sy, r, c, t, wf) {
     const isLeft = c === wf.x0;
     const isRight = c === wf.x1;
-    const span = wf.x1 - wf.x0 + 1;
-    const midC = (wf.x0 + wf.x1) >> 1;
-    const padL = isLeft ? 5 : 0;
-    const padR = isRight ? 5 : 0;
+    const padL = isLeft ? 6 : 0;
+    const padR = isRight ? 6 : 0;
     const wx = sx + padL;
     const ww = TILE_PX - padL - padR;
 
-    /* Paroi de grès encadrant le chenal de la grande cataracte */
-    const baseKey = (r >= wf.y1) ? (isLeft ? "d4.mesa_bl" : (isRight ? "d4.mesa_br" : "d4.mesa_bm"))
-                                 : (isLeft ? "d4.mesa_fl" : (isRight ? "d4.mesa_fr" : "d4.mesa_fm"));
-    spr(c2d, baseKey, sx, sy, TILE_PX, TILE_PX);
+    /* Paroi de grès ou corniche encadrant le chenal de la grande cataracte */
+    if (r === wf.y0) {
+      spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
+      spr(c2d, isLeft ? "d4.mesa_sr" : (isRight ? "d4.mesa_sl" : "d4.mesa_sm"), sx, sy, TILE_PX, TILE_PX);
+    } else {
+      const baseKey = (r >= wf.y1) ? (isLeft ? "d4.mesa_bl" : (isRight ? "d4.mesa_br" : "d4.mesa_bm"))
+                                   : (isLeft ? "d4.mesa_fl" : (isRight ? "d4.mesa_fr" : "d4.mesa_fm"));
+      spr(c2d, baseKey, sx, sy, TILE_PX, TILE_PX);
+    }
 
     const grad = c2d.createLinearGradient(wx, sy, wx, sy + TILE_PX);
     grad.addColorStop(0, r === wf.y0 ? "#14b8a6" : "#0284c7");
@@ -426,11 +443,11 @@
 
     /* Épaulements rocheux latéraux sur les rives de la cataracte */
     if (isLeft) {
-      c2d.fillStyle = "rgba(92, 48, 18, 0.55)";
+      c2d.fillStyle = "rgba(92, 48, 18, 0.58)";
       c2d.fillRect(wx, sy, 3, TILE_PX);
     }
     if (isRight) {
-      c2d.fillStyle = "rgba(92, 48, 18, 0.55)";
+      c2d.fillStyle = "rgba(92, 48, 18, 0.58)";
       c2d.fillRect(wx + ww - 3, sy, 3, TILE_PX);
     }
 
@@ -455,13 +472,13 @@
       if (ly + 10 > TILE_PX) c2d.fillRect(lx, sy, 2, (ly + 10) - TILE_PX);
     }
 
-    /* Crête de déversement haute (yTop) et ressaut médian (yTop + 3) */
-    if (r === wf.y0 || r === wf.y0 + 3) {
-      const crest = Math.sin(t * 6.4 + c * 1.5 + r) * 1.1;
-      c2d.fillStyle = "rgba(240, 253, 250, 0.90)";
-      c2d.fillRect(wx + 1, sy + 2 + Math.round(crest), ww - 2, 4);
-      c2d.fillStyle = "rgba(186, 230, 253, 0.68)";
-      c2d.fillRect(wx + 2, sy + 6, ww - 4, 3);
+    /* Crête de déversement au rebord exact de la falaise (r === wf.y0) */
+    if (r === wf.y0) {
+      const crest = Math.sin(t * 6.4 + c * 1.5) * 1.1;
+      c2d.fillStyle = "rgba(240, 253, 250, 0.92)";
+      c2d.fillRect(wx + 1, sy + 18 + Math.round(crest), ww - 2, 5);
+      c2d.fillStyle = "rgba(186, 230, 253, 0.72)";
+      c2d.fillRect(wx + 2, sy + 23, ww - 4, 3);
     }
 
     /* Gros bouillonnement d'écume et d'embruns au pied de la falaise (yBot) */
@@ -755,21 +772,30 @@
 
   function drawPillarOrObelisk(c2d, sx, sy, r, c, kind) {
     drawShadow(c2d, sx + 16, sy + 28, 13, 5);
-    sprClean(c2d, "d4.pillar_s", sx, sy - 42, 32, 72);
+    const x0 = sx + 8, w = 16, y0 = sy - 38, h = 66;
+    c2d.fillStyle = "#8a5a30";
+    c2d.fillRect(x0 - 2, y0 + h - 8, w + 4, 8);
+    c2d.fillStyle = "#d9b37c";
+    c2d.fillRect(x0, y0, w, h - 6);
+    c2d.fillStyle = "#f2d6a7";
+    c2d.fillRect(x0 + 2, y0, 4, h - 6);
+    c2d.fillStyle = "#a67542";
+    c2d.fillRect(x0 + w - 4, y0, 4, h - 6);
+    c2d.fillStyle = "#6e4220";
+    c2d.fillRect(x0 - 1, y0, w + 2, 3);
     if (kind === "obelisk") {
-      /* Pyramidion solaire doré au sommet de l'obélisque (en attendant les monuments v72) */
       c2d.fillStyle = "#f59e0b";
       c2d.beginPath();
       c2d.moveTo(sx + 16, sy - 52);
-      c2d.lineTo(sx + 25, sy - 40);
-      c2d.lineTo(sx + 7,  sy - 40);
+      c2d.lineTo(sx + 25, sy - 38);
+      c2d.lineTo(sx + 7,  sy - 38);
       c2d.closePath();
       c2d.fill();
       c2d.fillStyle = "#fde68a";
       c2d.beginPath();
       c2d.moveTo(sx + 16, sy - 52);
-      c2d.lineTo(sx + 16, sy - 40);
-      c2d.lineTo(sx + 7,  sy - 40);
+      c2d.lineTo(sx + 16, sy - 38);
+      c2d.lineTo(sx + 7,  sy - 38);
       c2d.closePath();
       c2d.fill();
     }
@@ -784,8 +810,7 @@
     } else if (kind === "rock") {
       drawRockProp(c2d, sx, sy, r, c, isCave);
     } else if (kind === "stalagmite") {
-      drawShadow(c2d, sx + 16, sy + 27, 14, 5);
-      sprClean(c2d, "d4.cbutte", sx - 8, sy - 32, 48, 60);
+      drawRockProp(c2d, sx, sy, r, c, true);
     } else if (kind === "jar" || kind === "jar_spice" || kind === "jar_water") {
       drawShadow(c2d, sx + 16, sy + 27, 10, 4);
       const jk = (kind === "jar_water" || (kind === "jar" && (prop.index & 1))) ? "d4.jar_water" : "d4.jar_closed";
@@ -806,62 +831,70 @@
   }
 
   /* ==========================================================================
-     6. FALAISES TABULAIRES 3D CONTINUES (Z0/Z4/Z5), AFFLEUREMENTS Z3 & SOCLES BÂTIMENTS
+     6. FALAISES TABULAIRES 3D CONTINUES (Z0/Z3/Z4/Z5) & GRANDES FALAISES NORD (Z3/Z4)
      ========================================================================== */
+  function drawMesaTopFill(c2d, sx, sy, r, c, padL, padR, padT) {
+    c2d.save();
+    c2d.beginPath();
+    c2d.rect(sx + padL, sy + padT, TILE_PX - padL - padR, TILE_PX - padT);
+    c2d.clip();
+    spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
+    c2d.restore();
+  }
+
+  function drawPlateauInnerCorner(c2d, sx, sy, side) {
+    /* Raccord d'angle rentrant reliant proprement mesa_sm (horizontal) à mesa_ml/mesa_mr (vertical) */
+    const isE = (side === "e");
+    const bx = isE ? sx + TILE_PX - 8 : sx;
+    const by = sy + TILE_PX - 8;
+    c2d.fillStyle = "#e6b477";
+    c2d.fillRect(bx, by, 8, 8);
+    c2d.fillStyle = "#c97e3f";
+    c2d.fillRect(isE ? bx + 2 : bx, by + 2, 6, 6);
+    c2d.fillStyle = "#8a4b21";
+    c2d.fillRect(isE ? bx + 4 : bx, by + 4, 4, 4);
+  }
+
+  function drawPlateauRiverTile(c2d, sx, sy, r, c, t, rv) {
+    const isWL = (c === rv.x0), isWR = (c === rv.x1);
+    const padL = isWL ? 6 : 0, padR = isWR ? 6 : 0;
+    const wx = sx + padL, ww = TILE_PX - padL - padR;
+
+    spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
+    /* Berges de grès encaissant la rivière d'altitude sur le plateau Nord Z4 */
+    if (isWL) {
+      c2d.fillStyle = "#a66432";
+      c2d.fillRect(sx + 2, sy, 4, TILE_PX);
+      c2d.fillStyle = "#6e3d1a";
+      c2d.fillRect(sx + 5, sy, 2, TILE_PX);
+    }
+    if (isWR) {
+      c2d.fillStyle = "#a66432";
+      c2d.fillRect(sx + TILE_PX - 6, sy, 4, TILE_PX);
+      c2d.fillStyle = "#6e3d1a";
+      c2d.fillRect(sx + TILE_PX - 7, sy, 2, TILE_PX);
+    }
+
+    const grad = c2d.createLinearGradient(wx, sy, wx, sy + TILE_PX);
+    grad.addColorStop(0, "#0284c7");
+    grad.addColorStop(1, r === rv.y1 ? "#14b8a6" : "#0ea5e9");
+    c2d.fillStyle = grad;
+    c2d.fillRect(wx, sy, ww, TILE_PX);
+
+    if (isWL) { c2d.fillStyle = "rgba(186, 230, 253, 0.42)"; c2d.fillRect(wx, sy, 3, TILE_PX); }
+    if (isWR) { c2d.fillStyle = "rgba(186, 230, 253, 0.42)"; c2d.fillRect(wx + ww - 3, sy, 3, TILE_PX); }
+
+    const drift = Math.floor((t * 24 + c * 7) % TILE_PX);
+    c2d.fillStyle = "rgba(224, 247, 255, 0.46)";
+    c2d.fillRect(wx + 4, sy + drift, Math.max(6, ww - 8), 3);
+    if (r === rv.y1) {
+      const foam = 0.55 + 0.25 * Math.sin(t * 5.2 + c);
+      c2d.fillStyle = `rgba(240, 253, 250, ${foam.toFixed(2)})`;
+      c2d.fillRect(wx + 2, sy + TILE_PX - 5, Math.max(6, ww - 4), 4);
+    }
+  }
+
   function drawTabularMesaTile(c2d, sx, sy, r, c, t, rect, themeHint, session) {
-    const wf = (themeHint === "desert_canyon") ? isWaterfallTile(r, c, session) : null;
-    if (wf) {
-      drawOasisWaterfall(c2d, sx, sy, r, c, t, wf);
-      return true;
-    }
-
-    const lm = getLandmarks(session);
-    /* Vasque de source turquoise au sommet de la Grande Cataracte (Z4 : r = yTop - 1) */
-    if (themeHint === "desert_canyon" && isWaterfallTile(r + 1, c, session)) {
-      spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
-      const wfBelow = isWaterfallTile(r + 1, c, session);
-      const isWL = (c === wfBelow.x0), isWR = (c === wfBelow.x1);
-      const padL = isWL ? 5 : 0, padR = isWR ? 5 : 0;
-      c2d.fillStyle = "#0284c7";
-      c2d.fillRect(sx + padL, sy + 10, TILE_PX - padL - padR, TILE_PX - 10);
-      c2d.fillStyle = "#38bdf8";
-      c2d.fillRect(sx + padL + 1, sy + 14, TILE_PX - padL - padR - 2, TILE_PX - 14);
-      c2d.fillStyle = "rgba(120, 68, 28, 0.72)";
-      c2d.fillRect(sx + padL, sy + 8, TILE_PX - padL - padR, 3);
-      if (isWL) c2d.fillRect(sx + padL, sy + 8, 3, TILE_PX - 8);
-      if (isWR) c2d.fillRect(sx + TILE_PX - padR - 3, sy + 8, 3, TILE_PX - 8);
-      const rip = 0.55 + 0.25 * Math.sin(t * 5.0 + c);
-      c2d.fillStyle = `rgba(224, 247, 255, ${rip.toFixed(2)})`;
-      c2d.fillRect(sx + padL + 4, sy + 22, Math.max(6, TILE_PX - padL - padR - 8), 3);
-      return true;
-    }
-    /* Linteau supérieur de la bouche de la Caverne des Sables (dynamique via landmarks.cavernMouth) */
-    if (lm && lm.cavernMouth) {
-      const cm = lm.cavernMouth;
-      if (r === cm.y - 1 && (c === cm.x0 || c === cm.x1)) {
-        spr(c2d, "d4.mesa_fm", sx, sy, TILE_PX, TILE_PX);
-        const isL = (c === cm.x0);
-        c2d.fillStyle = "#5c3314";
-        c2d.fillRect(isL ? sx + 4 : sx, sy + 14, isL ? TILE_PX - 4 : TILE_PX - 4, 18);
-        c2d.fillStyle = "#d99b56";
-        c2d.fillRect(isL ? sx + 2 : sx, sy + 10, isL ? TILE_PX - 2 : TILE_PX - 2, 5);
-        c2d.fillStyle = "#1c120c";
-        c2d.beginPath();
-        if (isL) {
-          c2d.moveTo(sx + 7, sy + TILE_PX);
-          c2d.quadraticCurveTo(sx + 8, sy + 18, sx + TILE_PX, sy + 18);
-          c2d.lineTo(sx + TILE_PX, sy + TILE_PX);
-        } else {
-          c2d.moveTo(sx, sy + 18);
-          c2d.quadraticCurveTo(sx + TILE_PX - 8, sy + 18, sx + TILE_PX - 7, sy + TILE_PX);
-          c2d.lineTo(sx, sy + TILE_PX);
-        }
-        c2d.closePath();
-        c2d.fill();
-        return true;
-      }
-    }
-
     const isL = (c === rect.x0);
     const isR = (c === rect.x1);
     drawDesertBaseFloor(c2d, sx, sy, r, c, themeHint, session);
@@ -877,8 +910,12 @@
       return true;
     }
 
-    /* Plateau tabulaire supérieur (sable ocre chaud + corniche 9-tranches continue) */
-    spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
+    /* Plateau tabulaire supérieur : clip léger sur les bords pour ne jamais baver hors des coins arrondis */
+    const padL = isL ? 4 : 0;
+    const padR = isR ? 4 : 0;
+    const padT = (r === rect.y0) ? 5 : 0;
+    drawMesaTopFill(c2d, sx, sy, r, c, padL, padR, padT);
+
     if (r === rect.y0) {
       const k = isL ? "d4.mesa_tl" : (isR ? "d4.mesa_tr" : "d4.mesa_tm");
       spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
@@ -912,23 +949,9 @@
         drawOasisWaterfall(c2d, sx, sy, r, c, t, wf);
         return true;
       }
-      /* Vasque de source turquoise au sommet de la Grande Cataracte (Z4 : r = yTop - 1) */
-      if (isWaterfallTile(r + 1, c, session)) {
-        spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
-        const wfBelow = isWaterfallTile(r + 1, c, session);
-        const isWL = (c === wfBelow.x0), isWR = (c === wfBelow.x1);
-        const padL = isWL ? 5 : 0, padR = isWR ? 5 : 0;
-        c2d.fillStyle = "#0284c7";
-        c2d.fillRect(sx + padL, sy + 10, TILE_PX - padL - padR, TILE_PX - 10);
-        c2d.fillStyle = "#38bdf8";
-        c2d.fillRect(sx + padL + 1, sy + 14, TILE_PX - padL - padR - 2, TILE_PX - 14);
-        c2d.fillStyle = "rgba(120, 68, 28, 0.72)";
-        c2d.fillRect(sx + padL, sy + 8, TILE_PX - padL - padR, 3);
-        if (isWL) c2d.fillRect(sx + padL, sy + 8, 3, TILE_PX - 8);
-        if (isWR) c2d.fillRect(sx + TILE_PX - padR - 3, sy + 8, 3, TILE_PX - 8);
-        const rip = 0.55 + 0.25 * Math.sin(t * 5.0 + c);
-        c2d.fillStyle = `rgba(224, 247, 255, ${rip.toFixed(2)})`;
-        c2d.fillRect(sx + padL + 4, sy + 22, Math.max(6, TILE_PX - padL - padR - 8), 3);
+      const rv = isPlateauRiverTile(r, c, session);
+      if (rv) {
+        drawPlateauRiverTile(c2d, sx, sy, r, c, t, rv);
         return true;
       }
     }
@@ -967,12 +990,12 @@
       const k = !wCliff ? "d4.mesa_bl" : (!eCliff ? "d4.mesa_br" : "d4.mesa_bm");
       spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
       if (yBotW > yBot) {
-        c2d.fillStyle = "rgba(36, 18, 8, 0.28)";
-        c2d.fillRect(sx, sy, 4, TILE_PX);
+        c2d.fillStyle = "rgba(36, 18, 8, 0.30)";
+        c2d.fillRect(sx, sy, 5, TILE_PX);
       }
       if (yBotE > yBot) {
-        c2d.fillStyle = "rgba(36, 18, 8, 0.28)";
-        c2d.fillRect(sx + TILE_PX - 4, sy, 4, TILE_PX);
+        c2d.fillStyle = "rgba(36, 18, 8, 0.30)";
+        c2d.fillRect(sx + TILE_PX - 5, sy, 5, TILE_PX);
       }
       return true;
     }
@@ -984,17 +1007,25 @@
       spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
       if (yBotW > yBot) {
         c2d.fillStyle = "rgba(36, 18, 8, 0.24)";
-        c2d.fillRect(sx, sy, 4, TILE_PX);
+        c2d.fillRect(sx, sy, 5, TILE_PX);
       }
       if (yBotE > yBot) {
         c2d.fillStyle = "rgba(36, 18, 8, 0.24)";
-        c2d.fillRect(sx + TILE_PX - 4, sy, 4, TILE_PX);
+        c2d.fillRect(sx + TILE_PX - 5, sy, 5, TILE_PX);
       }
       return true;
     }
 
-    /* Plateau sommital gréseux avec corniche Sud & flancs d'éperons irréguliers */
-    spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
+    /* Plateau sommital gréseux avec corniche Sud, flancs d'éperons & angles rentrants nets */
+    if (!wCliff || !eCliff) {
+      drawDesertBaseFloor(c2d, sx, sy, r, c, themeHint, session);
+      drawMesaTopFill(c2d, sx, sy, r, c, !wCliff ? 4 : 0, !eCliff ? 4 : 0, 0);
+    } else {
+      spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
+      if (!wPlat) { c2d.fillStyle = "#8a4b21"; c2d.fillRect(sx, sy, 4, TILE_PX); }
+      if (!ePlat) { c2d.fillStyle = "#8a4b21"; c2d.fillRect(sx + TILE_PX - 4, sy, 4, TILE_PX); }
+    }
+
     if (r === yBot - 2) {
       const k = !wPlat ? "d4.mesa_sl" : (!ePlat ? "d4.mesa_sr" : "d4.mesa_sm");
       spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
@@ -1003,81 +1034,21 @@
     } else if (!ePlat) {
       spr(c2d, "d4.mesa_mr", sx, sy, TILE_PX, TILE_PX);
     } else {
-      const h = tileHash(r, c, 823);
-      if ((h % 7) === 0) sprClean(c2d, (h & 1) ? "d4.peb_a" : "d4.peb_b", sx, sy, 32, 32);
-      else if (r >= 1 && (h % 13) === 0) drawRockProp(c2d, sx, sy, r, c, false);
+      const hasInnerW = (c > 0 && yBot > yBotW && r === yBotW - 2);
+      const hasInnerE = (c < n - 1 && yBot > yBotE && r === yBotE - 2);
+      if (hasInnerW) drawPlateauInnerCorner(c2d, sx, sy, "w");
+      if (hasInnerE) drawPlateauInnerCorner(c2d, sx, sy, "e");
+      if (!hasInnerW && !hasInnerE) {
+        const h = tileHash(r, c, 823);
+        if ((h % 7) === 0) sprClean(c2d, (h & 1) ? "d4.peb_a" : "d4.peb_b", sx, sy, 32, 32);
+        else if (r >= 1 && (h % 13) === 0) drawRockProp(c2d, sx, sy, r, c, false);
+      }
     }
     return true;
   }
 
   function drawErgNorthCliffTile(c2d, sx, sy, r, c, t, session) {
     return drawNorthCliffProfileTile(c2d, sx, sy, r, c, t, "desert_erg", session);
-  }
-
-  /* Crêtes rocheuses elliptiques internes du Grand Erg Z3 */
-  function isErgInnerOutcrop(session, r, c) {
-    const g = session && session.grid;
-    if (!g) return false;
-    const n = g.length;
-    if (c < 3 || r < 3 || c > n - 4 || r > n - 4 || g[r][c] !== T_WALL) return false;
-    const dd = getDesertDef();
-    if (dd && dd.isErgNorthCliff && dd.isErgNorthCliff(r, c)) return false;
-    if (findRockyRect("desert_erg", r, c)) return false;
-    return true;
-  }
-
-  function isErgTallOutcropCol(session, r, c) {
-    if (!isErgInnerOutcrop(session, r, c)) return false;
-    let top = r, bot = r;
-    while (isErgInnerOutcrop(session, top - 1, c)) top--;
-    while (isErgInnerOutcrop(session, bot + 1, c)) bot++;
-    return (bot - top + 1) >= 3;
-  }
-
-  function drawErgOutcropTile(c2d, sx, sy, r, c, session) {
-    drawDesertBaseFloor(c2d, sx, sy, r, c, "desert_erg", session);
-    /* Colonne < 3 cases (pointes d'ellipse) : rocher complet plutôt qu'un pan de falaise inachevé */
-    if (!isErgTallOutcropCol(session, r, c)) {
-      drawRockProp(c2d, sx, sy, r, c, false);
-      return true;
-    }
-    const nR  = isErgInnerOutcrop(session, r - 1, c);
-    const sR  = isErgInnerOutcrop(session, r + 1, c);
-    const s2R = isErgInnerOutcrop(session, r + 2, c);
-    const wTall = isErgTallOutcropCol(session, r, c - 1);
-    const eTall = isErgTallOutcropCol(session, r, c + 1);
-    /* Base Sud de l'affleurement */
-    if (!sR) {
-      const wBase = wTall && !isErgInnerOutcrop(session, r + 1, c - 1);
-      const eBase = eTall && !isErgInnerOutcrop(session, r + 1, c + 1);
-      const k = !wBase ? "d4.mesa_bl" : (!eBase ? "d4.mesa_br" : "d4.mesa_bm");
-      spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
-      return true;
-    }
-    /* Paroi Sud intermédiaire (juste au-dessus de la base) */
-    if (!s2R) {
-      const wFace = wTall && isErgInnerOutcrop(session, r + 1, c - 1) && !isErgInnerOutcrop(session, r + 2, c - 1);
-      const eFace = eTall && isErgInnerOutcrop(session, r + 1, c + 1) && !isErgInnerOutcrop(session, r + 2, c + 1);
-      const k = !wFace ? "d4.mesa_fl" : (!eFace ? "d4.mesa_fr" : "d4.mesa_fm");
-      spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
-      return true;
-    }
-    /* Plateau sommital gréseux avec corniche propre et raccords au même étage */
-    const wPlat = wTall && isErgInnerOutcrop(session, r + 2, c - 1);
-    const ePlat = eTall && isErgInnerOutcrop(session, r + 2, c + 1);
-    spr(c2d, ((r + c) & 1) ? "d4.gsand_1" : "d4.gsand_0", sx, sy, TILE_PX, TILE_PX);
-    if (!nR) {
-      const k = !wPlat ? "d4.mesa_tl" : (!ePlat ? "d4.mesa_tr" : "d4.mesa_tm");
-      spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
-    } else if (!isErgInnerOutcrop(session, r + 3, c)) {
-      const k = !wPlat ? "d4.mesa_sl" : (!ePlat ? "d4.mesa_sr" : "d4.mesa_sm");
-      spr(c2d, k, sx, sy, TILE_PX, TILE_PX);
-    } else {
-      if (!wPlat) spr(c2d, "d4.mesa_ml", sx, sy, TILE_PX, TILE_PX);
-      else if (!ePlat) spr(c2d, "d4.mesa_mr", sx, sy, TILE_PX, TILE_PX);
-      else if (((r + c) % 4) === 0) drawRockProp(c2d, sx, sy, r, c, false);
-    }
-    return true;
   }
 
   /* Socles propres Étape B pour le Relais Z1 et l'enceinte du Temple Solaire Z6 (enrichis en v72) */
@@ -1156,7 +1127,6 @@
     if (theme === "desert_erg" && dd && dd.isErgNorthCliff && dd.isErgNorthCliff(r, c)) return false;
     if (theme === "desert_canyon" && dd && dd.isCanyonNorthCliff && dd.isCanyonNorthCliff(r, c)) return false;
     if (findRockyRect(theme, r, c)) return false;
-    if (theme === "desert_erg" && isErgInnerOutcrop(session, r, c)) return false;
     return true;
   }
 
@@ -1216,7 +1186,7 @@
       return drawBasicTempleWallTile(c2d, sx, sy, r, c, lm.templeWalls, session);
     }
 
-    /* 4. Grandes Falaises Nord irrégulières Z3/Z4 & Falaises tabulaires 3D continues (Z0 / Z4 / Z5) */
+    /* 4. Grandes Falaises Nord irrégulières Z3/Z4 & Falaises tabulaires 3D continues (Z0 / Z3 / Z4 / Z5) */
     if ((theme === "desert_erg" || theme === "desert_canyon") && drawNorthCliffProfileTile(c2d, sx, sy, r, c, t, theme, session)) {
       return true;
     }
@@ -1225,12 +1195,7 @@
       return drawTabularMesaTile(c2d, sx, sy, r, c, t, rockyRect, theme, session);
     }
 
-    /* 5. Crêtes rocheuses internes de l'Erg Z3 */
-    if (theme === "desert_erg" && isErgInnerOutcrop(session, r, c)) {
-      return drawErgOutcropTile(c2d, sx, sy, r, c, session);
-    }
-
-    /* 6. Bordures naturelles du désert (sol déjà peint en passe 1 ; gros rochers 64×64 jamais coupés) */
+    /* 5. Bordures naturelles du désert (sol déjà peint en passe 1 ; gros rochers 64×64 jamais coupés) */
     if (isGiantBorderRock(session, theme, r, c - 1)) {
       return true;
     }
