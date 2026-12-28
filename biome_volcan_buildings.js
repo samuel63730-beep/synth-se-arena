@@ -1,8 +1,9 @@
 /* ============================================================================
-   BIOME 5 — L'ASCENSION DU VOLCAN CENDRÉ : BÂTIMENTS, ARCHES & PNJ (v75ar)
-   100 % vrais sprites pixel-art (fdr_blacksmith, fdr_caves, fdr_dungeon, fdr_interior) :
-   - Z1 : Grande Forge extérieure (7×7 + marches bois parvis), enseigne, fumée
-          de cheminée & lueur porte permanentes (drawAtmosphere) + Apprenti Forgeron
+   BIOME 5 — L'ASCENSION DU VOLCAN CENDRÉ : BÂTIMENTS, ARCHES & PNJ (v75ay)
+   100 % pixel-art haute précision (fdr_blacksmith, fdr_caves, fdr_dungeon, fdr_interior
+   + Forge-Bastion volcanique unique 112×128 en basalte, obsidienne, bronze & magma) :
+   - Z1 : Grande Forge-Bastion volcanique (7×8 natif sur cache hors-écran + animations
+          de lave, oculus, torches, fenêtres, fumées & braises) + Apprenti Forgeron
    - Z1 / Z2 / Z3 / Z5 : Arches de Mine orientées (Nord / Est / Sud) avec lanternes
    - Z5 / Z6 : Grands Portails d'Obsidienne (dgate_open) centrés sur 3 cases
    - Z7 : Autel circulaire du Boss magma_brute (double cercle runique + 4 glyphes)
@@ -71,26 +72,708 @@
     }
   }
 
-  /* 2. Z1 — GRANDE FORGE EXTÉRIEURE (7×7 solides + marches bois sur parvis) */
-  function drawForgeParvisTile(ctx, sx, sy, r, c, fb) {
-    if (!spr(ctx, (r + c) & 1 ? "v5.fstone_1" : "v5.fstone_0", sx, sy, T, T)) {
-      ctx.fillStyle = "#4c4d5d"; ctx.fillRect(sx, sy, T, T);
+  /* 2. Z1 — GRANDE FORGE-BASTION VOLCANIQUE (112×128 natif = 7×8 tuiles) */
+  let _forgeStaticCanvas = null;
+
+  const FP = {
+    out:   "#1b1418", out2:  "#281d22",
+    bas0:  "#33252a", bas1:  "#3b2d31", bas2:  "#4f3d40", bas3: "#665052", basHi: "#826968",
+    obs0:  "#1e171c", obs1:  "#261e24", obs2:  "#382b33", obs3: "#4d3b42", obsHi: "#6b535a",
+    brz0:  "#472010", brz1:  "#5c2c18", brz2:  "#8c4420", brz3: "#bf6528", brz4:  "#e69138", brzHi: "#ffd070",
+    irn0:  "#18151c", irn1:  "#1e1b22", irn2:  "#35323d", irn3: "#524f5e", irnHi: "#787587",
+    wod0:  "#241614", wod1:  "#36211c", wod2:  "#4d2f26", wod3: "#633d30",
+    lav0:  "#5c0d09", lav1:  "#7c140e", lav2:  "#c42814", lav3: "#f25c19", lav4:  "#ff9c2a", lav5:  "#fff08a"
+  };
+
+  function buildForgeStaticCanvas() {
+    if (typeof document === "undefined") return null;
+    const cvs = document.createElement("canvas");
+    cvs.width = 112;
+    cvs.height = 128;
+    const g = cvs.getContext("2d");
+    if (!g) return null;
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, 112, 128);
+
+    const px = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+    };
+    const pxMir = (x, y, w, h, col) => {
+      px(x, y, w, h, col);
+      px(112 - x - w, y, w, h, col);
+    };
+    const drawRivets = (x0, x1, y, step, col) => {
+      for (let rx = x0; rx <= x1; rx += step) px(rx, y, 1, 1, col);
+    };
+    const drawStoneWall = (x0, y0, x1, y1) => {
+      px(x0, y0, x1 - x0 + 1, y1 - y0 + 1, FP.bas1);
+      let row = 0;
+      for (let y = y0; y <= y1; y += 6) {
+        const rh = Math.min(6, y1 - y + 1);
+        const shift = (row & 1) * 5;
+        px(x0, y, x1 - x0 + 1, 1, FP.out2);
+        for (let x = x0 - shift; x <= x1; x += 10) {
+          const bx0 = Math.max(x0, x);
+          const bx1 = Math.min(x1, x + 9);
+          if (bx1 <= bx0) continue;
+          const hash = ((row * 31 + Math.floor((x + 20) / 10) * 17) & 7);
+          const body = hash < 2 ? FP.bas0 : (hash > 5 ? FP.bas3 : FP.bas2);
+          px(bx0, y + 1, bx1 - bx0 + 1, Math.max(1, rh - 1), body);
+          if (rh >= 3) px(bx0, y + 1, bx1 - bx0, 1, hash > 4 ? FP.basHi : FP.bas3);
+          if (x >= x0 && x <= x1) px(x, y, 1, rh, FP.out2);
+          if (hash === 3 && rh >= 4 && bx1 - bx0 >= 5) {
+            px(bx0 + 2, y + 2, 1, 2, FP.out);
+            px(bx0 + 3, y + 3, 2, 1, FP.out);
+          }
+        }
+        row++;
+      }
+    };
+
+    // 1. GRANDE CHEMINÉE-VOLCAN GAUCHE (x=11..30, y=0..24)
+    for (let y = 2; y <= 23; y++) {
+      const spread = Math.floor((y - 2) * 0.16);
+      const lx = 15 - spread;
+      const rx = 26 + spread;
+      const w = rx - lx + 1;
+      px(lx - 1, y, w + 2, 1, FP.out);
+      px(lx, y, w, 1, y < 10 ? FP.bas1 : FP.bas2);
+      px(lx, y, 2, 1, FP.bas3);
+      px(lx + 1, y, 1, 1, FP.basHi);
+      px(rx - 2, y, 3, 1, FP.bas0);
+      if (y % 5 === 0) px(lx, y, w, 1, FP.out2);
+      else if (y % 5 === 2) px(lx + 4 + ((y & 1) * 3), y, 1, 3, FP.out2);
     }
-    ctx.fillStyle = "rgba(18, 12, 16, 0.22)";
+    // Bouche crantée façon cratère
+    px(13, 0, 16, 4, FP.out);
+    px(14, 1, 14, 3, FP.bas1);
+    px(14, 1, 4, 1, FP.basHi);
+    px(16, 0, 2, 2, FP.bas2);
+    px(22, 0, 3, 2, FP.bas2);
+    px(19, 1, 2, 1, FP.out);
+    px(16, 2, 10, 2, FP.lav1);
+    px(17, 2, 8, 2, FP.lav2);
+    px(18, 2, 6, 1, FP.lav3);
+    px(19, 2, 4, 1, FP.lav4);
+    px(20, 2, 2, 1, FP.lav5);
+    px(14, 4, 14, 1, FP.basHi);
+    // Deux cerclages fer/bronze rivetés
+    for (const by of [7, 15]) {
+      const sp = Math.floor((by - 2) * 0.16);
+      const bx0 = 14 - sp, bw = 14 + sp * 2;
+      px(bx0, by, bw, 3, FP.out);
+      px(bx0 + 1, by + 1, bw - 2, 1, FP.irn2);
+      px(bx0 + 1, by, bw - 2, 1, FP.brz3);
+      px(bx0 + 2, by, bw - 4, 1, FP.brz4);
+      drawRivets(bx0 + 2, bx0 + bw - 3, by + 1, 3, FP.brzHi);
+    }
+    // Fente d'aération incandescente
+    px(19, 10, 4, 5, FP.out);
+    px(20, 11, 2, 3, FP.lav2);
+    px(20, 12, 2, 2, FP.lav4);
+    px(20, 12, 1, 1, FP.lav5);
+
+    // 2. CHEMINÉE MÉTALLIQUE SECONDAIRE DROITE (x=82..94, y=4..24)
+    px(82, 4, 13, 2, FP.out);
+    px(83, 4, 11, 1, FP.irnHi);
+    px(83, 5, 11, 1, FP.irn3);
+    px(81, 6, 15, 1, FP.out);
+    // Grille rougeoyante sous le chapeau
+    px(84, 7, 9, 3, FP.out);
+    px(85, 7, 7, 2, FP.lav2);
+    px(86, 7, 5, 1, FP.lav4);
+    px(87, 7, 1, 3, FP.irn0);
+    px(90, 7, 1, 3, FP.irn0);
+    // Conduit en fonte sombre
+    px(83, 10, 11, 14, FP.out);
+    px(84, 10, 9, 14, FP.irn1);
+    px(84, 10, 2, 14, FP.irn3);
+    px(85, 10, 1, 14, FP.irnHi);
+    px(91, 10, 2, 14, FP.irn0);
+    // Collerette bronze
+    px(82, 14, 13, 3, FP.out);
+    px(83, 14, 11, 1, FP.brz4);
+    px(83, 15, 11, 1, FP.brz2);
+    drawRivets(84, 92, 15, 4, FP.brzHi);
+
+    // 3. TOITURE BLINDÉE EN ÉCAILLES D'OBSIDIENNE (y=19..51, x=2..109)
+    for (let y = 19; y <= 50; y++) {
+      const k = y - 19;
+      const lx = Math.max(2, 19 - Math.floor(k * 0.62));
+      const rx = 111 - lx;
+      const w = rx - lx + 1;
+      px(lx - 1, y, w + 2, 1, FP.out);
+      px(lx, y, w, 1, FP.obs1);
+    }
+    // 5 rangées d'écailles/plaques d'obsidienne imbriquées
+    const rowsY = [22, 27, 32, 37, 42, 47];
+    for (let ri = 0; ri < rowsY.length; ri++) {
+      const ry = rowsY[ri];
+      const k = ry - 19;
+      const lx = Math.max(3, 19 - Math.floor(k * 0.62));
+      const rx = 111 - lx;
+      const shift = (ri & 1) * 4;
+      for (let tx = lx - shift; tx <= rx; tx += 8) {
+        const ax = Math.max(lx, tx);
+        const bx = Math.min(rx, tx + 7);
+        const tw = bx - ax + 1;
+        if (tw < 2) continue;
+        const alt = ((ri + Math.floor((tx + 16) / 8)) & 1) === 0;
+        px(ax, ry, tw, 4, alt ? FP.obs2 : FP.obs3);
+        px(ax, ry, Math.max(1, tw - 1), 1, alt ? FP.obs3 : FP.obsHi);
+        px(ax, ry + 3, tw, 1, FP.obs0);
+        if (tx >= lx) px(tx, ry, 1, 5, FP.out);
+        if (tw >= 5) {
+          px(ax + 2, ry + 4, tw - 4, 1, FP.out);
+          px(ax + 3, ry + 1, 1, 1, FP.obsHi);
+        }
+      }
+      // Ligne d'ombre sous chaque recouvrement d'écailles
+      px(lx, ry + 4, rx - lx + 1, 1, FP.out2);
+    }
+    // Faîtage bronze martelé sur les pans latéraux
+    px(18, 18, 76, 4, FP.out);
+    px(19, 19, 74, 2, FP.brz2);
+    px(19, 19, 74, 1, FP.brz4);
+    drawRivets(22, 90, 20, 6, FP.brzHi);
+    // Rives inclinées bronze des bords gauche/droite
+    for (let y = 19; y <= 49; y++) {
+      const k = y - 19;
+      const lx = Math.max(2, 19 - Math.floor(k * 0.62));
+      pxMir(lx, y, 2, 1, FP.brz2);
+      pxMir(lx + 1, y, 1, 1, FP.brz4);
+    }
+    // Cornes d'angle courbées en bronze (x=0..6 et x=105..111, y=43..50)
+    pxMir(1, 44, 5, 5, FP.out);
+    pxMir(2, 45, 4, 3, FP.brz2);
+    pxMir(2, 45, 3, 1, FP.brz4);
+    pxMir(0, 42, 3, 4, FP.out);
+    pxMir(1, 43, 2, 2, FP.brz3);
+    pxMir(1, 42, 1, 1, FP.brzHi);
+    pxMir(0, 41, 1, 2, FP.brzHi);
+    // Pointes de crête secondaires
+    pxMir(29, 15, 4, 4, FP.out);
+    pxMir(30, 16, 2, 2, FP.brz3);
+    pxMir(30, 15, 1, 1, FP.brzHi);
+
+    // 4. PIGNON CENTRAL EN « SOMMET DE VOLCAN » (x=34..77, y=9..52)
+    // Fond obsidienne triangulaire
+    for (let y = 13; y <= 50; y++) {
+      const hw = Math.min(22, 3 + Math.floor((y - 13) * 0.62));
+      const lx = 56 - hw;
+      px(lx - 1, y, hw * 2 + 2, 1, FP.out);
+      px(lx, y, hw * 2, 1, FP.obs1);
+      // Motif écailles/pierres internes du pignon
+      if (y >= 17 && y <= 46 && (y % 4 === 0)) {
+        px(lx + 3, y, Math.max(0, hw * 2 - 6), 1, FP.out2);
+        for (let bx = lx + 4 + ((y >> 2) & 1) * 3; bx < 56 + hw - 4; bx += 6) {
+          px(bx, y + 1, 4, 2, FP.obs2);
+          px(bx, y + 1, 3, 1, FP.obs3);
+        }
+      }
+      // Poutres diagonales cuivre-bronze rivetées
+      px(lx, y, 3, 1, FP.brz2);
+      px(lx + 1, y, 1, 1, FP.brz4);
+      px(56 + hw - 3, y, 3, 1, FP.brz2);
+      px(56 + hw - 2, y, 1, 1, FP.brz4);
+      if (y % 5 === 0) {
+        px(lx + 1, y, 1, 1, FP.brzHi);
+        px(56 + hw - 2, y, 1, 1, FP.brzHi);
+      }
+    }
+    // Nervures de braise diagonales vers l'avant-toit
+    for (let i = 0; i < 12; i++) {
+      const vy = 35 + i;
+      const vx = 47 - Math.floor(i * 0.85);
+      pxMir(vx, vy, 2, 1, FP.lav1);
+      pxMir(vx, vy, 1, 1, (i % 3 === 0) ? FP.lav4 : FP.lav3);
+    }
+    // Maçonnerie en basalte & petit évent de feu losange sous l'oculus
+    px(44, 38, 24, 1, FP.out2);
+    px(42, 42, 28, 1, FP.out2);
+    for (let bx = 46; bx <= 64; bx += 5) {
+      px(bx, 39, 4, 2, FP.obs2);
+      px(bx, 39, 3, 1, FP.obs3);
+    }
+    for (let bx = 43; bx <= 66; bx += 5) {
+      px(bx, 43, 4, 3, FP.obs2);
+      px(bx, 43, 3, 1, FP.obs3);
+    }
+    // Contreforts bronze sous l'oculus encadrant le losange de braise
+    pxMir(49, 37, 2, 10, FP.brz2);
+    pxMir(49, 37, 1, 10, FP.brz4);
+    px(54, 39, 4, 7, FP.out);
+    px(53, 41, 6, 3, FP.out);
+    px(54, 41, 4, 3, FP.brz3);
+    px(55, 40, 2, 5, FP.lav2);
+    px(54, 42, 4, 1, FP.lav3);
+    px(55, 41, 2, 3, FP.lav4);
+    px(55, 42, 1, 1, FP.lav5);
+    // Couronne de faîte volcanique + gemme de feu (x=55..56, y=11..13)
+    px(50, 10, 12, 5, FP.out);
+    px(52, 8, 8, 4, FP.out);
+    px(54, 6, 4, 3, FP.out);
+    px(51, 11, 10, 3, FP.brz2);
+    px(53, 9, 6, 3, FP.brz3);
+    px(55, 7, 2, 2, FP.brzHi);
+    px(51, 10, 2, 2, FP.brz4);
+    px(59, 10, 2, 2, FP.brz4);
+    px(54, 11, 4, 3, FP.lav2);
+    px(55, 11, 2, 2, FP.lav4);
+    px(55, 12, 1, 1, FP.lav5);
+    // Petite traverse bronze au pied du pignon
+    px(33, 47, 46, 3, FP.out);
+    px(34, 48, 44, 1, FP.brz3);
+    drawRivets(36, 76, 48, 4, FP.brzHi);
+
+    // Oculus circulaire de fonderie centré en (56, 28) rayon 7
+    for (let dy = -9; dy <= 9; dy++) {
+      for (let dx = -9; dx <= 9; dx++) {
+        const d2 = dx * dx + dy * dy;
+        const ox = 56 + dx, oy = 28 + dy;
+        if (d2 <= 81 && d2 > 64) px(ox, oy, 1, 1, FP.out);
+        else if (d2 <= 64 && d2 > 46) px(ox, oy, 1, 1, dy < -2 ? FP.brz4 : (dy > 3 ? FP.brz1 : FP.brz2));
+        else if (d2 <= 46 && d2 > 34) px(ox, oy, 1, 1, FP.irn2);
+        else if (d2 <= 34 && d2 > 22) px(ox, oy, 1, 1, FP.lav1);
+        else if (d2 <= 22 && d2 > 12) px(ox, oy, 1, 1, FP.lav2);
+        else if (d2 <= 12 && d2 > 5) px(ox, oy, 1, 1, FP.lav4);
+        else if (d2 <= 5) px(ox, oy, 1, 1, FP.lav5);
+      }
+    }
+    // Rivets sur le cerclage de l'oculus + grille croisée en fer
+    for (const [rx, ry] of [[56,20],[56,36],[48,28],[64,28],[50,22],[62,22],[50,34],[62,34]]) {
+      px(rx, ry, 1, 1, FP.brzHi);
+    }
+    px(55, 22, 2, 13, FP.irn0);
+    px(50, 27, 13, 2, FP.irn0);
+    px(55, 27, 2, 2, FP.brz3);
+    px(55, 27, 1, 1, FP.brzHi);
+
+    // 5. AVANT-TOIT CRÉNELÉ BASALTE & BRONZE (y=49..54)
+    px(1, 49, 110, 6, FP.out);
+    px(2, 50, 108, 3, FP.bas2);
+    px(2, 50, 108, 1, FP.basHi);
+    px(2, 53, 108, 1, FP.brz2);
+    for (let cx = 4; cx <= 104; cx += 6) {
+      px(cx, 51, 3, 2, FP.obs0);
+      px(cx + 3, 50, 3, 2, FP.bas3);
+      px(cx + 4, 53, 1, 1, FP.brz4);
+    }
+    px(3, 54, 106, 1, FP.out);
+
+    // 6. FAÇADE EN GROS BLOCS DE BASALTE (x=4..107, y=54..111)
+    drawStoneWall(4, 55, 107, 111);
+    // Ombre portée sous l'avant-toit
+    px(4, 55, 104, 2, FP.out);
+    px(4, 57, 104, 2, "rgba(27,20,24,0.48)");
+
+    // Soubassement volcanique massif (y=98..111)
+    px(4, 98, 104, 1, FP.out);
+    px(4, 99, 104, 1, FP.basHi);
+    for (let sx = 4; sx <= 104; sx += 8) {
+      const w = Math.min(8, 108 - sx);
+      px(sx, 100, w, 11, ((sx >> 3) & 1) ? FP.obs2 : FP.bas0);
+      px(sx, 100, Math.max(1, w - 1), 2, FP.bas2);
+      px(sx, 105, w, 1, FP.out);
+      px(sx, 100, 1, 11, FP.out);
+    }
+    px(4, 110, 104, 2, FP.out);
+
+    // 2 contreforts d'angle en obsidienne (x=3..11 et x=100..108, évasés dès y=92)
+    for (let y = 54; y <= 111; y++) {
+      const flare = y >= 92 ? Math.min(2, Math.floor((y - 92) / 6)) : 0;
+      const bw = 9 + flare;
+      pxMir(3 - flare * 0.5, y, bw, 1, FP.out);
+      pxMir(4 - flare * 0.5, y, bw - 2, 1, FP.obs2);
+      pxMir(4 - flare * 0.5, y, 2, 1, FP.obsHi);
+      pxMir(10 - flare * 0.5, y, 1, 1, FP.obs0);
+      if (y % 7 === 0) pxMir(4 - flare * 0.5, y, bw - 2, 1, FP.out);
+    }
+    // Cerclages en bronze sur les contreforts
+    for (const by of [63, 83, 99]) {
+      const flare = by >= 92 ? 1 : 0;
+      const bw = 10 + flare;
+      pxMir(2, by, bw, 3, FP.out);
+      pxMir(3, by + 1, bw - 2, 1, FP.brz2);
+      pxMir(3, by, bw - 2, 1, FP.brz4);
+      pxMir(5, by + 1, 1, 1, FP.brzHi);
+      pxMir(9, by + 1, 1, 1, FP.brzHi);
+    }
+
+    // 7. DEUX RIGOLES DE LAVE + GARGOUILLE BRONZE + CREUSETS (gauche x=15..20, droite x=91..96)
+    const drawChuteSide = (cx0, basinX0) => {
+      // Reflet chaud discret et progressif sur les pierres voisines (zéro bloc rectangulaire dur)
+      px(cx0 - 2, 60, 10, 38, "rgba(242,92,25,0.10)");
+      px(cx0 - 1, 59, 8, 39, "rgba(255,156,42,0.08)");
+      px(basinX0 - 1, 97, 14, 14, "rgba(242,92,25,0.12)");
+      px(basinX0 - 2, 99, 16, 10, "rgba(242,92,25,0.08)");
+      // Goulotte verticale en pierre sombre
+      px(cx0 - 1, 57, 8, 43, FP.out);
+      px(cx0, 57, 6, 43, FP.bas0);
+      px(cx0 + 1, 58, 4, 42, FP.lav1);
+      px(cx0 + 2, 58, 2, 42, FP.lav3);
+      for (let ly = 60; ly < 99; ly += 6) {
+        px(cx0 + 2, ly, 2, 3, FP.lav4);
+        px(cx0 + 2, ly + 1, 1, 2, FP.lav5);
+      }
+      // Petites brides bronze sur la rigole
+      for (const gy of [70, 84]) {
+        px(cx0 - 1, gy, 8, 2, FP.out);
+        px(cx0, gy, 6, 1, FP.brz3);
+        px(cx0 + 2, gy, 2, 1, FP.lav3);
+      }
+      // Gargouille bronze sous l'avant-toit
+      px(cx0 - 2, 54, 10, 6, FP.out);
+      px(cx0 - 1, 55, 8, 4, FP.brz2);
+      px(cx0 - 1, 55, 8, 1, FP.brz4);
+      px(cx0, 57, 6, 2, FP.brz1);
+      px(cx0 + 1, 58, 4, 2, FP.lav3);
+      px(cx0 + 2, 58, 2, 1, FP.lav5);
+      px(cx0 - 2, 56, 2, 2, FP.brzHi);
+      px(cx0 + 6, 56, 2, 2, FP.brzHi);
+      // Vasque-creuset en pierre remplie de magma (y=98..110)
+      px(basinX0, 98, 12, 13, FP.out);
+      px(basinX0 + 1, 99, 10, 11, FP.bas2);
+      px(basinX0 + 1, 104, 10, 6, FP.bas1);
+      px(basinX0 + 2, 107, 8, 3, FP.bas0);
+      // Rebords du creuset + reflets bronze
+      px(basinX0 + 1, 98, 10, 1, FP.brz4);
+      px(basinX0 + 1, 103, 10, 1, FP.brz2);
+      px(basinX0 + 1, 103, 10, 1, FP.brz3);
+      px(basinX0 + 2, 105, 8, 1, FP.obs0);
+      // Surface de magma dans le creuset
+      px(basinX0 + 1, 99, 10, 4, FP.lav2);
+      px(basinX0 + 2, 100, 8, 2, FP.lav3);
+      px(basinX0 + 3, 100, 6, 2, FP.lav4);
+      px(basinX0 + 4, 100, 4, 1, FP.lav5);
+      // Pieds du creuset
+      px(basinX0 + 1, 108, 3, 3, FP.obs2);
+      px(basinX0 + 8, 108, 3, 3, FP.obs2);
+    };
+    drawChuteSide(15, 12);
+    drawChuteSide(91, 88);
+
+    // 8. DEUX FENÊTRES CINTRÉES DE FORGE (x=25..34 et x=77..86, y=65..83)
+    const drawForgeWindow = (wx) => {
+      // Halo discret autour du vitrail
+      px(wx - 1, 69, 12, 12, "rgba(242,92,25,0.10)");
+      // Arc de pierre en basalte arrondi (biseau 2px aux coins hauts)
+      px(wx + 2, 65, 6, 1, FP.out);
+      px(wx + 1, 66, 8, 2, FP.out);
+      px(wx, 68, 10, 14, FP.out);
+      px(wx + 2, 66, 6, 1, FP.basHi);
+      px(wx + 1, 67, 8, 2, FP.bas3);
+      px(wx + 2, 67, 6, 1, FP.basHi);
+      // Intérieur incandescent arrondi sous l'arc
+      px(wx + 2, 68, 6, 1, FP.lav1);
+      px(wx + 1, 69, 8, 12, FP.lav1);
+      px(wx + 2, 70, 6, 10, FP.lav2);
+      px(wx + 2, 72, 6, 8, FP.lav3);
+      px(wx + 3, 74, 4, 6, FP.lav4);
+      px(wx + 4, 76, 2, 4, FP.lav5);
+      // Grille en fer noir
+      px(wx + 4, 68, 2, 13, FP.irn0);
+      px(wx + 1, 73, 8, 2, FP.irn0);
+      px(wx + 1, 78, 8, 1, FP.irn0);
+      // Appui bronze
+      px(wx - 1, 81, 12, 3, FP.out);
+      px(wx, 81, 10, 1, FP.brz4);
+      px(wx, 82, 10, 1, FP.brz2);
+      px(wx + 1, 83, 8, 1, FP.out);
+    };
+    drawForgeWindow(25);
+    drawForgeWindow(77);
+
+    // 9. BLASON-ENSEIGNE CENTRAL : ENCLUME DORÉE + FLAMME (x=43..68, y=55..67)
+    px(42, 55, 28, 13, FP.out);
+    px(43, 55, 26, 12, FP.brz2);
+    px(44, 56, 24, 10, FP.brz4);
+    px(45, 57, 22, 8, FP.out);
+    px(46, 58, 20, 6, FP.obs1);
+    // Clous d'angle dorés
+    px(44, 56, 1, 1, FP.brzHi); px(67, 56, 1, 1, FP.brzHi);
+    px(44, 65, 1, 1, FP.brzHi); px(67, 65, 1, 1, FP.brzHi);
+    // Enclume dorée centrée
+    px(51, 61, 10, 2, FP.brzHi);
+    px(49, 61, 3, 1, FP.brz4);
+    px(60, 61, 2, 1, FP.brz4);
+    px(53, 62, 6, 2, FP.brz3);
+    px(52, 63, 8, 1, FP.brz4);
+    // Flamme au-dessus de l'enclume
+    px(55, 58, 2, 3, FP.lav3);
+    px(54, 59, 4, 2, FP.lav3);
+    px(55, 59, 2, 2, FP.lav4);
+    px(55, 60, 1, 1, FP.lav5);
+
+    // 10. PORTAIL MONUMENTAL DE LA FORGE (x=39..72, y=69..111)
+    // Halo d'ambiance autour de l'arche
+    px(37, 70, 38, 41, "rgba(242,92,25,0.12)");
+    // Piliers latéraux massifs
+    px(38, 70, 6, 42, FP.out);
+    px(68, 70, 6, 42, FP.out);
+    px(39, 71, 4, 41, FP.bas2);
+    px(69, 71, 4, 41, FP.bas2);
+    px(39, 71, 1, 41, FP.basHi);
+    px(69, 71, 1, 41, FP.basHi);
+    px(42, 71, 1, 41, FP.obs0);
+    px(72, 71, 1, 41, FP.obs0);
+    // Bagues bronze sur piliers
+    for (const py of [76, 91, 104]) {
+      pxMir(39, py, 4, 2, FP.brz3);
+      pxMir(39, py, 4, 1, FP.brz4);
+    }
+    // Grande arche à claveaux alternés basalte/bronze
+    for (let dx = -17; dx <= 17; dx++) {
+      const ad = Math.abs(dx);
+      const topY = 69 + Math.floor((ad * ad) / 38);
+      const archH = 7;
+      px(56 + dx, topY, 1, archH, FP.out);
+      const isBronze = (Math.floor((dx + 17) / 4) & 1) === 1;
+      px(56 + dx, topY + 1, 1, archH - 2, isBronze ? FP.brz3 : FP.bas3);
+      if (isBronze) px(56 + dx, topY + 1, 1, 1, FP.brzHi);
+      else px(56 + dx, topY + 1, 1, 1, FP.basHi);
+      if ((dx + 17) % 4 === 0) px(56 + dx, topY + 1, 1, archH - 2, FP.out);
+    }
+    // Clé de voûte en bronze doré
+    px(54, 68, 4, 7, FP.out);
+    px(55, 69, 2, 5, FP.brz4);
+    px(55, 69, 2, 1, FP.brzHi);
+    px(55, 71, 2, 2, FP.lav4);
+    // Fond sombre + imposte grillagée lumineuse (y=76..82)
+    px(43, 75, 26, 37, FP.out);
+    px(44, 76, 24, 6, FP.lav2);
+    px(46, 77, 20, 5, FP.lav3);
+    px(48, 78, 16, 4, FP.lav4);
+    px(51, 79, 10, 2, FP.lav5);
+    for (let gx = 44; gx <= 67; gx += 4) px(gx, 76, 1, 7, FP.irn0);
+    px(43, 82, 26, 2, FP.irn0);
+    px(44, 82, 24, 1, FP.irn3);
+
+    // Double porte en bois carbonisé & ferrures rivetées (x=44..67, y=83..111)
+    px(44, 84, 24, 28, FP.wod1);
+    for (let dx = 45; dx <= 66; dx += 3) {
+      if (dx === 54 || dx === 57) continue;
+      px(dx, 84, 2, 27, (dx % 6 === 0) ? FP.wod2 : FP.wod3);
+      px(dx + 2, 84, 1, 27, FP.wod0);
+    }
+    // Bandes de ferrures horizontales rivetées
+    for (const fy of [88, 97, 106]) {
+      px(44, fy, 11, 3, FP.irn1);
+      px(57, fy, 11, 3, FP.irn1);
+      px(44, fy, 11, 1, FP.irn3);
+      px(57, fy, 11, 1, FP.irn3);
+      drawRivets(45, 53, fy + 1, 3, FP.irnHi);
+      drawRivets(58, 66, fy + 1, 3, FP.irnHi);
+    }
+    // Fente lumineuse centrale (x=55..56)
+    px(55, 84, 2, 28, FP.lav2);
+    px(55, 86, 2, 24, FP.lav3);
+    px(55, 92, 1, 14, FP.lav4);
+    px(55, 109, 2, 3, FP.lav5);
+    // Deux anneaux de fer
+    px(51, 95, 3, 4, FP.out);
+    px(52, 96, 2, 2, FP.brz4);
+    px(58, 95, 3, 4, FP.out);
+    px(58, 96, 2, 2, FP.brz4);
+
+    // Deux appliques-torches murales (x=36..38 et x=73..75, y=78..86)
+    pxMir(36, 82, 3, 5, FP.out);
+    pxMir(37, 83, 1, 3, FP.irn3);
+    pxMir(36, 81, 3, 2, FP.brz3);
+    pxMir(36, 77, 3, 4, FP.lav2);
+    pxMir(36, 78, 3, 3, FP.lav3);
+    pxMir(37, 78, 1, 3, FP.lav4);
+    pxMir(37, 79, 1, 2, FP.lav5);
+
+    // 11. RANGÉE oy=7 (y=112..127) : MARCHES BASALTE & LIMONS OBSIDIENNE
+    // Côtés (ox=0,1,5,6) : ombre de contact + léger reflet orangé sous les creusets sur y=112..117 UNIQUEMENT
+    px(4, 112, 30, 3, "rgba(18,10,14,0.42)");
+    px(78, 112, 30, 3, "rgba(18,10,14,0.42)");
+    px(12, 112, 12, 4, "rgba(242,92,25,0.12)");
+    px(88, 112, 12, 4, "rgba(242,92,25,0.12)");
+    px(14, 112, 8, 2, "rgba(255,156,42,0.14)");
+    px(90, 112, 8, 2, "rgba(255,156,42,0.14)");
+    // Centre (x=34..77) : 2 murets-limons latéraux + 3 marches descendantes en basalte
+    px(34, 112, 44, 15, FP.out);
+    px(35, 112, 42, 14, FP.bas1);
+    // 3 marches
+    px(40, 112, 32, 4, FP.bas2);
+    px(40, 112, 32, 1, FP.basHi);
+    px(40, 115, 32, 1, FP.out);
+    px(40, 116, 32, 4, FP.bas2);
+    px(40, 116, 32, 1, FP.bas3);
+    px(40, 119, 32, 1, FP.out);
+    px(40, 120, 32, 5, FP.bas1);
+    px(40, 120, 32, 1, FP.bas2);
+    px(40, 124, 32, 2, FP.out);
+    // Chaleur douce issue de la fente de la porte sur les marches
+    px(45, 112, 22, 11, "rgba(242,92,25,0.16)");
+    px(49, 112, 14, 7, "rgba(255,156,42,0.18)");
+    px(52, 112, 8, 3, "rgba(255,240,138,0.22)");
+    // Murets-limons bas (x=34..39 et x=72..77) coiffés de pierres de braise
+    pxMir(34, 112, 6, 15, FP.out);
+    pxMir(35, 112, 4, 13, FP.obs2);
+    pxMir(35, 112, 1, 13, FP.obsHi);
+    pxMir(35, 118, 4, 2, FP.brz3);
+    pxMir(35, 118, 4, 1, FP.brz4);
+    pxMir(35, 112, 4, 3, FP.brz2);
+    pxMir(36, 112, 2, 2, FP.lav3);
+    pxMir(36, 112, 1, 1, FP.lav5);
+    // Petite ombre sous la dernière marche
+    px(36, 126, 40, 2, "rgba(18,10,14,0.38)");
+
+    return cvs;
+  }
+
+  function getForgeStaticCanvas() {
+    if (!_forgeStaticCanvas) _forgeStaticCanvas = buildForgeStaticCanvas();
+    return _forgeStaticCanvas;
+  }
+
+  function drawForgeAnimRect(ctx, ox, oy, sx, sy, x, y, w, h, col) {
+    const tx0 = ox * 16, ty0 = oy * 16;
+    const ix0 = Math.max(tx0, x), iy0 = Math.max(ty0, y);
+    const ix1 = Math.min(tx0 + 16, x + w), iy1 = Math.min(ty0 + 16, y + h);
+    if (ix1 <= ix0 || iy1 <= iy0) return;
+    const scale = T / 16;
+    ctx.fillStyle = col;
+    ctx.fillRect(
+      Math.round(sx + (ix0 - tx0) * scale),
+      Math.round(sy + (iy0 - ty0) * scale),
+      Math.max(1, Math.round((ix1 - ix0) * scale)),
+      Math.max(1, Math.round((iy1 - iy0) * scale))
+    );
+  }
+
+  function drawForgeDynamicSlice(ctx, sx, sy, ox, oy, t) {
+    const tt = t || 0;
+    const r = (x, y, w, h, col) => drawForgeAnimRect(ctx, ox, oy, sx, sy, x, y, w, h, col);
+    const p1 = osc(tt, 4.6, 0.2);
+    const p2 = osc(tt, 5.4, 1.9);
+
+    // Feu du cratère de la cheminée gauche (ox=1, oy=0)
+    if (ox === 1 && oy === 0) {
+      const f = Math.round(p1 * 1.5);
+      r(17 + f, 1, 5, 2, FP.lav3);
+      r(19 + (f & 1), 1, 3, 2, FP.lav4);
+      r(20, 2, 2, 1, p2 > 0.45 ? FP.lav5 : FP.lav4);
+    }
+
+    // Oculus central & nervures de braise du toit (ox=2..4, oy=1..2)
+    if (ox >= 2 && ox <= 4 && (oy === 1 || oy === 2)) {
+      const pulseCol = p1 > 0.5 ? FP.lav4 : FP.lav3;
+      const coreCol = p2 > 0.4 ? FP.lav5 : FP.lav4;
+      r(51, 24, 3, 3, pulseCol);
+      r(58, 24, 3, 3, pulseCol);
+      r(51, 30, 3, 3, pulseCol);
+      r(58, 30, 3, 3, pulseCol);
+      r(52, 25, 2, 2, coreCol);
+      r(58, 30, 2, 2, coreCol);
+      // Veines de magma respirantes
+      const step = Math.floor(tt * 3.5) % 12;
+      const vy = 35 + step;
+      const vx = 47 - Math.floor(step * 0.85);
+      r(vx, vy, 2, 2, FP.lav4);
+      r(110 - vx, vy, 2, 2, FP.lav4);
+    }
+
+    // Flots de magma animés dans les 2 rigoles verticales (ox=1 et ox=5, oy=3..5)
+    if ((ox === 1 || ox === 5) && oy >= 3 && oy <= 5) {
+      const cx = ox === 1 ? 17 : 93;
+      const shift = Math.floor(tt * 14 + (ox === 5 ? 4 : 0)) % 9;
+      for (let ly = 59 + shift; ly < 99; ly += 9) {
+        r(cx, ly, 2, 3, FP.lav4);
+        r(cx + (ox === 1 ? 0 : 1), ly + 1, 1, 2, FP.lav5);
+      }
+    }
+
+    // Bouillonnement dans les 2 creusets en pied de mur (ox=0,1,5,6, oy=6)
+    if ((ox <= 1 || ox >= 5) && oy === 6) {
+      const bx = ox <= 1 ? 14 : 90;
+      const bShift = Math.floor(tt * 4.5 + (ox >= 5 ? 2 : 0)) % 6;
+      r(bx + bShift, 100, 3, 1, FP.lav5);
+      r(bx + ((bShift + 3) % 6), 101, 2, 1, FP.lav4);
+    }
+
+    // Lueur vivante des 2 fenêtres cintrées (ox=1,2,4,5, oy=4..5)
+    if ((ox === 1 || ox === 2 || ox === 4 || ox === 5) && (oy === 4 || oy === 5)) {
+      const wx = ox <= 2 ? 25 : 77;
+      const wc = p1 > 0.55 ? FP.lav5 : FP.lav4;
+      r(wx + 2, 74, 2, 3, wc);
+      r(wx + 6, 75, 2, 2, p2 > 0.5 ? FP.lav4 : FP.lav3);
+    }
+
+    // Appliques-torches murales animées (ox=2,4, oy=4..5)
+    if ((ox === 2 || ox === 4) && (oy === 4 || oy === 5)) {
+      const tx = ox === 2 ? 36 : 73;
+      const flick = Math.floor(tt * 8 + (ox === 4 ? 3 : 0)) & 1;
+      r(tx, 77 + flick, 3, 2, FP.lav3);
+      r(tx + 1, 76 + flick, 1, 3, FP.lav4);
+      r(tx + 1, 78, 1, 2, FP.lav5);
+    }
+
+    // Imposte & fente lumineuse de la double porte (ox=2..4, oy=4..6)
+    if (ox >= 2 && ox <= 4 && oy >= 4 && oy <= 6) {
+      const pulse = p1 > 0.45 ? FP.lav5 : FP.lav4;
+      r(50, 78, 3, 2, pulse);
+      r(58, 78, 3, 2, pulse);
+      r(55, 88 + (Math.floor(tt * 5) % 14), 2, 4, FP.lav4);
+      r(55, 108, 2, 3, p2 > 0.5 ? FP.lav5 : FP.lav4);
+    }
+  }
+
+  function drawForgeSlice(ctx, sx, sy, ox, oy, t) {
+    const cvs = getForgeStaticCanvas();
+    if (!cvs) {
+      if (spr(ctx, `v5.forge_s_${ox}_${oy}`, sx, sy, T, T)) return true;
+      ctx.fillStyle = (oy < 3) ? FP.obs2 : FP.bas2;
+      ctx.fillRect(sx, sy, T, T);
+      return true;
+    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(cvs, ox * 16, oy * 16, 16, 16, Math.round(sx), Math.round(sy), T, T);
+    drawForgeDynamicSlice(ctx, Math.round(sx), Math.round(sy), ox, oy, t);
+    return true;
+  }
+
+  function drawForgeParvisTile(ctx, sx, sy, r, c, fb) {
+    if (!spr(ctx, (r + c) & 1 ? "v5.dfloor_1" : "v5.dfloor_0", sx, sy, T, T)) {
+      if (!spr(ctx, (r + c) & 1 ? "v5.fstone_1" : "v5.fstone_0", sx, sy, T, T)) {
+        ctx.fillStyle = "#3a3136"; ctx.fillRect(sx, sy, T, T);
+      }
+    }
+    // Patine basaltique sombre et joints nettes entre dalles
+    ctx.fillStyle = "rgba(28, 16, 20, 0.24)";
+    ctx.fillRect(sx, sy, T, T);
+    ctx.fillStyle = "rgba(14, 10, 14, 0.34)";
     ctx.fillRect(sx, sy, T, 1);
     ctx.fillRect(sx, sy, 1, T);
-    // Liseré extérieur pavé propre
-    ctx.fillStyle = "#32313f";
-    if (c === fb.parvisX0) ctx.fillRect(sx, sy, 3, T);
-    if (c === fb.parvisX1) ctx.fillRect(sx + T - 3, sy, 3, T);
-    if (r === fb.parvisY1) ctx.fillRect(sx, sy + T - 3, T, 3);
-    // Tapis de pierre chaude devant les marches de la porte
+    // Bordure extérieure en obsidienne sombre rivetée
+    if (c === fb.parvisX0) {
+      ctx.fillStyle = FP.obs1; ctx.fillRect(sx, sy, 4, T);
+      ctx.fillStyle = FP.brz2; ctx.fillRect(sx + 1, sy + 6, 2, 2); ctx.fillRect(sx + 1, sy + 22, 2, 2);
+    }
+    if (c === fb.parvisX1) {
+      ctx.fillStyle = FP.obs1; ctx.fillRect(sx + T - 4, sy, 4, T);
+      ctx.fillStyle = FP.brz2; ctx.fillRect(sx + T - 3, sy + 6, 2, 2); ctx.fillRect(sx + T - 3, sy + 22, 2, 2);
+    }
+    if (r === fb.parvisY1) {
+      ctx.fillStyle = FP.obs1; ctx.fillRect(sx, sy + T - 4, T, 4);
+      ctx.fillStyle = FP.brz2; ctx.fillRect(sx + 6, sy + T - 3, 2, 2); ctx.fillRect(sx + 22, sy + T - 3, 2, 2);
+    }
+    // Allée centrale vers les marches avec fines rainures ambrées chaudes
     if (c >= fb.doorX0 && c <= fb.doorX1 && r >= fb.doorY) {
-      ctx.fillStyle = "rgba(251, 146, 60, 0.16)";
-      ctx.fillRect(sx + 2, sy, T - 4, T);
-      ctx.fillStyle = "rgba(254, 215, 170, 0.18)";
-      ctx.fillRect(sx + 4, sy, 2, T);
-      ctx.fillRect(sx + T - 6, sy, 2, T);
+      ctx.fillStyle = "rgba(242, 92, 25, 0.14)";
+      ctx.fillRect(sx, sy, T, T);
+      if (c === fb.doorX0) {
+        ctx.fillStyle = "rgba(255, 156, 42, 0.55)"; ctx.fillRect(sx + 2, sy, 2, T);
+        ctx.fillStyle = "rgba(255, 240, 138, 0.45)"; ctx.fillRect(sx + 2, sy + 4, 1, T - 8);
+      }
+      if (c === fb.doorX1) {
+        ctx.fillStyle = "rgba(255, 156, 42, 0.55)"; ctx.fillRect(sx + T - 4, sy, 2, T);
+        ctx.fillStyle = "rgba(255, 240, 138, 0.45)"; ctx.fillRect(sx + T - 3, sy + 4, 1, T - 8);
+      }
     }
     return true;
   }
@@ -99,13 +782,7 @@
     const fb = session && session.landmarks && session.landmarks.forgeBuilding;
     if (!fb || !inRect(c, r, fb)) return false;
     drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
-    const ox = c - fb.x0;
-    const oy = r - fb.y0;
-    if (spr(ctx, `v5.forge_s_${ox}_${oy}`, sx, sy, T, T)) return true;
-    ctx.fillStyle = (oy < 3) ? "#b91c1c" : "#6b6e78";
-    ctx.fillRect(sx, sy, T, T);
-    void t;
-    return true;
+    return drawForgeSlice(ctx, sx, sy, c - fb.x0, r - fb.y0, t);
   }
 
   /* 3. Z8 — INTÉRIEUR GRANDE FORGE DES CENDRES (murs fwall_* + mobilier riche) */
@@ -114,6 +791,13 @@
     if (!lm) return false;
     drawVolcanFloor(ctx, sx, sy, r, c, "volcan_forge", session);
     if (tile === T_WALL) return true;
+    // Reflet de chaleur orangée devant le double haut-fourneau (lien visuel avec la façade)
+    if (r === 6 && c >= 6 && c <= 9) {
+      ctx.fillStyle = "rgba(249, 115, 22, 0.16)";
+      ctx.fillRect(sx, sy, T, T);
+      ctx.fillStyle = "rgba(254, 215, 170, 0.10)";
+      ctx.fillRect(sx, sy, T, 8);
+    }
     // Tapis rouges décoratifs (fdr_interior int_rug_*)
     if (lm.rugs) {
       for (let i = 0; i < lm.rugs.length; i++) {
@@ -288,20 +972,49 @@
       const fb = lm.forgeBuilding;
       // Lueur chaleureuse de la double porte + marches
       const dx = (fb.doorX0 + (fb.doorX1 - fb.doorX0 + 1) * 0.5) * T - camX;
-      const dy = fb.doorY * T - camY + 12;
-      if (dx > -80 && dy > -80 && dx < W + 80 && dy < H + 80) {
-        drawGlow(ctx, dx, dy, 54, "251,146,60", 0.30 + 0.08 * osc(t, 5.2, 1));
+      const dy = fb.doorY * T - camY + 8;
+      if (dx > -120 && dy > -120 && dx < W + 120 && dy < H + 120) {
+        drawGlow(ctx, dx, dy, 60, "251,146,60", 0.30 + 0.08 * osc(t, 5.2, 1));
+        // Halo doux sur l'oculus central du pignon
+        drawGlow(ctx, (fb.x0 + 3.5) * T - camX, (fb.y0 + 1.75) * T - camY, 34, "255,156,42", 0.24 + 0.08 * osc(t, 4.6, 0.2));
+        // Halos chauds des 2 creusets de lave latéraux
+        drawGlow(ctx, (fb.x0 + 1.1) * T - camX, (fb.y0 + 6.35) * T - camY, 32, "242,92,25", 0.26 + 0.08 * osc(t, 4.2, 0.6));
+        drawGlow(ctx, (fb.x0 + 5.9) * T - camX, (fb.y0 + 6.35) * T - camY, 32, "242,92,25", 0.26 + 0.08 * osc(t, 4.2, 2.3));
       }
-      // Panache de fumée sortant de la cheminée gauche (et légère brume à droite)
-      const chx = (fb.x0 + 1) * T - camX + 16;
-      const chy = fb.y0 * T - camY + 4;
+      // Panache de fumée principal + braises sortant de la cheminée-volcan gauche
+      const chx = (fb.x0 + 1) * T + 10 - camX;
+      const chy = fb.y0 * T + 2 - camY;
       if (chx > -60 && chy > -90 && chx < W + 60 && chy < H + 60) {
         for (let i = 0; i < 5; i++) {
           const cyc = (t * 0.38 + i * 0.20) % 1;
           const px = chx + Math.sin(cyc * 4.8 + i) * 7 + cyc * 12;
           const py = chy - 4 - cyc * 46;
           const rad = 6 + cyc * 13;
-          ctx.fillStyle = `rgba(222, 212, 206, ${((1 - cyc) * 0.34).toFixed(2)})`;
+          ctx.fillStyle = `rgba(218, 206, 202, ${((1 - cyc) * 0.34).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+        }
+        // 3 petites braises orange/or qui jaillissent doucement de la bouche
+        for (let i = 0; i < 3; i++) {
+          const cyc = (t * 0.62 + i * 0.33) % 1;
+          const ex = chx + Math.sin(cyc * 6.5 + i * 2.1) * 7 + (i - 1) * 3;
+          const ey = chy - 3 - cyc * 24;
+          const ea = (1 - cyc) * 0.92;
+          ctx.fillStyle = i === 1
+            ? `rgba(255, 240, 138, ${ea.toFixed(2)})`
+            : `rgba(251, 146, 60, ${ea.toFixed(2)})`;
+          ctx.fillRect(Math.round(ex), Math.round(ey), 2, 2);
+        }
+      }
+      // Second filet de fumée plus fin sur la cheminée droite
+      const ch2x = (fb.x0 + 5) * T + 14 - camX;
+      const ch2y = fb.y0 * T + 10 - camY;
+      if (ch2x > -50 && ch2y > -80 && ch2x < W + 50 && ch2y < H + 50) {
+        for (let i = 0; i < 3; i++) {
+          const cyc = (t * 0.34 + i * 0.33 + 0.15) % 1;
+          const px = ch2x + Math.sin(cyc * 5.2 + i) * 4 + cyc * 8;
+          const py = ch2y - 3 - cyc * 32;
+          const rad = 3.5 + cyc * 7;
+          ctx.fillStyle = `rgba(210, 200, 198, ${((1 - cyc) * 0.25).toFixed(2)})`;
           ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
         }
       }
@@ -403,7 +1116,7 @@
 
   /* 7. API PUBLIQUE BRANCHÉE SUR BIOME_RENDERERS.volcan */
   WE.VOLCAN_BUILDINGS = {
-    VERSION: "V8.0-v75aw",
+    VERSION: "V8.0-v75ay",
     drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme) {
       const session = rc && rc.session;
       if (theme === "volcan_forge") return drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session);
@@ -411,8 +1124,8 @@
         const fb = session.landmarks.forgeBuilding;
         if (r === fb.parvisY0 && c >= fb.x0 && c <= fb.x1) {
           drawForgeParvisTile(ctx, sx, sy, r, c, fb);
-          // Dessiner le bas du sprite de la forge (marches en bois) par-dessus le parvis pavé
-          spr(ctx, `v5.forge_s_${c - fb.x0}_7`, sx, sy, T, T);
+          // Tranche basse (marches basalte & limons obsidienne) par-dessus le parvis pavé
+          drawForgeSlice(ctx, sx, sy, c - fb.x0, 7, (rc && rc.t) || 0);
           return true;
         }
         if (c >= fb.parvisX0 && c <= fb.parvisX1 && r >= fb.parvisY0 && r <= fb.parvisY1) {
@@ -454,6 +1167,30 @@
     drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme) {
       const session = rc && rc.session;
       const t = (rc && rc.t) || 0;
+      if (theme === "volcan_forgerons" && session && session.landmarks && session.landmarks.forgeBuilding) {
+        const fb = session.landmarks.forgeBuilding;
+        if (r === fb.doorY && c >= fb.doorX0 && c <= fb.doorX1) {
+          const p = osc(t, 3.8, c * 0.6);
+          ctx.fillStyle = `rgba(255, 168, 56, ${(0.12 + 0.10 * p).toFixed(2)})`;
+          ctx.fillRect(sx + 2, sy + 18, T - 4, T - 18);
+          if (c === Math.round((fb.doorX0 + fb.doorX1) * 0.5)) {
+            drawGlow(ctx, sx + 16, sy + 20, 18, "251,146,60", 0.16 + 0.08 * p);
+            const oy = Math.sin(t * 4.2) * 1.4;
+            ctx.save();
+            ctx.strokeStyle = `rgba(254, 240, 138, ${(0.76 + 0.22 * p).toFixed(2)})`;
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(sx + 10, sy + 25 + oy);
+            ctx.lineTo(sx + 16, sy + 19 + oy);
+            ctx.lineTo(sx + 22, sy + 25 + oy);
+            ctx.stroke();
+            ctx.restore();
+          }
+          return true;
+        }
+      }
       if (tile === T_PASSAGE && drawCaveEntriesPassage(ctx, sx, sy, r, c, t, theme, session)) return true;
       if (theme === "volcan_cratere" && tile === T_ALTAR) return drawZ7Altar(ctx, sx, sy, r, c, t, session);
       return false;

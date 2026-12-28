@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v75ax` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v75ay` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,12 +38,12 @@
 
 ---
 
-## 4. État actuel (V8.0-v75ax — Volcan : tas de bois complet & rocher écarté du panneau Z0)
+## 4. État actuel (V8.0-v75ay — Volcan : Grande Forge-Bastion volcanique unique en Z1)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). Refonte E→O, Grotte `Z8`, `Z9` *Grotte du Lac Souterrain*, voûtes `Z3/Z4` nettes, Relais `Z7`.
-- **Biome 5 Volcan Cendré (`v75aq→v75ax`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, `thinLava=0`, `spikes=0`, Boss `magma_brute`). **Rendu `v75as→v75ax`** : `biome_volcan_atlas.js` (`678` clés `v5.*`, +3 arches de grotte, escaliers sans débordement sombre, `v5.logs` complet `[22,3]`), `biome_volcan_render.js` (`69,2 Ko`, escaliers 2 rangées raccordés, falaises lissées, croûte de basalte continue + fissures de braise, balustrades basalte), `biome_volcan.js` (paliers nets `Z0..Z6`, entrées de grotte creusées en falaise `Z0/Z1/Z4`, escaliers encastrés entre épaules rocheuses, marmites/fumerolles & croûtes `Z0/Z3/Z4` nettoyées, rocher écarté du panneau `Z0`), `biome_volcan_buildings.js` (voûtes de grotte unifiées + halo ambré + chevron).
+- **Biome 5 Volcan Cendré (`v75aq→v75ay`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, `thinLava=0`, `spikes=0`, Boss `magma_brute`). **Rendu `v75as→v75ay`** : `biome_volcan_atlas.js` (`678` clés `v5.*`, +3 arches de grotte, escaliers propres, `v5.logs` complet), `biome_volcan_render.js` (`69,2 Ko`, escaliers 2 rangées, falaises lissées, croûte de basalte + fissures braise, balustrades), `biome_volcan.js` (paliers nets `Z0..Z6`, grottes `Z0/Z1/Z4`, escaliers encastrés, marmites/fumerolles & croûtes nettoyées, rocher écarté du panneau `Z0`), `biome_volcan_buildings.js` (voûtes de grotte unifiées + **Grande Forge-Bastion volcanique `112×128` unique en Z1** : basalte, toit écailles obsidienne/bronze, cheminée-volcan, oculus, rigoles de lave & creusets animés, blason enclume, portail monumental, parvis sombre ambré, reflet de chaleur Z8).
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2`, Grande Falaise `Z4`, hautes herbes & Crypte Boss `Z5` *(archivé dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet, Z1 Cabane, Z2 Terrier inversé, Z3 ruines, Z4 Ravine, Z5 Arbre-Monde, collisions `T_WALL` & hautes herbes.
 - **Passe Corrections Biome 1 Prairie — `v75c→v75f` ✅ :** Z0 & Z4 *Vallon Sauvage* validés utilisateur.
