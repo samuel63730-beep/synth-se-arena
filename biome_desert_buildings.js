@@ -156,8 +156,14 @@
 
     /* Linteau rocheux sculpté d'un seul bloc au-dessus de la double bouche */
     if (r === cm.y - 1 && (c === cm.x0 || c === cm.x1)) {
+      const gridPx = (WE.TILE_PX && WE.TILE_PX > 0) ? WE.TILE_PX : 32;
+      c2d.save();
+      c2d.beginPath();
+      c2d.rect(sx, sy, gridPx, gridPx);
+      c2d.clip();
       spr(c2d, "d4.mesa_fm", sx, sy, TILE_PX, TILE_PX);
-      const cx = (c === cm.x0) ? (sx + TILE_PX) : sx;
+      c2d.restore();
+      const cx = (c === cm.x0) ? (sx + gridPx) : sx;
       drawSandstoneCavernUnified(c2d, cx, sy, true);
       return true;
     }
@@ -169,25 +175,31 @@
     const cm = lm && lm.cavernMouth;
     if (!cm || r !== cm.y || (c !== cm.x0 && c !== cm.x1)) return false;
 
+    const gridPx = (WE.TILE_PX && WE.TILE_PX > 0) ? WE.TILE_PX : 32;
     const h = H();
+    c2d.save();
+    c2d.beginPath();
+    c2d.rect(sx, sy, gridPx, TILE_PX);
+    c2d.clip();
     if (h && h.drawDesertBaseFloor) {
       h.drawDesertBaseFloor(c2d, sx, sy, r, c, (session && session.themeHint) || "desert_erg", session);
     }
     spr(c2d, "d4.mesa_bm", sx, sy, TILE_PX, TILE_PX);
-    const cx = (c === cm.x0) ? (sx + TILE_PX) : sx;
+    c2d.restore();
+    const cx = (c === cm.x0) ? (sx + gridPx) : sx;
     drawSandstoneCavernUnified(c2d, cx, sy, false);
 
     /* Un seul halo doux centré (rayon 14, contenu dans la rangée) et un seul chevron */
     if (c === cm.x1) {
       const pulse = 0.24 + 0.12 * Math.sin(t * 2.6);
-      const grad = c2d.createRadialGradient(cx, sy + 17, 2, cx, sy + 17, 14);
+      const grad = c2d.createRadialGradient(cx, sy + 18, 2, cx, sy + 18, 14);
       grad.addColorStop(0, `rgba(56, 189, 248, ${pulse.toFixed(2)})`);
       grad.addColorStop(0.55, `rgba(245, 158, 11, ${(pulse * 0.45).toFixed(2)})`);
       grad.addColorStop(1, "rgba(56, 189, 248, 0)");
       c2d.save();
       c2d.fillStyle = grad;
       c2d.beginPath();
-      c2d.arc(cx, sy + 17, 14, 0, Math.PI * 2);
+      c2d.arc(cx, sy + 18, 14, 0, Math.PI * 2);
       c2d.fill();
 
       const bob = Math.sin(t * 3.2) * 1.6;
@@ -195,9 +207,9 @@
       c2d.lineWidth = 2.2;
       c2d.lineCap = "round";
       c2d.beginPath();
-      c2d.moveTo(cx - 6, sy + 20 - bob);
-      c2d.lineTo(cx, sy + 14 - bob);
-      c2d.lineTo(cx + 6, sy + 20 - bob);
+      c2d.moveTo(cx - 6, sy + 21 - bob);
+      c2d.lineTo(cx, sy + 15 - bob);
+      c2d.lineTo(cx + 6, sy + 21 - bob);
       c2d.stroke();
       c2d.restore();
     }

@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v75ao` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v75ap` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,11 +38,11 @@
 
 ---
 
-## 4. État actuel (V8.0-v75ao — Entrées grottes sans trait & Lac Souterrain Z9 Désert)
+## 4. État actuel (V8.0-v75ap — Entrées grottes Z3/Z4 100 % nettes & Lac Souterrain Z9)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
-- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ao`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). **`v75aa→v75an`** : refonte E→O, Grotte `Z8`, falaises Nord `Z3/Z4`, cataracte, mesas, décors/panneaux/cactus/Temple, `14` sorties `3` cases, pontons unifiés alignés, voûtes `Z3/Z4`, salles `Z2/Z8` nettes (`cwall_*`), Relais `Z7`. **`v75ao`** : suppression du trait horizontal au seuil des grottes `Z3/Z4` (halo/chevron uniques, sorties Sud sans chevauchement 4 px) + nouvelle zone `Z9` *Grotte du Lac Souterrain* (chaussée centrale entourée d'un vaste lac souterrain, tunnels `Z2↔Z9↔Z8`, reflets turquoise).
+- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). **`v75aa→v75an`** : refonte E→O, Grotte `Z8`, falaises Nord `Z3/Z4`, cataracte, mesas, décors/panneaux/cactus/Temple, `14` sorties `3` cases, pontons unifiés alignés, voûtes `Z3/Z4`, salles `Z2/Z8` nettes (`cwall_*`), Relais `Z7`. **`v75ao→v75ap`** : nouvelle zone `Z9` *Grotte du Lac Souterrain* (chaussée centrale entourée d'un vaste lac souterrain, tunnels `Z2↔Z9↔Z8`, reflets turquoise) + suppression définitive du trait extérieur sur les voûtes `Z3/Z4` (clip `d4.mesa_fm` aligné sur le pas `32 px`, vérifié en rendu réel).
 - **Biome 5 Volcan Cendré — 100 % CLOS (`v73→v75b`) ✅ :** `biome_volcan.js` (`58,1 Ko`, `9/9` zones `Z0..Z8`, BFS `9/9`, `44` `T_PASSAGE`, `27` coffres, `18` POI, `2` bivouacs, Boss `magma_brute`), `biome_volcan_atlas.js` (`13,9 Ko`, `627` clés `v5.*`, 4 PNG-8 dédiés), `biome_volcan_render.js` (`56,2 Ko`, sols/lave 4f/falaises/décors/particules), `biome_volcan_buildings.js` (`43,3 Ko`, Forge `Z1/Z8`, grottes `Z0/Z2`, bastions `Z6`, Cœur du Cratère `Z7`). Audit `9/9` OK.
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2` (rochers décollés paroi Nord), Grande Falaise & Source 3 étages `Z4` (raccords clippés sans fente), hautes herbes organiques et angles murs Crypte Boss `Z5` propres *(détails archivés dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet Terrier, Z1 Cabane de l'Herboriste (lucarne centrée, sans voiles sombres ni mousse toit), Z2 Terrier inversé (entrée/sortie Sud), Z3 ruines 2.5D + pontons 2-cases, Z4 Ravine des Chutes, Z5 Arbre-Monde, collisions `T_WALL` (`20` props) & hautes herbes organiques.
