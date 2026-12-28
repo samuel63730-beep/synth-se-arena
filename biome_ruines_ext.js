@@ -1,0 +1,676 @@
+/* BIOME 7 — RUINES OUBLIÉES (EXTENSION Z5..Z10 — v77b Phase A2)
+   Remplace les stubs BUILDERS[5..10] de biome_ruines.js via window._WE._ruinesBuildHelpers.
+   Z5 Remparts Brisés (38×38) | Z6 Galerie des Engrenages (38×38, annexe)
+   Z7 Parvis du Donjon (38×38) | Z8 Antichambre du Souverain (36×36)
+   Z9 Salle des Archives Anciennes (22×22, intérieur 2 PNJ) | Z10 Salle du Souverain Déchu (32×32, Boss steel_brute) */
+window._WE = window._WE || {};
+
+(() => {
+  "use strict";
+  const WE = window._WE;
+  const H = WE._ruinesBuildHelpers;
+  if (!H) return;
+
+  const {
+    T_FLOOR, T_PATH, T_WALL, T_GRASS, T_HAZARD, T_BRIDGE, T_CAMP, T_ALTAR, T_PASSAGE
+  } = WE;
+
+  const {
+    BUILDERS, SUBZONES, SIZES,
+    createGrid, fillRect, drawCircle, fillEllipse,
+    drawPath, sealBorder, cleanCliffContours,
+    protectRect, ensurePassage, placeChest, placePoi, makeResult,
+    Z5_SW_TO_Z2, Z5_W_TO_Z3, Z5_N_TO_Z7,
+    Z6_SW_TO_Z4, Z6_S_TO_Z3, Z6_E_TO_Z7, Z6_N_TO_Z8,
+    Z7_S_TO_Z5, Z7_W_TO_Z6, Z7_N_TO_Z8,
+    Z8_SW_TO_Z6, Z8_S_TO_Z7, Z8_N_TO_Z10,
+    Z9_EXIT, Z10_S_TO_Z8,
+    Z2_NE_TO_Z5, Z3_E_TO_Z5, Z4_N_TO_Z6, Z3_N_TO_Z6, Z1_ARCHIVES
+  } = H;
+
+  /* Affine les sous-zones de Z5..Z10 pour coller exactement à la topographie définitive */
+  SUBZONES[5] = [
+    { id: "breche_sud", name: "Brèche des Tours", icon: "🧱", lvOffset: 2, bounds: { x0: 2, y0: 25, x1: 35, y1: 36 } },
+    { id: "courtine_est", name: "Courtine des Douves", icon: "⚔️", lvOffset: 3, bounds: { x0: 1, y0: 13, x1: 35, y1: 24 } },
+    { id: "chemin_ronde", name: "Chemin de Ronde", icon: "🏛️", lvOffset: 3, bounds: { x0: 6, y0: 1, x1: 33, y1: 12 } }
+  ];
+  SUBZONES[6] = [
+    { id: "vestibule_mecanique", name: "Vestibule d'Acier", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 33, y1: 36 } },
+    { id: "salle_rouages", name: "Chambre des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 4, y0: 11, x1: 36, y1: 24 } },
+    { id: "couloir_arbres", name: "Halle des Transmissions", icon: "🕯️", lvOffset: 4, bounds: { x0: 11, y0: 1, x1: 27, y1: 10 } }
+  ];
+  SUBZONES[7] = [
+    { id: "bivouac_donjon", name: "Bivouac du Donjon", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
+    { id: "esplanade_piliers", name: "Esplanade des Piliers", icon: "🏰", lvOffset: 4, bounds: { x0: 1, y0: 1, x1: 34, y1: 21 } }
+  ];
+  SUBZONES[8] = [
+    { id: "seuil_nef", name: "Terrasse de Garde", icon: "🪨", lvOffset: 4, bounds: { x0: 5, y0: 25, x1: 30, y1: 34 } },
+    { id: "nef_souverain", name: "Grande Nef", icon: "🕯️", lvOffset: 5, bounds: { x0: 2, y0: 9, x1: 33, y1: 24 } },
+    { id: "portail_souverain", name: "Portail du Souverain", icon: "👑", lvOffset: 5, bounds: { x0: 12, y0: 1, x1: 23, y1: 8 } }
+  ];
+  SUBZONES[9] = [
+    { id: "salle_manuscrits", name: "Rayonnages Anciens", icon: "📜", lvOffset: 1, bounds: { x0: 2, y0: 3, x1: 11, y1: 19 } },
+    { id: "atelier_orin", name: "Atelier d'Horlogerie", icon: "⚙️", lvOffset: 1, bounds: { x0: 12, y0: 3, x1: 19, y1: 19 } }
+  ];
+  SUBZONES[10] = [
+    { id: "allee_trone", name: "Chaussée Sacrée", icon: "🌉", lvOffset: 5, bounds: { x0: 12, y0: 22, x1: 19, y1: 30 } },
+    { id: "estrade_souverain", name: "Trône Déchu", icon: "⚔️", lvOffset: 5, bounds: { x0: 5, y0: 4, x1: 26, y1: 21 } }
+  ];
+
+  /* === Z5 — REMPARTS BRISÉS (38×38, overworld) === */
+  function buildZ5() {
+    const N = SIZES[5], g = createGrid(N, T_WALL), prot = [];
+    // 3 paliers fortifiés : Brèche Sud, Courtine Médiane, Chemin de Ronde Nord
+    fillRect(g, 5, 26, 33, 35, T_FLOOR);
+    fillRect(g, 9, 33, 13, 36, T_FLOOR);
+    fillRect(g, 5, 14, 33, 23, T_FLOOR);
+    fillRect(g, 1, 17, 6, 23, T_FLOOR);
+    fillRect(g, 7, 3, 32, 11, T_FLOOR);
+    fillRect(g, 17, 1, 23, 5, T_FLOOR);
+
+    // Murs-courtines épais (2 tuiles) avec ouvertures d'escaliers propres sur 3 cases
+    // Palier Sud ↔ Médian (y=24..25) : escalier Ouest x=10..12 & escalier Central x=20..22
+    fillRect(g, 10, 24, 12, 25, T_FLOOR);
+    fillRect(g, 20, 24, 22, 25, T_FLOOR);
+    // Palier Médian ↔ Nord (y=12..13) : escalier Central x=19..21 & escalier Est x=28..30
+    fillRect(g, 19, 12, 21, 13, T_FLOOR);
+    fillRect(g, 28, 12, 30, 13, T_FLOOR);
+
+    // Tours d'angle effondrées (blocs de maçonnerie épais ≥ 3 tuiles rattachés aux murs)
+    fillRect(g, 5, 27, 7, 30, T_WALL);     // Bastion SO effondré
+    fillRect(g, 31, 29, 33, 32, T_WALL);   // Tour SE ébréchée
+    fillRect(g, 30, 3, 32, 5, T_WALL);     // Échauguette NE
+
+    // Contrefort massif sur la courtine médiane (3×3 propre)
+    fillRect(g, 14, 16, 16, 18, T_WALL);
+
+    // Douves sombres vastes (≥ 5 tuiles, aucun filet fin)
+    fillRect(g, 25, 27, 30, 32, T_HAZARD);
+    fillRect(g, 27, 16, 32, 21, T_HAZARD);
+    fillRect(g, 8, 5, 13, 9, T_HAZARD);
+
+    // Herbes/mousses sombres de rencontre
+    fillEllipse(g, 16, 32, 2.6, 2.0, T_GRASS);
+    fillEllipse(g, 8, 16, 2.3, 1.8, T_GRASS);
+    fillEllipse(g, 24, 16, 2.2, 1.8, T_GRASS);
+    fillEllipse(g, 25, 7, 2.5, 1.9, T_GRASS);
+
+    // Allées dallées & pont de pierre aligné sur l'accès Ouest/Nord
+    drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);
+    drawPath(g, [[11, 29], [21, 29], [21, 20], [20, 20], [20, 1]], 3, T_PATH, true);
+    drawPath(g, [[11, 20], [20, 20]], 3, T_PATH, true);
+    drawPath(g, [[21, 20], [25, 20], [25, 14], [29, 14], [29, 6], [22, 6]], 2, T_PATH, true);
+    drawPath(g, [[21, 34], [32, 34], [32, 33]], 2, T_PATH, true);
+    drawPath(g, [[15, 10], [20, 10]], 2, T_PATH, true);
+
+    // Protection stricte des accès et escaliers contre cleanCliffContours
+    protectRect(prot, 9, 32, 13, 37);
+    protectRect(prot, 1, 16, 7, 24);
+    protectRect(prot, 17, 1, 23, 6);
+    protectRect(prot, 9, 23, 13, 26);
+    protectRect(prot, 19, 23, 23, 26);
+    protectRect(prot, 18, 11, 22, 14);
+    protectRect(prot, 27, 11, 31, 14);
+    protectRect(prot, 5, 27, 7, 30);
+    protectRect(prot, 31, 29, 33, 32);
+    protectRect(prot, 30, 3, 32, 5);
+    protectRect(prot, 14, 16, 16, 18);
+    cleanCliffContours(g, prot);
+    sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, {
+      id: "r_z5_to_z2", axis: "x", x: Z5_SW_TO_Z2.x, y: Z5_SW_TO_Z2.y, approachDy: -1,
+      target: 2, dir: "prev", kind: "stair_down", label: "🌉 Aqueduc Effondré",
+      destX: Z2_NE_TO_Z5.x, destY: Z2_NE_TO_Z5.y + 2, destDir: "down"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z5_to_z3", axis: "y", x: Z5_W_TO_Z3.x, y: Z5_W_TO_Z3.y, approachDx: 1,
+      target: 3, dir: "prev", kind: "path", label: "🕯️ Cloître des Ombres",
+      destX: Z3_E_TO_Z5.x - 2, destY: Z3_E_TO_Z5.y, destDir: "left"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z5_to_z7", axis: "x", x: Z5_N_TO_Z7.x, y: Z5_N_TO_Z7.y, approachDy: 1,
+      target: 7, dir: "next", kind: "stair_up", label: "🏰 Parvis du Donjon",
+      destX: Z7_S_TO_Z5.x, destY: Z7_S_TO_Z5.y - 2, destDir: "up"
+    });
+
+    const chests = [], pois = [];
+    placeChest(chests, 6, 33);
+    placeChest(chests, 32, 34);
+    placeChest(chests, 30, 7);
+    placePoi(pois, 16, 28, "stele");
+    placePoi(pois, 16, 6, "shrine");
+
+    return makeResult(5, g, 11, 33, {
+      chestSpots: chests, poiSpots: pois, passages,
+      patrolCount: 3, levelShift: 3, sectorProgress: 0.54, allowForgeShard: false,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 16, y1: 2, h: 4 }, { x0: 24, y0: 0, x1: 37, y1: 2, h: 4 },
+          { x0: 0, y0: 12, x1: 18, y1: 13, h: 3 }, { x0: 22, y0: 12, x1: 27, y1: 13, h: 3 },
+          { x0: 31, y0: 12, x1: 37, y1: 13, h: 3 },
+          { x0: 0, y0: 24, x1: 9, y1: 25, h: 2 }, { x0: 13, y0: 24, x1: 19, y1: 25, h: 2 },
+          { x0: 23, y0: 24, x1: 37, y1: 25, h: 2 },
+          { x0: 5, y0: 27, x1: 7, y1: 30, h: 3 }, { x0: 31, y0: 29, x1: 33, y1: 32, h: 3 },
+          { x0: 30, y0: 3, x1: 32, y1: 5, h: 4 }, { x0: 14, y0: 16, x1: 16, y1: 18, h: 2 }
+        ],
+        towers: [
+          { x0: 5, y0: 27, x1: 7, y1: 30, style: "collapsed" },
+          { x0: 31, y0: 29, x1: 33, y1: 32, style: "collapsed" },
+          { x0: 30, y0: 3, x1: 32, y1: 5, style: "collapsed" }
+        ],
+        stairs: [
+          { x0: 10, y0: 24, x1: 12, y1: 25, style: "stone" },
+          { x0: 20, y0: 24, x1: 22, y1: 25, style: "stone" },
+          { x0: 19, y0: 12, x1: 21, y1: 13, style: "stone" },
+          { x0: 28, y0: 12, x1: 30, y1: 13, style: "stone" },
+          { x0: 19, y0: 4, x1: 21, y1: 5, style: "stone" }
+        ],
+        pillars: [
+          { x: 9, y: 31 }, { x: 13, y: 31 }, { x: 18, y: 23 }, { x: 23, y: 23 },
+          { x: 18, y: 11 }, { x: 22, y: 11 }, { x: 18, y: 3 }, { x: 22, y: 3 }
+        ],
+        brokenColumns: [
+          { x: 15, y: 34 }, { x: 23, y: 33 }, { x: 12, y: 16 }, { x: 25, y: 18 }, { x: 15, y: 8 }, { x: 28, y: 9 }
+        ],
+        statues: [
+          { x: 17, y: 19, kind: "automaton" }, { x: 23, y: 15, kind: "warden" }
+        ],
+        braziers: [
+          { x: 9, y: 26 }, { x: 13, y: 26 }, { x: 19, y: 26 }, { x: 23, y: 26 },
+          { x: 18, y: 14 }, { x: 22, y: 14 }, { x: 18, y: 6 }, { x: 22, y: 6 },
+          { x: 6, y: 18 }, { x: 6, y: 22 }
+        ],
+        lanterns: [
+          { x: 13, y: 34 }, { x: 27, y: 11 }, { x: 31, y: 11 }
+        ],
+        props: [
+          { x: 8, y: 32, kind: "rubble" }, { x: 17, y: 30, kind: "crate_ruin" },
+          { x: 23, y: 17, kind: "rubble" }, { x: 27, y: 4, kind: "tablet_stack" }
+        ],
+        signs: [{ x: 14, y: 33, text: "O : Cloître · N : Parvis du Donjon" }]
+      }
+    });
+  }
+
+  /* === Z6 — GALERIE DES ENGRENAGES (38×38, annexe mécanique) === */
+  function buildZ6() {
+    const N = SIZES[6], g = createGrid(N, T_WALL), prot = [];
+    // Vestibules Sud (Z4 & Z3) reliés par la galerie transversale basse
+    fillRect(g, 5, 27, 13, 36, T_FLOOR);
+    fillRect(g, 18, 27, 26, 36, T_FLOOR);
+    fillRect(g, 5, 27, 32, 32, T_FLOOR);
+    // Grande Chambre des Rouages centrale & aile Est vers Z7
+    fillRect(g, 5, 11, 32, 24, T_FLOOR);
+    fillRect(g, 5, 23, 12, 28, T_FLOOR);
+    fillRect(g, 26, 23, 32, 28, T_FLOOR);
+    fillRect(g, 16, 23, 22, 28, T_FLOOR);
+    fillRect(g, 29, 16, 36, 22, T_FLOOR);
+    // Halle des Transmissions Nord vers Z8
+    fillRect(g, 12, 3, 26, 12, T_FLOOR);
+    fillRect(g, 16, 1, 22, 4, T_FLOOR);
+
+    // Piliers de machinerie massifs (≥ 2 tuiles)
+    fillRect(g, 14, 33, 17, 36, T_WALL); // Cloison épaisse entre les deux entrées Sud
+    fillRect(g, 12, 25, 15, 26, T_WALL); // Contrefort sud-ouest
+    fillRect(g, 23, 25, 25, 26, T_WALL); // Contrefort sud-est
+
+    // Canaux mécaniques sombres (≥ 6 tuiles, bords rectilignes propres)
+    fillRect(g, 8, 15, 15, 21, T_HAZARD);   // Canal Ouest
+    fillRect(g, 22, 15, 27, 22, T_HAZARD);  // Canal Est
+
+    // Mousse sombre clairsemée dans les recoins froids
+    fillEllipse(g, 6, 30, 1.8, 1.6, T_GRASS);
+    fillEllipse(g, 31, 30, 1.8, 1.6, T_GRASS);
+
+    // Allées dallées & ponts de pierre strictement alignés
+    drawPath(g, [[9, 36], [9, 13], [19, 13], [19, 1]], 3, T_PATH, true); // Pont vertical Ouest (x=8..10, y=15..21)
+    drawPath(g, [[22, 36], [22, 29], [19, 29], [19, 13]], 3, T_PATH, true);
+    drawPath(g, [[19, 19], [36, 19]], 3, T_PATH, true);                  // Pont horizontal Est (x=22..27, y=18..20)
+    drawPath(g, [[9, 29], [30, 29]], 2, T_PATH, true);
+    drawPath(g, [[29, 29], [29, 19]], 2, T_PATH, true);
+
+    // Protections anti-bavures
+    protectRect(prot, 7, 33, 11, 37);
+    protectRect(prot, 20, 33, 24, 37);
+    protectRect(prot, 33, 17, 37, 21);
+    protectRect(prot, 17, 1, 21, 5);
+    protectRect(prot, 14, 33, 17, 36);
+    protectRect(prot, 12, 25, 15, 26);
+    protectRect(prot, 23, 25, 25, 26);
+    cleanCliffContours(g, prot);
+    sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, {
+      id: "r_z6_to_z4", axis: "x", x: Z6_SW_TO_Z4.x, y: Z6_SW_TO_Z4.y, approachDy: -1,
+      target: 4, dir: "prev", kind: "stair_down", label: "🗝️ Cryptes Englouties",
+      destX: Z4_N_TO_Z6.x, destY: Z4_N_TO_Z6.y + 2, destDir: "down"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z6_to_z3", axis: "x", x: Z6_S_TO_Z3.x, y: Z6_S_TO_Z3.y, approachDy: -1,
+      target: 3, dir: "prev", kind: "stair_down", label: "🕯️ Cloître des Ombres",
+      destX: Z3_N_TO_Z6.x, destY: Z3_N_TO_Z6.y + 2, destDir: "down"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z6_to_z7", axis: "y", x: Z6_E_TO_Z7.x, y: Z6_E_TO_Z7.y, approachDx: -1,
+      target: 7, dir: "next", kind: "path", label: "🏰 Parvis du Donjon",
+      destX: Z7_W_TO_Z6.x + 2, destY: Z7_W_TO_Z6.y, destDir: "right"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z6_to_z8", axis: "x", x: Z6_N_TO_Z8.x, y: Z6_N_TO_Z8.y, approachDy: 1,
+      target: 8, dir: "next", kind: "stair_up", label: "👑 Antichambre du Souverain",
+      destX: Z8_SW_TO_Z6.x, destY: Z8_SW_TO_Z6.y - 2, destDir: "up"
+    });
+
+    const chests = [], pois = [];
+    placeChest(chests, 6, 12);
+    placeChest(chests, 31, 29);
+    placeChest(chests, 24, 5, { rare: true });
+    placePoi(pois, 14, 7, "stele");
+    placePoi(pois, 24, 13, "shrine");
+
+    return makeResult(6, g, 22, 33, {
+      chestSpots: chests, poiSpots: pois, passages,
+      patrolCount: 3, levelShift: 3, sectorProgress: 0.65, allowForgeShard: true,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 11, y1: 10, h: 3 }, { x0: 27, y0: 0, x1: 37, y1: 10, h: 3 },
+          { x0: 0, y0: 11, x1: 4, y1: 37, h: 3 }, { x0: 33, y0: 11, x1: 37, y1: 15, h: 3 },
+          { x0: 33, y0: 23, x1: 37, y1: 37, h: 3 },
+          { x0: 14, y0: 33, x1: 17, y1: 36, h: 2 },
+          { x0: 12, y0: 25, x1: 15, y1: 26, h: 2 }, { x0: 23, y0: 25, x1: 25, y1: 26, h: 2 }
+        ],
+        bridges: [
+          { x0: 8, y0: 15, x1: 10, y1: 21, orient: "v" },
+          { x0: 22, y0: 18, x1: 27, y1: 20, orient: "h" }
+        ],
+        gears: [
+          { x: 19, y: 19, r: 2, style: "bronze" },
+          { x: 14, y: 9, r: 2, style: "iron" },
+          { x: 24, y: 9, r: 2, style: "iron" },
+          { x: 19, y: 24, r: 1.5, style: "bronze" },
+          { x: 13, y: 30, r: 1.5, style: "iron" },
+          { x: 26, y: 30, r: 1.5, style: "bronze" }
+        ],
+        stairs: [
+          { x0: 8, y0: 33, x1: 10, y1: 34, style: "stone" },
+          { x0: 21, y0: 33, x1: 23, y1: 34, style: "stone" },
+          { x0: 18, y0: 4, x1: 20, y1: 5, style: "stone" }
+        ],
+        pillars: [
+          { x: 16, y: 12 }, { x: 22, y: 12 }, { x: 16, y: 22 }, { x: 21, y: 22 },
+          { x: 16, y: 4 }, { x: 22, y: 4 }, { x: 31, y: 16 }, { x: 31, y: 22 }
+        ],
+        statues: [
+          { x: 13, y: 4, kind: "automaton" }, { x: 25, y: 11, kind: "automaton" }
+        ],
+        braziers: [
+          { x: 17, y: 15, color: "violet" }, { x: 21, y: 15, color: "violet" },
+          { x: 17, y: 21, color: "violet" }, { x: 21, y: 21, color: "violet" },
+          { x: 17, y: 6, color: "violet" }, { x: 21, y: 6, color: "violet" },
+          { x: 6, y: 27, color: "violet" }, { x: 30, y: 27, color: "violet" }
+        ],
+        lanterns: [
+          { x: 12, y: 13, color: "violet" }, { x: 12, y: 23, color: "violet" },
+          { x: 30, y: 17, color: "violet" }, { x: 30, y: 21, color: "violet" },
+          { x: 11, y: 31, color: "violet" }, { x: 20, y: 31, color: "violet" }
+        ],
+        props: [
+          { x: 7, y: 13, kind: "gear_heap" }, { x: 28, y: 13, kind: "gear_heap" },
+          { x: 18, y: 31, kind: "crate_ruin" }, { x: 29, y: 31, kind: "tablet_stack" }
+        ],
+        signs: [{ x: 24, y: 31, text: "E : Parvis · N : Antichambre" }]
+      }
+    });
+  }
+
+  /* === Z7 — PARVIS DU DONJON (38×38, overworld symétrique) === */
+  function buildZ7() {
+    const N = SIZES[7], g = createGrid(N, T_WALL), prot = [];
+    // Palier Sud (Bivouac du Donjon) & Esplanade Nord (Piliers)
+    fillRect(g, 5, 22, 33, 35, T_FLOOR);
+    fillRect(g, 17, 33, 23, 36, T_FLOOR);
+    fillRect(g, 5, 4, 33, 19, T_FLOOR);
+    fillRect(g, 1, 16, 6, 22, T_FLOOR);
+    fillRect(g, 16, 1, 22, 5, T_FLOOR);
+
+    // Ouvertures symétriques entre les 2 paliers (alignées sur x=5..33)
+    fillRect(g, 5, 20, 11, 22, T_FLOOR);
+    fillRect(g, 18, 20, 20, 22, T_FLOOR);
+    fillRect(g, 27, 20, 33, 22, T_FLOOR);
+
+    // 4 bassins-douves symétriques (≥ 6×6)
+    fillRect(g, 7, 27, 13, 32, T_HAZARD);
+    fillRect(g, 25, 27, 31, 32, T_HAZARD);
+    fillRect(g, 7, 6, 12, 11, T_HAZARD);
+    fillRect(g, 26, 6, 31, 11, T_HAZARD);
+
+    // Mousses sombres symétriques
+    fillEllipse(g, 10, 24, 2.0, 1.5, T_GRASS);
+    fillEllipse(g, 28, 24, 2.0, 1.5, T_GRASS);
+    fillEllipse(g, 14, 15, 2.0, 1.5, T_GRASS);
+    fillEllipse(g, 24, 15, 2.0, 1.5, T_GRASS);
+
+    // Grande avenue centrale & boucles symétriques (y=19 entièrement dégagé)
+    drawPath(g, [[20, 36], [20, 24], [19, 24], [19, 1]], 3, T_PATH, true);
+    drawPath(g, [[1, 19], [31, 19]], 3, T_PATH, true);
+    drawPath(g, [[10, 19], [10, 24], [28, 24], [28, 19]], 2, T_PATH, true);
+    drawPath(g, [[19, 5], [7, 5]], 2, T_PATH, true);
+    drawPath(g, [[19, 5], [31, 5]], 2, T_PATH, true);
+
+    // Murs-courtines symétriques épais (2 tuiles y=21..22) posés après les routes
+    fillRect(g, 12, 21, 17, 22, T_WALL);
+    fillRect(g, 21, 21, 26, 22, T_WALL);
+
+    protectRect(prot, 17, 33, 23, 37);
+    protectRect(prot, 1, 16, 7, 23);
+    protectRect(prot, 16, 1, 22, 5);
+    protectRect(prot, 12, 21, 17, 22);
+    protectRect(prot, 21, 21, 26, 22);
+    cleanCliffContours(g, prot);
+    sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, {
+      id: "r_z7_to_z5", axis: "x", x: Z7_S_TO_Z5.x, y: Z7_S_TO_Z5.y, approachDy: -1,
+      target: 5, dir: "prev", kind: "stair_down", label: "🧱 Remparts Brisés",
+      destX: Z5_N_TO_Z7.x, destY: Z5_N_TO_Z7.y + 2, destDir: "down"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z7_to_z6", axis: "y", x: Z7_W_TO_Z6.x, y: Z7_W_TO_Z6.y, approachDx: 1,
+      target: 6, dir: "prev", kind: "path", label: "🔩 Galerie des Engrenages",
+      destX: Z6_E_TO_Z7.x - 2, destY: Z6_E_TO_Z7.y, destDir: "left"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z7_to_z8", axis: "x", x: Z7_N_TO_Z8.x, y: Z7_N_TO_Z8.y, approachDy: 1,
+      target: 8, dir: "next", kind: "stair_up", label: "👑 Antichambre du Souverain",
+      destX: Z8_S_TO_Z7.x, destY: Z8_S_TO_Z7.y - 2, destDir: "up"
+    });
+
+    const chests = [], pois = [];
+    placeChest(chests, 6, 34);
+    placeChest(chests, 32, 34);
+    placeChest(chests, 32, 5, { rare: true });
+    placePoi(pois, 19, 13, "shrine");
+    placePoi(pois, 23, 27, "stele");
+
+    return makeResult(7, g, 20, 33, {
+      campSpot: { x: 15, y: 27 }, chestSpots: chests, poiSpots: pois, passages,
+      patrolCount: 3, levelShift: 4, sectorProgress: 0.76, allowForgeShard: true,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 15, y1: 3, h: 4 }, { x0: 23, y0: 0, x1: 37, y1: 3, h: 4 },
+          { x0: 0, y0: 4, x1: 4, y1: 15, h: 3 }, { x0: 34, y0: 4, x1: 37, y1: 37, h: 3 },
+          { x0: 0, y0: 23, x1: 4, y1: 37, h: 3 },
+          { x0: 12, y0: 21, x1: 17, y1: 22, h: 2 }, { x0: 21, y0: 21, x1: 26, y1: 22, h: 2 }
+        ],
+        stairs: [
+          { x0: 18, y0: 21, x1: 20, y1: 22, style: "stone" },
+          { x0: 8, y0: 21, x1: 10, y1: 22, style: "stone" },
+          { x0: 28, y0: 21, x1: 30, y1: 22, style: "stone" },
+          { x0: 18, y0: 4, x1: 20, y1: 5, style: "stone" }
+        ],
+        pillars: [
+          { x: 16, y: 31 }, { x: 24, y: 31 }, { x: 16, y: 24 }, { x: 24, y: 24 },
+          { x: 15, y: 17 }, { x: 23, y: 17 }, { x: 15, y: 11 }, { x: 23, y: 11 },
+          { x: 15, y: 7 }, { x: 23, y: 7 }, { x: 17, y: 3 }, { x: 21, y: 3 }
+        ],
+        statues: [
+          { x: 16, y: 14, kind: "automaton" }, { x: 22, y: 14, kind: "automaton" },
+          { x: 16, y: 9, kind: "warden" }, { x: 22, y: 9, kind: "warden" }
+        ],
+        braziers: [
+          { x: 17, y: 29, color: "violet" }, { x: 23, y: 29, color: "violet" },
+          { x: 17, y: 23, color: "violet" }, { x: 21, y: 23, color: "violet" },
+          { x: 17, y: 17, color: "violet" }, { x: 21, y: 17, color: "violet" },
+          { x: 17, y: 5, color: "violet" }, { x: 21, y: 5, color: "violet" }
+        ],
+        lanterns: [
+          { x: 14, y: 26 }, { x: 16, y: 26 }, { x: 5, y: 17 }, { x: 5, y: 21 }
+        ],
+        props: [
+          { x: 14, y: 28, kind: "crate_ruin" }, { x: 16, y: 28, kind: "gear_heap" },
+          { x: 6, y: 5, kind: "tablet_stack" }, { x: 28, y: 34, kind: "rubble" }
+        ],
+        signs: [{ x: 23, y: 34, text: "O : Engrenages · N : Antichambre" }]
+      }
+    });
+  }
+
+  /* === Z8 — ANTICHAMBRE DU SOUVERAIN (36×36, nef monumentale) === */
+  function buildZ8() {
+    const N = SIZES[8], g = createGrid(N, T_WALL), prot = [];
+    // Grande douve sombre ceignant toute la nef
+    fillRect(g, 3, 4, 32, 31, T_HAZARD);
+
+    // Terrasse Sud d'arrivée (relie Z6 & Z7)
+    fillRect(g, 6, 26, 29, 34, T_FLOOR);
+    // Grande Nef Centrale solennelle
+    fillRect(g, 9, 10, 26, 22, T_FLOOR);
+    // Îlots reliquaires Ouest & Est
+    fillRect(g, 3, 12, 6, 18, T_FLOOR);
+    fillRect(g, 29, 12, 32, 18, T_FLOOR);
+    // Plateforme du Grand Portail du Souverain au Nord
+    fillRect(g, 13, 2, 22, 6, T_FLOOR);
+    fillRect(g, 16, 1, 20, 3, T_FLOOR);
+
+    // Allées & ponts de pierre strictement alignés (zéro obstacle aux embouchures)
+    drawPath(g, [[10, 34], [10, 29], [18, 29], [18, 1]], 3, T_PATH, true); // Ponts Sud→Nef & Nef→Portail
+    drawPath(g, [[24, 34], [24, 29], [18, 29]], 3, T_PATH, true);
+    drawPath(g, [[4, 15], [31, 15]], 3, T_PATH, true);                    // Ponts latéraux O & E (y=14..16)
+    fillEllipse(g, 18, 15, 3.2, 2.8, T_PATH);
+
+    // Protections & bordures propres
+    protectRect(prot, 8, 31, 12, 35);
+    protectRect(prot, 22, 31, 26, 35);
+    protectRect(prot, 16, 1, 20, 5);
+    protectRect(prot, 3, 12, 6, 18);
+    protectRect(prot, 29, 12, 32, 18);
+    cleanCliffContours(g, prot);
+    sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, {
+      id: "r_z8_to_z6", axis: "x", x: Z8_SW_TO_Z6.x, y: Z8_SW_TO_Z6.y, approachDy: -1,
+      target: 6, dir: "prev", kind: "stair_down", label: "🔩 Galerie des Engrenages",
+      destX: Z6_N_TO_Z8.x, destY: Z6_N_TO_Z8.y + 2, destDir: "down"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z8_to_z7", axis: "x", x: Z8_S_TO_Z7.x, y: Z8_S_TO_Z7.y, approachDy: -1,
+      target: 7, dir: "prev", kind: "stair_down", label: "🏰 Parvis du Donjon",
+      destX: Z7_N_TO_Z8.x, destY: Z7_N_TO_Z8.y + 2, destDir: "down"
+    });
+    ensurePassage(g, passages, {
+      id: "r_z8_to_z10", axis: "x", x: Z8_N_TO_Z10.x, y: Z8_N_TO_Z10.y, approachDy: 1,
+      target: 10, dir: "next", kind: "boss_gate", label: "⚔️ Salle du Souverain Déchu",
+      destX: Z10_S_TO_Z8.x, destY: Z10_S_TO_Z8.y - 2, destDir: "up"
+    });
+
+    const chests = [], pois = [];
+    placeChest(chests, 4, 13, { rare: true });
+    placeChest(chests, 31, 13, { rare: true });
+    placeChest(chests, 27, 30);
+    placePoi(pois, 18, 15, "shrine");
+    placePoi(pois, 13, 27, "stele");
+
+    return makeResult(8, g, 18, 31, {
+      chestSpots: chests, poiSpots: pois, passages,
+      patrolCount: 3, levelShift: 4, sectorProgress: 0.88, allowForgeShard: true,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 12, y1: 3, h: 4 }, { x0: 23, y0: 0, x1: 35, y1: 3, h: 4 },
+          { x0: 0, y0: 4, x1: 2, y1: 35, h: 3 }, { x0: 33, y0: 4, x1: 35, y1: 35, h: 3 }
+        ],
+        dungeonGate: { x0: 17, x1: 19, y: 1, facadeY0: 2, facadeY1: 4, style: "sovereign_gate" },
+        bridges: [
+          { x0: 17, y0: 23, x1: 19, y1: 25, orient: "v" },
+          { x0: 17, y0: 7, x1: 19, y1: 9, orient: "v" },
+          { x0: 7, y0: 14, x1: 8, y1: 16, orient: "h" },
+          { x0: 27, y0: 14, x1: 28, y1: 16, orient: "h" }
+        ],
+        pillars: [
+          { x: 11, y: 11 }, { x: 24, y: 11 }, { x: 11, y: 13 }, { x: 24, y: 13 },
+          { x: 11, y: 17 }, { x: 24, y: 17 }, { x: 11, y: 20 }, { x: 24, y: 20 },
+          { x: 15, y: 3 }, { x: 21, y: 3 }
+        ],
+        statues: [
+          { x: 15, y: 5, kind: "sovereign_guard" }, { x: 21, y: 5, kind: "sovereign_guard" },
+          { x: 14, y: 21, kind: "automaton" }, { x: 22, y: 21, kind: "automaton" }
+        ],
+        braziers: [
+          { x: 16, y: 26, color: "violet" }, { x: 20, y: 26, color: "violet" },
+          { x: 16, y: 22, color: "violet" }, { x: 20, y: 22, color: "violet" },
+          { x: 16, y: 10, color: "violet" }, { x: 20, y: 10, color: "violet" },
+          { x: 16, y: 6, color: "violet" }, { x: 20, y: 6, color: "violet" },
+          { x: 10, y: 13, color: "violet" }, { x: 25, y: 13, color: "violet" },
+          { x: 10, y: 17, color: "violet" }, { x: 25, y: 17, color: "violet" }
+        ],
+        props: [
+          { x: 4, y: 17, kind: "tablet_stack" }, { x: 31, y: 17, kind: "gear_heap" },
+          { x: 26, y: 27, kind: "rubble" }
+        ],
+        signs: [{ x: 21, y: 31, text: "N : Trône du Souverain Déchu" }]
+      }
+    });
+  }
+
+  /* === Z9 — SALLE DES ARCHIVES ANCIENNES (22×22, intérieur chaleureux 2 PNJ) === */
+  function buildZ9() {
+    const N = SIZES[9], g = createGrid(N, T_WALL), passages = [];
+    fillRect(g, 2, 3, 19, 19, T_FLOOR);
+    // Tapis violet-or central menant de la stèle vers la double porte Sud
+    fillRect(g, 9, 5, 12, 19, T_PATH);
+    sealBorder(g);
+
+    ensurePassage(g, passages, {
+      id: "r_z9_to_z1", axis: "x", x: Z9_EXIT.x, y: Z9_EXIT.y, approachDy: -1, width: 2,
+      target: 1, dir: "prev", kind: "door_exit", label: "⚙️ Cour des Automates",
+      destX: Z1_ARCHIVES.x, destY: Z1_ARCHIVES.y + 2, destDir: "down"
+    });
+
+    const chests = [], pois = [];
+    placeChest(chests, 3, 5);
+    placeChest(chests, 18, 5);
+    placePoi(pois, 10, 6, "stele");
+
+    return makeResult(9, g, 10, 17, {
+      chestSpots: chests, poiSpots: pois, passages,
+      patrolCount: 0, levelShift: 1, sectorProgress: 0.20, allowForgeShard: false,
+      landmarks: {
+        room: { x0: 2, y0: 3, x1: 19, y1: 19, style: "archives_mystic" },
+        carpets: [
+          { x0: 9, y0: 5, x1: 12, y1: 19, style: "violet_gold" },
+          { x0: 5, y0: 9, x1: 7, y1: 12, style: "violet_gold" },
+          { x0: 14, y0: 10, x1: 17, y1: 13, style: "slate_gold" }
+        ],
+        bookshelves: [
+          { x0: 3, y0: 3, x1: 7, y1: 3, style: "tall_oak" },
+          { x0: 14, y0: 3, x1: 18, y1: 3, style: "tall_oak" },
+          { x0: 4, y0: 15, x1: 6, y1: 15, style: "low_shelf" }
+        ],
+        scrollRacks: [
+          { x: 2, y: 8 }, { x: 2, y: 12 }, { x: 2, y: 16 },
+          { x: 19, y: 8 }, { x: 19, y: 12 }, { x: 19, y: 16 }
+        ],
+        tables: [
+          { x0: 4, y0: 7, x1: 5, y1: 8, kind: "reading_table" },
+          { x0: 14, y0: 7, x1: 17, y1: 8, kind: "map_table" },
+          { x0: 15, y0: 15, x1: 17, y1: 16, kind: "clockwork_table" }
+        ],
+        lecterns: [
+          { x: 4, y: 11, kind: "lectern" },
+          { x: 18, y: 14, kind: "lectern" }
+        ],
+        // Lanternes & brasiers STRICTEMENT hors des tables, meubles, PNJ et coffres
+        lanterns: [
+          { x: 8, y: 4, color: "amber" }, { x: 13, y: 4, color: "amber" },
+          { x: 8, y: 12, color: "violet" }, { x: 13, y: 12, color: "violet" },
+          { x: 8, y: 18, color: "amber" }, { x: 13, y: 18, color: "amber" }
+        ],
+        braziers: [
+          { x: 3, y: 18, color: "violet" }, { x: 18, y: 18, color: "violet" }
+        ],
+        npcSpots: [
+          { id: "archiviste_solene", name: "Archiviste Solène", role: "scholar", x: 6, y: 10, dir: "down" },
+          { id: "mecanicien_orin", name: "Mécanicien Orin", role: "mechanic", x: 15, y: 11, dir: "left" }
+        ]
+      }
+    });
+  }
+
+  /* === Z10 — SALLE DU SOUVERAIN DÉCHU (32×32, Boss steel_brute) === */
+  function buildZ10() {
+    const N = SIZES[10], g = createGrid(N, T_WALL), passages = [];
+    // Gouffre/douves sombres autour de l'arène circulaire monumentale
+    fillRect(g, 2, 2, N - 3, N - 3, T_HAZARD);
+    // 4 tours d'angle massives ancrées dans les murs (aucun filet fin)
+    fillRect(g, 2, 2, 4, 4, T_WALL);
+    fillRect(g, 27, 2, 29, 4, T_WALL);
+    fillRect(g, 2, 27, 4, 29, T_WALL);
+    fillRect(g, 27, 27, 29, 29, T_WALL);
+
+    // Arène circulaire sacrée & estrade Nord du trône
+    fillEllipse(g, 15.5, 14, 10.0, 9.5, T_FLOOR);
+    fillRect(g, 12, 4, 19, 6, T_FLOOR);
+    // Palier d'entrée Sud
+    fillRect(g, 13, 28, 18, 30, T_FLOOR);
+
+    // Chaussée sacrée Sud→Nord (franchit le gouffre par un pont droit de 3 cases y=24..27)
+    drawPath(g, [[15, 30], [15, 5]], 3, T_PATH, true);
+    fillEllipse(g, 15.5, 13.5, 4.0, 3.8, T_PATH);
+    sealBorder(g);
+
+    ensurePassage(g, passages, {
+      id: "r_z10_to_z8", axis: "x", x: Z10_S_TO_Z8.x, y: Z10_S_TO_Z8.y, approachDy: -1,
+      target: 8, dir: "prev", kind: "boss_gate", label: "👑 Antichambre du Souverain",
+      destX: Z8_N_TO_Z10.x, destY: Z8_N_TO_Z10.y + 2, destDir: "down"
+    });
+
+    const chests = [], pois = [];
+    placeChest(chests, 9, 14, { rare: true });
+    placeChest(chests, 22, 14, { rare: true });
+    placePoi(pois, 12, 18, "stele");
+
+    return makeResult(10, g, 15, 28, {
+      hasBoss: true, bossX: 15, bossY: 13,
+      chestSpots: chests, poiSpots: pois, passages,
+      patrolCount: 0, levelShift: 5, sectorProgress: 1.0, allowForgeShard: true,
+      landmarks: {
+        bossAltar: { x: 15, y: 13, radius: 3, style: "ruins_sovereign" },
+        altarSpot: { x: 15, y: 13 },
+        throne: { x0: 14, y0: 4, x1: 17, y1: 6, style: "fallen_sovereign", bossKey: "steel_brute" },
+        towers: [
+          { x0: 2, y0: 2, x1: 4, y1: 4, style: "chasm_tower" },
+          { x0: 27, y0: 2, x1: 29, y1: 4, style: "chasm_tower" },
+          { x0: 2, y0: 27, x1: 4, y1: 29, style: "chasm_tower" },
+          { x0: 27, y0: 27, x1: 29, y1: 29, style: "chasm_tower" }
+        ],
+        bridges: [{ x0: 14, y0: 24, x1: 16, y1: 27, orient: "v" }],
+        pillars: [
+          { x: 9, y: 9 }, { x: 22, y: 9 },
+          { x: 7, y: 14 }, { x: 24, y: 14 },
+          { x: 9, y: 19 }, { x: 22, y: 19 },
+          { x: 12, y: 22 }, { x: 19, y: 22 }
+        ],
+        braziers: [
+          { x: 13, y: 28, color: "violet" }, { x: 18, y: 28, color: "violet" },
+          { x: 13, y: 23, color: "violet" }, { x: 18, y: 23, color: "violet" },
+          { x: 11, y: 13, color: "violet" }, { x: 20, y: 13, color: "violet" },
+          { x: 13, y: 8, color: "violet" }, { x: 18, y: 8, color: "violet" }
+        ],
+        props: [
+          { x: 11, y: 19, kind: "rubble" }, { x: 20, y: 19, kind: "rubble" }
+        ]
+      }
+    });
+  }
+
+  BUILDERS[5] = buildZ5;
+  BUILDERS[6] = buildZ6;
+  BUILDERS[7] = buildZ7;
+  BUILDERS[8] = buildZ8;
+  BUILDERS[9] = buildZ9;
+  BUILDERS[10] = buildZ10;
+})();
