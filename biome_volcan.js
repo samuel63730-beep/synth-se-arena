@@ -285,21 +285,20 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 9,  21, 7,  6, T_FLOOR);
     fillEllipse(g, 31, 21, 7,  6, T_FLOOR);
     // Deux premières coulées de lave propres (≥ 4x4, zéro bande fine)
-    fillEllipse(g, 11, 20, 3.6, 3.2, T_HAZARD);
-    fillEllipse(g, 29, 19, 3.6, 3.3, T_HAZARD);
-    // Petits massifs de basalte sculptant les boucles
-    fillRect(g, 14, 10, 15, 11, T_WALL);
-    fillRect(g, 25, 10, 26, 11, T_WALL);
-    fillRect(g, 28, 28, 30, 29, T_WALL);
+    fillEllipse(g, 11, 20, 3.8, 3.3, T_HAZARD);
+    fillEllipse(g, 29, 19, 3.8, 3.4, T_HAZARD);
+    // Massifs basaltiques nets (≥ 3x3 pour éviter toute tranche fine)
+    fillRect(g, 12, 9, 14, 11, T_WALL);
+    fillRect(g, 26, 9, 28, 11, T_WALL);
     // Hautes braises organiques (zones de rencontre)
     fillEllipse(g, 11, 28, 3.2, 2.2, T_GRASS);
     fillEllipse(g, 29, 25, 3.5, 2.5, T_GRASS);
-    fillEllipse(g, 26, 13, 3.2, 2.0, T_GRASS);
-    fillEllipse(g, 14, 14, 2.8, 2.0, T_GRASS);
+    fillEllipse(g, 24, 13, 2.8, 2.0, T_GRASS);
+    fillEllipse(g, 15, 14, 2.6, 1.9, T_GRASS);
     // Chaussée principale Sud -> Nord + boucle Ouest + promontoire Est
     carvePath(g, [[20, 36], [20, 28], [20, 18], [20, 1]], 3, T_PATH, true);
-    carvePath(g, [[20, 31], [13, 31], [6, 26], [6, 17], [13, 13], [20, 13]], 2, T_PATH, true);
-    carvePath(g, [[20, 27], [30, 27], [35, 21], [34, 14], [27, 13], [20, 13]], 2, T_PATH, true);
+    carvePath(g, [[20, 31], [13, 31], [6, 26], [6, 17], [10, 13], [20, 13]], 2, T_PATH, true);
+    carvePath(g, [[20, 27], [30, 27], [35, 21], [34, 14], [29, 13], [20, 13]], 2, T_PATH, true);
     // Escalier monumental montant vers Z1
     fillRect(g, 18, 2, 22, 6, T_PATH);
     sealBorder(g);
@@ -318,11 +317,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       landmarks: {
         stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "ochre" }],
         volcanoCones: [
-          { x: 14, y: 11, kind: "cone_dark" }, { x: 26, y: 11, kind: "vent_dark" },
-          { x: 29, y: 29, kind: "cone_ash" },  { x: 8,  y: 12, kind: "lavapot_ash" }
+          { x: 16, y: 11, kind: "cone_dark" }, { x: 24, y: 11, kind: "vent_dark" },
+          { x: 29, y: 29, kind: "cone_ash" },  { x: 8,  y: 12, kind: "lavapot_ash" },
+          { x: 16, y: 21, kind: "lavapot_dark" }, { x: 24, y: 20, kind: "lavapot_dark" }
         ],
-        boulders: [{ x: 23, y: 33, kind: "boulder_a" }, { x: 16, y: 23, kind: "boulder_b" }],
+        boulders: [
+          { x: 23, y: 33, kind: "boulder_a" }, { x: 16, y: 24, kind: "boulder_b" },
+          { x: 31, y: 29, kind: "boulder_c" }
+        ],
         braziers: [{ x: 18, y: 6 }, { x: 22, y: 6 }, { x: 19, y: 34 }, { x: 21, y: 34 }],
+        steles: [{ x: 12, y: 24, kind: "stele_a" }, { x: 24, y: 24, kind: "stele_b" }],
+        fences: [
+          { x: 11, y: 30, kind: "fence_p" }, { x: 12, y: 30, kind: "fence_h" }, { x: 13, y: 30, kind: "fence_h" },
+          { x: 11, y: 31, kind: "fence_v" }, { x: 11, y: 32, kind: "fence_v" }, { x: 11, y: 33, kind: "fence_p" }
+        ],
+        props: [
+          { x: 15, y: 31, kind: "crate", w: 22, h: 22 },
+          { x: 13, y: 33, kind: "logs", w: 24, h: 22 }
+        ],
         signs: [{ x: 22, y: 33, text: "Nord : Village des Forgerons" }]
       }
     });
@@ -330,18 +342,19 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
   /* ========================================================================
      Z1 — VILLAGE DES FORGERONS (40×40) — Palier 1 finement sculpté
-     Forge extérieure 7×8 + Chenal de trempe + Rails vers Mine Est + Escalier Nord
+     Forge extérieure 7×7 + marches parvis + Chenal de trempe + Rails Est + Escalier Nord
      ======================================================================== */
   function buildZ1() {
     const N = SIZES[1], g = createGrid(N, T_WALL);
     // Grande terrasse montagneuse du village
     fillEllipse(g, 20, 20, 17, 16, T_FLOOR);
     fillRect(g, 6, 12, 34, 28, T_FLOOR);
-    fillRect(g, 15, 2, 25, 13, T_FLOOR);
+    fillRect(g, 14, 2, 26, 13, T_FLOOR);
     fillRect(g, 28, 13, 38, 23, T_FLOOR);
-    // Emplacement EXACT de la Grande Forge (7x8 : x=9..15, y=5..12)
-    fillRect(g, 8, 4, 16, 13, T_WALL);
-    fillRect(g, 9, 13, 15, 16, T_PATH); // Parvis pavé devant la porte
+    // Emplacement EXACT de la Grande Forge (7x7 solides : x=9..15, y=5..11 — 0 anneau de falaise !)
+    fillRect(g, 9, 5, 15, 11, T_WALL);
+    // Parvis pavé devant les marches de la porte (x=9..15, y=12..15)
+    fillRect(g, 9, 12, 15, 15, T_PATH);
     // Chenal de lave de trempe (≥ 4 cases de haut) séparant le bas et le haut du village
     fillRect(g, 5, 25, 34, 28, T_HAZARD);
     // Hautes braises discrètes sur les flancs
@@ -353,9 +366,6 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[12, 13], [12, 18], [20, 18], [38, 18]], 3, T_PATH, true);
     carvePath(g, [[12, 18], [12, 32], [20, 32]], 2, T_PATH, true);
     carvePath(g, [[20, 14], [28, 14], [32, 18]], 2, T_PATH, true);
-    // Garder la façade de la forge fermée à gauche/droite de la double porte (x=12..13, y=12)
-    setT(g, 11, 12, T_WALL); setT(g, 14, 12, T_WALL);
-    setT(g, 12, 12, T_PASSAGE); setT(g, 13, 12, T_PASSAGE);
     sealBorder(g);
 
     const passages = [];
@@ -374,9 +384,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       target: 2, dir: "next", kind: "mine_entry", label: "⛏️ Galeries Minières",
       destX: Z2_W_TO_Z1.x + 2, destY: Z2_W_TO_Z1.y, destDir: "right"
     });
-    // Double porte de la Grande Forge (Z8)
-    for (let i = 0; i < 2; i++) {
-      const px = Z1_FORGE.x + i, py = Z1_FORGE.y;
+    // Triple passage centré sur les marches en bois de la Grande Forge (x=11..13, y=12)
+    for (let i = 0; i < 3; i++) {
+      const px = 11 + i, py = 12;
       g[py][px] = T_PASSAGE;
       passages.push({
         id: "v_z1_to_z8_" + i, x: px, y: py,
@@ -387,18 +397,34 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     }
     const mineRails = [];
     addRails(mineRails, [[15, 18], [26, 18], [37, 18]]);
+    const fences = [];
+    for (let fx = 6; fx <= 17; fx++) fences.push({ x: fx, y: 24, kind: (fx === 6 || fx === 17) ? "fence_p" : "fence_h" });
+    for (let fx = 23; fx <= 33; fx++) fences.push({ x: fx, y: 24, kind: (fx === 23 || fx === 33) ? "fence_p" : "fence_h" });
 
     return makeResult(1, g, 20, 35, {
       chestSpots: [{ x: 7, y: 15 }, { x: 31, y: 31 }, { x: 30, y: 9 }],
       poiSpots: [{ x: 16, y: 15, type: "shrine" }, { x: 24, y: 14, type: "stele" }],
       passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.16, allowForgeShard: true,
       landmarks: {
-        forgeBuilding: { x0: 9, y0: 5, x1: 15, y1: 12, doorX0: 12, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 13, parvisX1: 15, parvisY1: 15 },
-        mineEntries: [{ x: 36, y: 16, dir: "E" }],
+        forgeBuilding: { x0: 9, y0: 5, x1: 15, y1: 11, doorX0: 11, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 12, parvisX1: 15, parvisY1: 15 },
+        mineEntries: [{ x: 37, y: 18, dir: "E" }],
         mineRails,
         minecarts: [{ x: 24, y: 17 }, { x: 33, y: 17 }],
+        lanterns: [{ x: 22, y: 17, kind: "lantern_l" }, { x: 28, y: 17, kind: "lantern_r" }, { x: 35, y: 17, kind: "lantern_l" }],
+        fences,
+        props: [
+          { x: 9,  y: 13, kind: "coal_bin", w: 20, h: 36, ox: 6, oy: -6 },
+          { x: 15, y: 13, kind: "quench_bin", w: 20, h: 36, ox: 6, oy: -6 },
+          { x: 9,  y: 15, kind: "crates_sm", w: 32, h: 18, ox: 0, oy: 10 },
+          { x: 14, y: 15, kind: "forge_sign_w", w: 30, h: 16, ox: 1, oy: 10 },
+          { x: 27, y: 20, kind: "logs", w: 24, h: 22 },
+          { x: 30, y: 20, kind: "crate", w: 22, h: 22 }
+        ],
+        npcSpots: [
+          { id: "apprenti_volcan", name: "Apprenti Forgeron Taro", role: "apprentice", x: 16, y: 14, dir: "left" }
+        ],
         stairs: [{ x0: 19, y0: 3, x1: 21, y1: 5, style: "ochre" }],
-        braziers: [{ x: 9, y: 14 }, { x: 15, y: 14 }, { x: 18, y: 24 }, { x: 22, y: 24 }, { x: 18, y: 6 }, { x: 22, y: 6 }],
+        braziers: [{ x: 10, y: 14 }, { x: 14, y: 14 }, { x: 18, y: 24 }, { x: 22, y: 24 }, { x: 18, y: 6 }, { x: 22, y: 6 }],
         volcanoCones: [{ x: 6, y: 22, kind: "lavapot_dark" }, { x: 33, y: 22, kind: "lavapot_dark" }],
         signs: [{ x: 23, y: 33, text: "O : Forge · E : Mine · N : Faille" }]
       }
@@ -415,16 +441,18 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 9, 2, 13, 14, T_FLOOR);
     fillRect(g, 23, 2, 27, 14, T_FLOOR);
     fillRect(g, 20, 22, 30, 30, T_FLOOR); // Chambre au trésor SE
+    fillRect(g, 4, 23, 8, 29, T_FLOOR);   // Alcôve cristalline SO
     // Deux bassins de lave encadrés (≥ 4x4)
     fillRect(g, 15, 8, 20, 12, T_HAZARD);
     fillRect(g, 8, 23, 14, 28, T_HAZARD);
     // Rencontres souterraines
     fillEllipse(g, 26, 26, 2.8, 2.2, T_GRASS);
     fillEllipse(g, 16, 17, 2.2, 2.0, T_GRASS);
-    // Voies principales sur rails
+    // Voies principales sur rails + pont minier vers l'alcôve SO
     carvePath(g, [[1, 18], [18, 18], [25, 18], [25, 1]], 3, T_PATH, true);
     carvePath(g, [[11, 18], [11, 1]], 3, T_PATH, true);
     carvePath(g, [[20, 18], [20, 26], [28, 26]], 2, T_PATH, true);
+    carvePath(g, [[6, 20], [6, 26], [19, 26]], 2, T_PATH, true);
     sealBorder(g);
 
     const passages = [];
@@ -446,35 +474,56 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const mineRails = [];
     addRails(mineRails, [[2, 18], [25, 18], [25, 2]]);
     addRails(mineRails, [[11, 18], [11, 2]]);
+    addRails(mineRails, [[20, 18], [20, 26], [27, 26]]);
 
     return makeResult(2, g, 4, 18, {
-      chestSpots: [{ x: 29, y: 28 }, { x: 29, y: 23 }, { x: 6, y: 15 }],
+      chestSpots: [{ x: 29, y: 28 }, { x: 29, y: 23 }, { x: 5, y: 28 }],
       poiSpots: [{ x: 18, y: 20, type: "stele" }, { x: 22, y: 24, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 2, sectorProgress: 0.30, allowForgeShard: true,
       landmarks: {
+        mineEntries: [{ x: 11, y: 1, dir: "N" }, { x: 25, y: 1, dir: "N" }],
         mineRails,
-        minecarts: [{ x: 15, y: 17 }, { x: 24, y: 10 }, { x: 10, y: 7 }],
-        braziers: [{ x: 9, y: 16 }, { x: 13, y: 16 }, { x: 23, y: 16 }, { x: 27, y: 16 }, { x: 19, y: 24 }],
-        crystals: [{ x: 6, y: 23 }, { x: 22, y: 10 }, { x: 29, y: 25 }]
+        minecarts: [{ x: 15, y: 17 }, { x: 24, y: 10 }, { x: 10, y: 7 }, { x: 22, y: 26 }],
+        braziers: [{ x: 9, y: 16 }, { x: 13, y: 16 }, { x: 23, y: 16 }, { x: 27, y: 16 }, { x: 19, y: 24 }, { x: 7, y: 22 }],
+        lanterns: [
+          { x: 6, y: 16, kind: "lantern_l" }, { x: 10, y: 12, kind: "lantern_l" },
+          { x: 24, y: 13, kind: "lantern_r" }, { x: 27, y: 22, kind: "lantern_r" }
+        ],
+        crystals: [
+          { x: 5, y: 24 }, { x: 7, y: 28 }, { x: 22, y: 10 },
+          { x: 29, y: 25 }, { x: 13, y: 8 }, { x: 28, y: 16 }
+        ],
+        props: [
+          { x: 14, y: 16, kind: "pickaxe", w: 22, h: 22 },
+          { x: 21, y: 20, kind: "crate", w: 22, h: 22 },
+          { x: 16, y: 21, kind: "logs", w: 24, h: 22 },
+          { x: 27, y: 28, kind: "crate", w: 22, h: 22 },
+          { x: 9,  y: 5,  kind: "logs", w: 24, h: 22 }
+        ]
       }
     });
   }
 
   /* ========================================================================
-     Z3 — FAILLE DU MAGMA (42×42) — Rivière de lave en S + 3 ponts + Îlot Miniboss
+     Z3 — FAILLE DU MAGMA (42×42) — Rivière de lave en S lissée + 3 ponts + Îlot Miniboss
      ======================================================================== */
   function buildZ3() {
     const N = SIZES[3], g = createGrid(N, T_WALL);
     fillEllipse(g, 21, 21, 19, 18, T_FLOOR);
     fillRect(g, 6, 3, 36, 39, T_FLOOR);
-    // Grande rivière de lave sinueuse d'Ouest en Est (large 5 cases)
+    // Grande rivière de lave sinueuse d'Ouest en Est (largeur ≥ 5 cases, thinLava === 0)
+    let prevCy = null;
     for (let x = 2; x < N - 2; x++) {
       const cy = Math.round(21 + Math.sin((x - 5) * 0.14) * 5);
-      for (let dy = -2; dy <= 2; dy++) if (inB(g, x, cy + dy, 2)) g[cy + dy][x] = T_HAZARD;
+      const y0 = prevCy === null ? cy - 2 : Math.min(cy, prevCy) - 2;
+      const y1 = prevCy === null ? cy + 2 : Math.max(cy, prevCy) + 2;
+      for (let y = y0; y <= y1; y++) if (inB(g, x, y, 2)) g[y][x] = T_HAZARD;
+      prevCy = cy;
     }
     // Îlot central de l'arène du Miniboss
     fillEllipse(g, 21, 21, 5.2, 4.4, T_FLOOR);
     fillRect(g, 18, 18, 24, 24, T_FLOOR);
+    setT(g, 23, 26, T_FLOOR); setT(g, 24, 26, T_FLOOR); setT(g, 24, 25, T_FLOOR); // lisser la pointe de lave au SE de l'îlot
     // Hautes braises
     fillEllipse(g, 10, 32, 3.2, 2.5, T_GRASS);
     fillEllipse(g, 33, 32, 3.0, 2.5, T_GRASS);
@@ -509,6 +558,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       target: 5, dir: "next", kind: "path", label: "🛡️ Citadelle d'Obsidienne",
       destX: Z5_WS_TO_Z3.x + 2, destY: Z5_WS_TO_Z3.y, destDir: "right"
     });
+    const mineRails = [];
+    addRails(mineRails, [[34, 26], [39, 26]]);
 
     return makeResult(3, g, 20, 37, {
       minibossSpot: { x: 21, y: 21 },
@@ -517,9 +568,17 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 16, y: 33, type: "stele" }, { x: 25, y: 12, type: "shrine" }],
       passages, patrolCount: 4, levelShift: 2, sectorProgress: 0.44, allowForgeShard: true,
       landmarks: {
-        mineEntries: [{ x: 39, y: 24, dir: "E" }],
-        volcanoCones: [{ x: 6, y: 13, kind: "vent_dark" }, { x: 36, y: 14, kind: "dcone_dark" }],
+        mineEntries: [{ x: 39, y: 26, dir: "E" }],
+        mineRails,
+        minecarts: [{ x: 36, y: 25 }],
+        volcanoCones: [
+          { x: 6,  y: 13, kind: "vent_dark" },   { x: 35, y: 12, kind: "dcone_dark" },
+          { x: 15, y: 36, kind: "cone_dark" },   { x: 26, y: 7,  kind: "lavapot_dark" }
+        ],
         boulders: [{ x: 14, y: 35, kind: "boulder_b" }, { x: 27, y: 35, kind: "boulder_c" }],
+        steles: [{ x: 19, y: 18, kind: "stele_b" }, { x: 23, y: 18, kind: "stele_c" }],
+        lanterns: [{ x: 36, y: 24, kind: "lantern_l" }, { x: 36, y: 28, kind: "lantern_r" }],
+        runeTiles: [{ x: 20, y: 20 }, { x: 22, y: 20 }, { x: 20, y: 22 }, { x: 22, y: 22 }],
         braziers: [{ x: 18, y: 18 }, { x: 24, y: 18 }, { x: 18, y: 24 }, { x: 24, y: 24 }]
       }
     });
@@ -560,6 +619,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       target: 6, dir: "next", kind: "stair_up", label: "🌋 Crête des Cendres",
       destX: Z6_SW_TO_Z4.x, destY: Z6_SW_TO_Z4.y - 2, destDir: "up"
     });
+    const fences = [];
+    for (let fy = 11; fy <= 15; fy++) fences.push({ x: 23, y: fy, kind: "fence_v" });
+    for (let fy = 21; fy <= 26; fy++) fences.push({ x: 23, y: fy, kind: "fence_v" });
 
     return makeResult(4, g, 18, 33, {
       chestSpots: [{ x: 6, y: 15 }, { x: 32, y: 10 }, { x: 32, y: 26 }],
@@ -568,9 +630,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       landmarks: {
         stairs: [{ x0: 17, y0: 4, x1: 19, y1: 6, style: "dark" }],
         volcanoCones: [
-          { x: 11, y: 14, kind: "vent_ash" }, { x: 15, y: 25, kind: "cone_ash" },
-          { x: 22, y: 24, kind: "lavapot_ash" }, { x: 31, y: 22, kind: "vent_ash" }
+          { x: 11, y: 14, kind: "vent_ash" },   { x: 15, y: 25, kind: "cone_ash" },
+          { x: 22, y: 24, kind: "lavapot_ash" },{ x: 31, y: 22, kind: "vent_ash" },
+          { x: 8,  y: 23, kind: "dcone_ash" },  { x: 21, y: 13, kind: "cone_ash" }
         ],
+        steles: [{ x: 16, y: 15, kind: "stele_a" }, { x: 16, y: 31, kind: "stele_b" }],
+        fences,
+        lanterns: [{ x: 22, y: 16, kind: "lantern_l" }, { x: 31, y: 16, kind: "lantern_r" }],
         braziers: [{ x: 23, y: 16 }, { x: 23, y: 20 }, { x: 30, y: 16 }, { x: 30, y: 20 }]
       }
     });
@@ -626,12 +692,31 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.70, allowForgeShard: true,
       landmarks: {
         citadelGate: { x: 19, y: 1 },
-        mineEntries: [{ x: 30, y: 33, dir: "S" }],
+        mineEntries: [{ x: 31, y: 35, dir: "S" }],
+        pillars: [
+          { x: 16, y: 15, kind: "dpillar" }, { x: 22, y: 15, kind: "dpillar" },
+          { x: 16, y: 22, kind: "dpillar" }, { x: 22, y: 22, kind: "dpillar" }
+        ],
+        runeTiles: [
+          { x: 18, y: 18 }, { x: 20, y: 18 }, { x: 19, y: 17 }, { x: 19, y: 19 }
+        ],
         torches: [
           { x: 12, y: 12 }, { x: 25, y: 12 }, { x: 12, y: 25 }, { x: 25, y: 25 },
-          { x: 17, y: 6 },  { x: 21, y: 6 },  { x: 17, y: 3 },  { x: 21, y: 3 }
+          { x: 17, y: 6 },  { x: 21, y: 6 },  { x: 17, y: 3 },  { x: 21, y: 3 },
+          { x: 5,  y: 23 }, { x: 5,  y: 10 }
         ],
-        banners: [{ x: 16, y: 11 }, { x: 22, y: 11 }, { x: 16, y: 2 }, { x: 22, y: 2 }]
+        banners: [
+          { x: 16, y: 11, idx: 0 }, { x: 22, y: 11, idx: 1 },
+          { x: 16, y: 2,  idx: 2 }, { x: 22, y: 2,  idx: 3 },
+          { x: 3,  y: 30, idx: 0 }
+        ],
+        tatteredBanners: [
+          { x: 13, y: 26, idx: 0 }, { x: 25, y: 26, idx: 1 }
+        ],
+        props: [
+          { x: 5, y: 30, kind: "crate", w: 22, h: 22 },
+          { x: 3, y: 32, kind: "logs", w: 24, h: 22 }
+        ]
       }
     });
   }
@@ -644,10 +729,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Grande couronne marchable dominant un immense gouffre central de lave
     fillEllipse(g, 19, 19, 16.5, 16.5, T_FLOOR);
     fillEllipse(g, 19, 19, 9.5, 9.5, T_HAZARD);
-    // Zones d'approche Sud-Ouest (Z4), Sud-Est (Z5) et Nord (Z7)
-    fillRect(g, 5, 29, 12, 36, T_FLOOR);
-    fillRect(g, 25, 29, 32, 36, T_FLOOR);
-    fillRect(g, 15, 1, 23, 10, T_FLOOR);
+    // Zones d'approche Sud-Ouest (Z4), Sud-Est (Z5) et Nord (Z7) élargies (0 mur fin)
+    fillRect(g, 5, 28, 13, 36, T_FLOOR);
+    fillRect(g, 24, 28, 32, 36, T_FLOOR);
+    fillRect(g, 15, 2, 23, 10, T_FLOOR);
     // Rencontres sur la corniche
     fillEllipse(g, 7, 19, 2.5, 3.0, T_GRASS);
     fillEllipse(g, 31, 19, 2.5, 3.0, T_GRASS);
@@ -680,7 +765,18 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       poiSpots: [{ x: 14, y: 6, type: "stele" }, { x: 24, y: 6, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.84, allowForgeShard: true,
       landmarks: {
-        volcanoCones: [],
+        citadelGate: { x: 19, y: 1 },
+        volcanoCones: [
+          { x: 10, y: 27, kind: "vent_dark" },    { x: 28, y: 27, kind: "vent_dark" },
+          { x: 9,  y: 12, kind: "lavapot_dark" }, { x: 29, y: 12, kind: "lavapot_dark" },
+          { x: 5,  y: 15, kind: "pedestal_fire" },{ x: 5,  y: 23, kind: "pedestal_fire" },
+          { x: 33, y: 15, kind: "pedestal_fire" },{ x: 33, y: 23, kind: "pedestal_fire" }
+        ],
+        pillars: [
+          { x: 16, y: 3, kind: "dpillar" }, { x: 22, y: 3, kind: "dpillar" },
+          { x: 16, y: 8, kind: "dpillar" }, { x: 22, y: 8, kind: "dpillar" }
+        ],
+        orbs: [{ x: 17, y: 6 }, { x: 21, y: 6 }],
         torches: [{ x: 17, y: 4 }, { x: 21, y: 4 }, { x: 12, y: 9 }, { x: 26, y: 9 }, { x: 16, y: 31 }, { x: 22, y: 31 }],
         boulders: [{ x: 19, y: 30, kind: "boulder_b" }]
       }
@@ -715,12 +811,25 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       passages, patrolCount: 0, levelShift: 4, sectorProgress: 1.0, allowForgeShard: true,
       landmarks: {
         altarSpot: { x: 15, y: 13 },
+        pillars: [
+          { x: 9,  y: 10, kind: "dpillar" }, { x: 22, y: 10, kind: "dpillar" },
+          { x: 8,  y: 16, kind: "dpillar" }, { x: 23, y: 16, kind: "dpillar" },
+          { x: 11, y: 7,  kind: "dpillar" }, { x: 20, y: 7,  kind: "dpillar" }
+        ],
+        runeTiles: [
+          { x: 15, y: 10 }, { x: 15, y: 16 }, { x: 12, y: 13 }, { x: 18, y: 13 },
+          { x: 14, y: 12 }, { x: 16, y: 12 }, { x: 14, y: 14 }, { x: 16, y: 14 }
+        ],
+        braziers: [{ x: 13, y: 27 }, { x: 18, y: 27 }],
         torches: [
           { x: 13, y: 24 }, { x: 18, y: 24 }, { x: 10, y: 10 }, { x: 21, y: 10 },
           { x: 10, y: 17 }, { x: 21, y: 17 }, { x: 13, y: 7 },  { x: 18, y: 7 }
         ],
-        banners: [{ x: 12, y: 21 }, { x: 19, y: 21 }, { x: 13, y: 6 }, { x: 18, y: 6 }],
-        orbs: [{ x: 12, y: 11 }, { x: 19, y: 11 }]
+        banners: [
+          { x: 12, y: 21, idx: 0 }, { x: 19, y: 21, idx: 1 },
+          { x: 13, y: 6,  idx: 2 }, { x: 18, y: 6,  idx: 3 }
+        ],
+        orbs: [{ x: 12, y: 11 }, { x: 19, y: 11 }, { x: 12, y: 16 }, { x: 19, y: 16 }]
       }
     });
   }
@@ -736,12 +845,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Allée centrale dallée vers le double haut-fourneau et la sortie Sud
     fillRect(g, 9, 6, 11, 19, T_PATH);
     fillRect(g, 4, 12, 17, 13, T_PATH);
-    // Empreintes solides des équipements (double fourneau, enclumes, couchettes, vitrines)
+    // Empreintes solides des équipements (alignées avec interiorProps)
     const solids = [
-      [3,3,4,4],[6,3,9,5],[11,3,12,4], // vitrines & doubles hauts-fourneaux
-      [4,8,5,8],[7,8,8,8],             // enclumes
-      [3,15,4,15],[15,15,17,16],       // établis & table de cartes
-      [17,4,18,5],[17,7,18,8]          // couchettes repos
+      [3,3,4,4],[5,3,10,5],[11,3,12,4], // vitrines, bac charbon/trempe & doubles hauts-fourneaux
+      [4,8,5,8],[7,8,8,8],[11,8,11,8],  // enclumes & petit fourneau
+      [3,15,6,15],[15,15,17,16],        // râtelier, caisses & table de cartes
+      [14,3,15,3],[17,4,18,5],[17,7,18,8],[15,10,16,10] // étagères, couchettes & table repos
     ];
     for (const [x0, y0, x1, y1] of solids) fillRect(g, x0, y0, x1, y1, T_WALL);
     sealBorder(g);
@@ -754,14 +863,31 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
 
     return makeResult(8, g, 10, 17, {
-      chestSpots: [{ x: 3, y: 6 }, { x: 15, y: 4 }, { x: 18, y: 17 }],
-      poiSpots: [{ x: 8, y: 6, type: "shrine" }, { x: 15, y: 13, type: "stele" }],
+      chestSpots: [{ x: 3, y: 6 }, { x: 15, y: 5 }, { x: 18, y: 17 }],
+      poiSpots: [{ x: 8, y: 6, type: "shrine" }, { x: 14, y: 13, type: "stele" }],
       passages, patrolCount: 0, levelShift: 1, sectorProgress: 0.22, allowForgeShard: true,
       landmarks: {
         room: { x0: 2, y0: 3, x1: 19, y1: 19 },
         woodSplitX: 13,
         rugs: [{ x0: 14, y0: 5, x1: 16, y1: 9 }, { x0: 9, y0: 15, x1: 11, y1: 18 }],
-        furnaces: [{ x: 6, y: 3, kind: "furnace_a" }, { x: 8, y: 3, kind: "furnace_b" }],
+        interiorProps: [
+          { x: 3,  y: 3,  kind: "case_armor",  w: 64, h: 64 },
+          { x: 5,  y: 3,  kind: "coal_bin",    w: 28, h: 60, ox: 2, oy: -4 },
+          { x: 6,  y: 3,  kind: "furnace_a",   w: 64, h: 96, ox: 0, oy: -6 },
+          { x: 8,  y: 3,  kind: "furnace_b",   w: 64, h: 96, ox: 0, oy: -6 },
+          { x: 10, y: 3,  kind: "quench_bin",  w: 28, h: 60, ox: 2, oy: -4 },
+          { x: 11, y: 3,  kind: "case_shield", w: 64, h: 64 },
+          { x: 4,  y: 8,  kind: "anvil_a",     w: 64, h: 30, ox: 0, oy: 2 },
+          { x: 7,  y: 8,  kind: "anvil_b",     w: 64, h: 30, ox: 0, oy: 2 },
+          { x: 11, y: 8,  kind: "furnace_sm",  w: 32, h: 32, ox: 0, oy: 0 },
+          { x: 3,  y: 15, kind: "sword_rack",  w: 64, h: 32 },
+          { x: 5,  y: 15, kind: "crates_sm",   w: 60, h: 30, ox: 2, oy: 2 },
+          { x: 15, y: 15, kind: "workbench_maps" },
+          { x: 14, y: 3,  kind: "shelf_pair" },
+          { x: 17, y: 4,  kind: "bunk_pair" },
+          { x: 17, y: 7,  kind: "bunk_alt_pair" },
+          { x: 15, y: 10, kind: "table_pair" }
+        ],
         npcSpots: [
           { id: "forgeron_volcan", name: "Maître-Forgeron Brann", role: "smith", x: 6, y: 10, dir: "down" },
           { id: "prospectrice_volcan", name: "Cheffe Prospectrice Ysolde", role: "prospector", x: 15, y: 13, dir: "left" }

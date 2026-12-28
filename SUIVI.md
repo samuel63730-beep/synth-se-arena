@@ -38,19 +38,18 @@
 
 ---
 
-## 4. État actuel (V8.0-v75aq — Refonte Volcan Phase 1/3 : Vision unique 9 zones & socle propre)
+## 4. État actuel (V8.0-v75ar — Grande passe visuelle & détails du Volcan Z0..Z8)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). Refonte E→O, Grotte `Z8`, `Z9` *Grotte du Lac Souterrain*, voûtes `Z3/Z4` nettes, Relais `Z7`.
-- **Biome 5 Volcan Cendré — REFONTE EN COURS (Phase 1/3 `v75aq`) 🚧 :** Nouvelle architecture verticale unique **Sud → Nord** en 3 paliers + **Galeries Minières interconnectées `Z2`** + **Crête en anneau `Z6`** + **Arène circulaire Boss `Z7` (`magma_brute`)** + **Forge `Z1/Z8`**. `biome_volcan_atlas.js` (`13 Ko`, coords 100 % vérifiées, 0 trou noir lave, 0 toit rouge au sol, 0 eau bleue), `biome_volcan_render.js` (`29 Ko`, falaises 4×5, lave 4f opaque, rails/brasiers/torches/bannières), `biome_volcan.js` (`40 Ko`, BFS `9/9`, `0` anomalie), `biome_volcan_buildings.js` (`13 Ko`, Forge pixel-art complète `Z1` + intérieur `Z8` hauts-fourneaux/enclumes/vitrines/couchettes). **Palier 1 (`Z0/Z1/Z8`) fini & vérifié visuellement.**
+- **Biome 5 Volcan Cendré (`v75aq→v75ar`) ✅ :** Refonte 9 zones `Z0..Z8` (BFS `9/9`, `0` erreur/`0` avertissement, `thinLava=0`, Boss `magma_brute`) + grande passe visuelle & détails : `biome_volcan_atlas.js` (`14,0 Ko`, `569` clés, cônes basalte corrigés, `pebble_0`/`rail_x` corrigés, murs `cwall`/`dwall`/`fwall` 5 niveaux), `biome_volcan_render.js` (`49,7 Ko`, ponts auto-orientés bois/mine/pierre, escaliers 3 cases nets, rails auto-connectés, falaises lissées, tous les décors rendus + lueurs/fumées/braises/passages discrets), `biome_volcan_buildings.js` (`17,7 Ko`, Grande Forge `Z1` 7×7 + fumée/lueur permanentes + Apprenti Taro, arches mine/citadelle orientées, intérieur `Z8` `fwall_*`/fourneaux/bacs/enclumes/vitrines/table/cartes/couchettes + Forgeron Brann & Prospectrice Ysolde animés, autel Boss `Z7` à double cercle runique), `biome_volcan.js` (`47,0 Ko`, détails sur les 9 zones).
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2`, Grande Falaise `Z4`, hautes herbes & Crypte Boss `Z5` *(archivé dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet, Z1 Cabane, Z2 Terrier inversé, Z3 ruines, Z4 Ravine, Z5 Arbre-Monde, collisions `T_WALL` & hautes herbes.
 - **Passe Corrections Biome 1 Prairie — `v75c→v75f` ✅ :** Z0 & Z4 *Vallon Sauvage* validés utilisateur.
-- **Prochaines étapes — Fin de la Refonte Volcan puis Biome 6 Glacier :**
-  1. **`v75ar` (Volcan Phase 2/3 — Sculpture `Z2 Galeries Minières`, `Z3 Faille du Magma`, `Z4 Flanc des Fumeurs`) :** détails riches, reliefs, décors miniers, ponts/rives, vérification visuelle `Z2–Z4`.
-  2. **`v75as` (Volcan Phase 3/3 — Sculpture `Z5 Citadelle d'Obsidienne`, `Z6 Crête des Cendres`, `Z7 Cœur du Cratère`) :** remparts, douves, décors cratère, finition Boss & audit complet `9/9`.
-  3. **`v76a→v78b` (Biome 6 Glacier, `10` zones `Z0..Z9`) :** `A1` Data `Z0..Z4` → `A2` Data `Z5..Z9` → `B1` PNG/Atlas → `B2/B3` Rendu → `C1/C2` Bâtiments & Boss.
+- **Prochaines étapes :**
+  1. **Retouches ciblées Volcan (si retours joueur)** sur les petits détails visuels restants.
+  2. **`v76a→v78b` (Biome 6 Glacier, `10` zones `Z0..Z9`) :** `A1` Data `Z0..Z4` → `A2` Data `Z5..Z9` → `B1` PNG/Atlas → `B2/B3` Rendu → `C1/C2` Bâtiments & Boss.
 
 ---
 

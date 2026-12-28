@@ -80,10 +80,12 @@
       ma["v5.lavapot_dark_" + f]  = [(11 + f) * 16, 1 * 16, 16, 16];
       ma["v5.lavapot_ash_" + f]   = [(6 + f) * 16,  1 * 16, 16, 16];
       ma["v5.cone_ash_" + f]      = [(1 + f) * 16,  4 * 16, 16, 16];
+      ma["v5.dcone_ash_" + f]     = [(6 + f) * 16,  4 * 16, 16, 16];
       ma["v5.vent_ash_" + f]      = [(11 + f) * 16, 4 * 16, 16, 16];
-      ma["v5.cone_dark_" + f]     = [(1 + f) * 16,  3 * 16, 16, 16];
-      ma["v5.dcone_dark_" + f]    = [(6 + f) * 16,  3 * 16, 16, 16];
-      ma["v5.vent_dark_" + f]     = [(11 + f) * 16, 3 * 16, 16, 16];
+      ma["v5.cone_dark_" + f]     = [(1 + f) * 16,  5 * 16, 16, 16];
+      ma["v5.dcone_dark_" + f]    = [(6 + f) * 16,  5 * 16, 16, 16];
+      ma["v5.vent_dark_" + f]     = [(11 + f) * 16, 5 * 16, 16, 16];
+      ma["v5.pedestal_ash_" + f]  = [(6 + f) * 16,  7 * 16, 16, 16];
       ma["v5.pedestal_fire_" + f] = [(11 + f) * 16, 7 * 16, 16, 16];
     }
 
@@ -97,8 +99,8 @@
       "ash_plat_0":[17,9],"ash_plat_1":[18,9],"ash_plat_2":[19,9],
       "basalt_0":[17,25],"basalt_1":[18,25],"basalt_2":[19,25],"basalt_3":[18,26],
       "basalt_top_0":[27,28],"basalt_top_1":[28,28],"basalt_top_2":[27,29],"basalt_top_3":[28,29],
-      "pebble_0":[16,16],"pebble_1":[17,16],"pebble_2":[18,16],"pebble_3":[16,17],"pebble_4":[17,17],
-      "rock_0":[19,16],"rock_1":[20,16],"rock_2":[21,16],"rock_3":[22,16],
+      "pebble_0":[18,17],"pebble_1":[17,16],"pebble_2":[18,16],"pebble_3":[16,17],"pebble_4":[17,17],"pebble_5":[16,18],"pebble_6":[17,18],
+      "rock_0":[19,16],"rock_1":[20,16],"rock_2":[21,16],"rock_3":[22,16],"rock_4":[19,17],"rock_5":[20,17],
       "wood_stair_tl":[13,34],"wood_stair_t":[14,34],"wood_stair_tr":[15,34],
       "wood_stair_l":[13,35],"wood_stair_c":[14,35],"wood_stair_r":[15,35],
       "wood_stair_bl":[13,36],"wood_stair_b":[14,36],"wood_stair_br":[15,36],
@@ -125,7 +127,7 @@
       "cave_jagged": [352, 464, 48, 32]
     });
 
-    // 5. fdr_caves (512x512) : sols caverne opaques, murs sombres, mine & rails, brasiers 8f, cristaux
+    // 5. fdr_caves (512x512) : sols caverne opaques, murs sombres 5 niveaux, mine & rails, brasiers 8f, cristaux
     var fc = d.fdr_caves;
     addGrid(fc, {
       "cave_warm_0":[16,24],"cave_warm_1":[17,24],"cave_warm_2":[18,24],
@@ -134,15 +136,17 @@
       "cave_dark_3":[22,25],"cave_dark_4":[24,25],
       "cwall_tl":[0,16],"cwall_t":[1,16],"cwall_tr":[2,16],
       "cwall_l":[0,17],"cwall_c":[1,17],"cwall_r":[2,17],
-      "cwall_fl":[0,18],"cwall_f":[1,18],"cwall_fr":[2,18],
-      "cwall_bl":[0,19],"cwall_b":[1,19],"cwall_br":[2,19],
+      "cwall_bl":[0,18],"cwall_b":[1,18],"cwall_br":[2,18],
+      "cwall_fl":[0,19],"cwall_f":[1,19],"cwall_fr":[2,19],
       "cwall_foot_l":[0,20],"cwall_foot_c":[1,20],"cwall_foot_r":[2,20],
       "minecart":[26,15],
-      "rail_tl":[27,13],"rail_h":[28,13],"rail_tr":[29,13],
-      "rail_v":[27,14],"rail_x":[28,14],"rail_vr":[29,14],
-      "rail_bl":[27,15],"rail_hb":[28,15],"rail_br":[29,15],
+      "rail_tl":[27,13],"rail_h":[28,13],"rail_tr":[29,13],"rail_t":[30,13],
+      "rail_v":[27,14],"rail_x":[30,14],"rail_vr":[29,14],
+      "rail_bl":[27,15],"rail_hb":[28,15],"rail_br":[29,15],"rail_end":[30,15],
       "mbridge_t0":[16,8],"mbridge_t1":[17,8],"mbridge_t2":[18,8],
       "mbridge_b0":[16,9],"mbridge_b1":[17,9],"mbridge_b2":[18,9],
+      "mbridge_hl":[19,8],"mbridge_hc":[20,8],"mbridge_hr":[21,8],
+      "mbridge_hbl":[19,9],"mbridge_hbc":[20,9],"mbridge_hbr":[21,9],
       "pickaxe":[24,7],"crate":[22,0],"logs":[18,1]
     });
     addPx(fc, {
@@ -158,7 +162,7 @@
       fc["v5.crystal_" + bf]    = [384 + bf * 16, 480, 16, 32];
     }
 
-    // 6. fdr_blacksmith (512x256) : Forge extérieure 7x8 (tranches individuelles) + intérieur Z8
+    // 6. fdr_blacksmith (512x256) : Forge extérieure 7x8 (tranches individuelles) + murs & intérieur Z8
     var fb = d.fdr_blacksmith;
     for (var foy = 0; foy < 8; foy++) {
       for (var fox = 0; fox < 7; fox++) {
@@ -168,12 +172,18 @@
     addGrid(fb, {
       "fstone_0":[22,1],"fstone_1":[23,1],"fstone_2":[24,1],
       "fwood_0":[22,0],"fwood_1":[23,0],"fwood_2":[24,0],
+      "fwall_tl":[16,0],"fwall_t":[17,0],"fwall_tr":[18,0],
+      "fwall_ml":[16,1],"fwall_m":[17,1],"fwall_mr":[18,1],
+      "fwall_fl":[16,2],"fwall_f":[17,2],"fwall_fr":[18,2],
+      "fwall_bl":[16,3],"fwall_b":[17,3],"fwall_br":[18,3],
       "furnace_sm":[27,10],
-      "forge_sign":[7,12]
+      "forge_sign":[7,12],
+      "forge_sign_b":[8,12]
     });
     addPx(fb, {
       "forge_ext":     [112, 0,   112, 128],
       "forge_chimney": [112, 128, 16,  32],
+      "forge_sign_w":  [112, 224, 32,  16],
       "furnace_a":     [448, 176, 32,  48],
       "furnace_b":     [480, 176, 32,  48],
       "anvil_a":       [400, 128, 32,  16],
@@ -194,8 +204,13 @@
     addGrid(fd, {
       "dfloor_0":[17,0],"dfloor_1":[18,0],"dfloor_2":[19,0],
       "dfloor_3":[27,0],"dfloor_4":[28,0],"dfloor_5":[29,0],
-      "dwall_top":[17,2],"dwall_mid":[17,4],"dwall_face":[17,5],
-      "dwall_base":[17,6],"dwall_l":[16,5],"dwall_r":[18,5]
+      "dwall_tl":[16,2],"dwall_t":[17,2],"dwall_tr":[18,2],
+      "dwall_ml":[16,3],"dwall_m":[17,3],"dwall_mr":[18,3],
+      "dwall_ll":[16,4],"dwall_l":[17,4],"dwall_lr":[18,4],
+      "dwall_fl":[16,5],"dwall_f":[17,5],"dwall_fr":[18,5],
+      "dwall_bl":[16,6],"dwall_b":[17,6],"dwall_br":[18,6],
+      "dwin_a":[19,11],"dwin_b":[20,11],"dwin_c":[22,11],
+      "dplinth":[17,11],"drune_0":[24,16],"drune_1":[25,16]
     });
     addPx(fd, {
       "dgate_open": [448, 160, 48, 32],
@@ -296,7 +311,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v75aq",
+    VERSION: "V8.0-v75ar",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,
