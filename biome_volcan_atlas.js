@@ -123,6 +123,8 @@
       "basalt_0":[17,25],"basalt_1":[18,25],"basalt_2":[19,25],"basalt_3":[18,26],
       "basalt_top_0":[27,28],"basalt_top_1":[28,28],"basalt_top_2":[27,29],"basalt_top_3":[28,29],
       "pebble_0":[18,17],"pebble_1":[17,16],"pebble_2":[18,16],"pebble_3":[16,17],"pebble_4":[17,17],"pebble_5":[16,18],"pebble_6":[17,18],
+      "crust_slab_0":[23,18],"crust_slab_1":[24,18],"crust_slab_2":[25,18],"crust_cobble":[23,16],
+      "pebble_ash_0":[17,1],"pebble_ash_1":[18,1],"pebble_ash_2":[16,2],"pebble_ash_3":[17,2],
       "rock_0":[19,16],"rock_1":[20,16],"rock_2":[21,16],"rock_3":[22,16],"rock_4":[19,17],"rock_5":[20,17],
       "rock_ash_0":[19,0],"rock_ash_1":[20,0],"rock_ash_2":[21,0],"rock_ash_3":[22,0],"rock_ash_4":[19,1],"rock_ash_5":[20,1],
       "wood_stair_tl":[13,34],"wood_stair_t":[14,34],"wood_stair_tr":[15,34],
@@ -177,7 +179,8 @@
       "mbridge_b0":[16,9],"mbridge_b1":[17,9],"mbridge_b2":[18,9],
       "mbridge_hl":[19,8],"mbridge_hc":[20,8],"mbridge_hr":[21,8],
       "mbridge_hbl":[19,9],"mbridge_hbc":[20,9],"mbridge_hbr":[21,9],
-      "pickaxe":[24,7],"crate":[22,0],"logs":[18,1]
+      "pickaxe":[24,7],"crate":[22,0],"logs":[18,1],
+      "crack_plate_0":[6,28],"crack_plate_1":[7,28],"crack_plate_2":[5,29],"crack_plate_3":[7,29]
     });
     addPx(fc, {
       "mine_arch": [400, 128, 48, 32],
@@ -341,7 +344,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v75as",
+    VERSION: "V8.0-v75au",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,

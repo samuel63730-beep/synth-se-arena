@@ -1,5 +1,5 @@
 /* ============================================================================
-   BIOME 5 — L'ASCENSION DU VOLCAN CENDRÉ : RENDU COMPLET (v75ar — Passe Visuelle)
+   BIOME 5 — L'ASCENSION DU VOLCAN CENDRÉ : RENDU COMPLET (v75au — Croûte & Braises)
    9 zones Z0..Z8 via clés pixel-vérifiées v5.* (window.VolcanAtlas).
    - Ponts auto-orientés (bois, mine, pierre sombre) sans bordure parasite
    - Escaliers 2/3 cases sans double bordure centrale
@@ -7,7 +7,7 @@
    - Tous les décors réellement dessinés (rails auto-connectés, dalles runiques,
      brasiers, torches, bannières, cônes, orbes, cristaux, piliers, lanternes,
      clôtures, stèles, rochers, panneaux, accessoires de mine/forge)
-   - Lueurs dynamiques, fumées volcaniques & hautes braises organiques
+   - Lueurs dynamiques, fumées volcaniques & croûte de basalte fissurée de braises
    ============================================================================ */
 (() => {
   "use strict";
@@ -50,6 +50,9 @@
   const F_FSTONE = ["v5.fstone_0", "v5.fstone_1", "v5.fstone_2"];
   const F_FWOOD  = ["v5.fwood_0", "v5.fwood_1", "v5.fwood_2"];
   const PEBBLES      = ["v5.pebble_0", "v5.pebble_1", "v5.pebble_2", "v5.pebble_3", "v5.pebble_4", "v5.pebble_5", "v5.pebble_6"];
+  const PEBBLES_ASH  = ["v5.pebble_ash_0", "v5.pebble_ash_1", "v5.pebble_ash_2", "v5.pebble_ash_3"];
+  const CRUST_SLABS  = ["v5.crust_slab_0", "v5.crust_slab_1", "v5.crust_slab_2", "v5.crust_cobble"];
+  const CRACK_PLATES = ["v5.crack_plate_0", "v5.crack_plate_1", "v5.crack_plate_2", "v5.crack_plate_3"];
   const ROCKS        = ["v5.rock_0", "v5.rock_1", "v5.rock_2", "v5.rock_3", "v5.rock_4", "v5.rock_5"];
   const ROCKS_ASH    = ["v5.rock_ash_0", "v5.rock_ash_1", "v5.rock_ash_2", "v5.rock_ash_3", "v5.rock_ash_4", "v5.rock_ash_5"];
   const BOULDERS     = ["v5.boulder_a", "v5.boulder_b", "v5.boulder_c", "v5.boulder_d", "v5.boulder_e"];
@@ -181,6 +184,7 @@
   const isLava = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE; };
   const isPath = (s, r, c) => isPathTile(getCell(s, r, c));
   const isWalk = (s, r, c) => { const t = getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
+  const isCrust = (s, r, c) => getCell(s, r, c) === T_GRASS;
 
   /* 1. SOLS 100 % OPAQUES (0 trou, 0 trait vertical) */
   function drawVolcanFloor(ctx, sx, sy, r, c, theme, session) {
@@ -783,41 +787,215 @@
     return true;
   }
 
-  /* 7. ZONES DE RENCONTRES (T_GRASS) : SCORIES & BRAISES ORGANIQUES */
-  function drawVolcanScoriaBase(ctx, sx, sy, r, c, theme, session) {
-    drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
+  /* 7. ZONES DE RENCONTRES (T_GRASS) : CROÛTE DE BASALTE & FISSURES DE BRAISE */
+  const CRUST_PAL = {
+    warm:     { rim: "rgba(24,12,12,0.34)", base: "#322121", slab: "#432d2d", hi: "#604340", crack: "#1a0e10", ember: "249,115,22", core: "254,215,102", ash: "205,186,178", useAshPeb: false, useCrackPlate: false },
+    ash:      { rim: "rgba(32,20,22,0.32)", base: "#433234", slab: "#574244", hi: "#7b6262", crack: "#24171a", ember: "251,146,60", core: "254,240,138", ash: "225,212,208", useAshPeb: true,  useCrackPlate: false },
+    cave:     { rim: "rgba(14,10,12,0.38)", base: "#2c211e", slab: "#3d2f2a", hi: "#59463e", crack: "#160e0d", ember: "249,115,22", core: "253,224,71",  ash: "185,170,162", useAshPeb: false, useCrackPlate: true  },
+    obsidian: { rim: "rgba(14,6,10,0.40)",  base: "#271b1e", slab: "#38272b", hi: "#543d42", crack: "#13090c", ember: "255,102,32", core: "254,232,120", ash: "198,180,176", useAshPeb: false, useCrackPlate: true  }
+  };
+  function getCrustPal(theme) {
+    if (theme === "volcan_fumeurs") return CRUST_PAL.ash;
+    if (theme === "volcan_galeries") return CRUST_PAL.cave;
+    if (theme === "volcan_faille" || theme === "volcan_citadelle" || theme === "volcan_crete" || theme === "volcan_cratere") return CRUST_PAL.obsidian;
+    return CRUST_PAL.warm;
+  }
+  const clampA = v => Math.max(0, Math.min(1, v));
+
+  function getCrustBounds(r, c, session) {
+    const nG = session ? isCrust(session, r - 1, c) : false;
+    const sG = session ? isCrust(session, r + 1, c) : false;
+    const wG = session ? isCrust(session, r, c - 1) : false;
+    const eG = session ? isCrust(session, r, c + 1) : false;
     const h = tileHash(r, c, 701);
-    ctx.fillStyle = "rgba(26, 14, 14, 0.28)";
-    ctx.beginPath();
-    ctx.ellipse(sx + 16 + ((h % 5) - 2), sy + 18 + (((h >> 3) % 5) - 2), 13, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if ((h % 3) === 0) sprClean(ctx, PEBBLES[h % PEBBLES.length], sx + 5, sy + 7, 20, 20);
+    const mt = nG ? 0 : (3 + (h % 3));
+    const mb = sG ? 0 : (3 + ((h >> 2) % 3));
+    const ml = wG ? 0 : (3 + ((h >> 4) % 3));
+    const mr = eG ? 0 : (3 + ((h >> 6) % 3));
+    return { nG, sG, wG, eG, mt, mb, ml, mr, h };
   }
 
-  function drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, pMoving, theme) {
-    const h = tileHash(r, c, 1201);
-    const push = pMoving ? (pDx >= 0 ? -2.8 : 2.8) : 0;
-    const p = osc(t, 4.2, r * 0.9 + c * 1.1);
-    const base = theme === "volcan_fumeurs" ? "#4e3939" : "#2c1c1c";
-    const hi   = theme === "volcan_fumeurs" ? "#6e5250" : "#4a2c24";
-    for (let i = 0; i < 3; i++) {
-      const bx = sx + 5 + i * 8 + ((h >> (i * 3)) % 4) + push;
-      const bh = 8 + ((h >> (i * 2)) % 6);
-      ctx.fillStyle = base;
-      ctx.fillRect(Math.round(bx), sy + 24 - bh, 5, bh);
-      ctx.fillStyle = hi;
-      ctx.fillRect(Math.round(bx + 1), sy + 24 - bh, 2, Math.max(2, bh - 3));
+  function fillCrustPoly(ctx, sx, sy, ml, mt, w, h, cTL, cTR, cBR, cBL) {
+    ctx.beginPath();
+    ctx.moveTo(sx + ml + cTL, sy + mt);
+    ctx.lineTo(sx + ml + w - cTR, sy + mt);
+    ctx.lineTo(sx + ml + w, sy + mt + cTR);
+    ctx.lineTo(sx + ml + w, sy + mt + h - cBR);
+    ctx.lineTo(sx + ml + w - cBR, sy + mt + h);
+    ctx.lineTo(sx + ml + cBL, sy + mt + h);
+    ctx.lineTo(sx + ml, sy + mt + h - cBL);
+    ctx.lineTo(sx + ml, sy + mt + cTL);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawBasaltSlab(ctx, x, y, w, h, pal) {
+    ctx.fillStyle = pal.crack;
+    ctx.fillRect(x, y + 1, w, h);
+    ctx.fillStyle = pal.slab;
+    ctx.fillRect(x, y, w, h - 1);
+    ctx.fillStyle = pal.hi;
+    ctx.fillRect(x + 1, y, Math.max(2, w - 2), 1);
+    ctx.fillRect(x, y + 1, 1, Math.max(1, h - 3));
+  }
+
+  function drawVolcanBasaltCrustBase(ctx, sx, sy, r, c, theme, session) {
+    drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
+    const pal = getCrustPal(theme);
+    const b = getCrustBounds(r, c, session);
+    const ix = b.ml, iy = b.mt, iw = T - b.ml - b.mr, ih = T - b.mt - b.mb;
+    const hasOpen = !b.nG || !b.sG || !b.wG || !b.eG;
+    const cTL = (!b.nG && !b.wG) ? 4 : 0;
+    const cTR = (!b.nG && !b.eG) ? 4 : 0;
+    const cBR = (!b.sG && !b.eG) ? 4 : 0;
+    const cBL = (!b.sG && !b.wG) ? 4 : 0;
+    if (hasOpen) {
+      ctx.fillStyle = pal.rim;
+      const rx = b.wG ? ix : Math.max(0, ix - 2);
+      const ry = b.nG ? iy : Math.max(0, iy - 2);
+      const rw = iw + (b.wG ? 0 : 2) + (b.eG ? 0 : 2);
+      const rh = ih + (b.nG ? 0 : 2) + (b.sG ? 0 : 2);
+      fillCrustPoly(ctx, sx, sy, rx, ry, Math.min(T - rx, rw), Math.min(T - ry, rh), cTL, cTR, cBR, cBL);
     }
-    if ((h % 2) === 0) {
-      const ea = 0.45 + 0.45 * p;
-      const ex = sx + 8 + (h % 13);
-      const ey = sy + 14 + ((h >> 5) % 8);
-      ctx.fillStyle = `rgba(251, 146, 60, ${ea.toFixed(2)})`;
-      ctx.fillRect(ex, ey, 3, 3);
-      ctx.fillStyle = `rgba(254, 240, 138, ${(ea * 0.88).toFixed(2)})`;
-      ctx.fillRect(ex + 1, ey + 1, 1, 1);
+    ctx.fillStyle = pal.base;
+    fillCrustPoly(ctx, sx, sy, ix, iy, iw, ih, cTL, cTR, cBR, cBL);
+
+    // 2 à 3 plaques de basalte biseautées à l'intérieur des marges
+    const v = b.h & 3;
+    if (v === 0) {
+      drawBasaltSlab(ctx, sx + ix + 2, sy + iy + 2, Math.max(6, iw - 14), Math.max(5, Math.floor(ih * 0.44)), pal);
+      drawBasaltSlab(ctx, sx + ix + 10, sy + iy + Math.floor(ih * 0.50), Math.max(6, iw - 13), Math.max(5, ih - Math.floor(ih * 0.50) - 2), pal);
+    } else if (v === 1) {
+      drawBasaltSlab(ctx, sx + ix + 3, sy + iy + 2, Math.max(6, Math.floor(iw * 0.48)), Math.max(6, ih - 10), pal);
+      drawBasaltSlab(ctx, sx + ix + Math.floor(iw * 0.54), sy + iy + 4, Math.max(5, iw - Math.floor(iw * 0.54) - 2), Math.max(6, ih - 8), pal);
+    } else if (v === 2) {
+      drawBasaltSlab(ctx, sx + ix + 2, sy + iy + 3, Math.max(8, iw - 6), Math.max(5, Math.floor(ih * 0.36)), pal);
+      drawBasaltSlab(ctx, sx + ix + 3, sy + iy + Math.floor(ih * 0.48), 9, 8, pal);
+      drawBasaltSlab(ctx, sx + ix + iw - 12, sy + iy + Math.floor(ih * 0.46), 9, 9, pal);
+    } else {
+      drawBasaltSlab(ctx, sx + ix + 5, sy + iy + 2, Math.max(6, iw - 10), Math.max(5, ih - 13), pal);
+      drawBasaltSlab(ctx, sx + ix + 2, sy + iy + ih - 10, Math.max(6, iw - 6), 8, pal);
     }
-    void pDy;
+
+    // Texture réelle issue du tileset (dalle craquelée ou caillou volcanique)
+    const mod = b.h % 3;
+    if (mod === 0) {
+      const sz = Math.max(14, Math.min(20, Math.min(iw, ih) - 2));
+      const ox = sx + ix + Math.round((iw - sz) * 0.5);
+      const oy = sy + iy + Math.round((ih - sz) * 0.5);
+      if (pal.useCrackPlate) {
+        ctx.save(); ctx.globalAlpha = 0.70;
+        sprClean(ctx, CRACK_PLATES[b.h % CRACK_PLATES.length], ox, oy, sz, sz);
+        ctx.restore();
+      } else {
+        sprClean(ctx, CRUST_SLABS[b.h % CRUST_SLABS.length], ox, oy, sz, sz);
+      }
+    } else if (mod === 1) {
+      const pebs = pal.useAshPeb ? PEBBLES_ASH : PEBBLES;
+      sprClean(ctx, pebs[(b.h >> 2) % pebs.length], sx + ix + 3 + (b.h % 5), sy + iy + 3 + ((b.h >> 3) % 5), 16, 16);
+    }
+  }
+
+  function fissureSegs(ctx, segs, x0, y0, x1, y1, color, lw) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      ctx.moveTo(Math.max(x0, Math.min(x1, s[0])), Math.max(y0, Math.min(y1, s[1])));
+      ctx.lineTo(Math.max(x0, Math.min(x1, s[2])), Math.max(y0, Math.min(y1, s[3])));
+    }
+    ctx.stroke();
+  }
+
+  function drawVolcanEmberFissures(ctx, sx, sy, r, c, t, pDx, pDy, pMoving, theme, session) {
+    const pal = getCrustPal(theme);
+    const b = getCrustBounds(r, c, session);
+    const x0 = sx + b.ml + 2, y0 = sy + b.mt + 2, x1 = sx + T - b.mr - 2, y1 = sy + T - b.mb - 2;
+    const cx = sx + 16, cy = sy + 16;
+    const p = osc(t, 2.3, r * 0.85 + c * 1.15);
+    const dist = Math.hypot(pDx || 0, pDy || 0);
+    const heat = dist < 1.15 ? (1 - dist / 1.15) * (pMoving ? 0.42 : 0.22) : 0;
+
+    // 4 motifs de fissures brisées pixel-art
+    const v = b.h & 3;
+    const segs = [];
+    if (v === 0) {
+      segs.push([cx - 7, cy - 6, cx - 1, cy - 1], [cx - 1, cy - 1, cx + 8, cy - 5], [cx - 1, cy - 1, cx + 2, cy + 8]);
+    } else if (v === 1) {
+      segs.push([cx - 8, cy - 5, cx - 2, cy - 3], [cx - 2, cy - 3, cx + 1, cy + 2], [cx + 1, cy + 2, cx + 8, cy + 6]);
+    } else if (v === 2) {
+      segs.push([cx - 8, cy - 2, cx - 2, cy - 5], [cx - 2, cy - 5, cx + 3, cy + 3], [cx + 3, cy + 3, cx + 8, cy + 1]);
+    } else {
+      segs.push([cx - 1, cy - 7, cx + 1, cy + 1], [cx + 1, cy + 1, cx - 2, cy + 7], [cx + 1, cy + 1, cx + 7, cy + 2]);
+    }
+    // Raccords symétriques déterministes vers les tuiles T_GRASS voisines
+    if (b.nG && ((tileHash(r - 1, c, 709) + tileHash(r, c, 709)) & 1) === 0) segs.push([cx, sy, cx + (v & 1 ? 1 : -1), cy - 4]);
+    if (b.sG && ((tileHash(r, c, 709) + tileHash(r + 1, c, 709)) & 1) === 0) segs.push([cx, cy + 4, cx, sy + T]);
+    if (b.wG && ((tileHash(r, c - 1, 719) + tileHash(r, c, 719)) & 1) === 0) segs.push([sx, cy, cx - 4, cy]);
+    if (b.eG && ((tileHash(r, c, 719) + tileHash(r, c + 1, 719)) & 1) === 0) segs.push([cx + 4, cy, sx + T, cy]);
+
+    const ex0 = b.wG ? sx : x0, ey0 = b.nG ? sy : y0, ex1 = b.eG ? sx + T : x1, ey1 = b.sG ? sy + T : y1;
+    ctx.save();
+    ctx.lineCap = "square";
+    fissureSegs(ctx, segs, ex0, ey0, ex1, ey1, `rgba(${pal.ember},${clampA(0.14 + 0.12 * p + heat * 0.24).toFixed(2)})`, 4);
+    fissureSegs(ctx, segs, ex0, ey0, ex1, ey1, pal.crack, 2);
+    fissureSegs(ctx, segs, ex0, ey0, ex1, ey1, `rgba(${pal.ember},${clampA(0.56 + 0.30 * p + heat * 0.30).toFixed(2)})`, 1.3);
+    ctx.restore();
+
+    // Nœuds brûlants dorés aux jonctions
+    ctx.fillStyle = `rgba(${pal.core},${clampA(0.45 + 0.40 * p + heat * 0.35).toFixed(2)})`;
+    ctx.fillRect(Math.round(cx - 1), Math.round(cy - 1), 2, 2);
+    if (v === 0 || v === 3) ctx.fillRect(Math.round(cx + 3), Math.round(cy + 1), 2, 2);
+
+    // Minuscule flammèche montante sur ~35 % des tuiles
+    if ((b.h % 3) === 0) {
+      const cyc = ((t || 0) * 0.55 + (b.h % 17) * 0.19) % 1;
+      const fx = Math.round(cx - 5 + ((b.h >> 3) % 11) + Math.sin(cyc * 6.2 + b.h) * 2);
+      const fy = Math.round(cy + 2 - cyc * 8);
+      const fa = (1 - cyc) * (0.65 + 0.35 * p);
+      ctx.fillStyle = `rgba(${pal.ember},${fa.toFixed(2)})`;
+      ctx.fillRect(fx, fy, 2, 2);
+      ctx.fillStyle = `rgba(${pal.core},${(fa * 0.9).toFixed(2)})`;
+      ctx.fillRect(fx, fy, 1, 1);
+    }
+    return true;
+  }
+
+  function drawVolcanFootstepAsh(ctx, sx, sy, r, c, t, pDx, pDy, pMoving, theme) {
+    const pal = getCrustPal(theme);
+    const fx = sx + 16 + Math.max(-10, Math.min(10, (pDx || 0) * 12));
+    const fy = sy + 24 + Math.max(-6, Math.min(5, (pDy || 0) * 8));
+    const ph = (t || 0) * 3.8 + r * 0.7 + c * 1.1;
+
+    drawGlow(ctx, fx, fy, pMoving ? 13 : 9, pal.ember, pMoving ? 0.16 : 0.10);
+    if (pMoving) {
+      const tx = -Math.sign(pDx || 0) * 3;
+      for (let i = 0; i < 4; i++) {
+        const cyc = (ph * 0.45 + i * 0.25) % 1;
+        const ax = Math.round(fx + tx * cyc - 7 + i * 5 + Math.sin(cyc * 5 + i) * 2);
+        const ay = Math.round(fy - cyc * 8 + (i & 1));
+        ctx.fillStyle = `rgba(${pal.ash},${((1 - cyc) * 0.56).toFixed(2)})`;
+        ctx.fillRect(ax, ay, i === 1 ? 4 : 3, 3);
+      }
+      for (let j = 0; j < 2; j++) {
+        const cyc = (ph * 0.6 + j * 0.5) % 1;
+        const ex = Math.round(fx + tx * cyc + (j === 0 ? -5 : 5));
+        const ey = Math.round(fy - 2 - cyc * 11);
+        ctx.fillStyle = `rgba(${pal.ember},${((1 - cyc) * 0.90).toFixed(2)})`;
+        ctx.fillRect(ex, ey, 2, 2);
+        ctx.fillStyle = `rgba(${pal.core},${((1 - cyc) * 0.92).toFixed(2)})`;
+        ctx.fillRect(ex, ey, 1, 1);
+      }
+    } else {
+      const cyc = (ph * 0.24) % 1;
+      ctx.fillStyle = `rgba(${pal.ash},${((1 - cyc) * 0.34).toFixed(2)})`;
+      ctx.fillRect(Math.round(fx - 4 + Math.sin(ph) * 2), Math.round(fy - cyc * 5), 3, 2);
+      ctx.fillRect(Math.round(fx + 3), Math.round(fy - 2 - ((cyc + 0.5) % 1) * 4), 2, 2);
+      const sp = (ph * 0.35) % 1;
+      ctx.fillStyle = `rgba(${pal.core},${((1 - sp) * 0.72).toFixed(2)})`;
+      ctx.fillRect(Math.round(fx + 2), Math.round(fy - 3 - sp * 7), 1, 1);
+    }
     return true;
   }
 
@@ -1182,7 +1360,7 @@
         if (vb && vb.drawGroundTile && vb.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme)) return true;
         if (tile === T_HAZARD) { drawVolcanLava(ctx, sx, sy, r, c, t, nb, theme, session); return true; }
         if (tile === T_BRIDGE) { drawVolcanBridge(ctx, sx, sy, r, c, t, nb, theme, session); return true; }
-        if (tile === T_GRASS)  { drawVolcanScoriaBase(ctx, sx, sy, r, c, theme, session); return true; }
+        if (tile === T_GRASS)  { drawVolcanBasaltCrustBase(ctx, sx, sy, r, c, theme, session); return true; }
         drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
         if (tile === T_PATH || tile === T_PASSAGE || tile === T_CAMP || tile === T_ALTAR || tile === T_FOUNTAIN) {
           drawVolcanPath(ctx, sx, sy, r, c, nb, theme, session);
@@ -1198,7 +1376,7 @@
         setContext(theme, session);
         if (tile === T_GRASS) {
           const t = (rc && rc.t) || 0;
-          return drawTallGrassForeground(ctx, sx, sy, r, c, t, extra ? extra.pDx : 0, extra ? extra.pDy : 0, Boolean(extra && extra.mov), theme);
+          return drawVolcanEmberFissures(ctx, sx, sy, r, c, t, extra ? extra.pDx : 0, extra ? extra.pDy : 0, Boolean(extra && extra.mov), theme, session);
         }
         const vb = WE.VOLCAN_BUILDINGS;
         if (vb && vb.drawReliefTile && vb.drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme, extra)) return true;
@@ -1206,7 +1384,7 @@
         return false;
       },
       drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, pMoving) {
-        return drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, pMoving, _activeTheme);
+        return drawVolcanFootstepAsh(ctx, sx, sy, r, c, t, pDx, pDy, pMoving, _activeTheme);
       },
       drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW) {
         const theme = resolveTheme(themeId, _activeSession);
@@ -1237,7 +1415,7 @@
   };
 
   WE._volcanRenderHelpers = {
-    VERSION: "V8.0-v75at", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v75au", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isLava, isPath, isWalk, getLavaF, getBrazF, osc, getCliffColInfo,
     drawVolcanFloor, drawVolcanPath, drawVolcanLava, drawVolcanBridge, drawVolcanWall, drawPassageMarker
