@@ -24,8 +24,9 @@ Ce fichier est chargé automatiquement à chaque nouvelle conversation sur le d�
 
 1. Lire uniquement **`SUIVI.md`** (mémoire active du projet) pour connaître la version en ligne actuelle et la prochaine étape prévue.
 2. **Ne jamais ouvrir `HISTORIQUE.md`** sauf si l'utilisateur demande un détail archivé.
-3. **Ne jamais lister en entier** `assets/monsters/`, `assets/tiles/` ou `_tilesets_ref/`. N'ouvrir que les 1–2 fichiers directement nécessaires à la tâche.
-4. Pour toute étape de développement d'un biome ou de polish, activer la skill projet **`synth-micro-step`** (et **`synth-tileset-export`** uniquement pour l'export d'images `B1`).
+3. **Ne jamais lister en entier** `assets/monsters/`, `assets/tiles/`, `_tilesets_ref/` ni la bibliothèque privée `../synth-se-arena-assets/`. N'ouvrir que les 1–2 fichiers directement nécessaires à la tâche.
+4. **Bibliothèque privée d'images (`samuel63730-beep/synth-se-arena-assets`) :** montée à côté du projet (`../synth-se-arena-assets/`). Lire uniquement son sommaire `../synth-se-arena-assets/CATALOGUE.md` pour localiser des décors, PNJ, portraits, icônes ou boss, et ne copier/optimiser dans `synth-se-arena/assets/` que les 1–3 images réellement utilisées (ne jamais copier tout le pack dans le dépôt public).
+5. Pour toute étape de développement d'un biome ou de polish, activer la skill projet **`synth-micro-step`** (et **`synth-tileset-export`** uniquement pour l'export d'images `B1`).
 
 ---
 

@@ -24,7 +24,7 @@ description: >-
 
 ## Étapes d'exécution
 
-1. Localiser uniquement les fichiers cibles du biome dans `_tilesets_ref/` (ne pas lister tout `_tilesets_ref/`).
+1. Localiser uniquement les fichiers cibles du biome dans `_tilesets_ref/` ou dans la bibliothèque privée `../synth-se-arena-assets/` en consultant son sommaire `../synth-se-arena-assets/CATALOGUE.md` (ne jamais lister tous les dossiers d'images en bloc).
 2. Inspecter leurs dimensions et tuiles utiles avec Pillow (Python), puis exporter en **PNG-8 optimisé** (`quantize` / palette propre avec transparence préservée) dans `assets/tiles/fdr/` sous des noms minuscules cohérents (`fd_winter_village.png`, etc.).
 3. Créer `biome_<x>_atlas.js` (`≤ 15 Ko`) en suivant la convention de `biome_volcan_atlas.js`.
 4. Ajouter `<script src="biome_<x>_atlas.js"></script>` dans `index.html` juste après le dernier `biome_*_atlas.js`.
