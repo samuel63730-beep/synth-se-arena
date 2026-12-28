@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v76e` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v76f` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -19,10 +19,10 @@
 
 ---
 
-## 2. Architecture active (59 fichiers de code + 2 docs)
+## 2. Architecture active (60 fichiers de code + 2 docs)
 
-- **Chargement (`index.html`, `9,5 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `59` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier`, `biome_glacier_ext`, `world_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_glacier_render`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*`, `pause_menu`, `app_*`).
-- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `window.VolcanAtlas` (`627` clés `v5.*`, 4 PNG-8 dédiés + 4 partagés) + `window.GlacierAtlas` (`584` clés `g6.*`, 2 PNG-8 dédiés + 4 partagés), `window.returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
+- **Chargement (`index.html`, `9,5 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `60` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier`, `biome_glacier_ext`, `world_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_glacier_render`→`biome_glacier_buildings`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*`, `pause_menu`, `app_*`).
+- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `GLACIER_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `window.VolcanAtlas` (`627` clés `v5.*`, 4 PNG-8 dédiés + 4 partagés) + `window.GlacierAtlas` (`584` clés `g6.*`, 2 PNG-8 dédiés + 4 partagés), `window.returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
 
 ---
 
@@ -38,19 +38,18 @@
 
 ---
 
-## 4. État actuel (V8.0-v76e — Biome 6 Glacier B3 : détails visuels, cristaux, neige et aurores)
+## 4. État actuel (V8.0-v76f — Biome 6 Glacier C1 : Grand Chalet, grottes & Portail de Givre)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `8` Régions, `biome_desert*.js` (`10` zones `Z0..Z9`, BFS `10/10`, Boss `sand_tiger`). Refonte E→O, Grotte `Z8`, `Z9` *Grotte du Lac Souterrain*, voûtes `Z3/Z4` nettes, Relais `Z7`.
 - **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, `thinLava=0`, `spikes=0`, Boss `magma_brute`). **Rendu `v75as→v75az`** : `biome_volcan_atlas.js` (arches de grotte, escaliers propres, clés `rail_end_*`/`rail_x`, `mine_open`/`mine_arch`, `lantern_l`/`r` allumées corrigées), `biome_volcan_render.js` (`73,9 Ko`, escaliers 2 rangées, falaises lissées, croûte de basalte + fissures braise, rails en T/X sans débord, butoirs bois/fer, wagonnets de profil sur rails à braises), `biome_volcan.js` (paliers nets `Z0..Z6`, éperons encadrant la mine Est Z1, rails continus jusque dans les passages Z1/Z2/Z3, wagonnets sur rails, lanternes dégagées hors voie), `biome_volcan_buildings.js` (voûtes unifiées, **Grande Forge-Bastion volcanique `112×128` unique en Z1**, **bouches de galerie E/O/N superposées** sans coupure de rail ni ellipses violettes).
-- **Biome 6 Glacier (`v76a→v76e`, Data `10/10` + B1 Atlas + B2 Socle + B3 Décors ✅) 🚧 :** `biome_glacier.js` (`44,5 Ko`, `Z0..Z4`) + `biome_glacier_ext.js` (`28,6 Ko`, `Z5..Z9`, BFS `10/10`, `thinHaz=0`, `wallSpikes=0`, Boss `snow_hare`). **B1 (`v76c`)** : `fd_winter_village.png` + `fd_caves_minerals_medium.png` + `biome_glacier_atlas.js` (`14,0 Ko`, `584` clés `g6.*`). **B2 (`v76d`)** : socle `Z0..Z9` (sols, eau/lac animés, ponts, escaliers, falaises/murs). **B3 (`v76e`)** : `biome_glacier_render.js` (`67,2 Ko`, `288` clés `g6.*` vérifiées `0` manquante, rochers/blocs/flèches/sapins/arbustes/fleurs, cristaux animés, lanternes/brasiers/panneaux/clôtures/piliers/igloo/tente/bonhomme de neige/bannières/ponton/icebergs, congères `T_GRASS` interactives, neige graduée, aurores boréales `Z6/Z9`, étincelles `Z4/Z9`, halos lumineux).
+- **Biome 6 Glacier (`v76a→v76f`, Data `10/10` + B1 Atlas + B2 Socle + B3 Décors + C1 Bâtiments ✅) 🚧 :** `biome_glacier.js` (`44,5 Ko`, `Z0..Z4`) + `biome_glacier_ext.js` (`28,6 Ko`, `Z5..Z9`, BFS `10/10`, `thinHaz=0`, `wallSpikes=0`, Boss `snow_hare`). **B1 (`v76c`)** : `fd_winter_village.png` + `fd_caves_minerals_medium.png` + `biome_glacier_atlas.js` (`14,0 Ko`, `584` clés `g6.*`). **B2–B3 (`v76d→v76e`)** : `biome_glacier_render.js` (`67,2 Ko`, sols/lacs/ponts/falaises, décors, cristaux, neige graduée, aurores `Z6/Z9`, étincelles `Z4/Z9`). **C1 (`v76f`)** : `biome_glacier_buildings.js` (`27,8 Ko`, Grand Chalet `Z1` en cache hors-écran `112×128` + fumée/fenêtres/double porte + PNJ Freya & Bjorn, 6 arches de grotte N/S/E/O `Z1/Z3/Z4/Z6`, Grand Portail de Givre monumental `Z7/Z9` à bannières/brasiers/aurores, hooks `EXT` prêts pour C2).
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2`, Grande Falaise `Z4`, hautes herbes & Crypte Boss `Z5` *(archivé dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet, Z1 Cabane, Z2 Terrier inversé, Z3 ruines, Z4 Ravine, Z5 Arbre-Monde, collisions `T_WALL` & hautes herbes.
 - **Passe Corrections Biome 1 Prairie — `v75c→v75f` ✅ :** Z0 & Z4 *Vallon Sauvage* validés utilisateur.
-- **Prochaines étapes :**
-  1. **`v76f` (Biome 6 Glacier — C1) :** `biome_glacier_buildings.js` (`≤ 30 Ko`) — Grand Chalet extérieur `Z1`, arches de grotte & portail monumental `Z7/Z9`.
-  2. **`v76g` (Biome 6 Glacier — C2) :** intérieur chalet `Z8`, sanctuaire Boss `Z9` & audit complet `10/10` (`+20–25 Ko`, total `≤ 60 Ko`).
+- **Prochaine étape :**
+  1. **`v76g` (Biome 6 Glacier — C2) :** intérieur chalet `Z8` + 2 PNJ, sanctuaire Boss `Z9` (`snow_hare`) & audit complet `10/10` (`+20–25 Ko`, total `≤ 60 Ko`).
 
 ---
 
