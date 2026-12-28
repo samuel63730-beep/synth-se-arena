@@ -1,5 +1,6 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ : RENDU SOCLE (v76d — Phase B2)
-   10 zones Z0..Z9 via clés g6.* (window.GlacierAtlas). Hooks B3 & C1/C2 prêts. */
+/* BIOME 6 — L'ARCHIPEL GLACÉ : RENDU COMPLET (v76e — Phase B3)
+   10 zones Z0..Z9 via clés g6.* (window.GlacierAtlas). Socle B2 + décors B3.
+   Hooks WE.GLACIER_BUILDINGS prêts pour C1/C2. */
 (() => {
   "use strict";
   const WE = (window._WE = window._WE || {});
@@ -17,37 +18,49 @@
   });
   const isPathTile = TH.isPathTile || (t => t === T_PATH || t === T_CAMP || t === T_ALTAR || t === T_BRIDGE || t === T_FOUNTAIN || t === T_PASSAGE);
   const seq = (p, n) => Array.from({ length: n }, (_, i) => "g6." + p + i);
+  const abc = (p, s) => s.split("").map(c => "g6." + p + c);
   const fr = (ctx, col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
 
   const F_SNOW = seq("snow_", 9), F_FSNOW = seq("f_snow_", 4), F_FICE = seq("f_ice_", 4), F_FFROST = seq("f_frost_", 4);
   const F_DRIFT = seq("snow_drift_", 4), F_SPECK = seq("snow_speck_", 4);
   const F_CFLOOR = seq("cfloor_", 3), F_CFLOOR_P = seq("cfloor_p", 3);
-  const F_IWOOD = seq("int_wood_", 3), F_ISTONE = seq("int_stone_", 3), F_ICHECK = ["g6.int_checker_a", "g6.int_checker_b"];
+  const F_IWOOD = seq("int_wood_", 3), F_ISTONE = seq("int_stone_", 3), F_ICHECK = abc("int_checker_", "ab");
+  const F_SROCK = seq("snow_rock_", 6), F_IROCK = seq("ice_rock_", 6), F_CROCK = seq("crock_", 4);
+  const F_PEB = seq("pebble_", 6), F_SPEB = seq("snow_peb_", 6);
+  const F_BOULDER = abc("boulder_", "abcdef"), F_SPIRE = abc("spire_", "abcdef");
+  const F_PINE_R = abc("pine_round_", "abcdef"), F_PINE_L = abc("pine_lg_", "abcd"), F_PINE_S = abc("pine_sm_", "ab");
+  const F_TREE_I = abc("tree_ice_", "ab"), F_TREE_B = abc("tree_bare_", "ab");
+  const F_BUSH = seq("bush_snow_", 4), F_FLOWER = seq("flower_", 6);
+  const F_LAMP = seq("lamp_", 6), F_LAMP_T = seq("lamp_tall_", 4);
+  const F_SIGN = abc("sign_board_", "abc"), F_SIGN_S = abc("sign_snow_", "abc");
+  const F_BARREL = abc("barrel_", "abc"), F_CRATE = abc("crate_", "abc"), F_CRATE_S = abc("crate_snow_", "ab");
+  const F_LOGS = abc("logs_", "abc"), F_LOGS_S = abc("logs_stack_", "ab"), F_STALL = abc("stall_", "ab");
 
   const CLIFF_PAL = {
-    scliff:   { top:"#d8eaf6", hi:"#f3f9ff", face:"#6b849e", face2:"#4b627a", rim:"#33475c", base:"#243447", edge:"rgba(56,82,110,0.34)" },
-    icliff:   { top:"#a9d6f0", hi:"#e1f4ff", face:"#4f84ad", face2:"#336085", rim:"#1f4261", base:"#162e47", edge:"rgba(28,68,104,0.38)" },
-    rampart:  { top:"#9fc8e6", hi:"#dcf1ff", face:"#476a8c", face2:"#2f4a68", rim:"#1e324a", base:"#152336", edge:"rgba(20,40,66,0.42)" },
-    cave:     { top:"#273a4f", hi:"#5e85ad", face:"#1e3145", face2:"#162435", rim:"#0f1a28", base:"#0c1522", edge:"rgba(10,18,30,0.48)" },
+    scliff: { top:"#d8eaf6", hi:"#f3f9ff", face:"#6b849e", face2:"#4b627a", rim:"#33475c", base:"#243447", edge:"rgba(56,82,110,0.34)" },
+    icliff: { top:"#a9d6f0", hi:"#e1f4ff", face:"#4f84ad", face2:"#336085", rim:"#1f4261", base:"#162e47", edge:"rgba(28,68,104,0.38)" },
+    rampart: { top:"#9fc8e6", hi:"#dcf1ff", face:"#476a8c", face2:"#2f4a68", rim:"#1e324a", base:"#152336", edge:"rgba(20,40,66,0.42)" },
+    cave: { top:"#273a4f", hi:"#5e85ad", face:"#1e3145", face2:"#162435", rim:"#0f1a28", base:"#0c1522", edge:"rgba(10,18,30,0.48)" },
     interior: { top:"#3b2920", hi:"#876145", face:"#5e412d", face2:"#422c1e", rim:"#2a1b12", base:"#1e130c", edge:"rgba(24,14,8,0.40)" }
   };
 
   const ZONE_PROFILES = {
-    glacier_debarcadere: { floor:F_SNOW,   alt:F_FSNOW,    path:F_FFROST,   water:"water",  wall:"scliff",   bridge:"wood",  fc:"#d7e8f5", pc:"#a9c5dc", wc:"#47637e", borderCol:"rgba(54,84,116,0.22)", tint:"rgba(180,222,255,0.06)", snow:0, aurora:false },
-    glacier_village:     { floor:F_FSNOW,  alt:F_SNOW,     path:F_FFROST,   water:"water",  wall:"scliff",   bridge:"wood",  fc:"#d9eaf6", pc:"#9ebcd6", wc:"#46607a", borderCol:"rgba(48,78,110,0.24)", tint:"rgba(185,224,255,0.05)", snow:0, aurora:false },
-    glacier_banquise:    { floor:F_FICE,   alt:F_SNOW,     path:F_FFROST,   water:"water2", wall:"icliff",   bridge:"wood",  fc:"#b8dcf2", pc:"#92bfd9", wc:"#2f6188", borderCol:"rgba(32,76,114,0.26)", tint:"rgba(140,210,255,0.08)", snow:0, aurora:false },
-    glacier_crevasses:   { floor:F_SNOW,   alt:F_FICE,     path:F_FFROST,   water:"water2", wall:"icliff",   bridge:"wood",  fc:"#cce2f2", pc:"#93b8d4", wc:"#2e5d82", borderCol:"rgba(34,70,104,0.26)", tint:"rgba(135,198,255,0.09)", snow:0, aurora:false },
-    glacier_caverne:     { floor:F_CFLOOR, alt:F_CFLOOR_P, path:F_CFLOOR_P, water:"water2", wall:"cave",     bridge:"mine",  fc:"#3f5369", pc:"#56708c", wc:"#1a2838", borderCol:"rgba(14,28,46,0.34)",  tint:"rgba(48,112,175,0.14)",  snow:0, aurora:false },
-    glacier_foret:       { floor:F_SNOW,   alt:F_FSNOW,    path:F_FSNOW,    water:"water",  wall:"scliff",   bridge:"wood",  fc:"#dcebf6", pc:"#abc6dc", wc:"#47627d", borderCol:"rgba(52,82,114,0.20)", tint:"rgba(165,212,250,0.08)", snow:0, aurora:false },
-    glacier_corniche:    { floor:F_SNOW,   alt:F_FICE,     path:F_FFROST,   water:"water2", wall:"icliff",   bridge:"wood",  fc:"#cce0f2", pc:"#94bad6", wc:"#2d587c", borderCol:"rgba(32,68,108,0.26)", tint:"rgba(110,188,248,0.10)", snow:0, aurora:false },
-    glacier_citadelle:   { floor:F_FICE,   alt:F_CFLOOR_P, path:F_FFROST,   water:"water2", wall:"rampart",  bridge:"stone", fc:"#a8cbe6", pc:"#89b2d1", wc:"#2b4561", borderCol:"rgba(22,48,78,0.30)",  tint:"rgba(105,172,235,0.10)", snow:0, aurora:false },
-    glacier_chalet:      { floor:F_IWOOD,  alt:F_ISTONE,   path:F_IWOOD,    water:"water",  wall:"interior", bridge:"wood",  fc:"#8a6242", pc:"#9e4b45", wc:"#3d2b20", borderCol:"rgba(42,24,14,0.24)",  tint:"rgba(255,196,120,0.06)", snow:0, aurora:false },
-    glacier_sanctuaire:  { floor:F_FICE,   alt:F_CFLOOR_P, path:F_FFROST,   water:"water2", wall:"rampart",  bridge:"stone", fc:"#9cc3e3", pc:"#c2def5", wc:"#243d59", borderCol:"rgba(32,68,112,0.30)", tint:"rgba(96,178,255,0.12)",  snow:0, aurora:false }
+    glacier_debarcadere: { floor:F_SNOW, alt:F_FSNOW, path:F_FFROST, water:"water", wall:"scliff", bridge:"wood", fc:"#d7e8f5", pc:"#a9c5dc", wc:"#47637e", borderCol:"rgba(54,84,116,0.22)", tint:"rgba(180,222,255,0.06)", snow:0.45, wind:14, aurora:false, sparkle:false },
+    glacier_village: { floor:F_FSNOW, alt:F_SNOW, path:F_FFROST, water:"water", wall:"scliff", bridge:"wood", fc:"#d9eaf6", pc:"#9ebcd6", wc:"#46607a", borderCol:"rgba(48,78,110,0.24)", tint:"rgba(185,224,255,0.05)", snow:0.25, wind:8, aurora:false, sparkle:false },
+    glacier_banquise: { floor:F_FICE, alt:F_SNOW, path:F_FFROST, water:"water2", wall:"icliff", bridge:"wood", fc:"#b8dcf2", pc:"#92bfd9", wc:"#2f6188", borderCol:"rgba(32,76,114,0.26)", tint:"rgba(140,210,255,0.08)", snow:0.50, wind:18, aurora:false, sparkle:false },
+    glacier_crevasses: { floor:F_SNOW, alt:F_FICE, path:F_FFROST, water:"water2", wall:"icliff", bridge:"wood", fc:"#cce2f2", pc:"#93b8d4", wc:"#2e5d82", borderCol:"rgba(34,70,104,0.26)", tint:"rgba(135,198,255,0.09)", snow:0.65, wind:22, aurora:false, sparkle:false },
+    glacier_caverne: { floor:F_CFLOOR, alt:F_CFLOOR_P, path:F_CFLOOR_P, water:"water2", wall:"cave", bridge:"mine", fc:"#3f5369", pc:"#56708c", wc:"#1a2838", borderCol:"rgba(14,28,46,0.34)", tint:"rgba(42,102,168,0.16)", snow:0, wind:0, aurora:false, sparkle:true },
+    glacier_foret: { floor:F_SNOW, alt:F_FSNOW, path:F_FSNOW, water:"water", wall:"scliff", bridge:"wood", fc:"#dcebf6", pc:"#abc6dc", wc:"#47627d", borderCol:"rgba(52,82,114,0.20)", tint:"rgba(165,212,250,0.08)", snow:0.90, wind:19, aurora:false, sparkle:false },
+    glacier_corniche: { floor:F_SNOW, alt:F_FICE, path:F_FFROST, water:"water2", wall:"icliff", bridge:"wood", fc:"#cce0f2", pc:"#94bad6", wc:"#2d587c", borderCol:"rgba(32,68,108,0.26)", tint:"rgba(90,168,236,0.12)", snow:1, wind:26, aurora:true, sparkle:false },
+    glacier_citadelle: { floor:F_FICE, alt:F_CFLOOR_P, path:F_FFROST, water:"water2", wall:"rampart", bridge:"stone", fc:"#a8cbe6", pc:"#89b2d1", wc:"#2b4561", borderCol:"rgba(22,48,78,0.30)", tint:"rgba(96,162,226,0.12)", snow:0.45, wind:14, aurora:false, sparkle:false },
+    glacier_chalet: { floor:F_IWOOD, alt:F_ISTONE, path:F_IWOOD, water:"water", wall:"interior", bridge:"wood", fc:"#8a6242", pc:"#9e4b45", wc:"#3d2b20", borderCol:"rgba(42,24,14,0.24)", tint:"rgba(255,196,120,0.07)", snow:0, wind:0, aurora:false, sparkle:false },
+    glacier_sanctuaire: { floor:F_FICE, alt:F_CFLOOR_P, path:F_FFROST, water:"water2", wall:"rampart", bridge:"stone", fc:"#9cc3e3", pc:"#c2def5", wc:"#243d59", borderCol:"rgba(32,68,112,0.30)", tint:"rgba(84,160,242,0.14)", snow:0.55, wind:12, aurora:true, sparkle:true }
   };
   const ZONE_IDS = Object.keys(ZONE_PROFILES);
 
   let _loadTriggered = false, _activeTheme = "glacier_debarcadere", _activeSession = null;
   const _dims = Object.create(null), _cleanCache = Object.create(null);
+  const _idxCache = typeof WeakMap === "function" ? new WeakMap() : null;
   const getAtlas = () => (window.MapEngine && window.MapEngine.SpriteAtlas) || window.SpriteAtlas || null;
   const getGA = () => window.GlacierAtlas || WE.GLACIER_ATLAS || null;
   const getProf = th => ZONE_PROFILES[th] || ZONE_PROFILES.glacier_debarcadere;
@@ -124,6 +137,65 @@
     if (!n) ctx.fillRect(sx, sy, T, k); if (!s) ctx.fillRect(sx, sy + T - k, T, k);
     if (!w) ctx.fillRect(sx, sy, k, T); if (!e) ctx.fillRect(sx + T - k, sy, k, T);
   };
+  const inBox = (b, c, r, pad) => { const p = pad || 0; return Boolean(b && c >= b.x0 - p && c <= b.x1 + p && r >= b.y0 - p && r <= b.y1 + p); };
+
+  /* INDEX O(1) DES LANDMARKS PAR TUILE (WeakMap par session.landmarks) */
+  const LM_ARRAYS = [
+    "trees","pines","bushes","snowFlowers","boulders","rocks","iceBlocks","pebbles","snowdrifts","spikes",
+    "crystals","minerals","lanterns","braziers","signs","fences","guardrails","logs","crates","barrels",
+    "stalls","banners","pillars","icebergs","igloos","auroraViewpoints","props","interiorProps"
+  ];
+  function getLmIndex(s) {
+    const lm = s && s.landmarks;
+    if (!lm) return null;
+    if (_idxCache && _idxCache.has(lm)) return _idxCache.get(lm);
+    const byKey = Object.create(null), fenceSet = Object.create(null), keepOut = Object.create(null);
+    const lights = [];
+    const push = (x, y, type, item) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      const k = x + "," + y;
+      (byKey[k] = byKey[k] || []).push({ type, item });
+      keepOut[k] = 1;
+    };
+    const markPad = (x, y, rad) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) keepOut[(x + dx) + "," + (y + dy)] = 1;
+    };
+    for (let i = 0; i < LM_ARRAYS.length; i++) {
+      const type = LM_ARRAYS[i], arr = lm[type];
+      if (!Array.isArray(arr)) continue;
+      for (let j = 0; j < arr.length; j++) {
+        const it = arr[j];
+        if (!it || !Number.isFinite(it.x) || !Number.isFinite(it.y)) continue;
+        push(it.x, it.y, type, it);
+        if (type === "fences" || type === "guardrails") fenceSet[it.x + "," + it.y] = 1;
+        if (type === "lanterns") lights.push({ x: it.x, y: it.y, kind: "lamp" });
+        else if (type === "braziers") lights.push({ x: it.x, y: it.y, kind: "fire" });
+        else if (type === "crystals" || type === "minerals") lights.push({ x: it.x, y: it.y, kind: it.color === "gold" ? "gold" : "cry" });
+        else if (type === "auroraViewpoints") lights.push({ x: it.x, y: it.y, kind: "aurora" });
+        else if (type === "igloos") lights.push({ x: it.x, y: it.y, kind: "lamp" });
+        else if (type === "props" && it.kind === "crystal_cluster") lights.push({ x: it.x, y: it.y, kind: "cry" });
+        else if (type === "props" && it.kind === "tent_snow") lights.push({ x: it.x, y: it.y, kind: "camp" });
+        else if (type === "interiorProps" && it.kind === "fireplace_lit") lights.push({ x: it.x + 1, y: it.y + 1, kind: "fire" });
+      }
+    }
+    if (lm.fishingCamp && Number.isFinite(lm.fishingCamp.holeX)) push(lm.fishingCamp.holeX, lm.fishingCamp.holeY, "fishingHole", lm.fishingCamp);
+    if (lm.well && Number.isFinite(lm.well.x)) { push(lm.well.x, lm.well.y, "well", lm.well); }
+    if (lm.snowman && Number.isFinite(lm.snowman.x)) push(lm.snowman.x, lm.snowman.y, "props", { x: lm.snowman.x, y: lm.snowman.y, kind: "snowman" });
+    if (lm.campSpot && Number.isFinite(lm.campSpot.x)) { push(lm.campSpot.x, lm.campSpot.y, "campSpot", lm.campSpot); lights.push({ x: lm.campSpot.x, y: lm.campSpot.y, kind: "camp" }); }
+    if (lm.bossAltar && Number.isFinite(lm.bossAltar.x)) lights.push({ x: lm.bossAltar.x, y: lm.bossAltar.y, kind: "altar" });
+    else if (lm.altarSpot && Number.isFinite(lm.altarSpot.x)) lights.push({ x: lm.altarSpot.x, y: lm.altarSpot.y, kind: "altar" });
+    if (lm.fountain && Number.isFinite(lm.fountain.x)) lights.push({ x: lm.fountain.x, y: lm.fountain.y, kind: "cry" });
+    const markList = (arr, rad) => { if (Array.isArray(arr)) arr.forEach(p => p && markPad(p.x, p.y, rad)); };
+    markList(s.passages, 2); markList(s.chests || s.chestSpots, 1); markList(s.pois || s.poiSpots, 1);
+    markList(lm.npcSpots, 1);
+    if (Number.isFinite(s.startX)) markPad(s.startX, s.startY, 2);
+    if (s.campX !== undefined) markPad(s.campX, s.campY, 1);
+    if (s.fountainX !== undefined) markPad(s.fountainX, s.fountainY, 1);
+    const out = { byKey, fenceSet, keepOut, lights, lm };
+    if (_idxCache) _idxCache.set(lm, out);
+    return out;
+  }
 
   /* 1. SOLS */
   function drawGlacierFloor(ctx, sx, sy, r, c, th, s) {
@@ -208,7 +280,21 @@
     if (h % 9 === 0 && th !== "glacier_caverne") fr(ctx, "rgba(242,250,255,0.16)", sx + 6, sy + 8, 12, 6);
   }
 
-  /* 4. EAU GLACIALE & LAC GELÉ ANIMÉS */
+  /* 4. EAU GLACIALE, LAC GELÉ & ICEBERGS */
+  function drawIceberg(ctx, sx, sy, r, c, t, it) {
+    const bob = Math.round(Math.sin((t || 0) * 1.4 + r * 0.7 + c * 0.5) * 1.2);
+    const kind = (it && it.kind) || "berg_md";
+    const sc = kind === "berg_lg" ? 46 : kind === "berg_sm" ? 28 : 36;
+    const h = tileHash(r, c, 913), key = kind === "berg_lg" ? F_BOULDER[h % 6] : F_SPIRE[h % 6];
+    ctx.fillStyle = "rgba(215,244,255,0.34)";
+    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 22, sc * 0.44, sc * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+    drawShadow(ctx, sx + 16, sy + 20, sc * 0.36, sc * 0.16, 0.28);
+    if (!sprClean(ctx, key, sx + 16 - sc / 2, sy + 20 - sc * 0.78 + bob, sc, sc)) {
+      ctx.fillStyle = "#d9f1ff"; ctx.beginPath(); ctx.moveTo(sx + 16, sy + 4 + bob); ctx.lineTo(sx + 16 + sc * 0.38, sy + 22 + bob); ctx.lineTo(sx + 16 - sc * 0.38, sy + 22 + bob); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(232,248,255,0.38)";
+    ctx.fillRect(Math.round(sx + 16 - sc * 0.3), sy + 23, Math.round(sc * 0.6), 2);
+  }
   function drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s) {
     const prof = getProf(th), f = getWaterF(t);
     drawGlacierFloor(ctx, sx, sy, r, c, th, s);
@@ -224,17 +310,26 @@
         fr(ctx, `rgba(235,250,255,${((gl - 0.68) * 0.85).toFixed(2)})`, sx + 5, sy + 9, 14, 2);
         ctx.fillRect(sx + 10, sy + 14, 8, 2);
       }
-      return;
+      if (pos === "c" && tileHash(r, c, 377) % 11 === 0) {
+        ctx.strokeStyle = "rgba(220,244,255,0.28)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(sx + 5, sy + 6); ctx.lineTo(sx + 16, sy + 15); ctx.lineTo(sx + 25, sy + 12); ctx.stroke();
+      }
+    } else {
+      const pref = prof.water || "water";
+      if (!spr(ctx, `g6.${pref}_${pos}_${f}`, sx, sy, T, T) && !spr(ctx, `g6.${pref}_c_${f}`, sx, sy, T, T)) fr(ctx, pref === "water2" ? "#265c8c" : "#3b82b8", sx, sy, T, T);
+      if (th === "glacier_caverne" || th === "glacier_sanctuaire" || th === "glacier_citadelle") fr(ctx, "rgba(18,52,92,0.24)", sx, sy, T, T);
+      if (thin) drawRim(ctx, "rgba(218,240,255,0.45)", sx, sy, nW, sW, wW, eW, 3);
+      else { ctx.fillStyle = "rgba(220,244,255,0.28)"; if (!nW) ctx.fillRect(sx, sy, T, 2); if (!wW) ctx.fillRect(sx, sy, 2, T); }
+      if (pos === "c" && (r * 3 + c * 5) % 6 === 0) {
+        const p = osc(t, 2.4, r * 0.8 + c * 1.1), gx = sx + 6 + (tileHash(r, c, 17) % 10), gy = sy + 8 + (tileHash(r, c, 23) % 10);
+        fr(ctx, `rgba(224,246,255,${(0.12 + 0.18 * p).toFixed(2)})`, gx, gy, 10, 2);
+        fr(ctx, `rgba(255,255,255,${(0.10 + 0.15 * p).toFixed(2)})`, gx + 3, gy, 4, 1);
+      }
     }
-    const pref = prof.water || "water";
-    if (!spr(ctx, `g6.${pref}_${pos}_${f}`, sx, sy, T, T) && !spr(ctx, `g6.${pref}_c_${f}`, sx, sy, T, T)) fr(ctx, pref === "water2" ? "#265c8c" : "#3b82b8", sx, sy, T, T);
-    if (th === "glacier_caverne" || th === "glacier_sanctuaire" || th === "glacier_citadelle") fr(ctx, "rgba(18,52,92,0.24)", sx, sy, T, T);
-    if (thin) drawRim(ctx, "rgba(218,240,255,0.45)", sx, sy, nW, sW, wW, eW, 3);
-    else { ctx.fillStyle = "rgba(220,244,255,0.28)"; if (!nW) ctx.fillRect(sx, sy, T, 2); if (!wW) ctx.fillRect(sx, sy, 2, T); }
-    if (pos === "c" && (r * 3 + c * 5) % 6 === 0) {
-      const p = osc(t, 2.4, r * 0.8 + c * 1.1), gx = sx + 6 + (tileHash(r, c, 17) % 10), gy = sy + 8 + (tileHash(r, c, 23) % 10);
-      fr(ctx, `rgba(224,246,255,${(0.12 + 0.18 * p).toFixed(2)})`, gx, gy, 10, 2);
-      fr(ctx, `rgba(255,255,255,${(0.10 + 0.15 * p).toFixed(2)})`, gx + 3, gy, 4, 1);
+    const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) {
+      if (list[i].type === "icebergs") drawIceberg(ctx, sx, sy, r, c, t, list[i].item);
+      else if (list[i].type === "crystals" || list[i].type === "minerals") drawCrystal(ctx, sx, sy, r, c, t, list[i].item, th);
     }
   }
 
@@ -267,15 +362,9 @@
       const pH = (y, top) => { fr(ctx, "#203b57", sx, y, T, 5); fr(ctx, "#6e9dc2", sx, top ? y + 1 : y, T, 2); fr(ctx, "#d2ecff", sx + 2, top ? y + 1 : y, 10, 1); ctx.fillRect(sx + 20, top ? y + 1 : y, 10, 1); };
       const pV = (x, lf) => { fr(ctx, "#203b57", x, sy, 5, T); fr(ctx, "#6e9dc2", lf ? x + 1 : x, sy, 2, T); fr(ctx, "#d2ecff", lf ? x + 1 : x, sy + 2, 1, 10); ctx.fillRect(lf ? x + 1 : x, sy + 20, 1, 10); };
       if (nHaz) pH(sy, true); if (sHaz) pH(sy + T - 5, false); if (wHaz) pV(sx, true); if (eHaz) pV(sx + T - 5, false);
-      return;
-    }
-    if (style === "mine" && !horiz) {
-      if (spr(ctx, `g6.mbridge_${!sBr ? "b" : "t"}${!wBr ? "0" : !eBr ? "2" : "1"}`, sx, sy, T, T)) {
-        ctx.fillStyle = "#243140"; if (wHaz) ctx.fillRect(sx, sy, 3, T); if (eHaz) ctx.fillRect(sx + T - 3, sy, 3, T);
-        return;
-      }
-    }
-    if (!horiz) {
+    } else if (style === "mine" && !horiz && spr(ctx, `g6.mbridge_${!sBr ? "b" : "t"}${!wBr ? "0" : !eBr ? "2" : "1"}`, sx, sy, T, T)) {
+      ctx.fillStyle = "#243140"; if (wHaz) ctx.fillRect(sx, sy, 3, T); if (eHaz) ctx.fillRect(sx + T - 3, sy, 3, T);
+    } else if (!horiz) {
       const row = !nBr ? "t" : !sBr ? "b" : "", col = !wBr ? "l" : !eBr ? "r" : (row ? "" : "c");
       if (!spr(ctx, `g6.bridge_${row}${col}`, sx, sy, T, T) && !spr(ctx, `g6.bridge_${col || "c"}`, sx, sy, T, T)) {
         fr(ctx, "#7a5335", sx, sy, T, T); ctx.fillStyle = "#9e714c";
@@ -283,18 +372,20 @@
       }
       if (wHaz) { fr(ctx, "#362013", sx, sy, 4, T); fr(ctx, "#a3734a", sx + 1, sy, 2, T); if (!nBr || !sBr) fr(ctx, "#52321b", sx, !nBr ? sy : sy + T - 5, 5, 5); }
       if (eHaz) { fr(ctx, "#362013", sx + T - 4, sy, 4, T); fr(ctx, "#a3734a", sx + T - 3, sy, 2, T); if (!nBr || !sBr) fr(ctx, "#52321b", sx + T - 5, !nBr ? sy : sy + T - 5, 5, 5); }
-      return;
+    } else {
+      fr(ctx, "#5e3c24", sx, sy, T, T);
+      for (let px = 0; px < T; px += 8) {
+        fr(ctx, ((px / 8 + c) & 1) ? "#966944" : "#855b39", sx + px + 1, sy + 2, 6, T - 4);
+        fr(ctx, "#c9dceb", sx + px + 1, sy + 2, 6, 2);
+        fr(ctx, "#3d2516", sx + px + 2, sy + 7, 2, 2); ctx.fillRect(sx + px + 2, sy + T - 9, 2, 2);
+      }
+      if (nHaz) { fr(ctx, "#362013", sx, sy, T, 4); fr(ctx, "#b08256", sx, sy + 1, T, 2); fr(ctx, "#e2f2ff", sx, sy, T, 1); }
+      if (sHaz) { fr(ctx, "#362013", sx, sy + T - 4, T, 4); fr(ctx, "#8a5c38", sx, sy + T - 3, T, 2); }
+      if (!wBr && (nHaz || sHaz)) { ctx.fillStyle = "#4d2f1a"; if (nHaz) ctx.fillRect(sx, sy, 5, 6); if (sHaz) ctx.fillRect(sx, sy + T - 6, 5, 6); }
+      if (!eBr && (nHaz || sHaz)) { ctx.fillStyle = "#4d2f1a"; if (nHaz) ctx.fillRect(sx + T - 5, sy, 5, 6); if (sHaz) ctx.fillRect(sx + T - 5, sy + T - 6, 5, 6); }
     }
-    fr(ctx, "#5e3c24", sx, sy, T, T);
-    for (let px = 0; px < T; px += 8) {
-      fr(ctx, ((px / 8 + c) & 1) ? "#966944" : "#855b39", sx + px + 1, sy + 2, 6, T - 4);
-      fr(ctx, "#c9dceb", sx + px + 1, sy + 2, 6, 2);
-      fr(ctx, "#3d2516", sx + px + 2, sy + 7, 2, 2); ctx.fillRect(sx + px + 2, sy + T - 9, 2, 2);
-    }
-    if (nHaz) { fr(ctx, "#362013", sx, sy, T, 4); fr(ctx, "#b08256", sx, sy + 1, T, 2); fr(ctx, "#e2f2ff", sx, sy, T, 1); }
-    if (sHaz) { fr(ctx, "#362013", sx, sy + T - 4, T, 4); fr(ctx, "#8a5c38", sx, sy + T - 3, T, 2); }
-    if (!wBr && (nHaz || sHaz)) { ctx.fillStyle = "#4d2f1a"; if (nHaz) ctx.fillRect(sx, sy, 5, 6); if (sHaz) ctx.fillRect(sx, sy + T - 6, 5, 6); }
-    if (!eBr && (nHaz || sHaz)) { ctx.fillStyle = "#4d2f1a"; if (nHaz) ctx.fillRect(sx + T - 5, sy, 5, 6); if (sHaz) ctx.fillRect(sx + T - 5, sy + T - 6, 5, 6); }
+    const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, th);
   }
 
   /* 6. FALAISES, GROTTE BLEUE (Z4), REMPARTS (Z7/Z9) & MURS CHALET (Z8) */
@@ -319,7 +410,9 @@
     fr(ctx, !sW ? "rgba(52,118,192,0.28)" : "rgba(32,78,138,0.32)", sx, sy, T, T);
     if (!sW) {
       fr(ctx, pal.rim, sx, sy + T - 3, T, 3);
-      if (tileHash(r, c, 709) % 7 === 0) fr(ctx, "rgba(150,220,255,0.28)", sx + 8, sy + 10, 6, 3);
+      const ch = tileHash(r, c, 709);
+      if (ch % 7 === 0) fr(ctx, "rgba(150,220,255,0.30)", sx + 8, sy + 10, 6, 3);
+      if (ch % 11 === 0) sprClean(ctx, (ch & 1) ? "g6.cstala_a" : "g6.cstala_b", sx + 4, sy - 6, 20, 36);
     } else if (!s2W) fr(ctx, pal.hi, sx, sy, T, 2);
     if (!nW) fr(ctx, pal.hi, sx, sy, T, 2);
     if (!wW) fr(ctx, "rgba(148,212,255,0.24)", sx, sy, 2, T);
@@ -357,19 +450,280 @@
     if (!wW) fr(ctx, "rgba(235,248,255,0.36)", sx, sy, 2, T);
     if (!eW) fr(ctx, pal.edge, sx + T - 2, sy, 2, T);
     if (!sW) fr(ctx, pal.rim, sx, sy + T - 2, T, 2);
+    const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "crystals") drawCrystal(ctx, sx, sy, r, c, t, list[i].item, th);
     return true;
   }
 
-  /* 7. PASSAGE, CONGÈRES, FONTAINE GELÉE, AUTEL & AMBIANCE SOCLE */
+  /* 7. DÉCORS B3 : ROCHERS, SAPINS, CRISTAUX, MOBILIER, POIS */
+  function drawRock(ctx, sx, sy, r, c, it, th, kindOverride) {
+    const h = tileHash(r, c, 613), k = kindOverride || (it && it.kind) || "";
+    if (k === "pebble") {
+      const p = (th === "glacier_caverne" ? F_CROCK : (h & 1) ? F_SPEB : F_PEB);
+      sprClean(ctx, p[h % p.length], sx + 4, sy + 6, 24, 24); return;
+    }
+    if (k === "snowdrift") {
+      if (!spr(ctx, F_DRIFT[h % 4], sx, sy + 2, T, T)) {
+        ctx.fillStyle = "rgba(240,249,255,0.78)"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 20, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      return;
+    }
+    if (k === "spike" || k === "ice_rock_b") {
+      drawShadow(ctx, sx + 16, sy + 27, 12, 5, 0.28);
+      if (!sprClean(ctx, F_SPIRE[h % 6], sx - 2, sy - 10, 36, 40)) {
+        ctx.fillStyle = "#8cd0f2"; ctx.beginPath(); ctx.moveTo(sx + 16, sy - 4); ctx.lineTo(sx + 26, sy + 26); ctx.lineTo(sx + 6, sy + 26); ctx.closePath(); ctx.fill();
+      }
+      return;
+    }
+    if (k === "ice_rock_a" || k === "iceblock") {
+      drawShadow(ctx, sx + 16, sy + 27, 13, 5, 0.28);
+      if (!sprClean(ctx, F_BOULDER[h % 6], sx - 2, sy - 4, 36, 36)) sprClean(ctx, F_IROCK[h % 6], sx + 2, sy + 2, 28, 28);
+      return;
+    }
+    drawShadow(ctx, sx + 16, sy + 26, 11, 4.5, 0.26);
+    const pool = th === "glacier_caverne" ? F_CROCK : (th === "glacier_banquise" || th === "glacier_crevasses") ? F_IROCK : F_SROCK;
+    if (!sprClean(ctx, pool[h % pool.length], sx + 1, sy + 1, 30, 30)) {
+      ctx.fillStyle = "#6c87a3"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function drawTree(ctx, sx, sy, r, c, it, th, kindOverride) {
+    const h = tileHash(r, c, 727), k = kindOverride || (it && it.kind) || "pine_snow";
+    if (k === "bush") {
+      drawShadow(ctx, sx + 16, sy + 26, 10, 4, 0.22);
+      if (!sprClean(ctx, F_BUSH[h % 4], sx + 2, sy + 2, 28, 28)) {
+        ctx.fillStyle = "#3f6d6b"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e8f5ff"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 13, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      return;
+    }
+    if (k === "flower") {
+      sprClean(ctx, F_FLOWER[h % 6], sx + 6, sy - 6, 20, 36); return;
+    }
+    if (k === "tree_ice" || (th === "glacier_crevasses" && h % 3 === 0)) {
+      drawShadow(ctx, sx + 16, sy + 28, 13, 5, 0.28);
+      sprClean(ctx, F_TREE_I[h % 2], sx - 6, sy - 16, 44, 46); return;
+    }
+    if (k === "tree_bare") {
+      drawShadow(ctx, sx + 16, sy + 28, 12, 5, 0.24);
+      sprClean(ctx, F_TREE_B[h % 2], sx - 4, sy - 14, 40, 44); return;
+    }
+    const mode = th === "glacier_foret" ? (h % 3 === 0 ? 2 : 1) : (h % 4 === 0 ? 2 : h % 5 === 0 ? 0 : 1);
+    if (mode === 2) {
+      drawShadow(ctx, sx + 16, sy + 29, 17, 6.5, 0.30);
+      if (sprClean(ctx, F_PINE_L[h % 4], sx - 12, sy - 26, 56, 56)) return;
+    }
+    if (mode === 0) {
+      drawShadow(ctx, sx + 16, sy + 28, 9, 4, 0.24);
+      if (sprClean(ctx, F_PINE_S[h % 2], sx + 3, sy - 12, 26, 44)) return;
+    }
+    drawShadow(ctx, sx + 16, sy + 29, 14, 5.5, 0.28);
+    if (!sprClean(ctx, F_PINE_R[h % 6], sx - 6, sy - 14, 44, 44)) {
+      ctx.fillStyle = "#5c3f28"; ctx.fillRect(sx + 13, sy + 18, 6, 10);
+      ctx.fillStyle = "#2c5b63"; ctx.beginPath(); ctx.moveTo(sx + 16, sy - 6); ctx.lineTo(sx + 29, sy + 22); ctx.lineTo(sx + 3, sy + 22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#e6f4ff"; ctx.beginPath(); ctx.moveTo(sx + 16, sy - 6); ctx.lineTo(sx + 23, sy + 8); ctx.lineTo(sx + 9, sy + 8); ctx.closePath(); ctx.fill();
+    }
+  }
+  function drawCrystal(ctx, sx, sy, r, c, t, it, th) {
+    const h = tileHash(r, c, 829), f = Math.floor((t || 0) * 3.8 + (h & 7)) & 3;
+    const f8 = Math.floor((t || 0) * 5.2 + (h & 7)) & 7;
+    const col = (it && it.color) || (th === "glacier_sanctuaire" && h % 3 === 0 ? "gold" : th === "glacier_caverne" && h % 5 === 0 ? "slate" : "cyan");
+    const glowRgb = col === "gold" ? "255,212,118" : col === "slate" ? "165,205,245" : "105,218,255";
+    drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.26);
+    drawGlow(ctx, sx + 16, sy + 16, 20, glowRgb, 0.14 + 0.08 * osc(t, 2.5, r * 0.7 + c * 0.5));
+    let key;
+    if (col === "gold") key = "g6.ore_gold_" + f;
+    else if (col === "slate") key = (h & 1) ? "g6.ore_slate_" + f : "g6.ore_rock_" + f;
+    else if (th === "glacier_sanctuaire" && (h % 2 === 0)) key = "g6.fcry_" + f8;
+    else key = ["g6.cry_tall_", "g6.cry_talla_", "g6.cry_wide_", "g6.cry_widea_", "g6.ore_cyan_", "g6.ore_cw_"][h % 6] + f;
+    if (!sprClean(ctx, key, sx + 4, sy - 14, 24, 44)) {
+      ctx.fillStyle = col === "gold" ? "#fbbf24" : "#38bdf8";
+      ctx.beginPath(); ctx.moveTo(sx + 16, sy - 2); ctx.lineTo(sx + 23, sy + 22); ctx.lineTo(sx + 16, sy + 27); ctx.lineTo(sx + 9, sy + 22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.fillRect(sx + 14, sy + 3, 2, 16);
+    }
+  }
+  function drawLantern(ctx, sx, sy, r, c, t, th) {
+    const h = tileHash(r, c, 311), p = osc(t, 4.6, r * 1.1 + c * 0.7);
+    const key = (th === "glacier_citadelle" || th === "glacier_sanctuaire") ? F_LAMP_T[h % F_LAMP_T.length] : F_LAMP[h % F_LAMP.length];
+    drawShadow(ctx, sx + 16, sy + 27, 7, 3, 0.28);
+    if (!sprClean(ctx, key, sx + 5, sy - 12, 22, 42)) {
+      fr(ctx, "#3d4f63", sx + 14, sy + 2, 4, 25); fr(ctx, "#fcd34d", sx + 12, sy - 2, 8, 7);
+    }
+    drawGlow(ctx, sx + 16, sy + 2, 18, "255,204,112", 0.18 + 0.08 * p);
+  }
+  function drawBrazier(ctx, sx, sy, r, c, t, th) {
+    const f = Math.floor((t || 0) * 8 + (r * 3 + c * 5)) & 7, p = osc(t, 6.2, r * 0.9 + c * 1.3);
+    drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.32);
+    const key = (th === "glacier_sanctuaire" && ((r + c) & 1)) ? "g6.brazier_sm_" + f : "g6.brazier_" + f;
+    const isSm = key.indexOf("_sm_") >= 0;
+    if (!sprClean(ctx, key, sx + (isSm ? 5 : 4), sy + (isSm ? 6 : -14), isSm ? 22 : 24, isSm ? 22 : 42)) {
+      fr(ctx, "#334155", sx + 10, sy + 14, 12, 12); fr(ctx, "#fb923c", sx + 12, sy + 6, 8, 10); fr(ctx, "#fef08a", sx + 14, sy + 8, 4, 6);
+    }
+    drawGlow(ctx, sx + 16, sy + 8, 26, "255,168,68", 0.22 + 0.10 * p);
+  }
+  function drawSign(ctx, sx, sy, r, c, th) {
+    const h = tileHash(r, c, 443), pool = th === "glacier_caverne" ? F_SIGN : F_SIGN_S;
+    drawShadow(ctx, sx + 16, sy + 27, 8, 3.2, 0.26);
+    if (!sprClean(ctx, pool[h % pool.length], sx + 4, sy - 8, 24, 38)) {
+      fr(ctx, "#5b3b24", sx + 14, sy + 12, 4, 15); fr(ctx, "#8c613d", sx + 7, sy + 4, 18, 11); fr(ctx, "#eaf5ff", sx + 7, sy + 4, 18, 2);
+    }
+  }
+  function drawFence(ctx, sx, sy, r, c, idx, th) {
+    const fs = idx.fenceSet, w = Boolean(fs[(c - 1) + "," + r]), e = Boolean(fs[(c + 1) + "," + r]);
+    const n = Boolean(fs[c + "," + (r - 1)]), s = Boolean(fs[c + "," + (r + 1)]);
+    const pref = th === "glacier_corniche" ? "g6.sfence" : "g6.swfence";
+    let key;
+    if (!w && e && !n && s) key = pref + "_tl";
+    else if (w && !e && !n && s) key = pref + "_tr";
+    else if (!w && e && n && !s) key = pref + "_bl";
+    else if (w && !e && n && !s) key = pref + "_br";
+    else if (n || s) key = pref + "_v";
+    else key = pref + "_h";
+    if (!sprClean(ctx, key, sx, sy, T, T)) {
+      fr(ctx, "#593b24", sx + 2, sy + 10, 4, 18); fr(ctx, "#593b24", sx + 26, sy + 10, 4, 18);
+      if (n || s) { fr(ctx, "#7d5637", sx + 14, sy, 4, T); fr(ctx, "#dceeff", sx + 14, sy, 4, 3); }
+      else { fr(ctx, "#7d5637", sx, sy + 12, T, 4); fr(ctx, "#7d5637", sx, sy + 20, T, 4); fr(ctx, "#e6f4ff", sx, sy + 10, T, 3); }
+    }
+  }
+  const el = (ctx, col, x, y, rx, ry) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+  const tri = (ctx, col, x1, y1, x2, y2, x3, y3) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill(); };
+  function drawPillar(ctx, sx, sy, r, c, th) {
+    drawShadow(ctx, sx + 16, sy + 28, 13, 5, 0.34);
+    if (th === "glacier_caverne" && sprClean(ctx, (tileHash(r, c, 907) & 1) ? "g6.cpillar_a" : "g6.cpillar_b", sx - 2, sy - 16, 36, 46)) return;
+    drawGlow(ctx, sx + 16, sy + 18, 22, "120,210,255", 0.14);
+    fr(ctx, "#2c4c6b", sx + 6, sy - 18, 20, 44); fr(ctx, "#6aa8d4", sx + 8, sy - 18, 16, 42);
+    fr(ctx, "#bfe6ff", sx + 9, sy - 18, 5, 40); fr(ctx, "#e2f5ff", sx + 4, sy - 20, 24, 5);
+    fr(ctx, "#3d6b91", sx + 4, sy + 22, 24, 6); fr(ctx, "#d8f0ff", sx + 4, sy + 22, 24, 2);
+  }
+  function drawSnowman(ctx, sx, sy) {
+    drawShadow(ctx, sx + 16, sy + 27, 10, 4, 0.25);
+    fr(ctx, "#5c3b24", sx + 4, sy + 12, 6, 2); ctx.fillRect(sx + 22, sy + 12, 6, 2);
+    el(ctx, "#cde4f5", sx + 16, sy + 20, 8.5, 8.5); el(ctx, "#f2f9ff", sx + 15.5, sy + 19.5, 7.5, 7.5);
+    fr(ctx, "#dc2626", sx + 10, sy + 11, 12, 3); ctx.fillRect(sx + 18, sy + 13, 3, 5);
+    el(ctx, "#cde4f5", sx + 16, sy + 7, 6, 6); el(ctx, "#f6fbff", sx + 15.5, sy + 6.5, 5.2, 5.2);
+    fr(ctx, "#1e293b", sx + 13, sy + 5, 2, 2); ctx.fillRect(sx + 17, sy + 5, 2, 2); ctx.fillRect(sx + 15, sy + 16, 2, 2); ctx.fillRect(sx + 15, sy + 20, 2, 2);
+    fr(ctx, "#f97316", sx + 16, sy + 7, 5, 2);
+    fr(ctx, "#1e293b", sx + 10, sy + 1, 12, 2); ctx.fillRect(sx + 12, sy - 4, 8, 5);
+    fr(ctx, "#38bdf8", sx + 12, sy - 1, 8, 2);
+  }
+  function drawTent(ctx, sx, sy, t) {
+    drawShadow(ctx, sx + 16, sy + 26, 20, 7, 0.30);
+    tri(ctx, "#2c4c6b", sx + 16, sy - 6, sx + 34, sy + 25, sx - 2, sy + 25);
+    tri(ctx, "#d9ecfb", sx + 16, sy - 6, sx + 29, sy + 18, sx + 3, sy + 18);
+    tri(ctx, "#3b82b8", sx + 16, sy - 2, sx + 25, sy + 25, sx + 7, sy + 25);
+    tri(ctx, "#2b1c14", sx + 16, sy + 8, sx + 22, sy + 25, sx + 10, sy + 25);
+    tri(ctx, `rgba(255,198,108,${(0.22 + 0.1 * osc(t, 3.8, 0.4)).toFixed(2)})`, sx + 16, sy + 11, sx + 20, sy + 25, sx + 12, sy + 25);
+    fr(ctx, "#8c5b32", sx + 15, sy - 8, 2, 4);
+  }
+  function drawBanner(ctx, sx, sy, r, c, t) {
+    const sw = Math.sin((t || 0) * 2.5 + c * 0.9 + r * 0.4) * 2.2;
+    drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.26);
+    fr(ctx, "#33475c", sx + 14, sy - 16, 4, 44); fr(ctx, "#e2f2ff", sx + 8, sy - 14, 16, 3);
+    ctx.fillStyle = "#2563a8";
+    ctx.beginPath(); ctx.moveTo(sx + 10, sy - 11); ctx.lineTo(sx + 22, sy - 11);
+    ctx.lineTo(sx + 22 + sw, sy + 12); ctx.lineTo(sx + 16 + sw * 0.7, sy + 6); ctx.lineTo(sx + 10 + sw, sy + 12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.5; ctx.stroke();
+    fr(ctx, "#f0f9ff", Math.round(sx + 15 + sw * 0.3), sy - 5, 2, 7); ctx.fillRect(Math.round(sx + 12 + sw * 0.3), sy - 2, 8, 2);
+  }
+  function drawIgloo(ctx, sx, sy, t) {
+    drawShadow(ctx, sx + 16, sy + 26, 22, 8, 0.28);
+    ctx.fillStyle = "#b8d9f0"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 21, 20, 15, 0, Math.PI, 0, false); ctx.lineTo(sx + 36, sy + 25); ctx.lineTo(sx - 4, sy + 25); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e8f5ff"; ctx.beginPath(); ctx.ellipse(sx + 15, sy + 20, 18, 13, 0, Math.PI, 0, false); ctx.fill();
+    ctx.strokeStyle = "rgba(86,132,172,0.34)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(sx - 1, sy + 15); ctx.lineTo(sx + 33, sy + 15); ctx.moveTo(sx + 4, sy + 9); ctx.lineTo(sx + 28, sy + 9); ctx.stroke();
+    fr(ctx, "#a3cbe8", sx + 8, sy + 16, 16, 11);
+    ctx.fillStyle = "#2b3848"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 27, 6, 8, 0, Math.PI, 0, false); ctx.fill();
+    drawGlow(ctx, sx + 16, sy + 23, 12, "255,198,108", 0.24 + 0.08 * osc(t, 3.6, 0.8));
+  }
+  function drawFishingHole(ctx, sx, sy, t) {
+    el(ctx, "rgba(218,242,255,0.65)", sx + 16, sy + 18, 12, 8); el(ctx, "#163b5c", sx + 16, sy + 18, 9, 5.5);
+    const p = osc(t, 2.2, 0.3);
+    ctx.strokeStyle = `rgba(186,232,255,${(0.24 + 0.20 * p).toFixed(2)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 4 + p * 3.5, 2.2 + p * 2, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  function drawDockTile(ctx, sx, sy, r, c, dock) {
+    fr(ctx, "#69452a", sx, sy, T, T);
+    for (let py = 0; py < T; py += 8) { fr(ctx, ((py / 8 + r) & 1) ? "#8f6340" : "#7f5636", sx + 1, sy + py + 1, T - 2, 6); fr(ctx, "#b8d6ed", sx + 1, sy + py + 1, T - 2, 1); }
+    if (c === dock.x0) { fr(ctx, "#402817", sx, sy, 3, T); if (r === dock.y0 || r === dock.y1) fr(ctx, "#5c3b22", sx - 1, sy + 6, 7, 10); }
+    if (c === dock.x1) { fr(ctx, "#402817", sx + T - 3, sy, 3, T); if (r === dock.y0 || r === dock.y1) fr(ctx, "#5c3b22", sx + T - 6, sy + 6, 7, 10); }
+    if (r === dock.y1) fr(ctx, "#331e11", sx, sy + T - 3, T, 3);
+  }
+  function drawProp(ctx, sx, sy, r, c, t, it, th) {
+    const h = tileHash(r, c, 557), k = (it && it.kind) || "";
+    if (k === "snowman") return drawSnowman(ctx, sx, sy);
+    if (k === "tent_snow") return drawTent(ctx, sx, sy, t);
+    if (k === "banner_ice") return drawBanner(ctx, sx, sy, r, c, t);
+    if (k === "crystal_cluster") return drawCrystal(ctx, sx, sy, r, c, t, it, th);
+    if (k === "ice_rock_a" || k === "ice_rock_b") return drawRock(ctx, sx, sy, r, c, it, th, k);
+    if (k === "rope_post") {
+      drawShadow(ctx, sx + 16, sy + 27, 6, 3, 0.25);
+      if (!sprClean(ctx, (c & 1) ? "g6.hpost_l" : "g6.hpost_r", sx + 2, sy - 2, 28, 30)) { fr(ctx, "#5c3a22", sx + 13, sy + 8, 6, 18); fr(ctx, "#e8f4ff", sx + 13, sy + 7, 6, 2); }
+      return;
+    }
+    if (k === "fishing_rod") {
+      ctx.strokeStyle = "#6e472a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx + 8, sy + 24); ctx.lineTo(sx + 28, sy + 2); ctx.stroke();
+      ctx.strokeStyle = "rgba(220,242,255,0.75)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + 28, sy + 2); ctx.lineTo(sx + 28 + Math.sin((t || 0) * 2) * 1.5, sy + 22); ctx.stroke();
+      return fr(ctx, "#4b5563", sx + 5, sy + 18, 7, 8);
+    }
+    if (k === "firewood" || k === "logs") { drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.24); if (!sprClean(ctx, F_LOGS_S[h % 2], sx + 2, sy + 2, 28, 28)) sprClean(ctx, F_LOGS[h % 3], sx + 2, sy + 12, 28, 16); return; }
+    if (k === "barrel_ice" || k === "barrel") { drawShadow(ctx, sx + 16, sy + 27, 8, 3.5, 0.26); return sprClean(ctx, F_BARREL[h % 3], sx + 5, sy + 5, 22, 22); }
+    if (k === "crate_snow" || k === "crate") { drawShadow(ctx, sx + 16, sy + 27, 10, 4, 0.26); if (!sprClean(ctx, F_CRATE_S[h % 2], sx + 2, sy + 2, 28, 28)) sprClean(ctx, F_CRATE[h % 3], sx + 5, sy + 5, 22, 22); return; }
+    if (k === "stall") { drawShadow(ctx, sx + 16, sy + 27, 15, 5, 0.28); return sprClean(ctx, F_STALL[h % 2], sx - 2, sy - 6, 36, 34); }
+    if (k === "well") { drawShadow(ctx, sx + 16, sy + 27, 13, 5, 0.28); return sprClean(ctx, "g6.well_ice", sx, sy - 4, 32, 32); }
+    if (k === "stump") return sprClean(ctx, "g6.stump_snow", sx + 4, sy + 4, 24, 24);
+    if (k === "pot") return sprClean(ctx, "g6.pot_snow", sx + 6, sy + 6, 20, 20);
+  }
+  function drawInteriorPropFallback(ctx, sx, sy, t, it) {
+    const k = it && it.kind;
+    if (k === "fireplace_lit") {
+      const p = osc(t, 7.2, 0.2);
+      fr(ctx, "#4a3c36", sx - 2, sy - 6, 98, 48); fr(ctx, "#211815", sx + 20, sy + 12, 54, 28);
+      fr(ctx, "#f97316", sx + 30, sy + 20 - p * 4, 34, 18 + p * 4); fr(ctx, "#fde047", sx + 38, sy + 25 - p * 3, 18, 12 + p * 3);
+      drawGlow(ctx, sx + 47, sy + 28, 56, "255,176,82", 0.24 + 0.08 * p);
+    } else if (k === "bed_wood") sprClean(ctx, "g6.int_bed_a", sx, sy - 4, 36, 36);
+    else if (k === "bookshelf" || k === "shelf_food") sprClean(ctx, k === "bookshelf" ? "g6.int_shelf_a" : "g6.int_shelf_b", sx, sy - 8, 32, 32);
+    else if (k === "crate_snow") sprClean(ctx, "g6.int_crate", sx + 6, sy - 6, 20, 34);
+    else if (k === "barrel_ice") sprClean(ctx, "g6.barrel_a", sx + 5, sy + 5, 22, 22);
+    else if (k === "chair") sprClean(ctx, "g6.int_stool", sx + 7, sy + 8, 18, 18);
+    else if (k === "long_table" || k === "map_table") {
+      const w = (it.w || 2) * T, h = (it.h || 1) * T;
+      fr(ctx, "#4d311f", sx + 2, sy + 4, w - 4, h - 6); fr(ctx, "#8c5c38", sx + 4, sy + 4, w - 8, h - 12);
+      if (k === "map_table") fr(ctx, "#d9e8f5", sx + 12, sy + 10, w - 24, h - 22);
+    }
+  }
+  function drawAuroraViewpoint(ctx, sx, sy, t) {
+    const p = osc(t, 2.1, 0.5);
+    ctx.strokeStyle = `rgba(110,231,183,${(0.32 + 0.24 * p).toFixed(2)})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 12, 9, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx + 16, sy + 6); ctx.lineTo(sx + 16, sy + 26); ctx.moveTo(sx + 6, sy + 16); ctx.lineTo(sx + 26, sy + 16); ctx.stroke();
+    drawGlow(ctx, sx + 16, sy + 16, 24, "82,226,214", 0.14 + 0.08 * p);
+  }
+  function drawScatter(ctx, sx, sy, r, c, th, s, idx) {
+    if (th === "glacier_chalet") return;
+    const ch = th === "glacier_village" && s && s.landmarks && s.landmarks.chaletBuilding;
+    if (ch && (inBox(ch, c, r, 1) || (c >= ch.parvisX0 && c <= ch.parvisX1 && r >= ch.parvisY0 && r <= ch.parvisY1))) return;
+    const h = tileHash(r, c, 991);
+    if (th === "glacier_caverne") {
+      if (h % 29 === 0) sprClean(ctx, F_CROCK[h % 4], sx + 4, sy + 6, 22, 22);
+      else if (h % 43 === 0) sprClean(ctx, "g6.f_snowflake_" + ((h & 1) ? "a" : "b"), sx + 8, sy + 8, 16, 16);
+      return;
+    }
+    if (h % 37 === 0) sprClean(ctx, (h & 1) ? F_SPEB[h % 6] : F_PEB[h % 6], sx + 6, sy + 8, 20, 20);
+    else if (h % 53 === 0 && th !== "glacier_citadelle") sprClean(ctx, F_FLOWER[h % 6], sx + 8, sy - 2, 16, 28);
+    else if (h % 61 === 0) sprClean(ctx, "g6.f_snowflake_" + ((h & 1) ? "a" : "b"), sx + 8, sy + 8, 16, 16);
+    else if (h % 79 === 0 && (th === "glacier_foret" || th === "glacier_debarcadere")) sprClean(ctx, "g6.ice_dot", sx + 8, sy + 8, 16, 16);
+    else if (h % 97 === 0 && (th === "glacier_banquise" || th === "glacier_sanctuaire")) sprClean(ctx, "g6.ice_circle", sx + 6, sy + 6, 20, 20);
+    else if (idx && s && isWall(s, r - 1, c) && h % 23 === 0) sprClean(ctx, F_DRIFT[h % 4], sx, sy - 2, T, T);
+  }
+
+  /* 8. PASSAGE, CONGÈRES VIVANTES, FONTAINE & AUTEL */
   function drawPassageMarker(ctx, sx, sy, r, c, t, s, extra) {
     const p = osc(t, 3.2, r * 0.7 + c * 0.9), psg = extra && extra.psgInfo, kind = (psg && psg.kind) || (extra && extra.pKind) || "";
     const arrow = Boolean(psg && psg.id && psg.id.endsWith("_1"));
     const col = kind === "boss_gate" ? "165,243,252" : (kind === "cave_entry" || kind === "cave_exit") ? "147,197,253" : (kind === "door_in" || kind === "door_exit") ? "253,224,71" : "224,242,254";
-    ctx.fillStyle = `rgba(${col},${((arrow ? 0.30 + 0.18 * p : 0.10) * 0.55).toFixed(2)})`;
-    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 12, 8, 0, 0, Math.PI * 2); ctx.fill();
+    el(ctx, `rgba(${col},${((arrow ? 0.28 + 0.18 * p : 0.10) * 0.55).toFixed(2)})`, sx + 16, sy + 16, 12, 8);
     if (arrow) {
       const sz = (s && s.mapSize) || 38, oy = Math.sin((t || 0) * 4) * 1.5;
-      ctx.strokeStyle = `rgba(240,249,255,${(0.5 + 0.35 * p).toFixed(2)})`; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = `rgba(240,249,255,${(0.55 + 0.35 * p).toFixed(2)})`; ctx.lineWidth = 2; ctx.beginPath();
       if (r <= 2) { ctx.moveTo(sx + 10, sy + 19 + oy); ctx.lineTo(sx + 16, sy + 12 + oy); ctx.lineTo(sx + 22, sy + 19 + oy); }
       else if (c <= 2) { ctx.moveTo(sx + 19 + oy, sy + 10); ctx.lineTo(sx + 12 + oy, sy + 16); ctx.lineTo(sx + 19 + oy, sy + 22); }
       else if (c >= sz - 3) { ctx.moveTo(sx + 13 - oy, sy + 10); ctx.lineTo(sx + 20 - oy, sy + 16); ctx.lineTo(sx + 13 - oy, sy + 22); }
@@ -379,47 +733,188 @@
     return true;
   }
   function drawSnowDriftBase(ctx, sx, sy, r, c, th) {
-    if (th === "glacier_caverne") { ctx.fillStyle = "rgba(120,198,255,0.22)"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 17, 14, 11, 0, 0, Math.PI * 2); ctx.fill(); return; }
-    if (!spr(ctx, F_DRIFT[tileHash(r, c, 811) % 4], sx, sy, T, T)) { ctx.fillStyle = "rgba(244,250,255,0.72)"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 13, 9, 0, 0, Math.PI * 2); ctx.fill(); }
-    ctx.fillStyle = "rgba(175,214,244,0.34)"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 22, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+    if (th === "glacier_caverne") return el(ctx, "rgba(120,198,255,0.22)", sx + 16, sy + 17, 14, 11);
+    if (!spr(ctx, F_DRIFT[tileHash(r, c, 811) % 4], sx, sy, T, T)) el(ctx, "rgba(244,250,255,0.72)", sx + 16, sy + 18, 13, 9);
+    el(ctx, "rgba(175,214,244,0.34)", sx + 16, sy + 22, 12, 5);
+  }
+  function drawGrassTufts(ctx, sx, sy, r, c, t, th, extra) {
+    const pDx = (extra && extra.pDx) || 0, pDy = (extra && extra.pDy) || 0, mov = Boolean(extra && extra.mov);
+    const dist = Math.hypot(pDx, pDy), push = dist < 1.15 ? (1 - dist / 1.15) * (mov ? 5.5 : 2.5) : 0;
+    const h = tileHash(r, c, 647), wind = Math.sin((t || 0) * 2.1 + c * 0.8 + r * 0.5) * 1.8;
+    const colA = th === "glacier_caverne" ? "#56b5e8" : "#6ca8c7", colB = th === "glacier_caverne" ? "#a8e6ff" : "#eaf6ff";
+    if (dist < 0.85) el(ctx, "rgba(116,158,196,0.26)", sx + 14 + pDx * 6, sy + 22 + pDy * 4, 3.5, 2);
+    for (let i = 0; i < 4; i++) {
+      const bx = sx + 5 + i * 7 + (h % 3) - 1, by = sy + 22 + ((i + h) & 1) * 3;
+      ctx.strokeStyle = (i & 1) ? colA : colB; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + wind + (bx >= sx + 16 + pDx * 16 ? 1 : -1) * push, by - 9 - (i % 2) * 3); ctx.stroke();
+    }
+    if (osc(t, 3.1, h * 0.1) > 0.72) fr(ctx, "rgba(255,255,255,0.85)", sx + 8 + (h % 16), sy + 9 + ((h >>> 3) % 10), 2, 2);
+    return true;
+  }
+  function drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, pMoving) {
+    const dist = Math.hypot(pDx || 0, pDy || 0), part = dist < 0.9 ? (1 - dist / 0.9) * (pMoving ? 7 : 3.5) : 0;
+    const h = tileHash(r, c, 653), wind = Math.sin((t || 0) * 2.4 + c * 0.9) * 1.4;
+    if (pMoving) {
+      const px = sx + 16 + Math.max(-10, Math.min(10, (pDx || 0) * 12)), py = sy + 24 + Math.max(-6, Math.min(5, (pDy || 0) * 8)), pf = (t * 6) % 1;
+      el(ctx, "rgba(110,152,190,0.28)", px - Math.sign(pDx || 0) * 3, py, 3, 1.8);
+      fr(ctx, "rgba(244,250,255,0.75)", Math.round(px - 6 - pf * 3), Math.round(py - 2 - pf * 5), 2, 2);
+      ctx.fillRect(Math.round(px + 5 + pf * 3), Math.round(py - 1 - pf * 4), 2, 2);
+    }
+    for (let i = 0; i < 3; i++) {
+      const bx = sx + 7 + i * 9;
+      ctx.strokeStyle = i === 1 ? "rgba(240,250,255,0.82)" : "rgba(162,212,242,0.78)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx, sy + 27); ctx.lineTo(bx + wind + (bx < sx + 16 ? -1 : 1) * part, sy + 19 - (h & 1) * 2); ctx.stroke();
+    }
+    return true;
   }
   function drawFrozenFountain(ctx, sx, sy, t) {
-    drawShadow(ctx, sx + 16, sy + 26, 18, 7, 0.30);
-    if (!sprClean(ctx, "g6.fountain_sm", sx - 8, sy - 14, 48, 48)) {
-      ctx.fillStyle = "#6e9dc2"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#bfe6ff"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 17, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
-    }
     drawGlow(ctx, sx + 16, sy + 14, 28, "165,232,255", 0.16 + 0.06 * osc(t, 2.2, 0));
+    ctx.strokeStyle = "rgba(218,242,255,0.38)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 19, 18, 12, 0, 0, Math.PI * 2); ctx.stroke();
     return true;
   }
   function drawBossAltar(ctx, sx, sy, t, extra) {
     const alive = !extra || extra.bossAlive !== false, p = osc(t, 2.8, 0.5);
-    ctx.save();
-    ctx.fillStyle = "rgba(120,210,255,0.20)"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 17, 18, 13, 0, 0, Math.PI * 2); ctx.fill();
+    el(ctx, "rgba(120,210,255,0.20)", sx + 16, sy + 17, 18, 13);
     ctx.strokeStyle = alive ? `rgba(186,238,255,${(0.55 + 0.30 * p).toFixed(2)})` : "rgba(148,184,214,0.35)"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(sx + 16, sy + 17, 14, 10, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(sx + 16, sy + 17, 7, 5, 0, 0, Math.PI * 2); ctx.stroke();
     if (alive) { sprClean(ctx, "g6.fcry_" + (Math.floor((t || 0) * 6) & 7), sx + 4, sy - 16, 24, 42); drawGlow(ctx, sx + 16, sy + 12, 34, "125,220,255", 0.22 + 0.10 * p); }
-    ctx.restore(); return true;
+    return true;
   }
+
+  /* 9. RENDU DES DÉCALS & OBJETS SUR CHAQUE TUILE */
+  const DECAL_FN = {
+    fences: (a) => drawFence(a.ctx, a.sx, a.sy, a.r, a.c, a.idx, a.th),
+    guardrails: (a) => drawFence(a.ctx, a.sx, a.sy, a.r, a.c, a.idx, a.th),
+    trees: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
+    pines: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
+    bushes: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "bush"),
+    snowFlowers: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "flower"),
+    boulders: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
+    rocks: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
+    iceBlocks: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "iceblock"),
+    spikes: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "spike"),
+    pebbles: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "pebble"),
+    snowdrifts: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "snowdrift"),
+    crystals: (a) => drawCrystal(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.it, a.th),
+    minerals: (a) => drawCrystal(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.it, a.th),
+    lanterns: (a) => drawLantern(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.th),
+    braziers: (a) => drawBrazier(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.th),
+    signs: (a) => drawSign(a.ctx, a.sx, a.sy, a.r, a.c, a.th),
+    pillars: (a) => drawPillar(a.ctx, a.sx, a.sy, a.r, a.c, a.th),
+    igloos: (a) => drawIgloo(a.ctx, a.sx, a.sy, a.t),
+    fishingHole: (a) => drawFishingHole(a.ctx, a.sx, a.sy, a.t),
+    auroraViewpoints: (a) => drawAuroraViewpoint(a.ctx, a.sx, a.sy, a.t),
+    logs: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "logs" }, a.th),
+    crates: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "crate_snow" }, a.th),
+    barrels: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "barrel_ice" }, a.th),
+    stalls: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "stall" }, a.th),
+    banners: (a) => drawBanner(a.ctx, a.sx, a.sy, a.r, a.c, a.t),
+    well: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "well" }, a.th),
+    props: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.it, a.th),
+    interiorProps: (a) => { if (!a.gb) drawInteriorPropFallback(a.ctx, a.sx, a.sy, a.t, a.it); }
+  };
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
+    const s = rc && rc.session, t = (rc && rc.t) || 0, idx = getLmIndex(s), lm = s && s.landmarks, gb = WE.GLACIER_BUILDINGS;
     if (tile === T_CAMP) {
-      ctx.save(); ctx.strokeStyle = "rgba(255,226,168,0.34)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.save(); ctx.strokeStyle = "rgba(255,226,168,0.36)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.ellipse(sx + 16, sy + 20, 15, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    } else if (tile === T_FOUNTAIN && th === "glacier_village") drawFrozenFountain(ctx, sx, sy, (rc && rc.t) || 0);
-    const gb = WE.GLACIER_BUILDINGS;
+    } else if (tile === T_FOUNTAIN && th === "glacier_village") drawFrozenFountain(ctx, sx, sy, t);
+    if (lm && lm.dock && inBox(lm.dock, c, r, 0)) drawDockTile(ctx, sx, sy, r, c, lm.dock);
+    const list = idx && idx.byKey[c + "," + r];
+    if (list) {
+      for (let i = 0; i < list.length; i++) {
+        const fn = DECAL_FN[list[i].type];
+        if (fn) fn({ ctx, sx, sy, r, c, t, it: list[i].item, idx, th, gb });
+      }
+    } else if (tile === T_FLOOR && (!idx || !idx.keepOut[c + "," + r])) drawScatter(ctx, sx, sy, r, c, th, s, idx);
     if (gb && gb.drawGroundDecal) gb.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th);
+  }
+
+  /* 10. ATMOSPHÈRE : NEIGE, AURORES BORÉALES (Z6/Z9), ÉTINCELLES (Z4/Z9), HALOS */
+  function drawAurora(ctx, w, h, t, isPeak) {
+    ctx.save();
+    const topH = Math.round(h * (isPeak ? 0.56 : 0.48));
+    const bands = isPeak
+      ? [{ rgb:"45,212,191", a:0.20, y:0.16, amp:18, spd:0.55, ph:0 }, { rgb:"96,165,250", a:0.16, y:0.26, amp:22, spd:0.42, ph:2.1 }, { rgb:"167,139,250", a:0.13, y:0.10, amp:14, spd:0.68, ph:4.2 }]
+      : [{ rgb:"52,211,153", a:0.18, y:0.14, amp:16, spd:0.50, ph:0.4 }, { rgb:"34,211,238", a:0.15, y:0.24, amp:20, spd:0.38, ph:1.9 }];
+    for (let b = 0; b < bands.length; b++) {
+      const bd = bands[b], step = 16;
+      for (let x = 0; x < w; x += step) {
+        const wave = Math.sin(x * 0.011 + t * bd.spd + bd.ph) + 0.5 * Math.cos(x * 0.023 - t * bd.spd * 0.7);
+        const shimmer = 0.65 + 0.35 * Math.sin(x * 0.04 + t * 1.6 + bd.ph);
+        const cy = h * bd.y + wave * bd.amp, bh = 54 + 26 * shimmer;
+        const g = ctx.createLinearGradient(0, cy - bh * 0.4, 0, cy + bh);
+        g.addColorStop(0, `rgba(${bd.rgb},0)`);
+        g.addColorStop(0.35, `rgba(${bd.rgb},${(bd.a * shimmer).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${bd.rgb},0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(x, Math.max(0, Math.round(cy - bh * 0.4)), step + 1, Math.min(topH, Math.round(bh * 1.4)));
+      }
+    }
+    ctx.restore();
+  }
+  function drawSnowfall(ctx, w, h, camX, camY, t, density, wind) {
+    const count = Math.round(28 + density * 68);
+    ctx.save();
+    for (let i = 0; i < count; i++) {
+      const seed = (i * 2654435761) >>> 0, layer = i % 3;
+      const spdY = 18 + layer * 14 + ((seed >>> 8) % 14);
+      const sway = Math.sin(t * (1.1 + layer * 0.4) + (seed & 63)) * (8 + layer * 5);
+      const px = ((seed % w) + t * (wind + layer * 5) + sway - camX * (0.25 + layer * 0.25)) % w;
+      const py = (((seed >>> 12) % h) + t * spdY - camY * (0.2 + layer * 0.2)) % h;
+      const x = px < 0 ? px + w : px, y = py < 0 ? py + h : py;
+      const sz = layer === 2 ? 3 : layer === 1 ? 2 : 1.5;
+      ctx.fillStyle = `rgba(244,250,255,${(0.34 + layer * 0.22).toFixed(2)})`;
+      if (layer === 2) { ctx.beginPath(); ctx.arc(x, y, sz * 0.55, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(Math.round(x), Math.round(y), sz, sz);
+    }
+    ctx.restore();
+  }
+  function drawFrostSparkles(ctx, w, h, camX, camY, t, isCave) {
+    const n = isCave ? 26 : 18;
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const seed = (i * 1597334677) >>> 0, tw = osc(t, 1.8 + (i % 5) * 0.4, seed & 63);
+      if (tw < 0.35) continue;
+      const x = (((seed % w) - camX * 0.35 + t * 4 * ((i & 1) ? 1 : -1)) % w + w) % w;
+      const y = ((((seed >>> 10) % h) - camY * 0.35 - t * 6) % h + h) % h;
+      const a = (tw - 0.35) * 1.15;
+      ctx.fillStyle = isCave ? `rgba(148,232,255,${a.toFixed(2)})` : `rgba(232,250,255,${a.toFixed(2)})`;
+      ctx.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 3);
+    }
+    ctx.restore();
   }
   function drawAtmosphere(rc, th) {
     if (!rc || !rc.ctx) return;
-    const ctx = rc.ctx; ctx.save();
-    fr(ctx, getProf(th).tint, 0, 0, rc.viewW || rc.VIEW_W || 448, rc.viewH || rc.VIEW_H || 352);
+    const ctx = rc.ctx, w = rc.viewW || rc.VIEW_W || 448, h = rc.viewH || rc.VIEW_H || 352;
+    const camX = rc.camX || 0, camY = rc.camY || 0, t = rc.t || 0, prof = getProf(th);
+    ctx.save();
+    fr(ctx, prof.tint, 0, 0, w, h);
+    if (prof.aurora) drawAurora(ctx, w, h, t, th === "glacier_sanctuaire");
+    const idx = getLmIndex(rc.session);
+    if (idx && idx.lights.length) {
+      for (let i = 0; i < idx.lights.length; i++) {
+        const l = idx.lights[i], lx = l.x * T + 16 - camX, ly = l.y * T + 10 - camY;
+        if (lx < -72 || lx > w + 72 || ly < -72 || ly > h + 72) continue;
+        const p = osc(t, l.kind === "fire" ? 5.8 : 2.8, l.x * 0.9 + l.y * 0.7);
+        if (l.kind === "fire") drawGlow(ctx, lx, ly, 52 + p * 8, "255,172,72", 0.22 + 0.08 * p);
+        else if (l.kind === "lamp" || l.kind === "camp") drawGlow(ctx, lx, ly, 42 + p * 5, "255,204,112", 0.17 + 0.06 * p);
+        else if (l.kind === "gold") drawGlow(ctx, lx, ly, 34 + p * 5, "255,216,118", 0.15 + 0.06 * p);
+        else if (l.kind === "aurora") drawGlow(ctx, lx, ly, 44 + p * 6, "72,226,206", 0.14 + 0.07 * p);
+        else if (l.kind === "altar") drawGlow(ctx, lx, ly, 68 + p * 10, "120,220,255", 0.22 + 0.08 * p);
+        else drawGlow(ctx, lx, ly, 32 + p * 4, "105,218,255", 0.13 + 0.05 * p);
+      }
+    }
+    if (prof.sparkle) drawFrostSparkles(ctx, w, h, camX, camY, t, th === "glacier_caverne");
+    if (prof.snow > 0) drawSnowfall(ctx, w, h, camX, camY, t, prof.snow, prof.wind);
     const gb = WE.GLACIER_BUILDINGS;
     if (gb && gb.drawAtmosphere) gb.drawAtmosphere(rc, th);
     ctx.restore();
   }
 
-  /* 8. ENREGISTREMENT DES 10 ZONES + PROXY glacier */
+  /* 11. ENREGISTREMENT DES 10 ZONES + PROXY glacier */
   function createGlacierRenderer(id) {
     return {
       id, skipWallCastShadow: true, ensureLoaded,
@@ -439,13 +934,15 @@
         const s = rc && rc.session, th = resolveTheme(id, s), t = (rc && rc.t) || 0, gb = WE.GLACIER_BUILDINGS;
         setContext(th, s);
         if (gb && gb.drawReliefTile && gb.drawReliefTile(ctx, sx, sy, r, c, tile, rc, th, extra)) return true;
-        if (tile === T_GRASS) return true;
+        if (tile === T_GRASS) return drawGrassTufts(ctx, sx, sy, r, c, t, th, extra);
         if (tile === T_FOUNTAIN) return drawFrozenFountain(ctx, sx, sy, t);
         if (tile === T_ALTAR) return drawBossAltar(ctx, sx, sy, t, extra);
         if (tile === T_PASSAGE) return drawPassageMarker(ctx, sx, sy, r, c, t, s, extra);
         return false;
       },
-      drawTallGrassForeground() { return true; },
+      drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, pMoving) {
+        return drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, pMoving);
+      },
       drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW) {
         const th = resolveTheme(id, _activeSession); setContext(th, _activeSession);
         return drawGlacierWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, _activeSession);
@@ -474,11 +971,12 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v76d", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v76e", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
-    getCell, isWall, isWater, isPath, isWalk, osc,
+    getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
     drawGlacierFloor, drawGlacierPath, drawGlacierWater, drawGlacierBridge,
-    drawGlacierWall, drawPassageMarker
+    drawGlacierWall, drawPassageMarker, drawRock, drawTree, drawCrystal,
+    drawLantern, drawBrazier, drawSign, drawFence, drawPillar, drawProp
   };
   syncDims();
 })();
