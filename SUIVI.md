@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v77e` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v77f` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -19,10 +19,10 @@
 
 ---
 
-## 2. Architecture active (63 fichiers de code + 2 docs)
+## 2. Architecture active (65 fichiers JS + index/css + 2 docs)
 
-- **Chargement (`index.html`, `9,7 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `63` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier`, `biome_glacier_ext`, `biome_ruines`, `biome_ruines_ext`, `world_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_glacier_render`→`biome_glacier_buildings`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*`, `pause_menu`, `app_*`).
-- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `GLACIER_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `window.VolcanAtlas` (`627` clés `v5.*`, 4 PNG-8 dédiés + 4 partagés) + `window.GlacierAtlas` (`584` clés `g6.*`, 2 PNG-8 dédiés + 4 partagés) + `window.RuinesAtlas` (`824` clés `r7.*`, 4 PNG-8 dédiés + 5 partagés), `window.returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
+- **Chargement (`index.html`, `9,7 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `65` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier`, `biome_glacier_ext`, `biome_ruines`, `biome_ruines_ext`, `world_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_glacier_render`→`biome_glacier_buildings`→`biome_ruines_render`→`biome_ruines_buildings`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*`, `pause_menu`, `app_*`).
+- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `GLACIER_BUILDINGS` / `RUINES_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `window.VolcanAtlas` (`627` clés `v5.*`, 4 PNG-8 dédiés + 4 partagés) + `window.GlacierAtlas` (`584` clés `g6.*`, 2 PNG-8 dédiés + 4 partagés) + `window.RuinesAtlas` (`824` clés `r7.*`, 4 PNG-8 dédiés + 5 partagés), `window.returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
 
 ---
 
@@ -38,17 +38,17 @@
 
 ---
 
-## 4. État actuel (V8.0-v77e — Biome 7 Ruines B3 : détails visuels dans `biome_ruines_render.js` ✅)
+## 4. État actuel (V8.0-v77f — Biome 7 Ruines C1 : `biome_ruines_buildings.js` ✅)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Sanctuaire Dojo, **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, `Z9` *Lac Souterrain*, Relais `Z7`.
 - **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, Boss `magma_brute`), `biome_volcan_render.js` (`73,9 Ko`), Grande Forge-Bastion Z1.
 - **Biome 6 Glacier (`v76a→v76h`, vérifié `Z0..Z9`) ✅ :** `10` zones (BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`), V1 `v76h` validée (`0` erreur console/404).
-- **Biome 7 Ruines (`v77a→v77e`, A1+A2+B1+B2+B3 faites) 🔨 :** `biome_ruines.js` (`46,6 Ko`, `Z0..Z4`) + `biome_ruines_ext.js` (`30,9 Ko`, `Z5..Z10`, BFS `11/11`, `17` liaisons, Boss `steel_brute`). **B1 (`v77c`)** : `4` PNG-8 (`43,5 Ko`) + `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`). **B2 (`v77d`)** : socle 11 zones, douves 4 frames, gouffre Z10, ponts auto-orientés, escaliers, fix Z2. **B3 (`v77e`)** : `biome_ruines_render.js` (`67,9 Ko`, `0` clé manquante, hooks `RUINES_BUILDINGS` intacts) — piliers (`pil_*`), colonnes brisées, `4` types de statues, tours Z5/Z10, `10` engrenages animés encastrés au sol (Z1/Z4/Z6), brasiers/torches animés violets & ambrés, lanternes, barrières connectées, panneaux `16×16`, bannières, gravats/caisses/props, mousses interactives, brume violette & étincelles.
+- **Biome 7 Ruines (`v77a→v77f`, A1+A2+B1+B2+B3+C1 faites) 🔨 :** `biome_ruines.js` (`46,6 Ko`, `Z0..Z4`) + `biome_ruines_ext.js` (`30,9 Ko`, `Z5..Z10`, BFS `11/11`, `17` liaisons, Boss `steel_brute`). **B1 (`v77c`)** : `4` PNG-8 (`43,5 Ko`) + `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`). **B2 (`v77d`)** : socle 11 zones, douves, gouffre Z10, ponts/escaliers. **B3 (`v77e`)** : `biome_ruines_render.js` (`67,9 Ko`, `0` clé manquante) — piliers, statues, tours, `10` engrenages animés, brasiers/torches/lanternes, barrières, bannières, brume. **C1 (`v77f`)** : `biome_ruines_buildings.js` (`26,4 Ko`, `0` clé manquante, `0` coupe solide `r=0`) — Pavillon des Archives extérieur Z1 (cache hors-écran, dôme bronze, vitraux, colonnes cannelées, portail double, *Veilleur Kael*), arches de cryptes Z1/Z3/Z4/Z6, Grand Portail du Donjon Z8 (borné `r=0`, rideau énergétique violet, brasiers latéraux), hooks `EXT` pour C2.
 - **Passes corrections antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
 - **Prochaine étape :**
-  1. **`v77f` (Biome 7 Ruines — `C1`) :** Structures extérieures & grottes dans `biome_ruines_buildings.js` (Portique Z0, Pavillon des Archives Z1, entrées Cryptes Z1/Z3/Z4, Grande Porte Souveraine Z8).
+  1. **`v77g` (Biome 7 Ruines — `C2`) :** Intérieur Z9 *Salle des Archives* (+ 2 PNJ *Archiviste Solène* & *Mécanicien Orin*) + Z10 *Salle du Trône* Boss `steel_brute` via `WE._ruinesBldgHelpers.EXT` (total `biome_ruines_buildings.js ≤ 60 Ko`).
 
 ---
 
