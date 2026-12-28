@@ -394,7 +394,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     ensurePassage(g, passages, { id: "r_z2_to_z5", axis: "x", x: Z2_NE_TO_Z5.x, y: Z2_NE_TO_Z5.y, approachDy: 1, target: 5, dir: "next", kind: "stair_up", label: "🧱 Remparts Brisés", destX: Z5_SW_TO_Z2.x, destY: Z5_SW_TO_Z2.y - 2, destDir: "up" });
     const chests = [], pois = [];
     placeChest(chests, 34, 24); placeChest(chests, 32, 4); placeChest(chests, 10, 4);
-    placePoi(pois, 17, 23, "stele"); placePoi(pois, 24, 17, "shrine");
+    placePoi(pois, 17, 23, "stele"); placePoi(pois, 23, 18, "shrine");
 
     return makeResult(2, g, 5, 28, {
       campSpot: { x: 20, y: 20 }, chestSpots: chests, poiSpots: pois,
@@ -402,8 +402,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       landmarks: {
         cliffHeights: [{ x0: 33, y0: 28, x1: 35, y1: 30, h: 2 }, { x0: 4, y0: 3, x1: 6, y1: 5, h: 2 }, { x0: 35, y0: 13, x1: 37, y1: 16, h: 2 }],
         bridges: [
-          { x0: 19, y0: 5, x1: 24, y1: 7, orient: "h" }, { x0: 12, y0: 10, x1: 14, y1: 17, orient: "v" },
-          { x0: 23, y0: 11, x1: 30, y1: 14, orient: "h" }, { x0: 27, y0: 22, x1: 28, y1: 24, orient: "h" },
+          { x0: 19, y0: 5, x1: 24, y1: 7, orient: "h" },
+          { x0: 12, y0: 10, x1: 14, y1: 14, orient: "v" },
+          { x0: 12, y0: 15, x1: 13, y1: 17, orient: "v" },
+          { x0: 28, y0: 11, x1: 30, y1: 11, orient: "v" },
+          { x0: 23, y0: 12, x1: 30, y1: 14, orient: "h" },
+          { x0: 27, y0: 22, x1: 28, y1: 24, orient: "h" },
           { x0: 12, y0: 27, x1: 17, y1: 29, orient: "h" }
         ],
         pillars: [{ x: 16, y: 17 }, { x: 24, y: 17 }, { x: 16, y: 24 }, { x: 24, y: 24 }, { x: 10, y: 2 }, { x: 16, y: 2 }, { x: 26, y: 2 }, { x: 32, y: 2 }],
