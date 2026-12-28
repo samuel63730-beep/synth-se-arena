@@ -128,15 +128,10 @@
       const isL = (c === cm.x0);
       spr(c2d, "d4.mesa_fm", sx, sy, TILE_PX, TILE_PX);
       const archKey = isL ? "d4b.carch_tl" : "d4b.carch_tr";
-      if (!spr(c2d, archKey, sx, sy + 2, TILE_PX, TILE_PX - 2)) {
+      if (!spr(c2d, archKey, sx, sy, TILE_PX, TILE_PX)) {
         c2d.fillStyle = "#4a2811";
         c2d.fillRect(sx, sy + 10, TILE_PX, TILE_PX - 10);
       }
-      /* Clef de voûte pharaonique dorée à la jonction c=14|15 */
-      c2d.fillStyle = "#8a5224";
-      c2d.fillRect(isL ? sx + 22 : sx, sy + 4, 10, 8);
-      c2d.fillStyle = "#f59e0b";
-      c2d.fillRect(isL ? sx + 25 : sx, sy + 6, 7, 4);
       return true;
     }
 
@@ -146,8 +141,8 @@
       if (h && h.drawDesertBaseFloor) h.drawDesertBaseFloor(c2d, sx, sy, r, c, (session && session.themeHint) || "desert_erg", session);
       spr(c2d, "d4.mesa_bm", sx, sy, TILE_PX, TILE_PX);
       const isLeftButtress = (c === cm.x0 - 1);
-      sprClean(c2d, "d4b.ped_gold", isLeftButtress ? sx + 8 : sx - 4, sy + 6, 28, 26);
-      sprClean(c2d, "d4b.cave_rock_a", isLeftButtress ? sx + 6 : sx - 2, sy - 6, 28, 24);
+      drawShadow(c2d, sx + 16, sy + 26, 12, 4.5, 0.28);
+      sprClean(c2d, isLeftButtress ? "d4.rock_b" : "d4.rock_d", sx + 2, sy + 2, 28, 28);
       return true;
     }
     return false;
@@ -163,7 +158,7 @@
     /* Seuil dallé de grès ocre s'enfonçant sous la voûte */
     spr(c2d, isL ? "d4b.tstep_l" : "d4b.tstep_r", sx, sy + 8, TILE_PX, 24);
     const archKey = isL ? "d4b.carch_bl" : "d4b.carch_br";
-    if (!spr(c2d, archKey, sx, sy, TILE_PX, TILE_PX - 2)) {
+    if (!spr(c2d, archKey, sx, sy, TILE_PX, TILE_PX)) {
       c2d.fillStyle = "#140d09";
       c2d.fillRect(isL ? sx + 8 : sx, sy, TILE_PX - 8, TILE_PX - 4);
     }
@@ -268,9 +263,13 @@
       } else if (c === b.doorX0 - 1 || c === b.doorX1 + 1) {
         sprClean(c2d, "d4b.win_mouch_b", sx + 4, sy + 6, 24, 20);
       } else if (c === b.doorX0 || c === b.doorX1) {
-        const isDoorL = (c === b.doorX0);
         sprClean(c2d, "d4b.win_mouch_c", sx + 4, sy + 2, 24, 14);
-        spr(c2d, isDoorL ? "d4b.stall_wide_l" : "d4b.stall_wide_r", sx, sy + 14, TILE_PX, 20);
+        for (let i = 0; i < 4; i++) {
+          c2d.fillStyle = (i & 1) === 0 ? "#b91c1c" : "#f59e0b";
+          c2d.fillRect(sx + i * 8, sy + 20, 8, 10);
+        }
+        c2d.fillStyle = "#78350f";
+        c2d.fillRect(sx, sy + 30, TILE_PX, 2);
       }
       return true;
     }
@@ -399,7 +398,6 @@
     if (tile === T_PASSAGE && (c === ex.x0 || c === ex.x1)) {
       const isL = (c === ex.x0);
       spr(c2d, isL ? "d4b.tstep_l" : "d4b.tstep_r", sx, sy + 8, TILE_PX, 24);
-      sprClean(c2d, isL ? "d4b.carch_open_l" : "d4b.carch_open_r", sx, sy, TILE_PX, TILE_PX);
     }
     return true;
   }
@@ -428,8 +426,13 @@
       if (prop.kind === "obelisk") {
         /* Relique pharaonique d'Ambre (16, 6) */
         drawShadow(c2d, sx + 16, sy + 28, 13, 5);
-        sprClean(c2d, "d4b.ped_ruby", sx, sy + 2, 32, 28);
-        sprClean(c2d, "d4b.col_solar", sx, sy - 34, 32, 44);
+        sprClean(c2d, "d4b.col_solar", sx, sy - 18, 32, 48);
+        const glow = 0.24 + 0.14 * Math.sin((t || 0) * 2.8 + prop.index);
+        const g = c2d.createRadialGradient(sx + 16, sy - 10, 1, sx + 16, sy - 10, 10);
+        g.addColorStop(0, `rgba(253, 224, 71, ${glow.toFixed(2)})`);
+        g.addColorStop(1, "rgba(245, 158, 11, 0)");
+        c2d.fillStyle = g;
+        c2d.beginPath(); c2d.arc(sx + 16, sy - 10, 10, 0, Math.PI * 2); c2d.fill();
         return true;
       }
       if (prop.kind === "rock") {
@@ -442,7 +445,7 @@
         drawShadow(c2d, sx + 16, sy + 27, 12, 4.5);
         sprClean(c2d, "d4.crock_b", sx + 1, sy + 2, 30, 28);
         if (ready("d4b.amber_crys_b")) {
-          sprClean(c2d, (prop.index & 1) ? "d4b.amber_crys_a" : "d4b.amber_crys_b", sx + 3, sy - 22, 26, 46);
+          sprClean(c2d, (prop.index & 1) ? "d4b.amber_crys_a" : "d4b.amber_crys_b", sx + 2, sy - 28, 28, 56);
         }
         return true;
       }
@@ -450,12 +453,10 @@
         drawShadow(c2d, sx + 16, sy + 28, 13, 5);
         if (c >= 16 && ready("d4b.amber_crys_a")) {
           /* Cristaux d'ambre brut du Caveau Est */
-          sprClean(c2d, "d4b.amber_col_a", sx, sy - 4, 32, 32);
-          sprClean(c2d, "d4b.amber_crys_a", sx + 1, sy - 30, 30, 52);
-        } else {
-          /* Rocher et cristal souterrain propres (sans faux bloc de falaise d4.cbutte) */
+          sprClean(c2d, "d4.crock_b", sx + 1, sy + 2, 30, 28);
+          sprClean(c2d, "d4b.amber_crys_a", sx + 2, sy - 30, 28, 58);
+        } else if (!sprClean(c2d, (prop.index & 1) ? "d4b.stal_b" : "d4b.stal_a", sx, sy - 30, 32, 60)) {
           sprClean(c2d, "d4.crock_a", sx, sy + 1, 32, 30);
-          if (ready("d4b.amber_crys_b")) sprClean(c2d, "d4b.amber_crys_b", sx + 5, sy - 20, 22, 42);
         }
         return true;
       }
@@ -506,79 +507,41 @@
   /* ==========================================================================
      4. MONUMENTS PHARAONIQUES : Z3 COLONNADE, Z5 ALLÉE D'OBÉLISQUES & Z6 TEMPLE SOLAIRE
      ========================================================================== */
-  function drawSandstoneShaft(c2d, sx, sy, w, h, accentColor) {
-    const x0 = Math.round(sx + (TILE_PX - w) * 0.5);
-    c2d.fillStyle = "#5c3618";
-    c2d.fillRect(x0 - 1, sy, w + 2, h);
-    c2d.fillStyle = "#d9b47e";
-    c2d.fillRect(x0, sy, w, h);
-    c2d.fillStyle = "#f4dcb0";
-    c2d.fillRect(x0 + 2, sy, 4, h);
-    c2d.fillStyle = "#b88952";
-    c2d.fillRect(x0 + w - 5, sy, 5, h);
-    /* Cannelures verticales & joints de tambours en grès */
-    c2d.fillStyle = "rgba(92, 54, 24, 0.34)";
-    c2d.fillRect(x0 + 6, sy + 2, 1, h - 4);
-    c2d.fillRect(x0 + w - 7, sy + 2, 1, h - 4);
-    for (let y = sy + 12; y < sy + h - 6; y += 14) {
-      c2d.fillRect(x0, y, w, 1);
-    }
-    if (accentColor) {
-      c2d.fillStyle = accentColor;
-      c2d.fillRect(x0, sy + 4, w, 3);
-      c2d.fillRect(x0, sy + h - 8, w, 3);
-    }
-  }
-
   function drawMonumentalColumn(c2d, sx, sy, r, c, theme, broken) {
-    drawShadow(c2d, sx + 16, sy + 28, 14, 5.5, 0.30);
+    void theme;
+    drawShadow(c2d, sx + 16, sy + 28, 13, 5, 0.30);
     if (broken && ready("d4b.ruin_stump_a")) {
-      sprClean(c2d, "d4b.ped_gold", sx, sy + 1, 32, 30);
-      sprClean(c2d, ((r + c) & 1) ? "d4b.ruin_stump_a" : "d4b.ruin_stump_b", sx + 2, sy - 18, 28, 30);
+      if (((r + c) & 1) === 0) {
+        sprClean(c2d, "d4b.ruin_stump_a", sx, sy - 18, 32, 48);
+      } else {
+        sprClean(c2d, "d4b.ruin_stump_b", sx, sy - 2, 32, 32);
+      }
       return true;
     }
-    const pedKey = (theme === "desert_temple")
-      ? (((r + c) & 1) ? "d4b.ped_ruby" : "d4b.ped_lapis")
-      : "d4b.ped_gold";
-    sprClean(c2d, pedKey, sx, sy + 2, 32, 28);
-    drawSandstoneShaft(c2d, sx, sy - 34, 18, 42, (theme === "desert_temple") ? "#d97706" : "#b45309");
-    const capKey = (theme === "desert_temple") ? "d4b.col_solar" : "d4b.col_gold";
-    sprClean(c2d, capKey, sx + 1, sy - 50, 30, 32);
+    sprClean(c2d, "d4b.col_full", sx, sy - 34, 32, 64);
     return true;
   }
 
   function drawPharaonicObelisk(c2d, sx, sy, r, c, t, index) {
-    drawShadow(c2d, sx + 16, sy + 28, 14, 5.5, 0.32);
+    void r;
+    drawShadow(c2d, sx + 16, sy + 28, 13, 5, 0.32);
     const useLapis = ((index + c) & 1) === 0;
-    sprClean(c2d, useLapis ? "d4b.ped_lapis" : "d4b.ped_ruby", sx, sy + 2, 32, 28);
-    drawSandstoneShaft(c2d, sx, sy - 36, 16, 44, useLapis ? "#2563eb" : "#dc2626");
-    sprClean(c2d, useLapis ? "d4b.col_lapis" : "d4b.col_solar", sx + 1, sy - 48, 30, 38);
-
-    /* Pyramidion d'or poli coiffant l'obélisque + reflet solaire */
-    const gleam = 0.78 + 0.20 * Math.sin((t || 0) * 2.5 + index);
-    c2d.save();
-    c2d.fillStyle = "#d97706";
+    sprClean(c2d, useLapis ? "d4b.col_lapis" : "d4b.col_solar", sx, sy - 18, 32, 48);
+    const glow = 0.24 + 0.14 * Math.sin((t || 0) * 2.5 + index);
+    const g = c2d.createRadialGradient(sx + 16, sy - 10, 1, sx + 16, sy - 10, 10);
+    g.addColorStop(0, useLapis ? `rgba(96, 165, 250, ${glow.toFixed(2)})` : `rgba(253, 224, 71, ${glow.toFixed(2)})`);
+    g.addColorStop(1, useLapis ? "rgba(59, 130, 246, 0)" : "rgba(245, 158, 11, 0)");
+    c2d.fillStyle = g;
     c2d.beginPath();
-    c2d.moveTo(sx + 16, sy - 60);
-    c2d.lineTo(sx + 26, sy - 45);
-    c2d.lineTo(sx + 6,  sy - 45);
-    c2d.closePath();
+    c2d.arc(sx + 16, sy - 10, 10, 0, Math.PI * 2);
     c2d.fill();
-    c2d.fillStyle = `rgba(254, 240, 138, ${gleam.toFixed(2)})`;
-    c2d.beginPath();
-    c2d.moveTo(sx + 16, sy - 60);
-    c2d.lineTo(sx + 16, sy - 45);
-    c2d.lineTo(sx + 6,  sy - 45);
-    c2d.closePath();
-    c2d.fill();
-    c2d.restore();
     return true;
   }
 
   function drawPharaonicBrazier(c2d, sx, sy, t, index) {
     drawShadow(c2d, sx + 16, sy + 28, 12, 4.5, 0.30);
     const f = Math.floor((t || 0) * 6.4 + index) & 3;
-    if (!sprClean(c2d, "d4b.tbraz_" + f, sx, sy - 12, 32, 42)) {
+    if (!sprClean(c2d, "d4b.tbraz_" + f, sx, sy - 28, 32, 60)) {
       sprClean(c2d, "d4.braz_" + f, sx, sy - 4, 32, 32);
     }
     return true;
@@ -630,7 +593,7 @@
       if (c === innerSanctumCol) {
         spr(c2d, even ? "d4b.twall_frz_a" : "d4b.twall_frz_b", sx, sy, TILE_PX, TILE_PX);
         if (r === 11 || r === 15) {
-          sprClean(c2d, "d4b.font_gold", sx, sy, TILE_PX, TILE_PX);
+          sprClean(c2d, "d4b.font_gold", sx + 4, sy + 4, 24, 24);
         } else if (r === 13) {
           sprClean(c2d, "d4b.crest_solar", sx + 2, sy + 4, 28, 22);
         }
@@ -1082,9 +1045,9 @@
         } else if (c === 7 || c === 14) {
           sprClean(c2d, "d4b.win_mouch_a", sx + 4, sy + 8, 24, 20);
         } else if (c >= 9 && c <= 12) {
-          sprClean(c2d, (c & 1) ? "d4b.shelf_spice" : "d4b.shelf_jars", sx + 1, sy + 6, 30, 38);
+          sprClean(c2d, (c & 1) ? "d4b.shelf_spice" : "d4b.shelf_jars", sx + 1, sy + 8, 30, 24);
         } else if (c === 16 || c === 17) {
-          sprClean(c2d, (c === 16) ? "d4b.shelf_jars" : "d4b.shelf_spice", sx + 1, sy + 6, 30, 38);
+          sprClean(c2d, (c === 16) ? "d4b.shelf_jars" : "d4b.shelf_spice", sx + 1, sy + 8, 30, 24);
         }
         return true;
       }
@@ -1252,7 +1215,7 @@
   }
 
   WE.DESERT_BUILDINGS = {
-    version: "V8.0-v75ab-d4b",
+    version: "V8.0-v75ak-d4b",
     ensureBuildingSheets,
     drawGroundTile,
     drawGroundDecal,

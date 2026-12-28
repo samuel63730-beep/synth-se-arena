@@ -611,26 +611,6 @@
           c2d.fillRect(sx, dy, TILE_PX, dh);
         }
       }
-      if (!bN && (!bW || !bE)) {
-        if (!bW) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(sx + 1, sy - 4, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(sx + 2, sy - 3, 4, 3);
-        }
-        if (!bE) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(sx + TILE_PX - 7, sy - 4, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(sx + TILE_PX - 6, sy - 3, 4, 3);
-        }
-      }
-      if (!bS && (!bW || !bE)) {
-        if (!bW) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(sx + 1, sy + TILE_PX - 3, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(sx + 2, sy + TILE_PX - 2, 4, 3);
-        }
-        if (!bE) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(sx + TILE_PX - 7, sy + TILE_PX - 3, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(sx + TILE_PX - 6, sy + TILE_PX - 2, 4, 3);
-        }
-      }
     } else {
       const isSingleRow = !bN && !bS;
       const extL = !bW ? 5 : 0;
@@ -649,27 +629,6 @@
         if (!spr(c2d, "d4.hbr_" + rowChar + "m", dx, sy, dw, TILE_PX)) {
           c2d.fillStyle = "#945d3d";
           c2d.fillRect(dx, sy + 2, dw, TILE_PX - 4);
-        }
-      }
-      if (!bW && (!bN || !bS || isSingleRow)) {
-        if (!bN || isSingleRow) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(dx, sy + 1, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(dx + 1, sy + 2, 4, 3);
-        }
-        if (!bS || isSingleRow) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(dx, sy + TILE_PX - 9, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(dx + 1, sy + TILE_PX - 8, 4, 3);
-        }
-      }
-      if (!bE && (!bN || !bS || isSingleRow)) {
-        const rx = dx + dw - 6;
-        if (!bN || isSingleRow) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(rx, sy + 1, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(rx + 1, sy + 2, 4, 3);
-        }
-        if (!bS || isSingleRow) {
-          c2d.fillStyle = "#4d2c15"; c2d.fillRect(rx, sy + TILE_PX - 9, 6, 8);
-          c2d.fillStyle = "#e0a96d"; c2d.fillRect(rx + 1, sy + TILE_PX - 8, 4, 3);
         }
       }
     }
@@ -753,13 +712,13 @@
     const f = Math.floor((t || 0) * 2.2 + (h & 3)) & 3;
     drawShadow(c2d, sx + 16, sy + 27, 11, 4.5);
     const m = h % 5;
-    if (m === 0) sprClean(c2d, "d4.asag_" + f, sx, sy - 30, 32, 64);
-    else if (m === 1) sprClean(c2d, "d4.cactus_ta", sx, sy - 30, 32, 64);
-    else if (m === 2) sprClean(c2d, "d4.cactus_tb", sx, sy - 30, 32, 64);
+    if (m === 0) sprClean(c2d, "d4.asag_" + f, sx, sy - 2, 32, 32);
+    else if (m === 1) sprClean(c2d, (h & 8) ? "d4.cactus_ta" : "d4.cactus_tc", sx, sy - 18, 32, 48);
+    else if (m === 2) sprClean(c2d, (h & 8) ? "d4.cactus_tb" : "d4.cactus_td", sx, sy - 18, 32, 48);
     else sprClean(c2d, "d4.cactus_r" + ((h >> 3) & 3), sx, sy - 2, 32, 32);
   }
 
-  const DESERT_ROCK_KEYS = ["d4.rock_a", "d4.rock_b", "d4.rock_c", "d4.rock_d", "d4.rock_e"];
+  const DESERT_ROCK_KEYS = ["d4.rock_a", "d4.rock_b", "d4.rock_c", "d4.rock_d", "d4.rock_e", "d4.rock_f"];
   const CAVE_ROCK_KEYS   = ["d4.crock_a", "d4.crock_b", "d4.crock_c", "d4.crock_d"];
 
   function drawRockProp(c2d, sx, sy, r, c, isCave) {
@@ -772,32 +731,14 @@
 
   function drawPillarOrObelisk(c2d, sx, sy, r, c, kind) {
     drawShadow(c2d, sx + 16, sy + 28, 13, 5);
-    const x0 = sx + 8, w = 16, y0 = sy - 38, h = 66;
-    c2d.fillStyle = "#8a5a30";
-    c2d.fillRect(x0 - 2, y0 + h - 8, w + 4, 8);
-    c2d.fillStyle = "#d9b37c";
-    c2d.fillRect(x0, y0, w, h - 6);
-    c2d.fillStyle = "#f2d6a7";
-    c2d.fillRect(x0 + 2, y0, 4, h - 6);
-    c2d.fillStyle = "#a67542";
-    c2d.fillRect(x0 + w - 4, y0, 4, h - 6);
-    c2d.fillStyle = "#6e4220";
-    c2d.fillRect(x0 - 1, y0, w + 2, 3);
     if (kind === "obelisk") {
-      c2d.fillStyle = "#f59e0b";
-      c2d.beginPath();
-      c2d.moveTo(sx + 16, sy - 52);
-      c2d.lineTo(sx + 25, sy - 38);
-      c2d.lineTo(sx + 7,  sy - 38);
-      c2d.closePath();
-      c2d.fill();
-      c2d.fillStyle = "#fde68a";
-      c2d.beginPath();
-      c2d.moveTo(sx + 16, sy - 52);
-      c2d.lineTo(sx + 16, sy - 38);
-      c2d.lineTo(sx + 7,  sy - 38);
-      c2d.closePath();
-      c2d.fill();
+      if (!sprClean(c2d, "d4b.col_solar", sx, sy - 18, 32, 48)) {
+        c2d.fillStyle = "#b88952"; c2d.fillRect(sx + 9, sy - 12, 14, 38);
+      }
+    } else {
+      if (!sprClean(c2d, "d4b.col_full", sx, sy - 34, 32, 64)) {
+        c2d.fillStyle = "#b88952"; c2d.fillRect(sx + 8, sy - 22, 16, 48);
+      }
     }
   }
 
@@ -814,7 +755,7 @@
     } else if (kind === "jar" || kind === "jar_spice" || kind === "jar_water") {
       drawShadow(c2d, sx + 16, sy + 27, 10, 4);
       const jk = (kind === "jar_water" || (kind === "jar" && (prop.index & 1))) ? "d4.jar_water" : "d4.jar_closed";
-      sprClean(c2d, jk, sx + 2, sy - 22, 28, 52);
+      sprClean(c2d, jk, sx + 2, sy, 28, 28);
     } else if (kind === "pillar" || kind === "obelisk") {
       drawPillarOrObelisk(c2d, sx, sy, r, c, kind);
     } else if (kind === "brazier" || kind === "lantern") {
@@ -1130,13 +1071,10 @@
     return true;
   }
 
-  function isGiantBorderRock(session, theme, r, c) {
+  function isDesertBorderSpire(session, theme, r, c) {
     if (theme !== "desert_erg" && theme !== "desert_porte" && theme !== "desert_canyon") return false;
     if (!isPlainDeepBorderWall(session, theme, r, c)) return false;
-    if ((tileHash(r, c, 911) % 20) !== 7) return false;
-    if (!isPlainDeepBorderWall(session, theme, r, c + 1)) return false;
-    if ((tileHash(r, c - 1, 911) % 20) === 7 && isPlainDeepBorderWall(session, theme, r, c - 1)) return false;
-    return true;
+    return (tileHash(r, c, 911) % 20) === 7;
   }
 
   function drawDesertWallTile(c2d, sx, sy, r, c, t, nW, sW, wW, eW, themeHint, session) {
@@ -1161,12 +1099,19 @@
         ];
         drawDesertPath(c2d, sx, sy, r, c, nbFake, theme, session);
       } else {
-        const h = tileHash(r, c, 839);
-        if (theme === "desert_oasis" || (h & 1)) {
-          drawShadow(c2d, sx + 16, sy + 27, 11, 4);
-          sprClean(c2d, "d4.obush_0", sx, sy - 2, 32, 32);
+        const isSignShoulder = (!exitOpen.p.id || exitOpen.p.id.endsWith("_0")) &&
+          ((exitOpen.dir === "north" || exitOpen.dir === "south") ? (c < exitOpen.p.x) : (r < exitOpen.p.y));
+        if (isSignShoulder) {
+          drawShadow(c2d, sx + 16, sy + 25, 8, 3.5);
+          sprClean(c2d, exitOpen.dir === "west" ? "d4.sign_l" : "d4.sign_r", sx + 4, sy + 2, 24, 24);
         } else {
-          drawRockProp(c2d, sx, sy, r, c, false);
+          const h = tileHash(r, c, 839);
+          if (theme === "desert_oasis" || (h & 1)) {
+            drawShadow(c2d, sx + 16, sy + 27, 11, 4);
+            sprClean(c2d, "d4.obush_0", sx, sy - 2, 32, 32);
+          } else {
+            drawRockProp(c2d, sx, sy, r, c, false);
+          }
         }
       }
       return true;
@@ -1195,30 +1140,20 @@
       return drawTabularMesaTile(c2d, sx, sy, r, c, t, rockyRect, theme, session);
     }
 
-    /* 5. Bordures naturelles du désert (sol déjà peint en passe 1 ; gros rochers 64×64 jamais coupés) */
-    if (isGiantBorderRock(session, theme, r, c - 1)) {
-      return true;
-    }
+    /* 5. Bordures naturelles du désert (pitons 3D sur une case, jamais coupés) */
     const h = tileHash(r, c, 911);
-    const nearGiant = isGiantBorderRock(session, theme, r - 1, c - 1) ||
-                      isGiantBorderRock(session, theme, r - 1, c) ||
-                      isGiantBorderRock(session, theme, r - 1, c + 1) ||
-                      isGiantBorderRock(session, theme, r + 1, c) ||
-                      isGiantBorderRock(session, theme, r + 1, c - 1);
-
     if (nW && sW && wW && eW) {
-      /* Intérieur profond de bordure : cordon dense sans jamais trancher un gros rocher */
-      if (isGiantBorderRock(session, theme, r, c)) {
-        drawShadow(c2d, sx + 16, sy + 28, 22, 6.5);
-        sprClean(c2d, "d4.acacia_g", sx - 16, sy - 32, 64, 64);
+      if (isDesertBorderSpire(session, theme, r, c)) {
+        drawShadow(c2d, sx + 16, sy + 27, 13, 5);
+        sprClean(c2d, (h & 1) ? "d4.spire_a" : "d4.spire_b", sx, sy - 28, 32, 60);
         return true;
       }
       const m = h % 10;
-      if (!nearGiant && (m === 0 || m === 5) && (theme === "desert_oasis" || theme === "desert_canyon")) {
+      if ((m === 0 || m === 5) && (theme === "desert_oasis" || theme === "desert_canyon")) {
         drawPalmProp(c2d, sx, sy, r, c);
       } else if (m <= 3 || theme === "desert_temple") {
         drawRockProp(c2d, sx, sy, r, c, false);
-      } else if (!nearGiant && m <= 6) {
+      } else if (m <= 6) {
         drawCactusProp(c2d, sx, sy, r, c, t);
       } else {
         drawShadow(c2d, sx + 16, sy + 27, 11, 4);
@@ -1238,7 +1173,7 @@
     }
 
     if (theme === "desert_oasis") {
-      if (!nearGiant && (h % 3) !== 0) drawPalmProp(c2d, sx, sy, r, c);
+      if ((h % 3) !== 0) drawPalmProp(c2d, sx, sy, r, c);
       else {
         drawShadow(c2d, sx + 16, sy + 27, 11, 4);
         sprClean(c2d, "d4.obush_" + (h & 3), sx, sy - 2, 32, 32);
@@ -1250,9 +1185,9 @@
       const m = h % 10;
       if (m <= 4) {
         drawRockProp(c2d, sx, sy, r, c, false);
-      } else if (!nearGiant && m <= 6 && theme !== "desert_temple") {
+      } else if (m <= 6 && theme !== "desert_temple") {
         drawCactusProp(c2d, sx, sy, r, c, t);
-      } else if (!nearGiant && m === 7 && theme === "desert_vallee") {
+      } else if (m === 7 && theme === "desert_vallee") {
         drawPalmProp(c2d, sx, sy, r, c);
       } else {
         drawShadow(c2d, sx + 16, sy + 27, 11, 4);
@@ -1264,9 +1199,9 @@
     const m = h % 10;
     if (m <= 3) {
       drawRockProp(c2d, sx, sy, r, c, false);
-    } else if (!nearGiant && m <= 6) {
+    } else if (m <= 6) {
       drawCactusProp(c2d, sx, sy, r, c, t);
-    } else if (!nearGiant && m === 7) {
+    } else if (m === 7) {
       drawPalmProp(c2d, sx, sy, r, c);
     } else {
       drawShadow(c2d, sx + 16, sy + 27, 11, 4);
@@ -1281,17 +1216,7 @@
   function drawDesertTrailGate(c2d, sx, sy, t, dir, isFirstOfPair) {
     const pulse = 0.5 + 0.5 * Math.sin(t * 2.8);
     c2d.save();
-
-    /* Un seul panneau bois sur l'épaule extérieure de la paire 2-cases (jamais au milieu de la piste) */
-    if (isFirstOfPair) {
-      const signKey = (dir === "west") ? "d4.sign_l" : "d4.sign_r";
-      let signX = sx - 18, signY = sy - 6;
-      if (dir === "west") { signX = sx + 6; signY = sy - 22; }
-      else if (dir === "east") { signX = sx + 2; signY = sy - 22; }
-      else if (dir === "south") { signX = sx - 18; signY = sy - 10; }
-      drawShadow(c2d, signX + 12, signY + 22, 8, 3.5);
-      sprClean(c2d, signKey, signX, signY, 24, 24);
-    }
+    void isFirstOfPair;
 
     const cx = sx + 16, cy = sy + 16;
     const grad = c2d.createRadialGradient(cx, cy, 2, cx, cy, 15);

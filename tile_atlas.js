@@ -411,7 +411,8 @@
         "d4.flw_red":  [16,  48,  16, 16], "d4.flw_pink": [16,  64,  16, 16], "d4.flw_gold": [16,  80,  16, 16],
         "d4.cactus_r0":[64,  16,  16, 16], "d4.cactus_r1":[64,  32,  16, 16],
         "d4.cactus_r2":[64,  48,  16, 16], "d4.cactus_r3":[64,  64,  16, 16],
-        "d4.cactus_ta":[80,  16,  16, 32], "d4.cactus_tb":[80,  48,  16, 32],
+        "d4.cactus_ta":[96,  24,  16, 24], "d4.cactus_tb":[112, 24,  16, 24],
+        "d4.cactus_tc":[128, 24,  16, 24], "d4.cactus_td":[112, 56,  16, 24],
         "d4.cactus_duo":[112, 16, 32, 32],
         "d4.palm_a":   [144, 16,  32, 32], "d4.palm_b":   [176, 16,  32, 32],
         "d4.palm_c":   [144, 48,  32, 32], "d4.palm_d":   [176, 48,  32, 32],
@@ -419,8 +420,8 @@
         "d4.acacia_g": [440, 192, 64, 64], "d4.acacia_r": [184, 288, 64, 64],
         "d4.obush_0":  [0,   96,  16, 16], "d4.obush_1":  [16,  96,  16, 16],
         "d4.obush_2":  [32,  96,  16, 16], "d4.obush_3":  [48,  96,  16, 16],
-        "d4.jar_closed":[64, 80,  16, 32], "d4.jar_water":[80,  80,  16, 32],
-        "d4.post_a":   [224, 96,  16, 32], "d4.post_b":   [240, 96,  16, 32],
+        "d4.jar_closed":[208, 112, 16, 16], "d4.jar_water":[224, 128, 16, 16],
+        "d4.post_a":   [224, 96,  16, 16], "d4.post_b":   [240, 96,  16, 16],
         "d4.vbr_l":    [0,   208, 16, 16], "d4.vbr_m":    [32,  208, 16, 16], "d4.vbr_r":    [64,  208, 16, 16],
         "d4.vbr_1l":   [0,   208, 8,  16], "d4.vbr_1r":   [72,  208, 8,  16],
         "d4.mesa_tl":  [400, 48,  16, 16], "d4.mesa_tm":  [416, 48,  16, 16], "d4.mesa_tr":  [432, 48,  16, 16],
@@ -432,9 +433,10 @@
         "d4.cliff_bl": [464, 32,  16, 16], "d4.cliff_bm": [480, 32,  16, 16], "d4.cliff_br": [496, 32,  16, 16],
         "d4.cmouth_t": [416, 16,  16, 16], "d4.cmouth_b": [416, 32,  16, 16],
         "d4.mine_arch":[96,  128, 48, 32],
-        "d4.rock_a":   [336, 192, 16, 16], "d4.rock_b":   [352, 192, 16, 16],
-        "d4.rock_c":   [336, 208, 16, 16], "d4.rock_d":   [352, 208, 16, 16],
-        "d4.rock_e":   [320, 224, 16, 16], "d4.rock_f":   [336, 224, 16, 16],
+        "d4.rock_a":   [368, 192, 16, 16], "d4.rock_b":   [352, 192, 16, 16],
+        "d4.rock_c":   [384, 192, 16, 16], "d4.rock_d":   [352, 208, 16, 16],
+        "d4.rock_e":   [368, 208, 16, 16], "d4.rock_f":   [384, 208, 16, 16],
+        "d4.spire_a":  [400, 192, 16, 32], "d4.spire_b":  [416, 192, 16, 32],
         "d4.peb_a":    [288, 192, 16, 16], "d4.peb_b":    [288, 224, 16, 16],
         "d4.pillar_s": [384, 74,  16, 38], "d4.butte_s":  [448, 136, 32, 40],
         "d4.cwall_tl": [400, 304, 16, 16], "d4.cwall_tm": [416, 304, 16, 16], "d4.cwall_tr": [432, 304, 16, 16],
@@ -442,8 +444,8 @@
         "d4.cwall_sl": [400, 336, 16, 16], "d4.cwall_sm": [416, 336, 16, 16], "d4.cwall_sr": [432, 336, 16, 16],
         "d4.cwall_fl": [464, 272, 16, 16], "d4.cwall_fm": [480, 272, 16, 16], "d4.cwall_fr": [496, 272, 16, 16],
         "d4.cwall_bl": [464, 288, 16, 16], "d4.cwall_bm": [480, 288, 16, 16], "d4.cwall_br": [496, 288, 16, 16],
-        "d4.crock_a":  [80,  288, 16, 16], "d4.crock_b":  [96,  288, 16, 16],
-        "d4.crock_c":  [80,  304, 16, 16], "d4.crock_d":  [96,  304, 16, 16],
+        "d4.crock_a":  [112, 288, 16, 16], "d4.crock_b":  [96,  288, 16, 16],
+        "d4.crock_c":  [128, 288, 16, 16], "d4.crock_d":  [112, 304, 16, 16],
         "d4.cbutte":   [448, 392, 32, 40]
       },
       fd_desert_ground: {},
@@ -478,7 +480,7 @@
       d.fd_desert_anim["d4.abush_r" + f] = [ax1, 112, 16, 16];
       d.fd_desert_anim["d4.abush_g" + f] = [ax2, 112, 16, 16];
       d.fd_desert_anim["d4.atuft_"  + f] = [ax3, 32,  16, 16];
-      d.fd_desert_anim["d4.asag_"   + f] = [ax3, 48,  16, 32];
+      d.fd_desert_anim["d4.asag_"   + f] = [ax3, 48,  16, 16];
       d.fd_desert_anim["d4.acact_g" + f] = [ax3, 96,  16, 16];
       d.fd_desert_anim["d4.acact_p" + f] = [ax3, 112, 16, 16];
       d.fd_desert_anim["d4.acact_r" + f] = [ax3, 128, 16, 16];
@@ -488,32 +490,33 @@
     d.fd_desert_houses = d.fd_desert_houses || {};
     Object.assign(d.fd_desert_houses, {"d4b.adobe_rtl":[256,16,16,16], "d4b.adobe_rtm":[272,16,16,16], "d4b.adobe_rtr":[288,16,16,16], "d4b.adobe_ml":[256,32,16,16]});
     Object.assign(d.fd_desert_houses, {"d4b.adobe_mm":[272,32,16,16], "d4b.adobe_mr":[288,32,16,16], "d4b.adobe_cfl":[0,48,16,16], "d4b.adobe_cfm":[16,48,16,16]});
-    Object.assign(d.fd_desert_houses, {"d4b.adobe_cfr":[32,48,16,16], "d4b.gable_l":[64,112,16,16], "d4b.gable_m":[80,112,16,16], "d4b.gable_r":[96,112,16,16]});
+    Object.assign(d.fd_desert_houses, {"d4b.adobe_cfr":[32,48,16,16], "d4b.gable_l":[64,48,16,16], "d4b.gable_m":[80,48,16,16], "d4b.gable_r":[96,48,16,16]});
     Object.assign(d.fd_desert_houses, {"d4b.wall_stl":[0,64,16,16], "d4b.wall_stm":[16,64,16,16], "d4b.wall_str":[32,64,16,16], "d4b.brick_tl":[0,96,16,16]});
     Object.assign(d.fd_desert_houses, {"d4b.brick_tm":[16,96,16,16], "d4b.brick_tr":[32,96,16,16], "d4b.brick_bl":[0,112,16,16], "d4b.brick_bm":[16,112,16,16]});
     Object.assign(d.fd_desert_houses, {"d4b.brick_br":[32,112,16,16], "d4b.roof_pool_tl":[160,160,16,16], "d4b.roof_pool_tr":[176,160,16,16], "d4b.roof_pool_bl":[160,176,16,16]});
     Object.assign(d.fd_desert_houses, {"d4b.roof_pool_br":[176,176,16,16], "d4b.roof_well_tl":[128,160,16,16], "d4b.roof_well_tr":[144,160,16,16], "d4b.roof_well_bl":[128,176,16,16]});
     Object.assign(d.fd_desert_houses, {"d4b.roof_well_br":[144,176,16,16], "d4b.roof_pool_sm":[144,192,16,16], "d4b.win_arch":[130,131,12,10], "d4b.win_wide":[162,131,12,10]});
-    Object.assign(d.fd_desert_houses, {"d4b.win_mouch_a":[130,147,12,10], "d4b.win_mouch_b":[162,147,12,10], "d4b.win_mouch_c":[194,148,12,8], "d4b.hdoor_l":[178,217,16,23]});
-    Object.assign(d.fd_desert_houses, {"d4b.hdoor_r":[194,217,16,23], "d4b.hdoor_single":[139,217,26,23], "d4b.stall_jars":[193,169,30,23], "d4b.stall_wide_l":[226,171,14,21]});
+    Object.assign(d.fd_desert_houses, {"d4b.win_mouch_a":[130,147,12,10], "d4b.win_mouch_b":[162,147,12,10], "d4b.win_mouch_c":[194,148,12,8], "d4b.hdoor_l":[139,216,13,24]});
+    Object.assign(d.fd_desert_houses, {"d4b.hdoor_r":[152,216,13,24], "d4b.hdoor_single":[139,217,26,23], "d4b.stall_jars":[193,169,30,23], "d4b.stall_wide_l":[226,171,14,21]});
     Object.assign(d.fd_desert_houses, {"d4b.stall_wide_r":[240,171,14,21], "d4b.awning_top":[226,171,28,14], "d4b.awning_sm_a":[193,192,14,16], "d4b.awning_sm_b":[225,194,14,14]});
     Object.assign(d.fd_desert_houses, {"d4b.sack_grain":[192,192,16,16], "d4b.sack_spice":[208,192,16,16], "d4b.pot_spice_a":[224,192,16,16], "d4b.pot_spice_b":[240,192,16,16]});
-    Object.assign(d.fd_desert_houses, {"d4b.steps_adobe":[144,32,16,16]});
+    Object.assign(d.fd_desert_houses, {"d4b.steps_adobe":[128,32,16,16]});
     d.fdr_dungeon = d.fdr_dungeon || {};
     Object.assign(d.fdr_dungeon, {"d4b.twall_top_a":[256,64,16,16], "d4b.twall_top_b":[272,64,16,16], "d4b.twall_top_c":[288,64,16,16], "d4b.twall_frz_a":[256,80,16,16]});
     Object.assign(d.fdr_dungeon, {"d4b.twall_frz_b":[272,80,16,16], "d4b.twall_frz_c":[272,96,16,16], "d4b.twall_clean":[288,80,16,16], "d4b.tpylon_tl":[256,64,16,16]});
     Object.assign(d.fdr_dungeon, {"d4b.tpylon_tr":[288,64,16,16], "d4b.tpylon_bl":[256,80,16,16], "d4b.tpylon_br":[288,80,16,16], "d4b.tdais_a":[336,0,16,16]});
-    Object.assign(d.fdr_dungeon, {"d4b.tstep_l":[64,464,16,16], "d4b.tstep_r":[80,464,16,16], "d4b.tfloor_orn_a":[384,384,16,16], "d4b.tfloor_orn_b":[400,384,16,16]});
+    Object.assign(d.fdr_dungeon, {"d4b.col_full":[288,160,16,32], "d4b.stele_tall":[288,192,16,32], "d4b.tfloor_orn_a":[336,16,16,16], "d4b.tfloor_orn_b":[352,16,16,16]});
     Object.assign(d.fdr_dungeon, {"d4b.tfloor_0":[336,0,16,16], "d4b.tfloor_1":[352,0,16,16], "d4b.tfloor_2":[368,0,16,16], "d4b.tfloor_3":[384,0,16,16]});
     Object.assign(d.fdr_dungeon, {"d4b.tfloor_4":[384,432,16,16], "d4b.tfloor_worn":[336,16,16,16], "d4b.ped_gold":[256,400,16,16], "d4b.ped_lapis":[272,400,16,16]});
-    Object.assign(d.fdr_dungeon, {"d4b.ped_ruby":[288,400,16,16], "d4b.ped_emerald":[304,400,16,16], "d4b.col_gold":[256,418,16,22], "d4b.col_lapis":[272,418,16,22]});
-    Object.assign(d.fdr_dungeon, {"d4b.col_solar":[288,418,16,22], "d4b.ruin_stump_a":[176,464,14,15], "d4b.ruin_stump_b":[175,481,14,14], "d4b.tbraz_0":[256,456,16,22]});
-    Object.assign(d.fdr_dungeon, {"d4b.tbraz_1":[272,456,16,22], "d4b.tbraz_2":[288,456,16,22], "d4b.tbraz_3":[304,456,16,22], "d4b.crest_solar":[304,192,16,22]});
-    Object.assign(d.fdr_dungeon, {"d4b.crest_gold":[384,192,16,22], "d4b.font_gold":[0,464,16,16], "d4b.solar_altar":[128,457,32,23], "d4b.solar_dais":[128,483,32,26]});
+    Object.assign(d.fdr_dungeon, {"d4b.ped_ruby":[288,400,16,16], "d4b.ped_emerald":[304,400,16,16], "d4b.col_gold":[256,416,16,24], "d4b.col_lapis":[272,416,16,24]});
+    Object.assign(d.fdr_dungeon, {"d4b.col_solar":[288,416,16,24], "d4b.ruin_stump_a":[272,168,16,24], "d4b.ruin_stump_b":[256,176,16,16], "d4b.tbraz_0":[256,448,16,30]});
+    Object.assign(d.fdr_dungeon, {"d4b.tbraz_1":[272,448,16,30], "d4b.tbraz_2":[288,448,16,30], "d4b.tbraz_3":[304,448,16,30], "d4b.crest_solar":[304,198,16,20]});
+    Object.assign(d.fdr_dungeon, {"d4b.crest_gold":[384,198,16,20], "d4b.font_gold":[320,198,16,20], "d4b.solar_altar":[128,457,32,23], "d4b.solar_dais":[128,483,32,26]});
     d.fdr_caves = d.fdr_caves || {};
-    Object.assign(d.fdr_caves, {"d4b.carch_tl":[0,0,24,16], "d4b.carch_tr":[24,0,24,16], "d4b.carch_bl":[0,16,24,16], "d4b.carch_br":[24,16,24,16]});
+    Object.assign(d.fdr_caves, {"d4b.carch_tl":[0,224,24,16], "d4b.carch_tr":[24,224,24,16], "d4b.carch_bl":[0,240,24,16], "d4b.carch_br":[24,240,24,16]});
     Object.assign(d.fdr_caves, {"d4b.carch_open_l":[0,96,24,16], "d4b.carch_open_r":[24,96,24,16], "d4b.amber_col_a":[384,416,16,16], "d4b.amber_col_b":[400,416,16,16]});
-    Object.assign(d.fdr_caves, {"d4b.amber_crys_a":[384,484,16,28], "d4b.amber_crys_b":[400,484,16,28], "d4b.cave_rock_a":[160,16,16,16], "d4b.cave_rock_b":[176,16,16,16]});
+    Object.assign(d.fdr_caves, {"d4b.amber_crys_a":[384,480,16,32], "d4b.amber_crys_b":[400,480,16,32], "d4b.cave_rock_a":[160,16,16,16], "d4b.cave_rock_b":[176,16,16,16]});
+    Object.assign(d.fdr_caves, {"d4b.tstep_l":[16,176,16,16], "d4b.tstep_r":[32,176,16,16], "d4b.stal_a":[160,48,16,32], "d4b.stal_b":[176,48,16,32]});
     Object.assign(d.fdr_caves, {"d4b.cave_rim":[80,432,16,16], "d4b.cbraz_0":[256,464,16,15], "d4b.cbraz_1":[272,464,16,15], "d4b.cbraz_2":[288,464,16,15]});
     Object.assign(d.fdr_caves, {"d4b.cbraz_3":[304,464,16,15]});
     d.fdr_interior = d.fdr_interior || {};
@@ -521,10 +524,10 @@
     Object.assign(d.fdr_interior, {"d4b.rug_mm":[16,208,16,16], "d4b.rug_mr":[32,208,16,16], "d4b.rug_bl":[0,224,16,16], "d4b.rug_bm":[16,224,16,16]});
     Object.assign(d.fdr_interior, {"d4b.rug_br":[32,224,16,16], "d4b.rug_med_tl":[48,192,16,16], "d4b.rug_med_tr":[64,192,16,16], "d4b.rug_med_bl":[48,208,16,16]});
     Object.assign(d.fdr_interior, {"d4b.rug_med_br":[64,208,16,16], "d4b.rug_run_l":[0,240,16,16], "d4b.rug_run_m":[16,240,16,16], "d4b.rug_run_r":[32,240,16,16]});
-    Object.assign(d.fdr_interior, {"d4b.tbl_wood_l":[384,200,16,16], "d4b.tbl_wood_r":[400,200,16,16], "d4b.tbl_sand_l":[416,200,16,16], "d4b.tbl_sand_r":[432,200,16,16]});
-    Object.assign(d.fdr_interior, {"d4b.cloth_top":[384,192,32,10], "d4b.map_dunes":[320,138,16,12], "d4b.map_oasis":[352,138,16,12], "d4b.map_region":[368,138,16,12]});
-    Object.assign(d.fdr_interior, {"d4b.bed_turq_l":[386,160,14,24], "d4b.bed_turq_r":[400,160,14,24], "d4b.bed_gold_l":[448,160,14,24], "d4b.bed_gold_r":[462,160,14,24]});
-    Object.assign(d.fdr_interior, {"d4b.shelf_spice":[384,96,16,24], "d4b.shelf_jars":[400,96,16,24], "d4b.amph_gold":[274,458,13,12], "d4b.amph_tall":[418,480,12,16]});
+    Object.assign(d.fdr_interior, {"d4b.tbl_wood_l":[256,76,16,16], "d4b.tbl_wood_r":[304,76,16,16], "d4b.tbl_sand_l":[352,76,16,16], "d4b.tbl_sand_r":[368,76,16,16]});
+    Object.assign(d.fdr_interior, {"d4b.cloth_top":[384,192,32,10], "d4b.map_dunes":[320,134,16,12], "d4b.map_oasis":[336,134,16,12], "d4b.map_region":[320,134,16,12]});
+    Object.assign(d.fdr_interior, {"d4b.bed_turq_l":[400,160,16,24], "d4b.bed_turq_r":[416,160,16,24], "d4b.bed_gold_l":[448,160,16,24], "d4b.bed_gold_r":[464,160,16,24]});
+    Object.assign(d.fdr_interior, {"d4b.shelf_spice":[272,96,16,16], "d4b.shelf_jars":[416,96,16,16], "d4b.amph_gold":[274,458,13,12], "d4b.amph_tall":[418,480,12,16]});
     Object.assign(d.fdr_interior, {"d4b.crate_cloth":[368,483,16,10]});
     return d;
   }
