@@ -1,0 +1,606 @@
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v77a Phase A1)
+   Z0 Portique des Cendres (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Effondré (40×40)
+   Z3 Cloître des Ombres (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts Brisés (38×38)
+   Z6 Galerie des Engrenages (38×38) | Z7 Parvis du Donjon (38×38) | Z8 Antichambre du Souverain (36×36)
+   Z9 Salle des Archives Anciennes (22×22) | Z10 Salle du Souverain Déchu (32×32, Boss steel_brute) */
+window._WE = window._WE || {};
+window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
+
+(() => {
+  "use strict";
+  const {
+    T_FLOOR, T_PATH, T_WALL, T_GRASS, T_HAZARD, T_BRIDGE, T_CAMP, T_ALTAR, T_FOUNTAIN, T_PASSAGE,
+    findPath, pruneIsolatedWalkablePockets
+  } = window._WE;
+
+  const SIZES = [40, 40, 40, 40, 36, 38, 38, 38, 36, 22, 32];
+
+  /* Points de passage partagés (17 liaisons strictement bidirectionnelles Z0..Z10) */
+  const Z0_N_TO_Z1  = { x: 20, y: 2 },  Z0_E_TO_Z2  = { x: 38, y: 20 };
+  const Z1_S_TO_Z0  = { x: 20, y: 38 }, Z1_ARCHIVES = { x: 12, y: 12 }, Z1_E_TO_Z2  = { x: 38, y: 20 }, Z1_N_TO_Z3  = { x: 20, y: 2 },  Z1_W_TO_Z4  = { x: 1, y: 20 };
+  const Z2_WS_TO_Z0 = { x: 1, y: 28 },  Z2_WN_TO_Z1 = { x: 1, y: 14 },  Z2_N_TO_Z3  = { x: 13, y: 1 },  Z2_NE_TO_Z5 = { x: 29, y: 1 };
+  const Z3_S_TO_Z1  = { x: 19, y: 38 }, Z3_SE_TO_Z2 = { x: 32, y: 38 }, Z3_W_TO_Z4  = { x: 1, y: 20 },  Z3_E_TO_Z5  = { x: 38, y: 18 }, Z3_N_TO_Z6  = { x: 20, y: 2 };
+  const Z4_E_TO_Z1  = { x: 34, y: 24 }, Z4_NE_TO_Z3 = { x: 34, y: 10 }, Z4_N_TO_Z6  = { x: 18, y: 1 };
+  const Z5_SW_TO_Z2 = { x: 11, y: 36 }, Z5_W_TO_Z3  = { x: 1, y: 20 },  Z5_N_TO_Z7  = { x: 20, y: 1 };
+  const Z6_SW_TO_Z4 = { x: 9, y: 36 },  Z6_S_TO_Z3  = { x: 22, y: 36 }, Z6_E_TO_Z7  = { x: 36, y: 19 }, Z6_N_TO_Z8  = { x: 19, y: 1 };
+  const Z7_S_TO_Z5  = { x: 20, y: 36 }, Z7_W_TO_Z6  = { x: 1, y: 19 },  Z7_N_TO_Z8  = { x: 19, y: 1 };
+  const Z8_SW_TO_Z6 = { x: 10, y: 34 }, Z8_S_TO_Z7  = { x: 24, y: 34 }, Z8_N_TO_Z10 = { x: 18, y: 1 };
+  const Z9_EXIT     = { x: 10, y: 20 }, Z10_S_TO_Z8 = { x: 15, y: 30 };
+
+  const COORDS = {
+    Z0_N_TO_Z1, Z0_E_TO_Z2,
+    Z1_S_TO_Z0, Z1_ARCHIVES, Z1_E_TO_Z2, Z1_N_TO_Z3, Z1_W_TO_Z4,
+    Z2_WS_TO_Z0, Z2_WN_TO_Z1, Z2_N_TO_Z3, Z2_NE_TO_Z5,
+    Z3_S_TO_Z1, Z3_SE_TO_Z2, Z3_W_TO_Z4, Z3_E_TO_Z5, Z3_N_TO_Z6,
+    Z4_E_TO_Z1, Z4_NE_TO_Z3, Z4_N_TO_Z6,
+    Z5_SW_TO_Z2, Z5_W_TO_Z3, Z5_N_TO_Z7,
+    Z6_SW_TO_Z4, Z6_S_TO_Z3, Z6_E_TO_Z7, Z6_N_TO_Z8,
+    Z7_S_TO_Z5, Z7_W_TO_Z6, Z7_N_TO_Z8,
+    Z8_SW_TO_Z6, Z8_S_TO_Z7, Z8_N_TO_Z10,
+    Z9_EXIT, Z10_S_TO_Z8
+  };
+
+  const RUINES_AREAS = [
+    { id: "ruines_portique", name: "Portique des Cendres", role: "overworld", kind: "portique", icon: "🏛️", hasBoss: false, isAnnex: false,
+      sub: "Arche d'arrivée en ruine, bivouac des explorateurs, pont antique au-dessus des douves sombres",
+      hint: "Suivez la chaussée dallée vers la Cour des Automates (N) ou l'Aqueduc Effondré (E)." },
+    { id: "ruines_cour", name: "Cour des Automates", role: "overworld", kind: "cour", icon: "⚙️", hasBoss: false, isAnnex: false,
+      sub: "Pavillon des Archives, bassin ancien, statues décapitées et accès aux Cryptes Englouties à l'Ouest",
+      hint: "Visitez les Archives (NO), parlez au Veilleur Kael ou descendez dans les Cryptes (O)." },
+    { id: "ruines_aqueduc", name: "Aqueduc Effondré", role: "overworld", kind: "aqueduc", icon: "🌉", hasBoss: false, isAnnex: false,
+      sub: "Grands bassins et douves sombres traversés par des ponts de pierre massifs et camp d'exploration",
+      hint: "Franchissez les ponts antiques vers le Cloître (N) ou les Remparts Brisés (NE)." },
+    { id: "ruines_cloitre", name: "Cloître des Ombres", role: "overworld", kind: "cloitre", icon: "🕯️", hasBoss: false, isAnnex: false,
+      sub: "Arcades brisées, brasiers violets, paliers reliés par des escaliers et îlot du gardien",
+      hint: "Traversez le Cloître vers les Cryptes (O), les Remparts (E) ou la Galerie des Engrenages (N)." },
+    { id: "ruines_cryptes", name: "Cryptes Englouties", role: "annex", kind: "crypte", icon: "🗝️", hasBoss: false, isAnnex: true,
+      sub: "Raccourci souterrain antique inondé reliant la Cour (E), le Cloître (NE) et la Galerie (N)",
+      hint: "Suivez les braseros violets à travers les caveaux pour rejoindre la Galerie des Engrenages." },
+    { id: "ruines_remparts", name: "Remparts Brisés", role: "overworld", kind: "remparts", icon: "🧱", hasBoss: false, isAnnex: false,
+      sub: "Murailles fendues, tours effondrées et volées de marches surplombant les douves Est",
+      hint: "Longez les créneaux vers le Parvis du Donjon (N) ou redescendez au Cloître (O)." },
+    { id: "ruines_engrenages", name: "Galerie des Engrenages", role: "annex", kind: "mecanique", icon: "🔩", hasBoss: false, isAnnex: true,
+      sub: "Couloirs mécaniques rythmés par des roues dentées géantes et des passerelles de bronze",
+      hint: "Traversez la salle des machines vers le Parvis (E) ou l'Antichambre (N)." },
+    { id: "ruines_bastion", name: "Parvis du Donjon", role: "overworld", kind: "bastion", icon: "🏰", hasBoss: false, isAnnex: false,
+      sub: "Bivouac avancé devant les piliers colossaux et les fosses du bastion antique",
+      hint: "Reposez-vous au campement puis franchissez la porte Nord vers l'Antichambre." },
+    { id: "ruines_antichambre", name: "Antichambre du Souverain", role: "overworld", kind: "nef", icon: "👑", hasBoss: false, isAnnex: false,
+      sub: "Grande nef dallée flanquée de statues monumentales et grand portail Nord vers le Trône",
+      hint: "Préparez votre équipe et avancez par le portail Nord vers le Souverain Déchu." },
+    { id: "ruines_archives", name: "Salle des Archives Anciennes", role: "annex", kind: "interieur", icon: "📜", hasBoss: false, isAnnex: true,
+      sub: "Bibliothèque de pierre et atelier d'horlogerie où veillent Solène et Orin",
+      hint: "Consultez l'Archiviste Solène et le Mécanicien Orin avant de ressortir au Sud." },
+    { id: "ruines_trone", name: "Salle du Souverain Déchu", role: "boss", kind: "sanctuaire", icon: "⚔️", hasBoss: true, isAnnex: false,
+      sub: "Salle du trône engloutie dans la pénombre où sommeille la brute d'acier steel_brute",
+      hint: "Avancez jusqu'à l'autel central et défiez le Souverain Déchu des Ruines." }
+  ];
+
+  const SUBZONES = [
+    [ { id: "arche_cendres", name: "Portique d'Arrivée", icon: "🏛️", lvOffset: 0, bounds: { x0: 12, y0: 29, x1: 28, y1: 38 } },
+      { id: "bivouac_ruines", name: "Bivouac des Veilleurs", icon: "⛺", lvOffset: 0, bounds: { x0: 4, y0: 18, x1: 20, y1: 31 } },
+      { id: "pont_aqueduc", name: "Seuil de l'Aqueduc", icon: "🌉", lvOffset: 0, bounds: { x0: 22, y0: 12, x1: 38, y1: 27 } },
+      { id: "allee_cour", name: "Allée de la Cour", icon: "🪨", lvOffset: 1, bounds: { x0: 10, y0: 1, x1: 30, y1: 12 } } ],
+    [ { id: "parvis_archives", name: "Parvis des Archives", icon: "📜", lvOffset: 1, bounds: { x0: 4, y0: 4, x1: 18, y1: 17 } },
+      { id: "bassin_automates", name: "Bassin des Automates", icon: "⛲", lvOffset: 1, bounds: { x0: 14, y0: 14, x1: 26, y1: 27 } },
+      { id: "seuil_cryptes", name: "Descente des Cryptes", icon: "🗝️", lvOffset: 1, bounds: { x0: 1, y0: 14, x1: 12, y1: 27 } },
+      { id: "douves_cour", name: "Douves du Sud", icon: "🌉", lvOffset: 1, bounds: { x0: 6, y0: 28, x1: 34, y1: 38 } } ],
+    [ { id: "pile_ouest", name: "Culée Ouest", icon: "🪨", lvOffset: 1, bounds: { x0: 1, y0: 10, x1: 14, y1: 35 } },
+      { id: "camp_aqueduc", name: "Camp des Sapeurs", icon: "⛺", lvOffset: 1, bounds: { x0: 13, y0: 14, x1: 28, y1: 28 } },
+      { id: "arches_nord", name: "Arches du Nord", icon: "🌉", lvOffset: 2, bounds: { x0: 6, y0: 1, x1: 36, y1: 13 } } ],
+    [ { id: "palier_sud_cloitre", name: "Galerie Sud", icon: "🕯️", lvOffset: 2, bounds: { x0: 2, y0: 26, x1: 38, y1: 38 } },
+      { id: "ilot_cloitre", name: "Cour du Gardien", icon: "⚔️", lvOffset: 2, bounds: { x0: 13, y0: 14, x1: 27, y1: 26 } },
+      { id: "palier_nord_cloitre", name: "Arcades Hautes", icon: "🏛️", lvOffset: 3, bounds: { x0: 2, y0: 1, x1: 38, y1: 14 } } ],
+    [ { id: "caveau_sud", name: "Caveau de la Cour", icon: "🗝️", lvOffset: 2, bounds: { x0: 18, y0: 20, x1: 34, y1: 34 } },
+      { id: "bassin_souterrain", name: "Citerne des Ombres", icon: "💧", lvOffset: 2, bounds: { x0: 4, y0: 9, x1: 29, y1: 23 } },
+      { id: "sortie_engrenages", name: "Puits des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 10, y0: 1, x1: 26, y1: 9 } } ],
+    [ { id: "breche_sud", name: "Brèche des Tours", icon: "🧱", lvOffset: 2, bounds: { x0: 2, y0: 22, x1: 36, y1: 36 } },
+      { id: "chemin_ronde", name: "Chemin de Ronde", icon: "🏛️", lvOffset: 3, bounds: { x0: 6, y0: 1, x1: 34, y1: 18 } } ],
+    [ { id: "vestibule_mecanique", name: "Vestibule d'Acier", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
+      { id: "salle_rouages", name: "Chambre des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 4, y0: 4, x1: 34, y1: 22 } } ],
+    [ { id: "bivouac_donjon", name: "Bivouac du Donjon", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
+      { id: "esplanade_piliers", name: "Esplanade des Piliers", icon: "🏰", lvOffset: 4, bounds: { x0: 4, y0: 2, x1: 34, y1: 21 } } ],
+    [ { id: "seuil_nef", name: "Seuil de la Nef", icon: "🪨", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 32, y1: 34 } },
+      { id: "nef_souverain", name: "Portail du Souverain", icon: "👑", lvOffset: 5, bounds: { x0: 6, y0: 1, x1: 30, y1: 20 } } ],
+    [ { id: "salle_manuscrits", name: "Rayonnages Anciens", icon: "📜", lvOffset: 1, bounds: { x0: 2, y0: 2, x1: 11, y1: 19 } },
+      { id: "atelier_orin", name: "Atelier d'Horlogerie", icon: "⚙️", lvOffset: 1, bounds: { x0: 12, y0: 2, x1: 19, y1: 19 } } ],
+    [ { id: "allee_trone", name: "Allée du Trône", icon: "🏛️", lvOffset: 5, bounds: { x0: 11, y0: 20, x1: 20, y1: 30 } },
+      { id: "estrade_souverain", name: "Trône Déchu", icon: "⚔️", lvOffset: 5, bounds: { x0: 6, y0: 5, x1: 25, y1: 21 } } ]
+  ];
+
+  /* --- UTILITAIRES PARTAGÉS --- */
+  const createGrid = (n, fill) => Array.from({ length: n }, () => new Array(n).fill(fill));
+  const inB = (g, x, y, m = 1) => x >= m && y >= m && x < g.length - m && y < g.length - m;
+  const setT = (g, x, y, t) => { if (inB(g, x, y, 0)) g[y][x] = t; };
+  function fillRect(g, x0, y0, x1, y1, t) {
+    const n = g.length;
+    for (let y = Math.max(0, Math.min(y0, y1)); y <= Math.min(n - 1, Math.max(y0, y1)); y++)
+      for (let x = Math.max(0, Math.min(x0, x1)); x <= Math.min(n - 1, Math.max(x0, x1)); x++) g[y][x] = t;
+  }
+  function fillEllipse(g, cx, cy, rx, ry, t) {
+    const n = g.length;
+    for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(n - 2, Math.ceil(cy + ry)); y++)
+      for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(n - 2, Math.ceil(cx + rx)); x++)
+        if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0) g[y][x] = t;
+  }
+  const drawCircle = (g, cx, cy, r, t) => fillEllipse(g, cx, cy, r, r, t);
+  function drawThickLine(g, x0, y0, x1, y1, w, t, overHaz) {
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+    const r0 = -Math.floor((w - 1) / 2), r1 = r0 + w - 1;
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps, cx = Math.round(x0 + (x1 - x0) * f), cy = Math.round(y0 + (y1 - y0) * f);
+      for (let dy = r0; dy <= r1; dy++) for (let dx = r0; dx <= r1; dx++) {
+        const nx = cx + dx, ny = cy + dy;
+        if (!inB(g, nx, ny, 1)) continue;
+        if (overHaz && g[ny][nx] === T_HAZARD) g[ny][nx] = T_BRIDGE;
+        else if (g[ny][nx] !== T_PASSAGE && g[ny][nx] !== T_BRIDGE && g[ny][nx] !== T_FOUNTAIN) g[ny][nx] = t;
+      }
+    }
+  }
+  const drawPath = (g, pts, w = 2, t = T_PATH, overHaz = true) => {
+    for (let i = 0; i < pts.length - 1; i++) drawThickLine(g, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w, t, overHaz);
+  };
+  const sealBorder = g => {
+    const n = g.length;
+    for (let i = 0; i < n; i++) g[0][i] = g[n - 1][i] = g[i][0] = g[i][n - 1] = T_WALL;
+  };
+  const protectRect = (arr, x0, y0, x1, y1) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) arr.push({ x, y });
+  };
+  function cleanCliffContours(g, prot) {
+    const n = g.length, isProt = (x, y) => prot && prot.some(p => p.x === x && p.y === y);
+    for (let pass = 0; pass < 4; pass++) {
+      const toF = [], toW = [];
+      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) {
+        if (isProt(x, y)) continue;
+        const nW = g[y - 1][x] === T_WALL, sW = g[y + 1][x] === T_WALL, wW = g[y][x - 1] === T_WALL, eW = g[y][x + 1] === T_WALL;
+        const cnt = (nW ? 1 : 0) + (sW ? 1 : 0) + (wW ? 1 : 0) + (eW ? 1 : 0);
+        if (g[y][x] === T_WALL && (cnt <= 1 || (!wW && !eW) || (!nW && !sW))) toF.push([x, y]);
+        else if (g[y][x] === T_FLOOR && cnt >= 3) toW.push([x, y]);
+      }
+      if (!toF.length && !toW.length) break;
+      for (const [x, y] of toF) g[y][x] = T_FLOOR;
+      for (const [x, y] of toW) g[y][x] = T_WALL;
+    }
+  }
+  function cleanHazardSpecks(g) {
+    const n = g.length;
+    for (let pass = 0; pass < 4; pass++) {
+      const toF = [];
+      for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) {
+        if (g[y][x] !== T_HAZARD) continue;
+        const nH = g[y - 1][x] === T_HAZARD, sH = g[y + 1][x] === T_HAZARD, wH = g[y][x - 1] === T_HAZARD, eH = g[y][x + 1] === T_HAZARD;
+        const cnt = (nH ? 1 : 0) + (sH ? 1 : 0) + (wH ? 1 : 0) + (eH ? 1 : 0);
+        if (cnt <= 1 || (!wH && !eH) || (!nH && !sH)) toF.push([x, y]);
+      }
+      if (!toF.length) break;
+      for (const [x, y] of toF) g[y][x] = T_FLOOR;
+    }
+  }
+  function ensurePassage(g, list, opts) {
+    const w = opts.width || 3, off0 = -Math.floor((w - 1) / 2), axis = opts.axis || "x";
+    const ax = opts.approachDx || 0, ay = opts.approachDy || 0;
+    for (let i = 0; i < w; i++) {
+      const px = axis === "x" ? opts.x + off0 + i : opts.x, py = axis === "y" ? opts.y + off0 + i : opts.y;
+      if (!inB(g, px, py, 0)) continue;
+      g[py][px] = T_PASSAGE;
+      list.push({
+        id: opts.id + "_" + i, x: px, y: py, targetSectorIndex: opts.target, direction: opts.dir || "next",
+        kind: opts.kind || "path", label: opts.label, destX: opts.destX, destY: opts.destY, destDir: opts.destDir || "down"
+      });
+      for (let d = 1; d <= 2; d++) {
+        const tx = px + ax * d, ty = py + ay * d;
+        if (inB(g, tx, ty, 1) && g[ty][tx] !== T_PASSAGE) g[ty][tx] = T_PATH;
+      }
+    }
+  }
+  const placeChest = (arr, x, y, ex) => arr.push(ex ? Object.assign({ x, y }, ex) : { x, y });
+  const placePoi = (arr, x, y, type, ex) => arr.push(ex ? Object.assign({ x, y, type }, ex) : { x, y, type });
+  function ensureReachable(g, sx, sy, tx, ty) {
+    if (!inB(g, tx, ty, 1)) return;
+    if (g[ty][tx] === T_WALL || g[ty][tx] === T_HAZARD) g[ty][tx] = T_FLOOR;
+    if (sx === tx && sy === ty) return;
+    const p = findPath(g, sx, sy, tx, ty);
+    if (p && p.length > 0) return;
+    drawThickLine(g, sx, sy, tx, ty, 2, T_PATH, true);
+  }
+  function makeResult(idx, g, startX, startY, opts) {
+    const a = RUINES_AREAS[idx], chestSpots = opts.chestSpots || [], poiSpots = opts.poiSpots || [], passages = opts.passages || [];
+    const targets = [...passages.map(p => ({ x: p.x, y: p.y })), ...chestSpots, ...poiSpots];
+    if (opts.landmarks && opts.landmarks.npcSpots) for (const npc of opts.landmarks.npcSpots) targets.push({ x: npc.x, y: npc.y });
+    if (opts.hasBoss && opts.bossX >= 0) targets.push({ x: opts.bossX, y: opts.bossY });
+    if (opts.minibossSpot) targets.push(opts.minibossSpot);
+    if (opts.guardianChestSpot) targets.push(opts.guardianChestSpot);
+    if (opts.campSpot) { g[opts.campSpot.y][opts.campSpot.x] = T_CAMP; targets.push(opts.campSpot); }
+    if (opts.fountainSpot) { g[opts.fountainSpot.y][opts.fountainSpot.x] = T_FOUNTAIN; targets.push(opts.fountainSpot); }
+    for (const pt of targets) ensureReachable(g, startX, startY, pt.x, pt.y);
+    const restoreSpecials = () => {
+      for (const p of passages) g[p.y][p.x] = T_PASSAGE;
+      if (opts.campSpot) g[opts.campSpot.y][opts.campSpot.x] = T_CAMP;
+      if (opts.fountainSpot) g[opts.fountainSpot.y][opts.fountainSpot.x] = T_FOUNTAIN;
+      if (opts.hasBoss && opts.bossX >= 0) g[opts.bossY][opts.bossX] = T_ALTAR;
+    };
+    restoreSpecials();
+    pruneIsolatedWalkablePockets(g, startX, startY);
+    restoreSpecials();
+    cleanHazardSpecks(g);
+    return {
+      mapSize: g.length, grid: g, startX, startY,
+      bossX: opts.hasBoss ? opts.bossX : -1, bossY: opts.hasBoss ? opts.bossY : -1,
+      hasBoss: Boolean(opts.hasBoss), hasMiniboss: Boolean(opts.minibossSpot),
+      minibossSpot: opts.minibossSpot || null, guardianChestSpot: opts.guardianChestSpot || null,
+      chestSpots, poiSpots, passages,
+      sectorMeta: {
+        sectorIndex: idx, sectorCount: RUINES_AREAS.length, id: a.id, name: a.name,
+        role: a.role, kind: a.kind, icon: a.icon, hasBoss: a.hasBoss, isConnectedBiome: true, isAnnex: a.isAnnex
+      },
+      isConnectedBiome: true, isAnnex: a.isAnnex, areaId: a.id, themeHint: a.id, subzones: SUBZONES[idx],
+      patrolCount: opts.patrolCount !== undefined ? opts.patrolCount : 3, chestCount: chestSpots.length,
+      levelShift: opts.levelShift || 0, sectorProgress: opts.sectorProgress || 0,
+      allowForgeShard: Boolean(opts.allowForgeShard), landmarks: opts.landmarks || {}
+    };
+  }
+
+  /* === Z0 — PORTIQUE DES CENDRES (40×40) === */
+  function buildZ0() {
+    const g = createGrid(SIZES[0], T_WALL), prot = [];
+    fillRect(g, 15, 2, 25, 6, T_FLOOR);  fillRect(g, 6, 6, 35, 15, T_FLOOR);
+    fillRect(g, 4, 13, 38, 28, T_FLOOR); fillRect(g, 6, 27, 34, 36, T_FLOOR); fillRect(g, 16, 33, 24, 37, T_FLOOR);
+    // Douves sombres encadrant le portique Sud et bassins d'enceinte
+    fillRect(g, 6, 31, 15, 35, T_HAZARD); fillRect(g, 25, 31, 34, 35, T_HAZARD);
+    fillRect(g, 16, 22, 24, 25, T_HAZARD); fillRect(g, 28, 13, 34, 16, T_HAZARD);
+    fillRect(g, 6, 15, 11, 18, T_HAZARD);
+    // Murs/contreforts épais (≥2 tuiles)
+    fillRect(g, 10, 7, 13, 10, T_WALL); fillRect(g, 27, 7, 30, 10, T_WALL);
+    fillRect(g, 31, 26, 37, 30, T_WALL); fillRect(g, 4, 26, 7, 29, T_WALL);
+    // Herbes/mousses sombres de rencontre
+    fillEllipse(g, 8, 22, 2.5, 2.0, T_GRASS); fillEllipse(g, 25, 11, 2.8, 2.0, T_GRASS);
+    fillEllipse(g, 33, 24, 2.4, 1.8, T_GRASS); fillEllipse(g, 15, 13, 2.5, 1.9, T_GRASS);
+    // Chaussées & ponts antiques larges (3 cases)
+    drawPath(g, [[20, 36], [20, 29], [20, 18], [20, 2]], 3, T_PATH, true);
+    drawPath(g, [[20, 20], [38, 20]], 3, T_PATH, true);
+    drawPath(g, [[20, 28], [13, 28], [13, 12], [20, 12]], 2, T_PATH, true);
+    drawPath(g, [[26, 20], [26, 12], [20, 12]], 2, T_PATH, true);
+    fillRect(g, 19, 4, 21, 6, T_PATH);
+    protectRect(prot, 15, 1, 25, 6); protectRect(prot, 35, 17, 39, 23); protectRect(prot, 16, 33, 24, 37);
+    cleanCliffContours(g, prot); sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, { id: "r_z0_to_z1", axis: "x", x: Z0_N_TO_Z1.x, y: Z0_N_TO_Z1.y, approachDy: 1, target: 1, dir: "next", kind: "stair_up", label: "⚙️ Cour des Automates", destX: Z1_S_TO_Z0.x, destY: Z1_S_TO_Z0.y - 2, destDir: "up" });
+    ensurePassage(g, passages, { id: "r_z0_to_z2", axis: "y", x: Z0_E_TO_Z2.x, y: Z0_E_TO_Z2.y, approachDx: -1, target: 2, dir: "next", kind: "bridge", label: "🌉 Aqueduc Effondré", destX: Z2_WS_TO_Z0.x + 2, destY: Z2_WS_TO_Z0.y, destDir: "right" });
+    const chests = [], pois = [];
+    placeChest(chests, 7, 11); placeChest(chests, 33, 10); placeChest(chests, 27, 29);
+    placePoi(pois, 16, 28, "stele"); placePoi(pois, 31, 17, "shrine");
+
+    return makeResult(0, g, 20, 34, {
+      campSpot: { x: 14, y: 28 }, chestSpots: chests, poiSpots: pois,
+      passages, patrolCount: 3, levelShift: 0, sectorProgress: 0.05, allowForgeShard: false,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 14, y1: 6, h: 3 }, { x0: 26, y0: 0, x1: 39, y1: 6, h: 3 },
+          { x0: 10, y0: 7, x1: 13, y1: 10, h: 2 }, { x0: 27, y0: 7, x1: 30, y1: 10, h: 2 },
+          { x0: 0, y0: 7, x1: 5, y1: 30, h: 2 }, { x0: 31, y0: 26, x1: 39, y1: 39, h: 2 }
+        ],
+        portico: { x0: 17, y0: 32, x1: 23, y1: 36, dir: "S" },
+        bridges: [{ x0: 19, y0: 22, x1: 21, y1: 25, orient: "v" }],
+        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "stone" }],
+        pillars: [{ x: 17, y: 32 }, { x: 23, y: 32 }, { x: 17, y: 7 }, { x: 23, y: 7 }, { x: 35, y: 17 }, { x: 35, y: 23 }],
+        brokenColumns: [{ x: 9, y: 12 }, { x: 29, y: 24 }, { x: 11, y: 25 }, { x: 32, y: 11 }],
+        statues: [{ x: 17, y: 15, kind: "automaton" }, { x: 23, y: 15, kind: "automaton" }],
+        braziers: [{ x: 17, y: 29 }, { x: 23, y: 29 }, { x: 18, y: 5 }, { x: 22, y: 5 }],
+        lanterns: [{ x: 12, y: 26 }, { x: 16, y: 26 }, { x: 35, y: 18 }, { x: 35, y: 22 }],
+        fences: [{ x: 12, y: 29 }, { x: 13, y: 29 }, { x: 15, y: 29 }],
+        props: [{ x: 13, y: 27, kind: "crate_ruin" }, { x: 15, y: 28, kind: "gear_heap" }, { x: 25, y: 26, kind: "rubble" }],
+        signs: [{ x: 22, y: 30, text: "N : Cour des Automates · E : Aqueduc" }]
+      }
+    });
+  }
+
+  /* === Z1 — COUR DES AUTOMATES (40×40) === */
+  function buildZ1() {
+    const g = createGrid(SIZES[1], T_WALL), prot = [];
+    fillRect(g, 16, 2, 24, 6, T_FLOOR); fillRect(g, 5, 5, 34, 15, T_FLOOR); fillRect(g, 4, 14, 38, 28, T_FLOOR);
+    fillRect(g, 1, 17, 6, 23, T_FLOOR); fillRect(g, 6, 28, 34, 34, T_FLOOR); fillRect(g, 16, 33, 24, 38, T_FLOOR);
+    // Pavillon des Archives 7×7 (x=9..15, y=5..11) + parvis dallé (y=12..15)
+    fillRect(g, 9, 5, 15, 11, T_WALL); fillRect(g, 9, 12, 15, 15, T_PATH);
+    // Douves Sud larges (≥3 tuiles) & bassin Nord-Est
+    fillRect(g, 7, 29, 32, 32, T_HAZARD); fillRect(g, 28, 7, 33, 12, T_HAZARD);
+    // Éperons encadrant l'entrée des Cryptes Englouties Ouest (y=19..21)
+    fillRect(g, 1, 14, 4, 17, T_WALL); fillRect(g, 1, 23, 4, 26, T_WALL);
+    // Mousses sombres de rencontre
+    fillEllipse(g, 30, 25, 2.5, 2.0, T_GRASS); fillEllipse(g, 8, 25, 2.3, 1.8, T_GRASS); fillEllipse(g, 24, 9, 2.4, 1.8, T_GRASS);
+    // Allées en croix autour du bassin ancien central
+    drawPath(g, [[20, 38], [20, 20], [20, 2]], 3, T_PATH, true);
+    drawPath(g, [[1, 20], [20, 20], [38, 20]], 3, T_PATH, true);
+    drawPath(g, [[12, 13], [12, 20]], 3, T_PATH, true);
+    fillRect(g, 18, 18, 22, 22, T_PATH);
+    drawPath(g, [[20, 14], [27, 14], [32, 20]], 2, T_PATH, true);
+    protectRect(prot, 9, 5, 15, 15); protectRect(prot, 16, 1, 24, 6); protectRect(prot, 1, 14, 6, 26);
+    protectRect(prot, 35, 17, 39, 23); protectRect(prot, 16, 33, 24, 39);
+    cleanCliffContours(g, prot); sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, { id: "r_z1_to_z0", axis: "x", x: Z1_S_TO_Z0.x, y: Z1_S_TO_Z0.y, approachDy: -1, target: 0, dir: "prev", kind: "stair_down", label: "🏛️ Portique des Cendres", destX: Z0_N_TO_Z1.x, destY: Z0_N_TO_Z1.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z1_to_z3", axis: "x", x: Z1_N_TO_Z3.x, y: Z1_N_TO_Z3.y, approachDy: 1, target: 3, dir: "next", kind: "stair_up", label: "🕯️ Cloître des Ombres", destX: Z3_S_TO_Z1.x, destY: Z3_S_TO_Z1.y - 2, destDir: "up" });
+    ensurePassage(g, passages, { id: "r_z1_to_z2", axis: "y", x: Z1_E_TO_Z2.x, y: Z1_E_TO_Z2.y, approachDx: -1, target: 2, dir: "next", kind: "bridge", label: "🌉 Aqueduc Effondré", destX: Z2_WN_TO_Z1.x + 2, destY: Z2_WN_TO_Z1.y, destDir: "right" });
+    ensurePassage(g, passages, { id: "r_z1_to_z4", axis: "y", x: Z1_W_TO_Z4.x, y: Z1_W_TO_Z4.y, approachDx: 1, target: 4, dir: "next", kind: "crypt_entry", label: "🗝️ Cryptes Englouties", destX: Z4_E_TO_Z1.x - 2, destY: Z4_E_TO_Z1.y, destDir: "left" });
+    for (let i = 0; i < 3; i++) {
+      g[12][11 + i] = T_PASSAGE;
+      passages.push({ id: "r_z1_to_z9_" + i, x: 11 + i, y: 12, targetSectorIndex: 9, direction: "next", kind: "door_in", label: "📜 Archives Anciennes", destX: Z9_EXIT.x, destY: Z9_EXIT.y - 2, destDir: "up" });
+    }
+    const chests = [], pois = [], fences = [];
+    placeChest(chests, 6, 12); placeChest(chests, 33, 15); placeChest(chests, 30, 34);
+    placePoi(pois, 16, 15, "shrine"); placePoi(pois, 24, 15, "stele");
+    for (let fx = 7; fx <= 16; fx++) fences.push({ x: fx, y: 28 });
+    for (let fx = 24; fx <= 32; fx++) fences.push({ x: fx, y: 28 });
+
+    return makeResult(1, g, 20, 35, {
+      fountainSpot: { x: 20, y: 20 }, chestSpots: chests, poiSpots: pois,
+      passages, patrolCount: 2, levelShift: 1, sectorProgress: 0.14, allowForgeShard: false,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 15, y1: 4, h: 3 }, { x0: 25, y0: 0, x1: 39, y1: 4, h: 3 },
+          { x0: 1, y0: 14, x1: 4, y1: 17, h: 2 }, { x0: 1, y0: 23, x1: 4, y1: 26, h: 2 },
+          { x0: 0, y0: 28, x1: 6, y1: 39, h: 2 }, { x0: 33, y0: 28, x1: 39, y1: 39, h: 2 }
+        ],
+        archivesBuilding: { x0: 9, y0: 5, x1: 15, y1: 11, doorX0: 11, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 12, parvisX1: 15, parvisY1: 15 },
+        fountain: { x: 20, y: 20, style: "ruins" },
+        cryptEntries: [{ x: 1, y: 20, dir: "W", style: "crypt" }],
+        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 5, style: "stone" }],
+        bridges: [{ x0: 19, y0: 29, x1: 21, y1: 32, orient: "v" }],
+        statues: [
+          { x: 17, y: 17, kind: "automaton" }, { x: 23, y: 17, kind: "automaton" },
+          { x: 17, y: 23, kind: "automaton" }, { x: 23, y: 23, kind: "automaton" }
+        ],
+        pillars: [{ x: 8, y: 12 }, { x: 16, y: 12 }, { x: 6, y: 18 }, { x: 6, y: 22 }, { x: 35, y: 18 }, { x: 35, y: 22 }],
+        brokenColumns: [{ x: 25, y: 7 }, { x: 33, y: 23 }, { x: 9, y: 34 }, { x: 28, y: 34 }],
+        gears: [{ x: 26, y: 22 }, { x: 14, y: 22 }],
+        braziers: [{ x: 10, y: 14 }, { x: 14, y: 14 }, { x: 18, y: 18 }, { x: 22, y: 18 }, { x: 18, y: 22 }, { x: 22, y: 22 }, { x: 18, y: 5 }, { x: 22, y: 5 }],
+        lanterns: [{ x: 6, y: 19 }, { x: 34, y: 17 }, { x: 24, y: 34 }],
+        fences,
+        props: [{ x: 9, y: 13, kind: "tablet_stack" }, { x: 15, y: 13, kind: "crate_ruin" }, { x: 30, y: 17, kind: "gear_heap" }],
+        npcSpots: [
+          { id: "veilleur_kael", name: "Veilleur Kael", role: "guide", x: 16, y: 14, dir: "right" }
+        ],
+        signs: [{ x: 23, y: 34, text: "O : Cryptes · N : Cloître · E : Aqueduc" }]
+      }
+    });
+  }
+
+  /* === Z2 — AQUEDUC EFFONDRÉ (40×40) === */
+  function buildZ2() {
+    const g = createGrid(SIZES[2], T_HAZARD);
+    // Bassins sombres vastes et îles-culées d'aqueduc (aucun filet fin)
+    fillRect(g, 1, 24, 11, 33, T_FLOOR); fillRect(g, 1, 10, 11, 19, T_FLOOR);
+    fillRect(g, 14, 15, 26, 26, T_FLOOR); fillRect(g, 9, 1, 18, 9, T_FLOOR);
+    fillRect(g, 25, 1, 34, 10, T_FLOOR); fillRect(g, 29, 22, 36, 31, T_FLOOR);
+    // Piliers de maçonnerie massive (≥2 tuiles)
+    fillRect(g, 33, 28, 35, 30, T_WALL); fillRect(g, 4, 3, 6, 5, T_WALL); fillRect(g, 35, 13, 37, 16, T_WALL);
+    fillEllipse(g, 8, 31, 2.2, 1.8, T_GRASS); fillEllipse(g, 22, 24, 2.3, 1.8, T_GRASS);
+    fillEllipse(g, 32, 25, 2.2, 1.8, T_GRASS); fillEllipse(g, 30, 8, 2.3, 1.8, T_GRASS);
+    // Ponts de pierre droits et larges (3 cases) reliant les culées
+    drawPath(g, [[1, 28], [16, 28], [16, 20]], 3, T_PATH, true);
+    drawPath(g, [[1, 16], [18, 16]], 3, T_PATH, true);
+    drawPath(g, [[13, 1], [13, 16]], 3, T_PATH, true);
+    drawPath(g, [[29, 1], [29, 13], [24, 13], [24, 18]], 3, T_PATH, true);
+    drawPath(g, [[24, 23], [32, 23]], 3, T_PATH, true);
+    drawPath(g, [[16, 6], [27, 6]], 3, T_PATH, true);
+    sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, { id: "r_z2_to_z0", axis: "y", x: Z2_WS_TO_Z0.x, y: Z2_WS_TO_Z0.y, approachDx: 1, target: 0, dir: "prev", kind: "bridge", label: "🏛️ Portique des Cendres", destX: Z0_E_TO_Z2.x - 2, destY: Z0_E_TO_Z2.y, destDir: "left" });
+    ensurePassage(g, passages, { id: "r_z2_to_z1", axis: "y", x: Z2_WN_TO_Z1.x, y: Z2_WN_TO_Z1.y, approachDx: 1, target: 1, dir: "prev", kind: "bridge", label: "⚙️ Cour des Automates", destX: Z1_E_TO_Z2.x - 2, destY: Z1_E_TO_Z2.y, destDir: "left" });
+    ensurePassage(g, passages, { id: "r_z2_to_z3", axis: "x", x: Z2_N_TO_Z3.x, y: Z2_N_TO_Z3.y, approachDy: 1, target: 3, dir: "next", kind: "bridge", label: "🕯️ Cloître des Ombres", destX: Z3_SE_TO_Z2.x, destY: Z3_SE_TO_Z2.y - 2, destDir: "up" });
+    ensurePassage(g, passages, { id: "r_z2_to_z5", axis: "x", x: Z2_NE_TO_Z5.x, y: Z2_NE_TO_Z5.y, approachDy: 1, target: 5, dir: "next", kind: "stair_up", label: "🧱 Remparts Brisés", destX: Z5_SW_TO_Z2.x, destY: Z5_SW_TO_Z2.y - 2, destDir: "up" });
+    const chests = [], pois = [];
+    placeChest(chests, 34, 24); placeChest(chests, 32, 4); placeChest(chests, 10, 4);
+    placePoi(pois, 17, 23, "stele"); placePoi(pois, 24, 17, "shrine");
+
+    return makeResult(2, g, 5, 28, {
+      campSpot: { x: 20, y: 20 }, chestSpots: chests, poiSpots: pois,
+      passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.25, allowForgeShard: false,
+      landmarks: {
+        cliffHeights: [{ x0: 33, y0: 28, x1: 35, y1: 30, h: 2 }, { x0: 4, y0: 3, x1: 6, y1: 5, h: 2 }, { x0: 35, y0: 13, x1: 37, y1: 16, h: 2 }],
+        bridges: [
+          { x0: 19, y0: 5, x1: 24, y1: 7, orient: "h" }, { x0: 12, y0: 10, x1: 14, y1: 17, orient: "v" },
+          { x0: 23, y0: 11, x1: 30, y1: 14, orient: "h" }, { x0: 27, y0: 22, x1: 28, y1: 24, orient: "h" },
+          { x0: 12, y0: 27, x1: 17, y1: 29, orient: "h" }
+        ],
+        pillars: [{ x: 16, y: 17 }, { x: 24, y: 17 }, { x: 16, y: 24 }, { x: 24, y: 24 }, { x: 10, y: 2 }, { x: 16, y: 2 }, { x: 26, y: 2 }, { x: 32, y: 2 }],
+        brokenColumns: [{ x: 6, y: 25 }, { x: 6, y: 11 }, { x: 30, y: 29 }, { x: 33, y: 8 }],
+        braziers: [{ x: 18, y: 20 }, { x: 22, y: 20 }, { x: 5, y: 25 }, { x: 5, y: 17 }],
+        props: [{ x: 19, y: 21, kind: "crate_ruin" }, { x: 21, y: 19, kind: "gear_heap" }, { x: 31, y: 27, kind: "rubble" }],
+        signs: [{ x: 16, y: 21, text: "N : Cloître · NE : Remparts" }]
+      }
+    });
+  }
+
+  /* === Z3 — CLOÎTRE DES OMBRES (40×40) === */
+  function buildZ3() {
+    const N = SIZES[3], g = createGrid(N, T_WALL), prot = [];
+    fillRect(g, 5, 2, 35, 38, T_FLOOR); fillRect(g, 3, 8, 37, 32, T_FLOOR); fillRect(g, 1, 16, 38, 25, T_FLOOR);
+    // Bassin-douve horizontal droit en deux ailes séparant le Cloître de l'îlot central (aucun filet fin)
+    fillRect(g, 5, 16, 15, 24, T_HAZARD); fillRect(g, 25, 16, 33, 24, T_HAZARD);
+    // Îlot central du gardien (miniboss)
+    fillRect(g, 16, 15, 24, 25, T_FLOOR);
+    // Piliers & murailles d'arcades brisées (≥2 tuiles)
+    fillRect(g, 11, 1, 15, 5, T_WALL); fillRect(g, 25, 1, 29, 5, T_WALL);
+    fillRect(g, 1, 11, 5, 14, T_WALL); fillRect(g, 1, 26, 5, 29, T_WALL);
+    fillRect(g, 24, 34, 28, 38, T_WALL); fillRect(g, 34, 23, 38, 27, T_WALL);
+    // Mousses sombres de rencontre
+    fillEllipse(g, 9, 31, 2.8, 2.2, T_GRASS); fillEllipse(g, 31, 30, 2.5, 2.0, T_GRASS); fillEllipse(g, 20, 9, 3.0, 2.1, T_GRASS);
+    // Chaussées & ponts de pierre larges + escaliers entre paliers
+    drawPath(g, [[19, 38], [19, 20], [20, 2]], 3, T_PATH, true);
+    drawPath(g, [[32, 38], [32, 29], [36, 29], [36, 18], [38, 18]], 3, T_PATH, true);
+    drawPath(g, [[1, 20], [16, 20], [24, 20]], 3, T_PATH, true);
+    drawPath(g, [[24, 18], [36, 18]], 3, T_PATH, true);
+    drawPath(g, [[19, 11], [8, 11], [8, 14], [16, 14]], 2, T_PATH, true);
+    drawPath(g, [[20, 11], [32, 11], [32, 14], [24, 14]], 2, T_PATH, true);
+    protectRect(prot, 16, 1, 24, 5); protectRect(prot, 15, 34, 23, 39);
+    protectRect(prot, 29, 34, 35, 39); protectRect(prot, 1, 16, 6, 24); protectRect(prot, 34, 15, 39, 22);
+    cleanCliffContours(g, prot); sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, { id: "r_z3_to_z1", axis: "x", x: Z3_S_TO_Z1.x, y: Z3_S_TO_Z1.y, approachDy: -1, target: 1, dir: "prev", kind: "stair_down", label: "⚙️ Cour des Automates", destX: Z1_N_TO_Z3.x, destY: Z1_N_TO_Z3.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z3_to_z2", axis: "x", x: Z3_SE_TO_Z2.x, y: Z3_SE_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "bridge", label: "🌉 Aqueduc Effondré", destX: Z2_N_TO_Z3.x, destY: Z2_N_TO_Z3.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z3_to_z4", axis: "y", x: Z3_W_TO_Z4.x, y: Z3_W_TO_Z4.y, approachDx: 1, target: 4, dir: "next", kind: "crypt_entry", label: "🗝️ Cryptes Englouties", destX: Z4_NE_TO_Z3.x - 2, destY: Z4_NE_TO_Z3.y, destDir: "left" });
+    ensurePassage(g, passages, { id: "r_z3_to_z5", axis: "y", x: Z3_E_TO_Z5.x, y: Z3_E_TO_Z5.y, approachDx: -1, target: 5, dir: "next", kind: "path", label: "🧱 Remparts Brisés", destX: Z5_W_TO_Z3.x + 2, destY: Z5_W_TO_Z3.y, destDir: "right" });
+    ensurePassage(g, passages, { id: "r_z3_to_z6", axis: "x", x: Z3_N_TO_Z6.x, y: Z3_N_TO_Z6.y, approachDy: 1, target: 6, dir: "next", kind: "stair_up", label: "🔩 Galerie des Engrenages", destX: Z6_S_TO_Z3.x, destY: Z6_S_TO_Z3.y - 2, destDir: "up" });
+    const chests = [], pois = [];
+    placeChest(chests, 6, 33); placeChest(chests, 34, 8); placeChest(chests, 7, 9);
+    placePoi(pois, 15, 32, "stele"); placePoi(pois, 25, 11, "shrine");
+
+    return makeResult(3, g, 19, 35, {
+      minibossSpot: { x: 20, y: 20 }, guardianChestSpot: { x: 23, y: 18 },
+      chestSpots: chests, poiSpots: pois, passages, patrolCount: 4, levelShift: 2, sectorProgress: 0.36, allowForgeShard: false,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 15, y1: 5, h: 4 }, { x0: 25, y0: 0, x1: 39, y1: 5, h: 4 },
+          { x0: 1, y0: 11, x1: 5, y1: 14, h: 3 }, { x0: 1, y0: 26, x1: 5, y1: 29, h: 3 }, { x0: 24, y0: 34, x1: 28, y1: 39, h: 2 }
+        ],
+        cryptEntries: [{ x: 1, y: 20, dir: "W", style: "crypt" }],
+        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "stone" }, { x0: 18, y0: 33, x1: 20, y1: 35, style: "stone" }],
+        bridges: [
+          { x0: 5, y0: 19, x1: 15, y1: 21, orient: "h" }, { x0: 25, y0: 17, x1: 33, y1: 19, orient: "h" }
+        ],
+        pillars: [{ x: 17, y: 16 }, { x: 23, y: 16 }, { x: 17, y: 24 }, { x: 23, y: 24 }, { x: 16, y: 11 }, { x: 24, y: 11 }],
+        brokenColumns: [{ x: 12, y: 28 }, { x: 27, y: 28 }, { x: 11, y: 8 }, { x: 29, y: 8 }],
+        statues: [{ x: 17, y: 12, kind: "shadow" }, { x: 23, y: 12, kind: "shadow" }],
+        braziers: [{ x: 17, y: 17 }, { x: 23, y: 17 }, { x: 17, y: 23 }, { x: 23, y: 23 }, { x: 18, y: 5 }, { x: 22, y: 5 }, { x: 4, y: 17 }, { x: 4, y: 23 }],
+        props: [{ x: 14, y: 34, kind: "rubble" }, { x: 29, y: 7, kind: "tablet_stack" }],
+        signs: [{ x: 22, y: 34, text: "O : Cryptes · E : Remparts · N : Engrenages" }]
+      }
+    });
+  }
+
+  /* === Z4 — CRYPTES ENGLOUTIES (36×36, annexe souterraine) === */
+  function buildZ4() {
+    const g = createGrid(SIZES[4], T_WALL), prot = [];
+    fillRect(g, 5, 8, 29, 28, T_FLOOR);
+    fillRect(g, 16, 1, 20, 9, T_FLOOR);
+    fillRect(g, 28, 22, 34, 26, T_FLOOR);
+    fillRect(g, 28, 8, 34, 12, T_FLOOR);
+    // Citernes englouties propres (≥3 tuiles)
+    fillRect(g, 7, 13, 14, 19, T_HAZARD); fillRect(g, 7, 22, 14, 26, T_HAZARD);
+    fillRect(g, 22, 14, 27, 20, T_HAZARD);
+    // Piliers de crypte épais (≥2 tuiles)
+    fillRect(g, 20, 10, 21, 12, T_WALL); fillRect(g, 20, 26, 21, 27, T_WALL);
+    fillEllipse(g, 25, 25, 2.2, 1.8, T_GRASS); fillEllipse(g, 15, 10, 2.2, 1.8, T_GRASS);
+    drawPath(g, [[18, 1], [18, 24], [34, 24]], 3, T_PATH, true);
+    drawPath(g, [[18, 10], [34, 10]], 3, T_PATH, true);
+    drawPath(g, [[18, 20], [5, 20], [5, 10], [18, 10]], 2, T_PATH, true);
+    protectRect(prot, 16, 1, 20, 7); protectRect(prot, 29, 21, 35, 27); protectRect(prot, 29, 7, 35, 13);
+    cleanCliffContours(g, prot); sealBorder(g);
+
+    const passages = [];
+    ensurePassage(g, passages, { id: "r_z4_to_z1", axis: "y", x: Z4_E_TO_Z1.x, y: Z4_E_TO_Z1.y, approachDx: -1, target: 1, dir: "prev", kind: "crypt_exit", label: "⚙️ Cour des Automates", destX: Z1_W_TO_Z4.x + 2, destY: Z1_W_TO_Z4.y, destDir: "right" });
+    ensurePassage(g, passages, { id: "r_z4_to_z3", axis: "y", x: Z4_NE_TO_Z3.x, y: Z4_NE_TO_Z3.y, approachDx: -1, target: 3, dir: "next", kind: "crypt_exit", label: "🕯️ Cloître des Ombres", destX: Z3_W_TO_Z4.x + 2, destY: Z3_W_TO_Z4.y, destDir: "right" });
+    ensurePassage(g, passages, { id: "r_z4_to_z6", axis: "x", x: Z4_N_TO_Z6.x, y: Z4_N_TO_Z6.y, approachDy: 1, target: 6, dir: "next", kind: "stair_up", label: "🔩 Galerie des Engrenages", destX: Z6_SW_TO_Z4.x, destY: Z6_SW_TO_Z4.y - 2, destDir: "up" });
+    const chests = [], pois = [];
+    placeChest(chests, 6, 9); placeChest(chests, 27, 27); placeChest(chests, 15, 27);
+    placePoi(pois, 18, 16, "stele"); placePoi(pois, 24, 11, "shrine");
+
+    return makeResult(4, g, 31, 24, {
+      chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 2, sectorProgress: 0.44, allowForgeShard: false,
+      landmarks: {
+        cliffHeights: [
+          { x0: 0, y0: 0, x1: 35, y1: 7, h: 3 }, { x0: 0, y0: 29, x1: 35, y1: 35, h: 2 },
+          { x0: 20, y0: 10, x1: 21, y1: 12, h: 2 }, { x0: 20, y0: 26, x1: 21, y1: 27, h: 2 }
+        ],
+        cryptEntries: [{ x: 34, y: 24, dir: "E", style: "crypt" }, { x: 34, y: 10, dir: "E", style: "crypt" }, { x: 18, y: 1, dir: "N", style: "crypt" }],
+        stairs: [{ x0: 17, y0: 4, x1: 19, y1: 6, style: "stone" }],
+        pillars: [{ x: 16, y: 12 }, { x: 16, y: 22 }, { x: 28, y: 13 }, { x: 28, y: 21 }],
+        statues: [{ x: 16, y: 7, kind: "warden" }, { x: 20, y: 7, kind: "warden" }],
+        gears: [{ x: 19, y: 18 }, { x: 26, y: 25 }],
+        braziers: [{ x: 16, y: 14 }, { x: 27, y: 22 }, { x: 16, y: 25 }, { x: 17, y: 5 }],
+        props: [{ x: 19, y: 22, kind: "tablet_stack" }, { x: 23, y: 26, kind: "rubble" }]
+      }
+    });
+  }
+
+  /* === STUBS MARCHABLES Z5..Z10 (remplacés par biome_ruines_ext.js en v77b) === */
+  function buildZ5() {
+    const N = SIZES[5], g = createGrid(N, T_WALL), passages = [];
+    fillRect(g, 2, 2, N - 3, N - 3, T_FLOOR); fillRect(g, 24, 14, 32, 24, T_HAZARD);
+    drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);
+    drawPath(g, [[11, 20], [20, 20], [20, 1]], 3, T_PATH, true);
+    sealBorder(g);
+    ensurePassage(g, passages, { id: "r_z5_to_z2", axis: "x", x: Z5_SW_TO_Z2.x, y: Z5_SW_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "stair_down", label: "🌉 Aqueduc Effondré", destX: Z2_NE_TO_Z5.x, destY: Z2_NE_TO_Z5.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z5_to_z3", axis: "y", x: Z5_W_TO_Z3.x, y: Z5_W_TO_Z3.y, approachDx: 1, target: 3, dir: "prev", kind: "path", label: "🕯️ Cloître des Ombres", destX: Z3_E_TO_Z5.x - 2, destY: Z3_E_TO_Z5.y, destDir: "left" });
+    ensurePassage(g, passages, { id: "r_z5_to_z7", axis: "x", x: Z5_N_TO_Z7.x, y: Z5_N_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "path", label: "🏰 Parvis du Donjon", destX: Z7_S_TO_Z5.x, destY: Z7_S_TO_Z5.y - 2, destDir: "up" });
+    return makeResult(5, g, 11, 33, { chestSpots: [{ x: 6, y: 8 }, { x: 32, y: 30 }], poiSpots: [{ x: 16, y: 12, type: "stele" }], passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.54, landmarks: { stub: true } });
+  }
+  function buildZ6() {
+    const N = SIZES[6], g = createGrid(N, T_WALL), passages = [];
+    fillRect(g, 2, 2, N - 3, N - 3, T_FLOOR);
+    drawPath(g, [[9, 36], [9, 19], [19, 19], [19, 1]], 3, T_PATH, true);
+    drawPath(g, [[22, 36], [22, 19], [36, 19]], 3, T_PATH, true);
+    sealBorder(g);
+    ensurePassage(g, passages, { id: "r_z6_to_z4", axis: "x", x: Z6_SW_TO_Z4.x, y: Z6_SW_TO_Z4.y, approachDy: -1, target: 4, dir: "prev", kind: "stair_down", label: "🗝️ Cryptes Englouties", destX: Z4_N_TO_Z6.x, destY: Z4_N_TO_Z6.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z6_to_z3", axis: "x", x: Z6_S_TO_Z3.x, y: Z6_S_TO_Z3.y, approachDy: -1, target: 3, dir: "prev", kind: "stair_down", label: "🕯️ Cloître des Ombres", destX: Z3_N_TO_Z6.x, destY: Z3_N_TO_Z6.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z6_to_z7", axis: "y", x: Z6_E_TO_Z7.x, y: Z6_E_TO_Z7.y, approachDx: -1, target: 7, dir: "next", kind: "path", label: "🏰 Parvis du Donjon", destX: Z7_W_TO_Z6.x + 2, destY: Z7_W_TO_Z6.y, destDir: "right" });
+    ensurePassage(g, passages, { id: "r_z6_to_z8", axis: "x", x: Z6_N_TO_Z8.x, y: Z6_N_TO_Z8.y, approachDy: 1, target: 8, dir: "next", kind: "path", label: "👑 Antichambre du Souverain", destX: Z8_SW_TO_Z6.x, destY: Z8_SW_TO_Z6.y - 2, destDir: "up" });
+    return makeResult(6, g, 22, 33, { chestSpots: [{ x: 6, y: 12 }, { x: 32, y: 10 }], poiSpots: [{ x: 24, y: 12, type: "shrine" }], passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.65, allowForgeShard: true, landmarks: { stub: true } });
+  }
+  function buildZ7() {
+    const N = SIZES[7], g = createGrid(N, T_WALL), passages = [];
+    fillRect(g, 2, 2, N - 3, N - 3, T_FLOOR); fillRect(g, 8, 8, 29, 29, T_HAZARD); fillRect(g, 11, 11, 26, 26, T_FLOOR);
+    drawPath(g, [[20, 36], [20, 19], [1, 19]], 3, T_PATH, true);
+    drawPath(g, [[19, 19], [19, 1]], 3, T_PATH, true);
+    sealBorder(g);
+    ensurePassage(g, passages, { id: "r_z7_to_z5", axis: "x", x: Z7_S_TO_Z5.x, y: Z7_S_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", kind: "path", label: "🧱 Remparts Brisés", destX: Z5_N_TO_Z7.x, destY: Z5_N_TO_Z7.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z7_to_z6", axis: "y", x: Z7_W_TO_Z6.x, y: Z7_W_TO_Z6.y, approachDx: 1, target: 6, dir: "prev", kind: "path", label: "🔩 Galerie des Engrenages", destX: Z6_E_TO_Z7.x - 2, destY: Z6_E_TO_Z7.y, destDir: "left" });
+    ensurePassage(g, passages, { id: "r_z7_to_z8", axis: "x", x: Z7_N_TO_Z8.x, y: Z7_N_TO_Z8.y, approachDy: 1, target: 8, dir: "next", kind: "path", label: "👑 Antichambre du Souverain", destX: Z8_S_TO_Z7.x, destY: Z8_S_TO_Z7.y - 2, destDir: "up" });
+    return makeResult(7, g, 20, 33, { campSpot: { x: 14, y: 24 }, chestSpots: [{ x: 14, y: 14 }, { x: 24, y: 14 }], poiSpots: [{ x: 19, y: 16, type: "shrine" }], passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.76, allowForgeShard: true, landmarks: { stub: true } });
+  }
+  function buildZ8() {
+    const N = SIZES[8], g = createGrid(N, T_WALL), passages = [];
+    fillRect(g, 2, 2, N - 3, N - 3, T_FLOOR);
+    drawPath(g, [[10, 34], [10, 22], [18, 22], [18, 1]], 3, T_PATH, true);
+    drawPath(g, [[24, 34], [24, 22], [18, 22]], 3, T_PATH, true);
+    sealBorder(g);
+    ensurePassage(g, passages, { id: "r_z8_to_z6", axis: "x", x: Z8_SW_TO_Z6.x, y: Z8_SW_TO_Z6.y, approachDy: -1, target: 6, dir: "prev", kind: "path", label: "🔩 Galerie des Engrenages", destX: Z6_N_TO_Z8.x, destY: Z6_N_TO_Z8.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z8_to_z7", axis: "x", x: Z8_S_TO_Z7.x, y: Z8_S_TO_Z7.y, approachDy: -1, target: 7, dir: "prev", kind: "path", label: "🏰 Parvis du Donjon", destX: Z7_N_TO_Z8.x, destY: Z7_N_TO_Z8.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z8_to_z10", axis: "x", x: Z8_N_TO_Z10.x, y: Z8_N_TO_Z10.y, approachDy: 1, target: 10, dir: "next", kind: "boss_gate", label: "⚔️ Salle du Souverain Déchu", destX: Z10_S_TO_Z8.x, destY: Z10_S_TO_Z8.y - 2, destDir: "up" });
+    return makeResult(8, g, 18, 30, { chestSpots: [{ x: 6, y: 12 }, { x: 29, y: 12 }], poiSpots: [{ x: 18, y: 12, type: "shrine" }], passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.88, allowForgeShard: true, landmarks: { stub: true } });
+  }
+  function buildZ9() {
+    const g = createGrid(SIZES[9], T_WALL), passages = [];
+    fillRect(g, 2, 3, 19, 19, T_FLOOR); fillRect(g, 9, 6, 11, 19, T_PATH); sealBorder(g);
+    ensurePassage(g, passages, { id: "r_z9_to_z1", axis: "x", x: Z9_EXIT.x, y: Z9_EXIT.y, approachDy: -1, width: 2, target: 1, dir: "prev", kind: "door_exit", label: "⚙️ Cour des Automates", destX: Z1_ARCHIVES.x, destY: Z1_ARCHIVES.y + 2, destDir: "down" });
+    return makeResult(9, g, 10, 17, {
+      chestSpots: [{ x: 4, y: 6 }, { x: 17, y: 6 }], poiSpots: [{ x: 10, y: 8, type: "stele" }],
+      passages, patrolCount: 0, levelShift: 1, sectorProgress: 0.20,
+      landmarks: { stub: true, room: { x0: 2, y0: 3, x1: 19, y1: 19 },
+        npcSpots: [
+          { id: "archiviste_solene", name: "Archiviste Solène", role: "scholar", x: 7, y: 9, dir: "down" },
+          { id: "mecanicien_orin", name: "Mécanicien Orin", role: "mechanic", x: 15, y: 11, dir: "left" }
+        ] }
+    });
+  }
+  function buildZ10() {
+    const N = SIZES[10], g = createGrid(N, T_WALL), passages = [];
+    fillRect(g, 2, 2, N - 3, N - 3, T_HAZARD); fillEllipse(g, 15.5, 14, 9.5, 9.0, T_FLOOR);
+    fillRect(g, 13, 21, 18, 30, T_PATH); fillEllipse(g, 15.5, 13.5, 4.0, 3.8, T_PATH); sealBorder(g);
+    ensurePassage(g, passages, { id: "r_z10_to_z8", axis: "x", x: Z10_S_TO_Z8.x, y: Z10_S_TO_Z8.y, approachDy: -1, target: 8, dir: "prev", kind: "boss_gate", label: "👑 Antichambre du Souverain", destX: Z8_N_TO_Z10.x, destY: Z8_N_TO_Z10.y + 2, destDir: "down" });
+    return makeResult(10, g, 15, 27, { hasBoss: true, bossX: 15, bossY: 13, chestSpots: [{ x: 8, y: 13 }, { x: 23, y: 13 }], poiSpots: [{ x: 11, y: 18, type: "stele" }], passages, patrolCount: 0, levelShift: 5, sectorProgress: 1.0, allowForgeShard: true, landmarks: { stub: true, altarSpot: { x: 15, y: 13 } } });
+  }
+
+  const BUILDERS = [buildZ0, buildZ1, buildZ2, buildZ3, buildZ4, buildZ5, buildZ6, buildZ7, buildZ8, buildZ9, buildZ10];
+  const findSubzoneAt = (areaIndex, x, y) => {
+    const list = SUBZONES[areaIndex | 0] || SUBZONES[0];
+    return list.find(sz => x >= sz.bounds.x0 && x <= sz.bounds.x1 && y >= sz.bounds.y0 && y <= sz.bounds.y1) || list[list.length - 1] || null;
+  };
+  const buildArea = areaIndex => (BUILDERS[areaIndex | 0] || BUILDERS[0])();
+
+  window._WE._ruinesBuildHelpers = Object.assign({
+    BUILDERS, SUBZONES, SIZES, RUINES_AREAS,
+    createGrid, inB, setT, fillRect, drawCircle, fillEllipse,
+    drawThickLine, drawPath, sealBorder, cleanCliffContours, cleanHazardSpecks,
+    protectRect, ensurePassage, placeChest, placePoi, ensureReachable, makeResult
+  }, COORDS);
+
+  window._WE.CONNECTED_BIOMES.ruines = Object.assign({
+    zoneId: "ruines", areas: RUINES_AREAS, buildArea, findSubzoneAt
+  }, COORDS);
+})();
