@@ -190,7 +190,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const n = g.length;
     for (let i = 0; i < n; i++) { g[0][i] = T_WALL; g[n - 1][i] = T_WALL; g[i][0] = T_WALL; g[i][n - 1] = T_WALL; }
   }
-  function pruneThinCliffSpikes(g, protectedPts) {
+  function cleanCliffContours(g, protectedPts) {
     const n = g.length;
     const isProt = (x, y) => {
       if (!protectedPts) return false;
@@ -199,19 +199,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       }
       return false;
     };
-    for (let pass = 0; pass < 2; pass++) {
-      const rem = [];
+    for (let pass = 0; pass < 3; pass++) {
+      const toFloor = [], toWall = [];
       for (let y = 1; y < n - 1; y++) {
         for (let x = 1; x < n - 1; x++) {
-          if (g[y][x] !== T_WALL || isProt(x, y)) continue;
+          if (isProt(x, y)) continue;
           const nW = g[y - 1][x] === T_WALL, sW = g[y + 1][x] === T_WALL;
           const wW = g[y][x - 1] === T_WALL, eW = g[y][x + 1] === T_WALL;
           const cnt = (nW ? 1 : 0) + (sW ? 1 : 0) + (wW ? 1 : 0) + (eW ? 1 : 0);
-          if (cnt <= 1) rem.push([x, y]);
+          if (g[y][x] === T_WALL) {
+            if (cnt <= 1 || (!wW && !eW) || (!nW && !sW)) toFloor.push([x, y]);
+          } else if (g[y][x] === T_FLOOR && cnt >= 3) {
+            toWall.push([x, y]);
+          }
         }
       }
-      if (!rem.length) break;
-      for (let i = 0; i < rem.length; i++) g[rem[i][1]][rem[i][0]] = T_FLOOR;
+      if (!toFloor.length && !toWall.length) break;
+      for (let i = 0; i < toFloor.length; i++) g[toFloor[i][1]][toFloor[i][0]] = T_FLOOR;
+      for (let i = 0; i < toWall.length; i++) g[toWall[i][1]][toWall[i][0]] = T_WALL;
     }
   }
   function pushPassage(g, list, opts) {
@@ -302,24 +307,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
      ======================================================================== */
   function buildZ0() {
     const N = SIZES[0], g = createGrid(N, T_WALL);
-    // Vallée volcanique organique ouverte du Sud au Nord
-    fillEllipse(g, 20, 32, 13, 6, T_FLOOR);
-    fillEllipse(g, 20, 20, 16, 11, T_FLOOR);
-    fillEllipse(g, 20, 9,  12, 8, T_FLOOR);
-    fillEllipse(g, 9,  21, 7,  6, T_FLOOR);
-    fillEllipse(g, 31, 21, 7,  6, T_FLOOR);
+    // Vallée volcanique sculptée en grands paliers nets (pas de dents-de-scie 1×1, zéro trou en y=38)
+    fillRect(g, 15, 2,  25, 6,  T_FLOOR); // Seuil escalier Nord
+    fillRect(g, 8,  6,  32, 14, T_FLOOR); // Haute vallée
+    fillRect(g, 4,  13, 36, 26, T_FLOOR); // Grande vallée centrale
+    fillRect(g, 3,  16, 8,  23, T_FLOOR); // Crique Ouest
+    fillRect(g, 32, 16, 37, 23, T_FLOOR); // Crique Est
+    fillRect(g, 7,  26, 33, 33, T_FLOOR); // Vallée basse
+    fillRect(g, 11, 32, 29, 36, T_FLOOR); // Parvis d'arrivée Sud
     // Deux premières coulées de lave propres (≥ 4x4, zéro bande fine)
     fillEllipse(g, 11, 20, 3.8, 3.3, T_HAZARD);
     fillEllipse(g, 29, 19, 3.8, 3.4, T_HAZARD);
-    // Massifs asymétriques sculptés (L étagé Ouest & piton découpé Est) + épaulements Nord/Sud
-    fillRect(g, 8, 1, 16, 4, T_WALL);
-    fillRect(g, 24, 1, 32, 4, T_WALL);
+    // Massifs asymétriques sculptés (L étagé Ouest & piton découpé Est) + épaulements Sud
     fillRect(g, 11, 8, 14, 11, T_WALL);
     fillRect(g, 10, 9, 11, 11, T_WALL);
     fillRect(g, 26, 8, 29, 10, T_WALL);
     fillRect(g, 27, 9, 30, 11, T_WALL);
-    fillRect(g, 9, 34, 12, 36, T_WALL);
-    fillRect(g, 27, 34, 30, 36, T_WALL);
+    fillRect(g, 9, 34, 13, 36, T_WALL);
+    fillRect(g, 27, 34, 31, 36, T_WALL);
     // Hautes braises organiques (zones de rencontre)
     fillEllipse(g, 11, 28, 3.2, 2.2, T_GRASS);
     fillEllipse(g, 29, 25, 3.5, 2.5, T_GRASS);
@@ -331,7 +336,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[20, 27], [30, 27], [35, 21], [34, 14], [29, 13], [20, 13]], 2, T_PATH, true);
     // Escalier monumental montant vers Z1
     fillRect(g, 18, 2, 22, 6, T_PATH);
-    pruneThinCliffSpikes(g);
+    cleanCliffContours(g);
     sealBorder(g);
 
     const passages = [];
@@ -390,11 +395,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
      ======================================================================== */
   function buildZ1() {
     const N = SIZES[1], g = createGrid(N, T_WALL);
-    // Grande terrasse montagneuse du village
-    fillEllipse(g, 20, 20, 17, 16, T_FLOOR);
-    fillRect(g, 6, 12, 34, 28, T_FLOOR);
-    fillRect(g, 14, 2, 26, 13, T_FLOOR);
-    fillRect(g, 28, 13, 38, 23, T_FLOOR);
+    // Terrasses villageoises sculptées en paliers nets (zéro dent-de-scie 1×1)
+    fillRect(g, 16, 2,  24, 12, T_FLOOR); // Parvis Nord & escalier
+    fillRect(g, 6,  5,  16, 12, T_FLOOR); // Cour autour de la Grande Forge
+    fillRect(g, 24, 5,  33, 14, T_FLOOR); // Terrasse Nord-Est
+    fillRect(g, 5,  11, 34, 29, T_FLOOR); // Grande terrasse du village
+    fillRect(g, 28, 14, 38, 23, T_FLOOR); // Voie minière Est
+    fillRect(g, 7,  29, 33, 34, T_FLOOR); // Terrasse Sud
+    fillRect(g, 16, 34, 24, 38, T_FLOOR); // Gorge d'arrivée Sud
     // Emplacement EXACT de la Grande Forge (7x7 solides : x=9..15, y=5..11 — 0 anneau de falaise !)
     fillRect(g, 9, 5, 15, 11, T_WALL);
     // Parvis pavé devant les marches de la porte (x=9..15, y=12..15)
@@ -405,13 +413,6 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 7, 32, 2.5, 2.0, T_GRASS);
     fillEllipse(g, 31, 32, 3.0, 2.2, T_GRASS);
     fillEllipse(g, 29, 9, 2.6, 2.0, T_GRASS);
-    // Grande paroi Nord (toile de fond derrière la Forge & escalier), éperon NE & promontoires Sud
-    fillRect(g, 1, 1, 15, 4, T_WALL);
-    fillRect(g, 25, 1, 38, 4, T_WALL);
-    fillRect(g, 33, 5, 38, 9, T_WALL);
-    fillRect(g, 35, 10, 38, 12, T_WALL);
-    fillRect(g, 13, 35, 17, 38, T_WALL);
-    fillRect(g, 23, 35, 27, 38, T_WALL);
     // Allées & ponts au-dessus du chenal
     carvePath(g, [[20, 38], [20, 29], [20, 24], [20, 1]], 3, T_PATH, true);
     carvePath(g, [[12, 13], [12, 18], [20, 18], [38, 18]], 3, T_PATH, true);
@@ -420,7 +421,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Protéger la Forge 7x7 lors du lissage
     const z1Prot = [];
     for (let y = 5; y <= 11; y++) for (let x = 9; x <= 15; x++) z1Prot.push({ x, y });
-    pruneThinCliffSpikes(g, z1Prot);
+    cleanCliffContours(g, z1Prot);
     sealBorder(g);
 
     const passages = [];
@@ -502,12 +503,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
      ======================================================================== */
   function buildZ2() {
     const N = SIZES[2], g = createGrid(N, T_WALL);
-    fillEllipse(g, 18, 18, 14, 13, T_FLOOR);
-    fillRect(g, 2, 15, 14, 21, T_FLOOR);
-    fillRect(g, 9, 2, 13, 14, T_FLOOR);
-    fillRect(g, 23, 2, 27, 14, T_FLOOR);
-    fillRect(g, 20, 22, 30, 30, T_FLOOR); // Chambre au trésor SE
-    fillRect(g, 4, 23, 8, 29, T_FLOOR);   // Alcôve cristalline SO
+    // Salles souterraines nettes en paliers larges (zéro rocher orphelin Nord ni fente Est)
+    fillRect(g, 5,  13, 30, 22, T_FLOOR); // Grande salle centrale
+    fillRect(g, 8,  7,  28, 14, T_FLOOR); // Haut de caverne
+    fillRect(g, 9,  2,  13, 14, T_FLOOR); // Tunnel Nord-Ouest
+    fillRect(g, 23, 2,  27, 14, T_FLOOR); // Tunnel Nord-Est
+    fillRect(g, 2,  15, 14, 21, T_FLOOR); // Galerie Ouest
+    fillRect(g, 4,  22, 19, 29, T_FLOOR); // Alcôve cristalline SO & bassin
+    fillRect(g, 19, 22, 30, 30, T_FLOOR); // Chambre au trésor SE
+    // Pilier rocheux massif entre les deux tunnels Nord
+    fillRect(g, 15, 2, 21, 6, T_WALL);
     // Deux bassins de lave encadrés (≥ 4x4)
     fillRect(g, 15, 8, 20, 12, T_HAZARD);
     fillRect(g, 8, 23, 14, 28, T_HAZARD);
@@ -519,11 +524,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[11, 18], [11, 1]], 3, T_PATH, true);
     carvePath(g, [[20, 18], [20, 26], [28, 26]], 2, T_PATH, true);
     carvePath(g, [[6, 20], [6, 26], [19, 26]], 2, T_PATH, true);
-    // Contreforts rocheux sculptés sans gêner rails, coffres ni alcôves
-    fillRect(g, 16, 4, 20, 6, T_WALL);
-    fillRect(g, 29, 13, 33, 15, T_WALL);
-    fillRect(g, 2, 22, 3, 29, T_WALL);
-    pruneThinCliffSpikes(g);
+    cleanCliffContours(g);
     sealBorder(g);
 
     const passages = [];
@@ -586,8 +587,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
      ======================================================================== */
   function buildZ3() {
     const N = SIZES[3], g = createGrid(N, T_WALL);
-    fillEllipse(g, 21, 21, 19, 18, T_FLOOR);
-    fillRect(g, 6, 3, 36, 39, T_FLOOR);
+    // Grande faille sculptée en paliers larges (zéro dent-de-scie 1×1)
+    fillRect(g, 6, 3,  36, 38, T_FLOOR);
+    fillRect(g, 4, 9,  38, 33, T_FLOOR);
+    fillRect(g, 3, 14, 39, 29, T_FLOOR);
     // Grande rivière de lave sinueuse d'Ouest en Est (largeur ≥ 5 cases, thinLava === 0)
     let prevCy = null;
     for (let x = 2; x < N - 2; x++) {
@@ -614,11 +617,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[20, 32], [34, 32], [34, 26], [40, 26]], 3, T_PATH, true);
     // Promontoire Nord central, éperons basaltiques latéraux & petits ressauts bas Sud
     fillRect(g, 16, 1, 25, 5, T_WALL);
-    fillRect(g, 1, 13, 5, 15, T_WALL);
-    fillRect(g, 37, 3, 40, 7, T_WALL);
-    fillRect(g, 11, 37, 15, 39, T_WALL);
-    fillRect(g, 26, 37, 30, 39, T_WALL);
-    pruneThinCliffSpikes(g);
+    fillRect(g, 1, 12, 5, 15, T_WALL);
+    fillRect(g, 37, 3, 40, 8, T_WALL);
+    fillRect(g, 11, 36, 15, 39, T_WALL);
+    fillRect(g, 26, 36, 30, 39, T_WALL);
+    cleanCliffContours(g);
     sealBorder(g);
 
     const passages = [];
@@ -683,7 +686,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
      ======================================================================== */
   function buildZ4() {
     const N = SIZES[4], g = createGrid(N, T_WALL);
-    fillEllipse(g, 19, 19, 16, 16, T_FLOOR);
+    // Terrasses étagées de cendres rosées en paliers larges (zéro dent-de-scie 1×1)
+    fillRect(g, 15, 2,  21, 6,  T_FLOOR); // Pente Nord vers escalier
+    fillRect(g, 8,  6,  31, 11, T_FLOOR); // Palier supérieur
+    fillRect(g, 4,  11, 34, 27, T_FLOOR); // Grande terrasse médiane (inclut coffre 32,26)
+    fillRect(g, 24, 15, 36, 21, T_FLOOR); // Accès pont suspendu Est
+    fillRect(g, 7,  25, 31, 31, T_FLOOR); // Terrasse basse
+    fillRect(g, 14, 31, 23, 36, T_FLOOR); // Gorge Sud
     // Grande coulée volcanique Est coupée par le pont suspendu vers Z5
     fillRect(g, 24, 10, 29, 27, T_HAZARD);
     // Bassin fumant central-Ouest
@@ -695,13 +704,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[18, 36], [18, 22], [18, 1]], 3, T_PATH, true);
     carvePath(g, [[18, 18], [36, 18]], 3, T_PATH, true);
     carvePath(g, [[18, 28], [8, 28], [6, 16], [12, 10], [18, 10]], 2, T_PATH, true);
-    // Terrasses étagées de cendres rosées : paroi Nord, palier NO, butte intérieure & rebord bas SE
-    fillRect(g, 1, 1, 14, 5, T_WALL);
-    fillRect(g, 22, 1, 36, 5, T_WALL);
-    fillRect(g, 1, 6, 5, 11, T_WALL);
+    // Butte-terrasse intérieure & rebord bas SE
     fillRect(g, 10, 13, 14, 15, T_WALL);
-    fillRect(g, 23, 30, 27, 33, T_WALL);
-    pruneThinCliffSpikes(g);
+    fillRect(g, 24, 29, 28, 32, T_WALL);
+    cleanCliffContours(g);
     sealBorder(g);
 
     const passages = [];
@@ -842,13 +848,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
      ======================================================================== */
   function buildZ6() {
     const N = SIZES[6], g = createGrid(N, T_WALL);
-    // Grande couronne marchable dominant un immense gouffre central de lave
-    fillEllipse(g, 19, 19, 16.5, 16.5, T_FLOOR);
+    // Grande couronne octogonale en paliers larges dominant le gouffre de lave (zéro dent-de-scie 1×1)
+    fillRect(g, 15, 2,  23, 8,  T_FLOOR); // Seuil Nord
+    fillRect(g, 9,  6,  29, 11, T_FLOOR); // Épaules NO / NE
+    fillRect(g, 4,  11, 34, 27, T_FLOOR); // Grande couronne Ouest / Est
+    fillRect(g, 3,  17, 6,  22, T_FLOOR); // Crique coffre Ouest
+    fillRect(g, 32, 17, 35, 22, T_FLOOR); // Crique coffre Est
+    fillRect(g, 6,  27, 32, 33, T_FLOOR); // Terrasses Sud
+    fillRect(g, 5,  32, 12, 36, T_FLOOR); // Accès Sud-Ouest (Z4)
+    fillRect(g, 26, 32, 33, 36, T_FLOOR); // Accès Sud-Est (Z5)
     fillEllipse(g, 19, 19, 9.5, 9.5, T_HAZARD);
-    // Zones d'approche Sud-Ouest (Z4), Sud-Est (Z5) et Nord (Z7) élargies (0 mur fin)
-    fillRect(g, 5, 28, 13, 36, T_FLOOR);
-    fillRect(g, 24, 28, 32, 36, T_FLOOR);
-    fillRect(g, 15, 2, 23, 10, T_FLOOR);
     // Rencontres sur la corniche
     fillEllipse(g, 7, 19, 2.5, 3.0, T_GRASS);
     fillEllipse(g, 31, 19, 2.5, 3.0, T_GRASS);
@@ -857,14 +866,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePath(g, [[29, 36], [31, 25], [32, 17], [27, 8], [19, 6]], 3, T_PATH, true);
     // Passerelle sud au-dessus du rebord du gouffre
     carvePath(g, [[8, 31], [19, 32], [29, 31]], 2, T_PATH, true);
-    // Crêtes sommitales irrégulières (Nord h=4, éperons O/E h=3) & arête Sud propre (remplace le # isolé en 14,35)
-    fillRect(g, 1, 1, 14, 5, T_WALL);
-    fillRect(g, 24, 1, 36, 5, T_WALL);
-    fillRect(g, 1, 10, 3, 14, T_WALL);
-    fillRect(g, 34, 10, 36, 14, T_WALL);
-    fillRect(g, 13, 33, 24, 35, T_FLOOR);
-    fillRect(g, 14, 35, 23, 36, T_WALL);
-    pruneThinCliffSpikes(g);
+    // Arête Sud propre séparant les deux accès
+    fillRect(g, 13, 34, 25, 36, T_WALL);
+    cleanCliffContours(g);
     sealBorder(g);
 
     const passages = [];
