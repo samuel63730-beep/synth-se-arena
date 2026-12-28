@@ -136,7 +136,8 @@
       "stair_ochre_l0":[8,9],"stair_ochre_r0":[9,9],"stair_ochre_l1":[8,10],"stair_ochre_r1":[9,10],"stair_ochre_l2":[8,11],"stair_ochre_r2":[9,11],
       "stair_dark_l0":[8,13],"stair_dark_r0":[9,13],"stair_dark_l1":[8,14],"stair_dark_r1":[9,14],"stair_dark_l2":[8,15],"stair_dark_r2":[9,15],
       "sign_0":[7,34],"sign_1":[7,35],"sign_2":[7,36],
-      "fence_h":[9,34],"fence_v":[8,35],"fence_p":[8,34]
+      "sfence_tl":[26,21],"sfence_h":[27,21],"sfence_tr":[28,21],
+      "sfence_v":[26,22],"sfence_bl":[26,23],"sfence_br":[28,23],"sfence_p":[29,23]
     });
     addCliffBlock(dm, "cliff_ochre",  10, 27);
     addCliffBlock(dm, "cliff_ash",    26, 11);
@@ -344,7 +345,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v75au",
+    VERSION: "V8.0-v75av",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,

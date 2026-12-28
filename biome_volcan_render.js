@@ -1088,7 +1088,21 @@
       for (let i = 0; i < lm.fences.length; i++) {
         const fn = lm.fences[i];
         if (fn.x === c && fn.y === r) {
-          const fk = fn.kind || "fence_h";
+          let hasW = false, hasE = false, hasS = false;
+          for (let j = 0; j < lm.fences.length; j++) {
+            const o = lm.fences[j];
+            if (o.y === r && o.x === c - 1) hasW = true;
+            else if (o.y === r && o.x === c + 1) hasE = true;
+            else if (o.x === c && o.y === r + 1) hasS = true;
+          }
+          let fk = "sfence_p";
+          if (hasW && hasE) fk = "sfence_h";
+          else if (hasE && hasS) fk = "sfence_tl";
+          else if (hasW && hasS) fk = "sfence_tr";
+          else if (hasE) fk = "sfence_bl";
+          else if (hasW) fk = "sfence_br";
+          else if (hasS) fk = "sfence_v";
+          drawShadow(ctx, sx + 16, sy + 27, 11, 3.6, 0.28);
           sprClean(ctx, "v5." + fk, sx, sy - 2, T, T);
         }
       }

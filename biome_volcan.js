@@ -323,16 +323,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 10, 9, 11, 11, T_WALL);
     fillRect(g, 26, 8, 29, 10, T_WALL);
     fillRect(g, 27, 9, 30, 11, T_WALL);
-    fillRect(g, 9, 34, 13, 36, T_WALL);
+    fillRect(g, 9, 35, 12, 36, T_WALL);
     fillRect(g, 27, 34, 31, 36, T_WALL);
     // Hautes braises organiques (zones de rencontre)
-    fillEllipse(g, 11, 28, 3.2, 2.2, T_GRASS);
+    fillEllipse(g, 10, 26, 2.8, 1.8, T_GRASS);
     fillEllipse(g, 29, 25, 3.5, 2.5, T_GRASS);
     fillEllipse(g, 24, 13, 2.8, 2.0, T_GRASS);
     fillEllipse(g, 15, 14, 2.6, 1.9, T_GRASS);
     // Chaussée principale Sud -> Nord + boucle Ouest + promontoire Est
     carvePath(g, [[20, 36], [20, 28], [20, 18], [20, 1]], 3, T_PATH, true);
-    carvePath(g, [[20, 31], [13, 31], [6, 26], [6, 17], [10, 13], [20, 13]], 2, T_PATH, true);
+    carvePath(g, [[20, 29], [15, 29], [10, 29], [6, 25], [6, 17], [10, 13], [20, 13]], 2, T_PATH, true);
     carvePath(g, [[20, 27], [30, 27], [35, 21], [34, 14], [29, 13], [20, 13]], 2, T_PATH, true);
     // Escalier monumental montant vers Z1
     fillRect(g, 18, 2, 22, 6, T_PATH);
@@ -346,7 +346,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       destX: Z1_S_TO_Z0.x, destY: Z1_S_TO_Z0.y - 2, destDir: "up"
     });
     return makeResult(0, g, 20, 35, {
-      campSpot: { x: 14, y: 32 },
+      campSpot: { x: 13, y: 33 },
       chestSpots: [{ x: 6, y: 18 }, { x: 35, y: 16 }, { x: 25, y: 7 }],
       poiSpots: [{ x: 13, y: 26, type: "stele" }, { x: 30, y: 24, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 0, sectorProgress: 0.05, allowForgeShard: false,
@@ -377,12 +377,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         braziers: [{ x: 18, y: 6 }, { x: 22, y: 6 }, { x: 19, y: 34 }, { x: 21, y: 34 }],
         steles: [{ x: 12, y: 24, kind: "stele_a" }, { x: 24, y: 24, kind: "stele_b" }],
         fences: [
-          { x: 11, y: 30, kind: "fence_p" }, { x: 12, y: 30, kind: "fence_h" }, { x: 13, y: 30, kind: "fence_h" },
-          { x: 11, y: 31, kind: "fence_v" }, { x: 11, y: 32, kind: "fence_v" }, { x: 11, y: 33, kind: "fence_p" }
+          { x: 11, y: 31 }, { x: 12, y: 31 }, { x: 13, y: 31 }, { x: 14, y: 31 }, { x: 15, y: 31 },
+          { x: 11, y: 32 }, { x: 11, y: 33 }
         ],
         props: [
-          { x: 15, y: 31, kind: "crate", w: 22, h: 22 },
-          { x: 13, y: 33, kind: "logs", w: 24, h: 22 }
+          { x: 12, y: 32, kind: "crate", w: 22, h: 22 },
+          { x: 15, y: 32, kind: "logs", w: 24, h: 22 }
         ],
         signs: [{ x: 22, y: 33, text: "Nord : Village des Forgerons" }]
       }
@@ -454,8 +454,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const mineRails = [];
     addRails(mineRails, [[15, 18], [26, 18], [37, 18]]);
     const fences = [];
-    for (let fx = 6; fx <= 17; fx++) fences.push({ x: fx, y: 24, kind: (fx === 6 || fx === 17) ? "fence_p" : "fence_h" });
-    for (let fx = 23; fx <= 33; fx++) fences.push({ x: fx, y: 24, kind: (fx === 23 || fx === 33) ? "fence_p" : "fence_h" });
+    for (let fx = 6; fx <= 11; fx++) fences.push({ x: fx, y: 24 });
+    for (let fx = 14; fx <= 17; fx++) fences.push({ x: fx, y: 24 });
+    for (let fx = 23; fx <= 33; fx++) fences.push({ x: fx, y: 24 });
 
     return makeResult(1, g, 20, 35, {
       chestSpots: [{ x: 7, y: 15 }, { x: 31, y: 31 }, { x: 30, y: 9 }],
@@ -727,8 +728,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       destX: Z6_SW_TO_Z4.x, destY: Z6_SW_TO_Z4.y - 2, destDir: "up"
     });
     const fences = [];
-    for (let fy = 11; fy <= 15; fy++) fences.push({ x: 23, y: fy, kind: "fence_v" });
-    for (let fy = 21; fy <= 26; fy++) fences.push({ x: 23, y: fy, kind: "fence_v" });
+    for (let fy = 11; fy <= 15; fy++) fences.push({ x: 23, y: fy });
+    for (let fy = 21; fy <= 26; fy++) fences.push({ x: 23, y: fy });
 
     return makeResult(4, g, 18, 33, {
       chestSpots: [{ x: 6, y: 15 }, { x: 32, y: 10 }, { x: 32, y: 26 }],
