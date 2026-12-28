@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v75al` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v75am` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,11 +38,11 @@
 
 ---
 
-## 4. État actuel (V8.0-v75al — Passages 3 cases, Grottes Grès & Pontons Unifiés Désert Z0..Z8)
+## 4. État actuel (V8.0-v75am — Alignements Pontons & Chemins Désert Z0/Z1/Z2/Z4/Z8)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Jardins + Sanctuaire Dojo, **Biome 1 Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Biome 2 Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones `Z0..Z6`, BFS `7/7`, Boss `venom_coil`). Figé sur consigne utilisateur ; reprise en passe finale.
-- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75al`) ✅ :** `8` Régions, `biome_desert*.js` (`9` zones `Z0..Z8`, BFS `9/9`, `54` `T_PASSAGE`, Boss `sand_tiger`). **`v75aa→v75ak`** : refonte E→O, Grotte `Z8`, falaises Nord `Z3/Z4`, cataracte, mesas clippées, colonnes/obélisques/brasiers, panneaux sur épaules, cactus, jarres, rochers/pitons, Relais & Temple. **`v75al`** : `14` sorties inter-zones en `3` cases alignées aux routes (`pushTriplePassage`), entrées de grottes `Z3/Z4` sculptées en grès naturel `fd_desert` sans rochers latéraux buggés, pontons H/V `100 %` unifiés (`fd_desert`, `11` clusters `3` cases, `0` tuile hors eau, suppression passerelles inutiles `Z1/Z8`).
+- **Biome 4 Désert (`v70→v72`, polish `v75aa→v75am`) ✅ :** `8` Régions, `biome_desert*.js` (`9` zones `Z0..Z8`, BFS `9/9`, `54` `T_PASSAGE`, Boss `sand_tiger`). **`v75aa→v75al`** : refonte E→O, Grotte `Z8`, falaises Nord `Z3/Z4`, cataracte, mesas, décors/panneaux/cactus/Relais/Temple, `14` sorties en `3` cases, grottes `Z3/Z4` grès naturel, pontons unifiés `fd_desert`. **`v75am`** : alignements parfaits pontons/chemins (`Z0` chott `x=11..13` sans terre dans l'eau, `Z1` quai Est plat, `Z2` galerie/ponton `2` cases, `Z4` ponton/parvis Grotte `2` cases centrés `26..27`, `Z8` allée/ponton `2` cases `12..13` & cristaux symétriques ; `0` tuile hors eau).
 - **Biome 5 Volcan Cendré — 100 % CLOS (`v73→v75b`) ✅ :** `biome_volcan.js` (`58,1 Ko`, `9/9` zones `Z0..Z8`, BFS `9/9`, `44` `T_PASSAGE`, `27` coffres, `18` POI, `2` bivouacs, Boss `magma_brute`), `biome_volcan_atlas.js` (`13,9 Ko`, `627` clés `v5.*`, 4 PNG-8 dédiés), `biome_volcan_render.js` (`56,2 Ko`, sols/lave 4f/falaises/décors/particules), `biome_volcan_buildings.js` (`43,3 Ko`, Forge `Z1/Z8`, grottes `Z0/Z2`, bastions `Z6`, Cœur du Cratère `Z7`). Audit `9/9` OK.
 - **Passe Corrections Biome 3 Marais (`v75q→v75z`) ✅ :** Promontoire `Z0`, Grotte `Z2` (rochers décollés paroi Nord), Grande Falaise & Source 3 étages `Z4` (raccords clippés sans fente), hautes herbes organiques et angles murs Crypte Boss `Z5` propres *(détails archivés dans `HISTORIQUE.md`)*.
 - **Passe Corrections Biome 2 Forêt (`v75g→v75p`, 100 % validé) ✅ :** Z0 tertre-bosquet Terrier, Z1 Cabane de l'Herboriste (lucarne centrée, sans voiles sombres ni mousse toit), Z2 Terrier inversé (entrée/sortie Sud), Z3 ruines 2.5D + pontons 2-cases, Z4 Ravine des Chutes, Z5 Arbre-Monde, collisions `T_WALL` (`20` props) & hautes herbes organiques.

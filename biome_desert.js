@@ -485,9 +485,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 11, 11, 8.8, 8.2, T_FLOOR);
     fillEllipse(grid, 11, 13, 6.8, 3.6, T_HAZARD);
     fillEllipse(grid, 6,  16, 2.8, 2.5, T_HAZARD);
-    fillEllipse(grid, 12, 17, 4.8, 2.2, T_FLOOR);  // Échancrure Sud formant le croissant d'eau
+    fillEllipse(grid, 12, 18, 4.8, 2.2, T_FLOOR);  // Échancrure Sud formant le croissant d'eau
     fillEllipse(grid, 11, 6,  6.4, 3.4, T_FLOOR);  // Berge Nord du Chott
-    placeVBridge(grid, 12, 10, 14, 1);              // Ponton unique franchissant le croissant
+    placeVBridge(grid, 12, 10, 15, 1);              // Ponton unique franchissant le croissant
 
     // Touffes d'herbes arides
     fillEllipse(grid, 21, 35, 4.6, 3.0, T_GRASS, T_FLOOR);
@@ -499,7 +499,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePathLine(grid, 37, 36, 24, 33, 1);
     carvePathLine(grid, 24, 33, 10, 24, 1);
     carvePathLine(grid, 10, 24, 2,  24, 1);
-    carvePathLine(grid, 11, 24, 12, 16, 1);
+    carvePathLine(grid, 12, 24, 12, 16, 1);
     carvePathLine(grid, 34, 36, 34, 20, 1);
     carvePathLine(grid, 34, 20, 24, 13, 1);
     carvePathLine(grid, 24, 13, 24, 2,  1);
@@ -603,6 +603,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 17, 22, 8.6, 7.2, T_HAZARD);
     fillEllipse(grid, 17, 24, 4.4, 3.0, T_FLOOR);
     fillRect(grid, 16, 21, 18, 22, T_FLOOR);
+    fillRect(grid, 20, 22, 21, 24, T_FLOOR);
     placeHBridge(grid, 22, 25, 23, 1); // Rive Est <-> Îlot Sud
     placeVBridge(grid, 17, 15, 20, 1); // Parvis Relais NO <-> Îlot Sud
 
@@ -735,14 +736,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 21, 15, 2.8, 2.6, T_FLOOR); // Goulet cristallin Est
     fillEllipse(grid, 21, 20, 4.4, 3.8, T_FLOOR); // Poche d'Ambre Sud-Est
 
-    // Ruisseau souterrain nord-sud coupant la galerie centrale + ponton horizontal 3 cases
+    // Ruisseau souterrain nord-sud coupant la galerie centrale + ponton horizontal 2 cases aligné
     fillEllipse(grid, 14, 11, 1.8, 5.0, T_HAZARD);
-    placeHBridge(grid, 13, 15, 11, 1);
+    fillRect(grid, 13, 10, 15, 11, T_BRIDGE);
 
-    carvePathLine(grid, 7,  24, 7,  11, 0);
-    carvePathLine(grid, 8,  11, 20, 9,  0);
-    carvePathLine(grid, 20, 9,  21, 12, 0);
-    carvePathLine(grid, 21, 12, 21, 20, 0);
+    fillRect(grid, 7,  10, 8,  24, T_PATH);
+    fillRect(grid, 7,  10, 12, 11, T_PATH);
+    fillRect(grid, 16, 10, 21, 11, T_PATH);
+    fillRect(grid, 20, 10, 21, 20, T_PATH);
 
     const cavernProps = [
       { x: 5,  y: 22, kind: "brazier" },    { x: 10, y: 22, kind: "brazier" },
@@ -979,7 +980,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(grid, 15, 14, 19, 17, T_FLOOR);
     placeHBridge(grid, 10, 14, 15, 1); // Corniche sèche Ouest <-> Îlot de la Cataracte
     placeVBridge(grid, 17, 18, 21, 1); // Îlot de la Cataracte <-> Esplanade Sud
-    placeVBridge(grid, 27, 14, 17, 1); // Berge Est <-> Alcôve secrète au pied de la falaise NE
+    fillRect(grid, 26, 14, 27, 17, T_BRIDGE); // Ponton 2 cases centré sur la Grotte de la Cataracte
 
     // Broussailles fraîches du canyon
     fillEllipse(grid, 14, 27, 3.6, 2.4, T_GRASS, T_FLOOR);
@@ -1044,9 +1045,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       label: "💎 Grotte de la Cataracte",
       destX: Z8_SOUTH_TO_Z4.x, destY: Z8_SOUTH_TO_Z4.y - 2, destDir: "up"
     });
-    // Parvis dallé devant la bouche de grotte & raccord Sud du ponton Est (26..28, 14..17)
-    fillRect(grid, 26, 11, 28, 13, T_PATH);
-    fillRect(grid, 26, 18, 28, 20, T_PATH);
+    // Parvis dallé 2 cases centré sur la bouche de grotte (26..27, 10) & raccord Sud du ponton Est
+    fillRect(grid, 26, 11, 27, 13, T_PATH);
+    fillRect(grid, 26, 18, 27, 19, T_PATH);
 
     const startX = 22, startY = 30;
     const minibossSpot = { x: 17, y: 16 };
@@ -1413,18 +1414,18 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 13, 13, 5.2, 2.8, T_HAZARD);
     fillRect(grid, 8, 12, 18, 14, T_HAZARD);
 
-    // Ponton central traversant strictement la vasque souterraine (l'alcôve Ouest est accessible à sec)
-    placeVBridge(grid, 12, 11, 15, 1);
+    // Ponton central 2 cases aligné sur la sortie Sud (12..13, 23) & le Sanctuaire Nord
+    fillRect(grid, 12, 11, 13, 15, T_BRIDGE);
 
-    // Piste de dalles reliant l'entrée Sud au Sanctuaire de Cristal
-    carvePathLine(grid, 12, 22, 12, 16, 1);
-    carvePathLine(grid, 12, 10, 12, 5,  1);
+    // Piste de dalles 2 cases reliant l'entrée Sud au Sanctuaire de Cristal
+    fillRect(grid, 12, 16, 13, 22, T_PATH);
+    fillRect(grid, 12, 5,  13, 10, T_PATH);
 
     const cavernProps = [
       { x: 10, y: 20, kind: "brazier" }, { x: 15, y: 20, kind: "brazier" },
       { x: 9,  y: 6,  kind: "brazier" }, { x: 17, y: 6,  kind: "brazier" },
       { x: 19, y: 11, kind: "rock" },    { x: 7,  y: 16, kind: "rock" },
-      { x: 19, y: 21, kind: "rock" },    { x: 16, y: 4,  kind: "crystal" },
+      { x: 19, y: 21, kind: "rock" },    { x: 15, y: 4,  kind: "crystal" },
       { x: 10, y: 4,  kind: "crystal" }
     ];
     placeSolidProps(grid, [cavernProps]);
