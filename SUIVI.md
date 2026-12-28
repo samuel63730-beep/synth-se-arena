@@ -1,27 +1,21 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
+> **Version en ligne active :** `v75ah` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
 
-## 1. Protocole Anti-Saturation, Garde-fou Taille & Intégrité
+## 1. Protocole Automatisé, Anti-Saturation & Garde-fou Taille
 
-1. **Workflow 100 % mobile :** Livrer l'**archive `.zip` complète** (**59 fichiers** hors PNG : `index.html`, `styles.css`, `55` `.js`, `SUIVI.md`, `HISTORIQUE.md`, `1 548` PNG `assets/monsters/`, `34` PNG `assets/tiles/`, **`62` PNG temp. `_tilesets_ref/`** = **`1 703` entrées**).
-2. **RÈGLE ANTI-SATURATION (CRITIQUE — 1 Micro-Étape = 1 Chat Neuf) :**
-   - **Budget strict par discussion :** **1 seule micro-étape**, **`≤ 25–30 Ko` de code généré max** (`≤ 700` lignes), **`≤ 3` appels Python** (1: scan+SUIVI, 2: lecture ciblée/PIL, 3: écriture+vérif+zip). **Ne jamais enchaîner 2 micro-étapes dans le même chat.**
+1. **Workflow 100 % GitHub + Antigravity (jeu déjà en ligne sur `main`) :** plus de `.zip` manuel. Toute étape validée est vérifiée par `python3 scripts/check_project.py`, commitée sur `main`, taggée (`vXX`) et poussée automatiquement.
+2. **RÈGLE ANTI-SATURATION (1 Micro-Étape = 1 Chat Neuf) :**
+   - **Budget strict par discussion :** **1 seule micro-étape**, **`≤ 25–30 Ko`** de code généré (`≤ 700` lignes). Ne pas enchaîner 2 micro-étapes dans le même chat.
    - **Séparation PIL / Code :** **JAMAIS** d'inspection/export PNG (PIL) dans la même étape que l'écriture d'un fichier de rendu (`*_render.js` ou `*_buildings.js`).
    - **Pas de ré-export inutile :** vérifier d'abord la colonne *Déjà exportés* (§5) avant d'ouvrir `_tilesets_ref/`.
-   - **Pas de gonflement de `tile_atlas.js` (`39,6 Ko`) :** chaque nouveau biome (Volcan→Sanctuaire) déclare ses feuilles/clés dans un petit fichier dédié `biome_<x>_atlas.js` (`≤ 15 Ko`) branché sur `MapEngine.SpriteAtlas` + `window.TileAtlas`.
-3. **Seuils stricts (octets) :** Code (`.js`, `.html`, `.css`) **`≤ 80 000 B`** (vigilance `65 000 B`) · `SUIVI.md` **`≤ 14 000 B`**.
-4. **Scan poids obligatoire (1er appel Python) :**
-   ```python
-   over = [(i.filename, i.file_size) for i in z.infolist()
-           if not i.is_dir() and not i.filename.endswith(".png")
-           and i.filename != "HISTORIQUE.md" and i.file_size > 80000]
-   ```
-   Si `over` non vide : **`⚠️ ALERTE POIDS > 80 000 OCTETS`** et découpage préalable.
-5. **Règle d'ouverture minimale :** ne jamais lister `assets/monsters/`, `assets/tiles/` ou `_tilesets_ref/` en entier ; ouvrir uniquement 1–2 `.js` cibles par tranches + les seuls PNG de l'étape ; copie binaire pure (SHA-256 `100 %`) + contrôle syntaxe JS/HTML/CSS `0` erreur.
-6. **Réponse ultra-concise :** (1) alerte poids + bilan 3–5 puces + contrôles syntaxe/SHA-256, (2) `.zip` téléchargeable, (3) modèle IA recommandé, (4) prompt suivant prêt à coller en bloc ```` ```text ... ``` ````.
+   - **Pas de gonflement de `tile_atlas.js` (`39,8 Ko`) :** chaque nouveau biome (Glacier→Sanctuaire) déclare ses feuilles/clés dans un petit fichier dédié `biome_<x>_atlas.js` (`≤ 15 Ko`) branché sur `MapEngine.SpriteAtlas` + `window.TileAtlas`.
+3. **Seuils stricts & contrôle obligatoire :** Code (`.js`, `.html`, `.css`) **`≤ 80 000 B`** (vigilance `65 000 B`) · `SUIVI.md` **`≤ 14 000 B`**. Lancer **`python3 scripts/check_project.py`** (`0` erreur) avant tout push sur `main`.
+4. **Ouverture minimale :** ne jamais lister `assets/monsters/`, `assets/tiles/` ou `_tilesets_ref/` en entier ; ouvrir uniquement 1–2 fichiers cibles.
+5. **Réponse utilisateur :** appliquer strictement `AGENTS.md` (français simple sans jargon technique, version en ligne active, bilan concret, modèle IA conseillé, message prêt à copier-coller).
 
 ---
 
@@ -87,4 +81,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`74,5 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_foret_render.js` (`72,8 Ko`), `data_core.js` (`71,0 Ko`), `world_render.js` (`70,6 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `biome_marais_render.js` (`68,3 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_desert_render.js` (`66,8 Ko`), `biome_prairie_buildings.js` (`66,7 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `biome_desert_render.js` (`78,7 Ko`), `app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`76,3 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `map_renderer.js` (`73,1 Ko`), `data_core.js` (`71,0 Ko`), `world_render.js` (`70,6 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_desert.js` (`66,1 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
