@@ -213,28 +213,21 @@
       if (isCenter4) {
         c2d.fillStyle = "rgba(122, 68, 32, 0.35)";
         c2d.fillRect(sx, sy, TILE_PX, 5);
-        if (c === b.doorX0 || c === b.doorX1) {
-          sprClean(c2d, "d4b.pot_spice_a", sx + 6, sy + 8, 20, 18);
-        }
       }
       return true;
     }
 
-    /* r = 6..7 : Terrasse supérieure en adobe avec bassin turquoise (21..22) & cour/puits de lumière (25..26) */
+    /* r = 6..7 : Terrasse supérieure en adobe avec double cour / puits de lumière symétriques */
     if (r === b.y0 + 1 || r === b.y0 + 2) {
       const mk = isL ? "d4b.adobe_ml" : (isR ? "d4b.adobe_mr" : "d4b.adobe_mm");
       spr(c2d, mk, sx, sy, TILE_PX, TILE_PX);
 
       const isTopRow = (r === b.y0 + 1);
       if (c === b.x0 + 1 || c === b.x0 + 2) {
-        const pk = isTopRow
-          ? (c === b.x0 + 1 ? "d4b.roof_pool_tl" : "d4b.roof_pool_tr")
-          : (c === b.x0 + 1 ? "d4b.roof_pool_bl" : "d4b.roof_pool_br");
-        spr(c2d, pk, sx, sy, TILE_PX, TILE_PX);
-        /* Scintillement de l'eau du bassin de toit */
-        const shim = 0.20 + 0.16 * Math.sin(t * 3.1 + c + r);
-        c2d.fillStyle = `rgba(224, 247, 255, ${shim.toFixed(2)})`;
-        c2d.fillRect(sx + 10, sy + (isTopRow ? 16 : 8), 8, 2);
+        const wk = isTopRow
+          ? (c === b.x0 + 1 ? "d4b.roof_well_tl" : "d4b.roof_well_tr")
+          : (c === b.x0 + 1 ? "d4b.roof_well_bl" : "d4b.roof_well_br");
+        spr(c2d, wk, sx, sy, TILE_PX, TILE_PX);
       } else if (c === b.x1 - 2 || c === b.x1 - 1) {
         const wk = isTopRow
           ? (c === b.x1 - 2 ? "d4b.roof_well_tl" : "d4b.roof_well_tr")
@@ -258,16 +251,15 @@
         spr(c2d, "d4b.gable_l", sx, sy, TILE_PX, TILE_PX);
       } else if (c === b.doorX0 || c === b.doorX1) {
         spr(c2d, "d4b.gable_m", sx, sy, TILE_PX, TILE_PX);
-        sprClean(c2d, "d4b.crest_gold", sx + 3, sy + 4, 26, 20);
       } else if (c === b.doorX1 + 1) {
         spr(c2d, "d4b.gable_r", sx, sy, TILE_PX, TILE_PX);
       }
       return true;
     }
 
-    /* r = 9 : Façade haute en briques d'adobe, moucharabiehs & grand auvent terracotta au-dessus de la porte */
+    /* r = 9 : Façade haute en briques d'adobe propres, moucharabiehs & auvent au-dessus de la porte */
     if (r === b.y1 - 1) {
-      const bk = isL ? "d4b.brick_tl" : (isR ? "d4b.brick_tr" : "d4b.brick_tm");
+      const bk = isL ? "d4b.wall_stl" : (isR ? "d4b.wall_str" : "d4b.wall_stm");
       spr(c2d, bk, sx, sy, TILE_PX, TILE_PX);
       if (c === b.x0 || c === b.x1) {
         sprClean(c2d, "d4b.win_arch", sx + 4, sy + 6, 24, 20);
@@ -278,28 +270,23 @@
       } else if (c === b.doorX0 || c === b.doorX1) {
         const isDoorL = (c === b.doorX0);
         sprClean(c2d, "d4b.win_mouch_c", sx + 4, sy + 2, 24, 14);
-        /* Auvent marchand rayé surplombant la double porte */
         spr(c2d, isDoorL ? "d4b.stall_wide_l" : "d4b.stall_wide_r", sx, sy + 14, TILE_PX, 20);
       }
       return true;
     }
 
-    /* r = 10 : Soubassement de façade en adobe (c=20..22 et 25..27) + étals d'épices/amphores encadrant la porte */
+    /* r = 10 : Soubassement de façade en adobe + étals/tonneaux encadrant la porte */
     if (r === b.y1) {
-      const wk = isL ? "d4b.brick_bl" : (isR ? "d4b.brick_br" : "d4b.brick_bm");
+      const wk = isL ? "d4b.wall_stl" : (isR ? "d4b.wall_str" : "d4b.wall_stm");
       spr(c2d, wk, sx, sy, TILE_PX, TILE_PX);
       if (c === b.x0 + 1 || c === b.x1 - 1) {
         sprClean(c2d, "d4b.win_mouch_b", sx + 4, sy + 3, 24, 18);
       } else if (c === b.doorX0 - 1) {
         drawShadow(c2d, sx + 17, sy + 28, 13, 4, 0.25);
-        sprClean(c2d, "d4b.awning_sm_a", sx + 3, sy + 1, 26, 28);
-        sprClean(c2d, "d4b.sack_spice", sx + 14, sy + 14, 16, 16);
+        sprClean(c2d, "d4b.sack_grain", sx + 6, sy + 8, 22, 22);
       } else if (c === b.doorX1 + 1) {
         drawShadow(c2d, sx + 15, sy + 28, 13, 4, 0.25);
-        sprClean(c2d, "d4b.awning_sm_b", sx + 3, sy + 2, 26, 26);
-        sprClean(c2d, "d4b.pot_spice_b", sx + 3, sy + 12, 18, 18);
-      } else if (isL || isR) {
-        sprClean(c2d, isL ? "d4b.pot_spice_a" : "d4b.sack_grain", sx + 7, sy + 12, 18, 16);
+        sprClean(c2d, "d4b.sack_spice", sx + 4, sy + 8, 22, 22);
       }
       return true;
     }
@@ -386,9 +373,6 @@
       const fk = centerSpot ? "d4b.tfloor_orn_a" : ((th & 1) ? "d4b.tfloor_1" : "d4b.tfloor_worn");
       spr(c2d, fk, sx, sy, TILE_PX, TILE_PX);
       c2d.restore();
-      if (c === ac.x && r === ac.y) {
-        sprClean(c2d, "d4b.crest_gold", sx + 4, sy + 6, 24, 20);
-      }
     }
 
     if (tile === T_PATH || tile === T_PASSAGE || tile === T_FOUNTAIN) {
@@ -439,7 +423,6 @@
         drawShadow(c2d, sx + 16, sy + 28, 13, 5);
         sprClean(c2d, "d4b.ped_ruby", sx, sy + 2, 32, 28);
         sprClean(c2d, "d4b.col_solar", sx, sy - 34, 32, 44);
-        sprClean(c2d, "d4b.crest_solar", sx + 4, sy - 44, 24, 18);
         return true;
       }
       if (prop.kind === "stalagmite") {
@@ -496,9 +479,6 @@
     if (!wW) { c2d.fillStyle = "#5c4932"; c2d.fillRect(sx, sy, 5, TILE_PX); }
     if (!eW) { c2d.fillStyle = "#5c4932"; c2d.fillRect(sx + TILE_PX - 5, sy, 5, TILE_PX); }
     if (!nW) { c2d.fillStyle = "#5c4932"; c2d.fillRect(sx, sy, TILE_PX, 5); }
-    if ((!wW || !eW || !nW) && (th % 5 === 0)) {
-      sprClean(c2d, (th & 1) ? "d4b.cave_rock_a" : "d4b.cave_rock_b", sx + 2, sy + 4, 28, 22);
-    }
     return true;
   }
 
@@ -720,9 +700,7 @@
     c2d.fill();
 
     if (ready("d4b.solar_dais") && ready("d4b.solar_altar")) {
-      sprClean(c2d, "d4b.solar_dais", sx - 10, sy - 8, 52, 42);
-      sprClean(c2d, "d4b.solar_altar", sx - 8, sy - 14, 48, 34);
-      sprClean(c2d, "d4b.crest_solar", sx + 4, sy - 18, 24, 18);
+      sprClean(c2d, "d4b.tfloor_orn_a", sx - 6, sy - 6, 44, 44);
     } else {
       c2d.fillStyle = "#b4783c";
       c2d.fillRect(sx - 4, sy - 2, TILE_PX + 8, TILE_PX + 4);
@@ -766,7 +744,6 @@
         if (c === 13 && (r === 29 || r === 30)) {
           c2d.globalAlpha = 0.88;
           spr(c2d, "d4b.tfloor_orn_a", sx, sy, TILE_PX, TILE_PX);
-          if (r === 29) sprClean(c2d, "d4b.crest_gold", sx + 4, sy + 6, 24, 20);
         } else if ((th % 5) !== 0) {
           c2d.globalAlpha = 0.72;
           spr(c2d, (th & 1) ? "d4b.tfloor_worn" : "d4b.tfloor_2", sx, sy + 1, TILE_PX, TILE_PX - 2);
@@ -883,26 +860,17 @@
     c2d.fillStyle = "rgba(217, 154, 84, 0.14)";
     c2d.fillRect(sx, sy, TILE_PX, TILE_PX);
 
-    /* Grand tapis nomade à franges dorées sur l'allée centrale [9..12 × 10..17] */
-    if (c >= 9 && c <= 12 && r >= 10 && r <= 17) {
+    /* Grand tapis nomade à franges dorées sur l'allée centrale [9..12 × 8..17] */
+    if (c >= 9 && c <= 12 && r >= 8 && r <= 17) {
       if (ready("d4b.rug_mm")) {
         const colTag = (c === 9) ? "l" : ((c === 12) ? "r" : "m");
-        const rowTag = (r === 10) ? "t" : ((r === 17) ? "b" : "m");
+        const rowTag = (r === 8) ? "t" : ((r === 17) ? "b" : "m");
         spr(c2d, "d4b.rug_" + rowTag + colTag, sx, sy, TILE_PX, TILE_PX);
       } else {
         const rl = c === 9 ? "l" : (c === 12 ? "r" : "");
-        const tb = r === 10 ? "t" : (r === 17 ? "b" : "");
+        const tb = r === 8 ? "t" : (r === 17 ? "b" : "");
         spr(c2d, "interior.fdr.carpet.amber." + ((tb + rl) || "c"), sx, sy, TILE_PX, TILE_PX);
       }
-      return true;
-    }
-
-    /* Médaillon tissé doré devant le comptoir aux épices (c=10..11, r=8..9) */
-    if (c >= 10 && c <= 11 && r >= 8 && r <= 9 && ready("d4b.rug_med_tl")) {
-      const mk = (r === 8)
-        ? (c === 10 ? "d4b.rug_med_tl" : "d4b.rug_med_tr")
-        : (c === 10 ? "d4b.rug_med_bl" : "d4b.rug_med_br");
-      spr(c2d, mk, sx, sy, TILE_PX, TILE_PX);
       return true;
     }
 
@@ -973,35 +941,28 @@
     const lm = session && session.landmarks;
     const prop = lm ? findPropInList(lm.relayProps, r, c) : null;
 
-    /* 1. Props intérieurs ponctuels (jarres d'épices, jarres d'eau, lanternes, plantes d'oasis) */
+    /* 1. Props intérieurs ponctuels (tonneaux d'épices, braseros chauds, plantes d'oasis) */
     if (prop) {
       drawRelaisGround(c2d, sx, sy, r, c, T_FLOOR, session);
       if (prop.kind === "jar_spice") {
         drawShadow(c2d, sx + 16, sy + 27, 11, 4.5);
-        sprClean(c2d, "d4.jar_closed", sx + 1, sy - 20, 26, 48);
-        sprClean(c2d, "d4b.sack_spice", sx + 13, sy + 11, 18, 18);
+        sprClean(c2d, "d4b.sack_spice", sx + 4, sy + 4, 24, 24);
         return true;
       }
       if (prop.kind === "jar_water") {
         drawShadow(c2d, sx + 16, sy + 27, 11, 4.5);
-        sprClean(c2d, "d4.jar_water", sx + 1, sy - 20, 26, 48);
-        sprClean(c2d, "d4b.amph_gold", sx + 14, sy + 10, 17, 17);
+        sprClean(c2d, "d4b.sack_grain", sx + 4, sy + 4, 24, 24);
         return true;
       }
       if (prop.kind === "lantern") {
-        drawShadow(c2d, sx + 16, sy + 27, 9, 3.5);
-        sprClean(c2d, "d4.post_a", sx + 2, sy - 20, 28, 48);
-        const pulse = 0.58 + 0.30 * Math.sin((t || 0) * 4.2 + prop.index);
-        c2d.fillStyle = `rgba(253, 224, 71, ${pulse.toFixed(2)})`;
-        c2d.beginPath();
-        c2d.arc(sx + 16, sy - 10, 5.5, 0, Math.PI * 2);
-        c2d.fill();
+        drawShadow(c2d, sx + 16, sy + 27, 11, 4.5);
+        const f = Math.floor((t || 0) * 6.0 + prop.index) & 3;
+        sprClean(c2d, "d4.braz_" + f, sx, sy - 2, 32, 32);
         return true;
       }
       if (prop.kind === "plant") {
         drawShadow(c2d, sx + 16, sy + 27, 10, 4);
         sprClean(c2d, "d4.obush_1", sx + 1, sy - 2, 30, 30);
-        sprClean(c2d, "d4b.pot_spice_a", sx + 6, sy + 13, 20, 16);
         return true;
       }
     }
@@ -1017,15 +978,7 @@
         if (!spr(c2d, isL ? "d4b.tbl_sand_l" : "d4b.tbl_sand_r", sx, sy + 2, TILE_PX, TILE_PX - 2)) {
           spr(c2d, isL ? "interior.fdr.counter.wood.1_0" : "interior.fdr.counter.wood.1_3", sx, sy, TILE_PX, TILE_PX);
         }
-        /* Auvent d'étal rayé + sacs de safran, épices & balance */
-        sprClean(c2d, isL ? "d4b.stall_wide_l" : "d4b.stall_wide_r", sx, sy - 18, TILE_PX, 24);
-        if (isL) {
-          sprClean(c2d, "d4b.sack_spice", sx + 4, sy + 1, 16, 16);
-          sprClean(c2d, "d4b.pot_spice_a", sx + 17, sy + 2, 14, 13);
-        } else {
-          sprClean(c2d, "d4b.amph_gold", sx + 3, sy + 1, 16, 15);
-          sprClean(c2d, "d4b.sack_grain", sx + 17, sy + 3, 14, 13);
-        }
+        sprClean(c2d, isL ? "d4b.pot_spice_a" : "d4b.pot_spice_b", sx + 6, sy - 4, 20, 20);
         return true;
       }
 
@@ -1036,7 +989,6 @@
         spr(c2d, isL ? "d4b.tbl_wood_l" : "d4b.tbl_wood_r", sx, sy + 3, TILE_PX, TILE_PX - 3);
         sprClean(c2d, isL ? "d4b.map_dunes" : "d4b.map_oasis", sx + 2, sy - 1, 28, 20);
         if (!isL) {
-          /* Repère boussole doré posé sur la carte */
           c2d.fillStyle = "#f59e0b";
           c2d.beginPath();
           c2d.arc(sx + 23, sy + 7, 3.5, 0, Math.PI * 2);
@@ -1045,18 +997,12 @@
         return true;
       }
 
-      /* Étal d'amphores & tissus nomades (c=16..17, r=10) */
+      /* Étal de caisses & épices nomades (c=16..17, r=10) */
       if (r === 10 && (c === 16 || c === 17)) {
         const isL = (c === 16);
         drawShadow(c2d, sx + 16, sy + 28, 15, 5, 0.26);
         spr(c2d, isL ? "d4b.tbl_sand_l" : "d4b.tbl_sand_r", sx, sy + 3, TILE_PX, TILE_PX - 3);
-        if (isL) {
-          sprClean(c2d, "d4b.crate_cloth", sx + 2, sy - 1, 26, 17);
-          sprClean(c2d, "d4b.amph_tall", sx + 16, sy - 8, 15, 22);
-        } else {
-          sprClean(c2d, "d4b.amph_gold", sx + 2, sy - 3, 18, 17);
-          sprClean(c2d, "d4b.pot_spice_b", sx + 15, sy - 2, 16, 17);
-        }
+        sprClean(c2d, isL ? "d4b.sack_spice" : "d4b.pot_spice_b", sx + 6, sy - 4, 20, 20);
         return true;
       }
 
@@ -1076,18 +1022,16 @@
       }
     }
 
-    /* 3. Mur Nord intérieur en adobe (r = 2 haut, r = 3 soubassement, c = 3..18) */
+    /* 3. Mur Nord intérieur en adobe propre (r = 2 haut, r = 3 soubassement, c = 3..18) */
     if ((r === 2 || r === 3) && c >= 3 && c <= 18) {
       const pos = (c === 3) ? "l" : ((c === 18) ? "r" : "m");
+      const wallKey = "d4b.wall_st" + pos;
       if (r === 2) {
-        if (!spr(c2d, "d4b.brick_t" + pos, sx, sy, TILE_PX, TILE_PX)) {
+        if (!spr(c2d, wallKey, sx, sy, TILE_PX, TILE_PX)) {
           spr(c2d, "interior.fdr.wall.cream.top." + pos, sx, sy, TILE_PX, TILE_PX);
         }
-        /* Poutre faîtière en bois sombre */
         c2d.fillStyle = "#4a2812";
         c2d.fillRect(sx, sy, TILE_PX, 5);
-
-        /* Moucharabiehs, cartes murales et étagères d'épices le long du mur Nord */
         if (c === 4 || c === 5) {
           sprClean(c2d, c === 4 ? "d4b.map_region" : "d4b.map_oasis", sx + 2, sy + 8, 28, 22);
         } else if (c === 7 || c === 14) {
@@ -1100,14 +1044,11 @@
         return true;
       }
 
-      if (!spr(c2d, "d4b.brick_b" + pos, sx, sy, TILE_PX, TILE_PX)) {
+      if (!spr(c2d, wallKey, sx, sy, TILE_PX, TILE_PX)) {
         spr(c2d, "interior.fdr.wall.cream.bot." + pos, sx, sy, TILE_PX, TILE_PX);
       }
-      if (c >= 9 && c <= 12) {
-        sprClean(c2d, (c & 1) ? "d4b.pot_spice_a" : "d4b.sack_spice", sx + 7, sy + 4, 18, 16);
-      } else if (c === 10 || c === 11) {
-        sprClean(c2d, "d4b.crest_gold", sx + 4, sy + 4, 24, 18);
-      }
+      c2d.fillStyle = "rgba(74, 40, 18, 0.22)";
+      c2d.fillRect(sx, sy + TILE_PX - 4, TILE_PX, 4);
       return true;
     }
 

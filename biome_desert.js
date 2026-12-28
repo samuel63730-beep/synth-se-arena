@@ -576,10 +576,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     placeHBridge(grid, 21, 26, 23, 1); // Rive Est <-> Îlot Sud
     placeVBridge(grid, 15, 14, 21, 1); // Parvis Relais NO <-> Îlot Sud
 
-    // Herbes fraîches d'oasis
+    // Herbes fraîches d'oasis (clairière dégagée autour du Miniboss central)
     fillEllipse(grid, 26, 11, 3.4, 2.4, T_GRASS, T_FLOOR);
     fillEllipse(grid, 6,  25, 2.8, 2.4, T_GRASS, T_FLOOR);
-    fillEllipse(grid, 17, 24, 3.2, 2.0, T_GRASS, T_FLOOR);
+    fillEllipse(grid, 17, 25, 2.2, 1.4, T_GRASS, T_FLOOR);
+    fillRect(grid, 16, 23, 18, 24, T_FLOOR);
 
     // Bâtiment du Relais Caravanier déplacé au Nord-Ouest [5..12 × 4..9], porte (8..9, 9)
     fillRect(grid, 5, 4, 12, 9, T_WALL);
@@ -599,8 +600,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const oasisProps = [
       { x: 4,  y: 5,  kind: "palm" }, { x: 13, y: 5,  kind: "palm" },
       { x: 23, y: 8,  kind: "palm" }, { x: 29, y: 13, kind: "palm" },
-      { x: 14, y: 23, kind: "palm" }, { x: 20, y: 23, kind: "palm" },
-      { x: 4,  y: 15, kind: "jar" },  { x: 28, y: 25, kind: "jar" }
+      { x: 14, y: 23, kind: "palm" }, { x: 20, y: 25, kind: "palm" },
+      { x: 4,  y: 15, kind: "brazier" }, { x: 28, y: 25, kind: "brazier" }
     ];
     placeSolidProps(grid, [oasisProps]);
     sealOuterBorder(grid);
@@ -824,12 +825,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     }
     fillRect(grid, 31, 11, 34, 14, T_PATH);
 
-    // Colonnade antique ensablée en L au Sud-Ouest + obélisques gardant la Mesa NE
+    // Colonnade antique ensablée en L au Sud-Ouest + obélisques gardant la Mesa NE + palmiers près de la source NO
     const ruinPillars = [
       { x: 10, y: 27, kind: "pillar" },  { x: 16, y: 27, kind: "pillar" },
       { x: 10, y: 33, kind: "pillar" },  { x: 16, y: 33, kind: "pillar" },
       { x: 10, y: 21, kind: "pillar" },  { x: 16, y: 21, kind: "pillar" },
-      { x: 29, y: 14, kind: "obelisk" }, { x: 36, y: 14, kind: "obelisk" }
+      { x: 29, y: 14, kind: "obelisk" }, { x: 36, y: 14, kind: "obelisk" },
+      { x: 7,  y: 12, kind: "palm" },    { x: 13, y: 11, kind: "palm" }
     ];
     placeSolidProps(grid, [ruinPillars]);
     sealOuterBorder(grid);
@@ -937,9 +939,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 17, 16, 7.4, 5.4, T_HAZARD);
     fillRect(grid, 22, 14, 32, 17, T_HAZARD);
 
-    // Îlot rocheux des Brumes au pied de la grande cascade + 3 pontons asymétriques
+    // Îlot rocheux des Brumes au pied de la grande cascade + 3 pontons propres
     fillRect(grid, 15, 14, 19, 17, T_FLOOR);
-    placeHBridge(grid, 9,  14, 15, 0); // Corniche sèche Ouest <-> Îlot de la Cataracte
+    placeHBridge(grid, 10, 14, 15, 1); // Corniche sèche Ouest <-> Îlot de la Cataracte
     placeVBridge(grid, 17, 18, 22, 1); // Îlot de la Cataracte <-> Esplanade Sud
     placeVBridge(grid, 27, 13, 18, 1); // Berge Est <-> Alcôve secrète au pied de la falaise NE
 
@@ -948,11 +950,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(grid, 27, 26, 3.4, 2.4, T_GRASS, T_FLOOR);
     fillEllipse(grid, 5,  14, 2.6, 2.2, T_GRASS, T_FLOOR);
 
-    // Pistes reliant l'Est (Z3), le Sud (Z1), l'Îlot et la sortie gauche (Ouest -> Z5)
-    carvePathLine(grid, 31, 20, 22, 23, 1);
+    // Pistes contournant proprement la rive Sud du bassin sans créer de moignons sur l'eau
+    carvePathLine(grid, 31, 20, 25, 21, 1);
+    carvePathLine(grid, 25, 21, 22, 23, 1);
     carvePathLine(grid, 22, 31, 22, 23, 1);
     carvePathLine(grid, 22, 23, 17, 23, 1);
-    carvePathLine(grid, 17, 23, 8,  18, 1);
+    carvePathLine(grid, 17, 23, 9,  22, 1);
+    carvePathLine(grid, 9,  22, 7,  19, 1);
     carvePathLine(grid, 8,  18, 2,  18, 1);
     carvePathLine(grid, 8,  18, 8,  15, 1);
     for (let x = 0; x < N; x++) {
@@ -1090,7 +1094,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     carvePathLine(grid, 33, 10, 28, 18, 1);
     carvePathLine(grid, 33, 25, 28, 18, 1);
     carvePathLine(grid, 28, 18, 2,  18, 1);
-    carvePathLine(grid, 6,  15, 6,  18, 0); // Raccord Bivouac Ouest <-> Voie Royale
+    fillRect(grid, 5, 14, 7, 17, T_PATH); // Esplanade accueillante du Bivouac Ouest
     carvePathLine(grid, 18, 15, 18, 21, 1); // Raccord ponts Nord/Sud <-> Voie Royale
     fillRect(grid, 4, 4,  10, 8,  T_WALL);
     fillRect(grid, 4, 27, 10, 31, T_WALL);
@@ -1138,9 +1142,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const minibossSpot = { x: 18, y: 6 };
     const guardianChestSpot = { x: 18, y: 4 };
     const chestSpots = [
-      { x: 29, y: 5 },
+      { x: 26, y: 7 },
       { x: 18, y: 31 },
-      { x: 29, y: 31 }
+      { x: 26, y: 29 }
     ];
     const poiSpots = [
       { x: 15, y: 9,  type: "stele" },
