@@ -790,115 +790,7 @@
     return drawForgeSlice(ctx, sx, sy, c - fb.x0, r - fb.y0, t);
   }
 
-  /* 3. Z8 — INTÉRIEUR GRANDE FORGE DES CENDRES (murs fwall_* + mobilier riche) */
-  function drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session) {
-    const lm = session && session.landmarks;
-    if (!lm) return false;
-    drawVolcanFloor(ctx, sx, sy, r, c, "volcan_forge", session);
-    if (tile === T_WALL && !(VH.isSolidDecor && VH.isSolidDecor(session, r, c))) return true;
-    // Reflet de chaleur orangée devant le double haut-fourneau (lien visuel avec la façade)
-    if (r === 6 && c >= 6 && c <= 9) {
-      ctx.fillStyle = "rgba(249, 115, 22, 0.16)";
-      ctx.fillRect(sx, sy, T, T);
-      ctx.fillStyle = "rgba(254, 215, 170, 0.10)";
-      ctx.fillRect(sx, sy, T, 8);
-    }
-    // Tapis rouges décoratifs (fdr_interior int_rug_*)
-    if (lm.rugs) {
-      for (let i = 0; i < lm.rugs.length; i++) {
-        const rg = lm.rugs[i];
-        if (!inRect(c, r, rg)) continue;
-        const ry = r === rg.y0 ? "t" : (r === rg.y1 ? "b" : "m");
-        const rx = c === rg.x0 ? "l" : (c === rg.x1 ? "r" : "m");
-        if (!sprClean(ctx, `v5.int_rug_${ry}${rx}`, sx, sy, T, T)) {
-          ctx.fillStyle = "#7f1d1d"; ctx.fillRect(sx, sy, T, T);
-        }
-        return true;
-      }
-    }
-    void rc;
-    return true;
-  }
-
-  function drawZ8FurnAnchor(ctx, sx, sy, r, c, session) {
-    const lm = session && session.landmarks;
-    const fur = lm && lm.interiorProps;
-    if (!fur) return false;
-    for (let i = 0; i < fur.length; i++) {
-      const f = fur[i];
-      if (f.x === c && f.y === r) {
-        if (f.kind === "workbench_maps") {
-          sprClean(ctx, "v5.workbench", sx, sy, 96, 64);
-          sprClean(ctx, "v5.int_map_a", sx + 10, sy + 16, 26, 20);
-          sprClean(ctx, "v5.int_map_b", sx + 42, sy + 14, 26, 20);
-          sprClean(ctx, "v5.int_map_c", sx + 66, sy + 20, 22, 16);
-        } else if (f.kind === "bunk_pair") {
-          sprClean(ctx, "v5.int_bunk_l", sx, sy - 6, 32, 54);
-          sprClean(ctx, "v5.int_bunk_r", sx + 32, sy - 6, 32, 54);
-        } else if (f.kind === "bunk_alt_pair") {
-          sprClean(ctx, "v5.int_bunk_alt_l", sx, sy - 6, 32, 54);
-          sprClean(ctx, "v5.int_bunk_alt_r", sx + 32, sy - 6, 32, 54);
-        } else if (f.kind === "shelf_pair") {
-          sprClean(ctx, "v5.int_shelf_a", sx, sy - 10, 32, 46);
-          sprClean(ctx, "v5.int_shelf_b", sx + 32, sy - 10, 32, 46);
-        } else if (f.kind === "table_pair") {
-          sprClean(ctx, "v5.int_table_l", sx, sy, 32, 32);
-          sprClean(ctx, "v5.int_table_r", sx + 32, sy, 32, 32);
-        } else {
-          const dw = f.w || 32, dh = f.h || 32;
-          const ox = f.ox || 0, oy = f.oy || 0;
-          sprClean(ctx, "v5." + f.kind, sx + ox, sy + oy, dw, dh);
-        }
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function drawZ8Wall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session) {
-    const splitX = (session && session.landmarks && session.landmarks.woodSplitX) || 13;
-    const room = (session && session.landmarks && session.landmarks.room) || { x0: 2, y0: 3, x1: 19, y1: 19 };
-    const isInterior = c >= room.x0 && c <= room.x1 && r >= room.y0 && r <= room.y1;
-
-    // Mobilier à empreinte solide (sol déjà peint en passe 1 par drawZ8GroundTile)
-    if (isInterior && !(c === splitX && r <= 7)) {
-      drawZ8FurnAnchor(ctx, sx, sy, r, c, session);
-      void t;
-      return true;
-    }
-
-    // Cloison basse centrale (pierre/bois)
-    if (c === splitX && r >= room.y0 && r <= 7) {
-      drawVolcanFloor(ctx, sx, sy, r, c, "volcan_forge", session);
-      const key = (r === room.y0) ? "v5.fwall_t" : (r === 7 ? "v5.fwall_b" : "v5.fwall_m");
-      if (!spr(ctx, key, sx, sy, T, T)) { ctx.fillStyle = "#5a4232"; ctx.fillRect(sx, sy, T, T); }
-      ctx.fillStyle = "rgba(110, 68, 38, 0.22)";
-      ctx.fillRect(sx, sy, T, T);
-      return true;
-    }
-
-    // Vrais murs intérieurs pixel-art fwall_* tout autour de la salle
-    const ssW = !session || isWall(session, r + 2, c);
-    const hcol = (!wW) ? "l" : (!eW ? "r" : "");
-    let k;
-    if (!sW) k = "v5.fwall_b" + hcol;
-    else if (!ssW) k = "v5.fwall_f" + hcol;
-    else if (!nW) k = "v5.fwall_t" + hcol;
-    else k = "v5.fwall_m" + hcol;
-    if (!spr(ctx, k, sx, sy, T, T)) {
-      ctx.fillStyle = c >= splitX ? "#4a3326" : "#2d2a34";
-      ctx.fillRect(sx, sy, T, T);
-    }
-    // Teinte subtilement plus chaude côté quartiers bois
-    if (c >= splitX) {
-      ctx.fillStyle = "rgba(120, 68, 32, 0.16)";
-      ctx.fillRect(sx, sy, T, T);
-    } else if (r <= 1) {
-      ctx.fillStyle = "rgba(22, 18, 28, 0.28)";
-      ctx.fillRect(sx, sy, T, T);
-    }
-    return true;
-  }
+  /* 3. Z8 — INTÉRIEUR GRANDE FORGE DES CENDRES (délégué à biome_volcan_forge.js) */
 
   /* 4. ARCHES DE MINE ORIENTÉES & PORTAILS DE CITADELLE (Z1, Z2, Z3, Z5, Z6) */
   function mineCliffStyle(theme) {
@@ -1229,13 +1121,8 @@
       }
     }
 
-    if (theme === "volcan_forge") {
-      // Lueurs chaudes des 2 hauts-fourneaux + petit fourneau
-      const glowPts = [[7, 4.8, 72], [9, 4.8, 72], [11.5, 9.5, 42]];
-      for (let i = 0; i < glowPts.length; i++) {
-        const [gx, gy, rad] = glowPts[i];
-        drawGlow(ctx, gx * T - camX, gy * T - camY, rad, "251,146,60", 0.28 + 0.10 * osc(t, 6.0, i));
-      }
+    if (theme === "volcan_forge" && WE.VOLCAN_FORGE && WE.VOLCAN_FORGE.drawAtmosphere) {
+      WE.VOLCAN_FORGE.drawAtmosphere(rc);
     }
 
     if (theme === "volcan_crete") {
@@ -1622,7 +1509,7 @@
       const vc = WE.VOLCAN_CASTLE;
       if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && vc && vc.drawGroundTile && vc.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme)) return true;
       if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawGroundTile && WE.VOLCAN_BOSS.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, session)) return true;
-      if (theme === "volcan_forge") return drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session);
+      if (theme === "volcan_forge" && WE.VOLCAN_FORGE && WE.VOLCAN_FORGE.drawGroundTile && WE.VOLCAN_FORGE.drawGroundTile(ctx, sx, sy, r, c, tile, rc, session)) return true;
       if (theme === "volcan_forgerons" && session && session.landmarks && session.landmarks.forgeBuilding) {
         const fb = session.landmarks.forgeBuilding;
         if (r === fb.parvisY0 && c >= fb.x0 && c <= fb.x1) {
@@ -1650,6 +1537,9 @@
       }
       if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawGroundDecal) {
         WE.VOLCAN_BOSS.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, session);
+      }
+      if (theme === "volcan_forge" && WE.VOLCAN_FORGE && WE.VOLCAN_FORGE.drawGroundDecal) {
+        WE.VOLCAN_FORGE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, session);
       }
       // Dessin des PNJ vivants (secours uniquement si non géré en passe Y-sorted solide)
       if (lm && lm.npcSpots && !(VH.isSolidDecor && VH.isSolidDecor(session, r, c))) {
@@ -1681,7 +1571,7 @@
       if (drawMineEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
       if (drawBossLairGateWall(ctx, sx, sy, r, c, t, session)) return true;
       if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawWallTile && WE.VOLCAN_CASTLE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
-      if (theme === "volcan_forge") return drawZ8Wall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session);
+      if (theme === "volcan_forge" && WE.VOLCAN_FORGE && WE.VOLCAN_FORGE.drawWallTile && WE.VOLCAN_FORGE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session)) return true;
       if (theme === "volcan_forgerons") return drawForgeExtWall(ctx, sx, sy, r, c, t, theme, session);
       return false;
     },
@@ -1694,6 +1584,7 @@
     drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme, extra) {
       const session = rc && rc.session;
       const t = (rc && rc.t) || 0;
+      if (theme === "volcan_forge" && WE.VOLCAN_FORGE && WE.VOLCAN_FORGE.drawReliefTile && WE.VOLCAN_FORGE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, session)) return true;
       if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawReliefTile && WE.VOLCAN_BOSS.drawReliefTile(ctx, sx, sy, r, c, tile, rc, extra, session)) return true;
       if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawReliefTile && WE.VOLCAN_CASTLE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme)) return true;
       if (theme === "volcan_forgerons" && session && session.landmarks && session.landmarks.forgeBuilding) {

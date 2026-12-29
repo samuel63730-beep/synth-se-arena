@@ -1177,17 +1177,31 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   function buildZ8() {
     const N = SIZES[8], g = createGrid(N, T_WALL);
     fillRect(g, 2, 3, 19, 19, T_FLOOR);
-    // Cloison basse séparant l'atelier pierre (Ouest) des quartiers bois (Est)
-    fillRect(g, 13, 3, 13, 7, T_WALL);
-    // Allée centrale dallée vers le double haut-fourneau et la sortie Sud
-    fillRect(g, 9, 6, 11, 19, T_PATH);
-    fillRect(g, 4, 12, 17, 13, T_PATH);
-    // Empreintes solides des équipements (alignées avec interiorProps)
+    // Allée d'entrée symétrique centrée sur la porte (c=10..11) + parvis d'atelier vers les quartiers Est
+    fillRect(g, 9, 13, 12, 19, T_PATH);
+    fillRect(g, 6, 11, 12, 13, T_PATH);
+    // Cloison basse séparant l'aile forge (Ouest) des quartiers chêne (Est), terminée par un pilier à r=8
+    fillRect(g, 13, 3, 13, 8, T_WALL);
+    // Empreintes solides des équipements (alignées 1-à-1 avec interiorProps, zéro chevauchement)
     const solids = [
-      [3,3,4,4],[5,3,5,4],[6,3,9,5],[10,3,10,4],[11,3,12,4], // vitrines, bacs charbon/trempe & doubles hauts-fourneaux
-      [4,8,5,8],[7,8,8,8],[11,8,11,8],  // enclumes & petit fourneau
-      [3,15,6,15],[15,15,17,16],        // râtelier, caisses & table de cartes
-      [14,3,15,3],[17,4,18,5],[17,7,18,8],[15,10,16,10] // étagères, couchettes & table repos
+      [3, 3, 4, 4],   // case_armor (2×2)
+      [5, 3, 5, 4],   // coal_bin (1×2)
+      [6, 3, 9, 5],   // double_furnace (4×3)
+      [10, 3, 10, 4], // quench_bin (1×2)
+      [11, 3, 12, 4], // case_shield (2×2)
+      [4, 8, 5, 8],   // anvil_a (2×1)
+      [7, 8, 8, 8],   // anvil_b (2×1)
+      [11, 8, 11, 8], // forge_brazier (1×1)
+      [3, 15, 4, 15], // sword_rack (2×1)
+      [5, 15, 6, 15], // ore_crates (2×1)
+      [3, 18, 4, 18], // barrel_pair (2×1)
+      [14, 3, 15, 3], // forge_bookshelf (2×1)
+      [18, 4, 19, 5], // bed_north (2×2)
+      [19, 6, 19, 6], // nightstand (1×1)
+      [18, 7, 19, 8], // bed_south (2×2)
+      [15, 10, 16, 10], // dining_table (2×1)
+      [15, 15, 17, 16], // prospector_table (3×2)
+      [14, 18, 14, 18]  // supply_barrel (1×1)
     ];
     for (const [x0, y0, x1, y1] of solids) fillRect(g, x0, y0, x1, y1, T_WALL);
     sealBorder(g);
@@ -1200,34 +1214,39 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
 
     return makeResult(8, g, 10, 17, {
-      chestSpots: [{ x: 3, y: 6 }, { x: 15, y: 5 }, { x: 18, y: 17 }],
+      chestSpots: [{ x: 3, y: 6 }, { x: 16, y: 4 }, { x: 18, y: 18 }],
       poiSpots: [{ x: 8, y: 6, type: "shrine" }, { x: 14, y: 13, type: "stele" }],
       passages, patrolCount: 0, levelShift: 1, sectorProgress: 0.22, allowForgeShard: true,
       landmarks: {
         room: { x0: 2, y0: 3, x1: 19, y1: 19 },
         woodSplitX: 13,
-        rugs: [{ x0: 14, y0: 5, x1: 16, y1: 9 }, { x0: 9, y0: 15, x1: 11, y1: 18 }],
+        rugs: [
+          { x0: 9, y0: 15, x1: 12, y1: 18, style: "entry" },
+          { x0: 14, y0: 5, x1: 16, y1: 8, style: "lodge" }
+        ],
         interiorProps: [
-          { x: 3,  y: 3,  kind: "case_armor",  w: 64, h: 64 },
-          { x: 5,  y: 3,  kind: "coal_bin",    w: 28, h: 60, ox: 2, oy: -4 },
-          { x: 6,  y: 3,  kind: "furnace_a",   w: 64, h: 96, ox: 0, oy: -6 },
-          { x: 8,  y: 3,  kind: "furnace_b",   w: 64, h: 96, ox: 0, oy: -6 },
-          { x: 10, y: 3,  kind: "quench_bin",  w: 28, h: 60, ox: 2, oy: -4 },
-          { x: 11, y: 3,  kind: "case_shield", w: 64, h: 64 },
-          { x: 4,  y: 8,  kind: "anvil_a",     w: 64, h: 30, ox: 0, oy: 2 },
-          { x: 7,  y: 8,  kind: "anvil_b",     w: 64, h: 30, ox: 0, oy: 2 },
-          { x: 11, y: 8,  kind: "furnace_sm",  w: 32, h: 32, ox: 0, oy: 0 },
-          { x: 3,  y: 15, kind: "sword_rack",  w: 64, h: 32 },
-          { x: 5,  y: 15, kind: "crates_sm",   w: 60, h: 30, ox: 2, oy: 2 },
-          { x: 15, y: 15, kind: "workbench_maps" },
-          { x: 14, y: 3,  kind: "shelf_pair" },
-          { x: 17, y: 4,  kind: "bunk_pair" },
-          { x: 17, y: 7,  kind: "bunk_alt_pair" },
-          { x: 15, y: 10, kind: "table_pair" }
+          { x: 3,  y: 3,  kind: "case_armor",       w: 2, h: 2 },
+          { x: 5,  y: 3,  kind: "coal_bin",         w: 1, h: 2 },
+          { x: 6,  y: 3,  kind: "double_furnace",   w: 4, h: 3 },
+          { x: 10, y: 3,  kind: "quench_bin",       w: 1, h: 2 },
+          { x: 11, y: 3,  kind: "case_shield",      w: 2, h: 2 },
+          { x: 4,  y: 8,  kind: "anvil_a",          w: 2, h: 1 },
+          { x: 7,  y: 8,  kind: "anvil_b",          w: 2, h: 1 },
+          { x: 11, y: 8,  kind: "forge_brazier",    w: 1, h: 1 },
+          { x: 3,  y: 15, kind: "sword_rack",       w: 2, h: 1 },
+          { x: 5,  y: 15, kind: "ore_crates",       w: 2, h: 1 },
+          { x: 3,  y: 18, kind: "barrel_pair",      w: 2, h: 1 },
+          { x: 14, y: 3,  kind: "forge_bookshelf",  w: 2, h: 1 },
+          { x: 18, y: 4,  kind: "bed_north",        w: 2, h: 2 },
+          { x: 19, y: 6,  kind: "nightstand",       w: 1, h: 1 },
+          { x: 18, y: 7,  kind: "bed_south",        w: 2, h: 2 },
+          { x: 15, y: 10, kind: "dining_table",     w: 2, h: 1 },
+          { x: 15, y: 15, kind: "prospector_table", w: 3, h: 2 },
+          { x: 14, y: 18, kind: "supply_barrel",    w: 1, h: 1 }
         ],
         npcSpots: [
           { id: "forgeron_volcan", name: "Maître-Forgeron Brann", role: "smith", x: 6, y: 10, dir: "down" },
-          { id: "prospectrice_volcan", name: "Cheffe Prospectrice Ysolde", role: "prospector", x: 15, y: 13, dir: "left" }
+          { id: "prospectrice_volcan", name: "Cheffe Prospectrice Ysolde", role: "prospector", x: 16, y: 13, dir: "left" }
         ]
       }
     });
