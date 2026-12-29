@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79a` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79b` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,7 +38,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v79a — Port des Horizons, Hub 2D des 8 Biomes ✅)
+## 4. État actuel (V8.0-v79b — Sanctuaire Refonte Visuelle Forêt Bleue & Temple ✅)
 
 - **Port des Horizons (`v79a`, `village_hub.js` + `village_hub_render.js`) ✅ :** Zone Hub 2D remplaçant l'écran d'Aventure à la sortie Sud du Village : péninsule dallée, Capitaine Balthazar, **8 pontons thématiques** (`Prairie`→`Sanctuaire`) avec barques, verrous Dojo, ambiances chromatiques d'approche + particules locales (lueur rouge/braises au Volcan, givre/flocons au Glacier, etc.), retour sur le ponton du biome quitté. BFS `8/8` et vérification visuelle ✅ (`0` erreur JS).
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Grotte du Sanctuaire du Dojo (`v78i` ✅), **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
@@ -47,11 +47,11 @@
 - **Biome 5 Volcan Cendré (`v75aq→v75az`, `v78j→v78p`) ✅ :** **`10` zones `Z0..Z9`** (BFS `10/10`, Boss `magma_brute`), `biome_volcan_render.js` (`75,7 Ko`), `biome_volcan_buildings.js` (`73,1 Ko`), `biome_volcan_castle.js`. **`v78o`/`v78p`** : `Z5` *Citadelle d'Obsidienne* + `Z9` *Salle du Château* + arches pass-under alignées `T=32` ✅.
 - **Biome 6 Glacier (`v76a→v76h`, vérifié `Z0..Z9`) ✅ :** `10` zones (BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`), V1 `v76h` validée.
 - **Biome 7 Ruines (`v77a→v77h`, 100 % clos `Z0..Z10`) ✅ :** `biome_ruines.js` (`46,7 Ko`) + `biome_ruines_ext.js` (`30,9 Ko`, `11` zones, BFS `11/11`, Boss `steel_brute`), `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`), `biome_ruines_render.js` (`71,5 Ko`), `biome_ruines_buildings.js` (`58,3 Ko`).
-- **Biome 8 Sanctuaire Astral (`v78a→v78h`, 100 % clos `Z0..Z11` ✅) :** `biome_sanctuaire.js` (`41,9 Ko`) + `biome_sanctuaire_ext.js` (`32,9 Ko`, `12` zones, BFS `12/12`, Boss `solar_eye`) + `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` clés `s8.*`) + `biome_sanctuaire_render.js` (`63,2 Ko`) + `biome_sanctuaire_buildings.js` (`59,2 Ko`). **Les 8 Biomes sont complets et vérifiés.**
+- **Biome 8 Sanctuaire Astral (`v78a→v78h`, refonte visuelle `v79b` ✅) :** `biome_sanctuaire.js` (`41,9 Ko`) + `biome_sanctuaire_ext.js` (`32,9 Ko`, `12` zones, BFS `12/12`, Boss `solar_eye`) + `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` clés `s8.*`) + **`biome_sanctuaire_render.js` (`68,2 Ko`, `v79b`)** + `biome_sanctuaire_buildings.js` (`59,2 Ko`). **`v79b`** : sols Forêt Bleue & Temple bleu nuit/or, vrais arbres bleus & braseros du Dojo (`village.sanc_tree_*`/`sanc_brazier_*`), vide étoilé nébuleuses, cercles runiques pulsants, `astral_portal` prêt pour les 3 îles, papillons/lucioles lumineux (Z10 propre).
 - **Passages de zone (`v78m`) ✅ :** Halo additif néon retiré, ouvertures propres à fondu doux, chevrons lisibles (48 passages vérifiés, `0` erreur JS).
 - **Passes corrections antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
 - **Prochaine étape :**
-  1. **Passe de correction finale biome par biome (dont Marais) + suppression de `_tilesets_ref/`**.
+  1. **`v79c` — Refonte du plan du Sanctuaire en 3 Îles Flottantes** (`biome_sanctuaire.js` + `biome_sanctuaire_ext.js` : Île 1 Forêt Bleue & Observatoire, Île 2 Temple des Rêves & Miroir, Île 3 Viaduc & Sanctuaire Solaire, `astral_portal` + ponts de cristal, BFS `12/12`), puis **`v79d`** (harmonie `biome_sanctuaire_buildings.js` bleu nuit & or + audit visuel), avant la passe finale (dont Marais) + suppression de `_tilesets_ref/`.
 
 ---
 
@@ -81,4 +81,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`76,7 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `biome_volcan_render.js` (`75,7 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_buildings.js` (`73,1 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `biome_ruines_render.js` (`71,5 Ko`), `world_render.js` (`71,0 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`76,7 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `biome_volcan_render.js` (`75,7 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_buildings.js` (`73,1 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `biome_ruines_render.js` (`71,5 Ko`), `world_render.js` (`71,0 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `biome_sanctuaire_render.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
