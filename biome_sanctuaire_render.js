@@ -85,7 +85,7 @@
   sanctuaire_cloitre:{floor:F_CLOUD_P,alt:F_EGB_GOLD,path:F_IVORY,w:"ether_b",wall:"terrace_gold",br:"crystal_g",fc:"#252b52",ac:"#2e3561",pc:"#3b4272",wc:"#070f2b",bc:"rgba(253,224,71,.50)",tint:"rgba(24,26,64,.10)",gCol:"#3b7288",gHi:"#fde68a",gTip:"#fffbeb",motes:24,mRgb:"255,232,162",rayRgb:"255,224,136",rayA:0.12,star:0.26,cool:0,temple:1,flies:5},
   sanctuaire_pont:{floor:F_AZURE,alt:F_MARBLE_V,path:F_CLOUD_P,w:"ether_b",wall:"chasm_rim",br:"crystal_g",fc:"#1c2c4e",ac:"#263864",pc:"#364d80",wc:"#070f2b",bc:"rgba(186,222,255,.54)",tint:"rgba(14,24,68,.15)",gCol:"#4678b2",gHi:"#bae6fd",gTip:"#fef9c3",motes:36,mRgb:"220,238,255",rayRgb:"178,218,255",rayA:0.14,star:0.38,abyss:1,cool:1,temple:1,flies:5},
   sanctuaire_vestibule:{floor:F_IVORY,alt:F_AZURE,path:F_EGB_GOLD,w:"ether_b",wall:"solar_ivory",br:"crystal_g",fc:"#252b52",ac:"#2e3561",pc:"#3b4272",wc:"#070f2b",bc:"rgba(253,224,71,.54)",tint:"rgba(22,20,58,.10)",gCol:"#4c6e98",gHi:"#fde68a",gTip:"#fffbeb",motes:28,mRgb:"255,232,162",rayRgb:"255,226,142",rayA:0.14,star:0.24,cool:0,temple:1,flies:6},
-  sanctuaire_observatoire:{floor:F_OBS_WOOD,alt:F_OBS_GOLD,path:F_OBS_BLUE,w:"water",wall:"interior_obs",br:"crystal_g",fc:"#7a5d42",ac:"#b89e64",pc:"#4f6796",wc:"#16223e",bc:"rgba(228,194,116,.38)",tint:"rgba(255,224,168,.03)",gCol:"#4d7fa0",gHi:"#9ed4f2",gTip:"#ffeaa6",motes:0,mRgb:"255,232,172",rayRgb:"255,220,150",rayA:0,star:0,interior:1,cool:0,flies:0},
+  sanctuaire_observatoire:{floor:F_OBS_WOOD,alt:F_OBS_GOLD,path:F_OBS_BLUE,w:"water",wall:"interior_obs",br:"crystal_g",fc:"#1c2a50",ac:"#243664",pc:"#4f6796",wc:"#16223e",bc:"rgba(245,211,120,.42)",tint:"rgba(255,224,168,.03)",gCol:"#4d7fa0",gHi:"#9ed4f2",gTip:"#ffeaa6",motes:0,mRgb:"255,232,172",rayRgb:"255,220,150",rayA:0,star:0,interior:1,cool:0,flies:0},
   sanctuaire_coeur:{floor:F_MARBLE_R,alt:F_CLOUD_P,path:F_EGB_GOLD,w:"ether_p",wall:"solar_ivory",br:"crystal_g",fc:"#261f54",ac:"#332b6a",pc:"#3b4272",wc:"#10092e",bc:"rgba(253,224,71,.58)",tint:"rgba(24,16,58,.08)",gCol:"#8c78b8",gHi:"#ffd88e",gTip:"#fff7cc",motes:34,mRgb:"255,232,168",rayRgb:"255,218,128",rayA:0.10,star:0.38,abyss:1,arena:1,cool:0,violet:1,flies:6}
  };
  const ZONE_IDS=Object.keys(ZONE_PROFILES);
@@ -959,14 +959,18 @@
  }
  function drawFountain(ctx,sx,sy,t){
   const p=osc(t,2.2,0);
-  drawShadow(ctx,sx+16,sy+23,16,10,0.36);
-  el(ctx,"#d8cab0",sx+16,sy+18,15.5,10.5);
-  el(ctx,"#fff5dd",sx+16,sy+17,13.5,8.5);
-  el(ctx,"#2b5e96",sx+16,sy+17,11.2,7);
-  el(ctx,`rgba(164,228,255,${(0.48 + 0.22 * p).toFixed(2)})`,sx+16,sy+17,6.5+p*2.5,4+p);
-  fr(ctx,"#efe3c8",sx+14,sy+6,4,12);
-  el(ctx,"#ffdc78",sx+16,sy+6,3.2,2.2);
-  drawGlow(ctx,sx+16,sy+14,30,"164,224,255",0.22+0.08*p);
+  drawShadow(ctx,sx+16,sy+23,16,10,0.40);
+  el(ctx,"#18274d",sx+16,sy+18,15.5,10.5);
+  el(ctx,"#f5d378",sx+16,sy+17,14.2,9.2);
+  el(ctx,"#243b70",sx+16,sy+17,12.6,8.0);
+  el(ctx,"#1d5696",sx+16,sy+17,10.8,6.8);
+  el(ctx,`rgba(125,211,252,${(0.52+0.24*p).toFixed(2)})`,sx+16,sy+17,6.5+p*2.5,4+p);
+  el(ctx,"rgba(255,244,196,.42)",sx+16,sy+16,3.2+p*1.2,1.8+p*0.6);
+  fr(ctx,"#22386c",sx+14,sy+6,4,12);
+  fr(ctx,"#f5d378",sx+13,sy+10,6,2);
+  el(ctx,"#fde047",sx+16,sy+6,3.4,2.4);
+  el(ctx,"#fffbe0",sx+15.4,sy+5.4,1.4,1.0);
+  drawGlow(ctx,sx+16,sy+14,32,"125,211,252",0.26+0.08*p);
   return true;
  }
  function drawBossAltar(ctx,sx,sy,t,ex){
@@ -1279,7 +1283,7 @@
  });
  WE.BIOME_RENDERERS.sanctuaire=R;
  WE._sanctuaireRenderHelpers={
-  VERSION:"V8.0-v79b",ZONE_PROFILES,ZONE_IDS,ensureLoaded,ready,spr,sprClean,tileHash,
+  VERSION:"V8.0-v79d",ZONE_PROFILES,ZONE_IDS,ensureLoaded,ready,spr,sprClean,tileHash,
   drawGlow,drawShadow,drawRuneCircle,getLmIndex,getCell,isWall,isWater,isPath,isWalk,osc,resTh,
   drawSanctuaireFloor,drawSanctuairePath,drawSanctuaireWater,drawSanctuaireBridge,drawSanctuaireWall,
   drawTree,drawBush,drawFlower,drawObelisk,drawPillar,drawStatue,drawTower,
