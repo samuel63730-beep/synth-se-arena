@@ -158,9 +158,43 @@
   (ZONE_PROFILES[_theme]?_theme:"sanctuaire_parvis");
  const setCtx=(th,s)=>{if(typeof th==="string"&&ZONE_PROFILES[th])_theme=th;if(s)_sess=s;};
  const getCell=(s,r,c)=>{const g=s&&s.grid;return(!g||r<0||c<0||r>=g.length||c>=g[r].length)?T_WALL:g[r][c];};
- const isWall=(s,r,c)=>getCell(s,r,c)===T_WALL;
+ function isBorderExitOpening(s,r,c){
+  if(!s||!s.grid||!Array.isArray(s.passages)||s.themeHint==="sanctuaire_observatoire")return null;
+  const rows=s.grid.length,cols=s.grid[0].length,lm=s.landmarks||{};
+  const ves=lm.vaultEntries,sg=lm.solarGate;
+  for(let i=0;i<s.passages.length;i++){
+   const p=s.passages[i],k=p.kind;
+   if(k==="vault_entry"||k==="vault_exit"||k==="door_in"||k==="door_exit")continue;
+   if(p.id&&p.id.startsWith("s_z6_to_z4_"))continue;
+   if(ves&&ves.some(ve=>(ve.dir==="W"||ve.dir==="E")?(p.x===ve.x&&Math.abs(p.y-ve.y)<=1):(p.y===ve.y&&Math.abs(p.x-ve.x)<=1)))continue;
+   if(k==="boss_gate"&&p.y<=2)continue;
+   if(sg&&p.y===sg.y&&p.x>=sg.x0&&p.x<=sg.x1)continue;
+   if(p.y<=2&&r<p.y&&c===p.x)return{p,dir:"N"};
+   if(p.y>=rows-3&&r>p.y&&c===p.x)return{p,dir:"S"};
+   if(p.x<=2&&c<p.x&&r===p.y)return{p,dir:"W"};
+   if(p.x>=cols-3&&c>p.x&&r===p.y)return{p,dir:"E"};
+  }
+  return null;
+ }
+ function drawExitEdgeFade(ctx,sx,sy,dir){
+  const g=dir==="N"?ctx.createLinearGradient(sx,sy,sx,sy+16)
+   :dir==="S"?ctx.createLinearGradient(sx,sy+T,sx,sy+T-16)
+   :dir==="W"?ctx.createLinearGradient(sx,sy,sx+16,sy)
+   :ctx.createLinearGradient(sx+T,sy,sx+T-16,sy);
+  g.addColorStop(0,"rgba(28,34,72,0.36)");g.addColorStop(1,"rgba(28,34,72,0)");
+  ctx.fillStyle=g;
+  if(dir==="N")ctx.fillRect(sx,sy,T,16);
+  else if(dir==="S")ctx.fillRect(sx,sy+T-16,T,16);
+  else if(dir==="W")ctx.fillRect(sx,sy,16,T);
+  else ctx.fillRect(sx+T-16,sy,16,T);
+ }
+ const isWall=(s,r,c)=>getCell(s,r,c)===T_WALL&&!isBorderExitOpening(s,r,c);
  const isWater=(s,r,c)=>{const t=getCell(s,r,c);return t===T_HAZARD||t===T_BRIDGE;};
- const isPath=(s,r,c)=>isPathTile(getCell(s,r,c));
+ const isPath=(s,r,c)=>{
+  const g=s&&s.grid;
+  if(g&&(r<0||c<0||r>=g.length||c>=g[0].length))return Boolean(isBorderExitOpening(s,Math.max(0,Math.min(g.length-1,r)),Math.max(0,Math.min(g[0].length-1,c))));
+  return isPathTile(getCell(s,r,c))||Boolean(isBorderExitOpening(s,r,c));
+ };
  const isWalk=(s,r,c)=>{const t=getCell(s,r,c);return t!==T_WALL&&t!==T_HAZARD;};
  const isBridge=(s,r,c)=>getCell(s,r,c)===T_BRIDGE;
  const pickF=(l,r,c,sa)=>!l||!l.length?"s8.cf_w_0":l.length===1?l[0]:(tileHash(r,c,sa+17)% 10<7)?l[0]:l[tileHash(r>>1,c>>1,sa)% l.length];
@@ -465,6 +499,8 @@
 
   /* 5. Murs célestes, alcôves animées, blasons & terrasses fleuries (zéro gris) */
  function drawSanctuaireWall(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,s){
+  if(s&&isBorderExitOpening(s,r,c))return true;
+  if(s){nW=isWall(s,r-1,c);sW=isWall(s,r+1,c);wW=isWall(s,r,c-1);eW=isWall(s,r,c+1);}
   const id=resTh(th,s),P=prof(id),W=WP[P.wall]||WP.marble_gold,h=tileHash(r,c,521);
   if(id==="sanctuaire_observatoire"){
    if(!spr(ctx,!sW?"s8.obs_wall_bb":!nW?"s8.obs_wall_bt":"s8.obs_wall_bm",sx,sy,T,T)){
@@ -918,17 +954,25 @@
  function drawPassageMarker(ctx,sx,sy,r,c,t,s,ex){
   const p=osc(t,3,r*0.7+c*0.9),psg=ex&&ex.psgInfo,kd=(psg&&psg.kind)||(ex&&ex.pKind)||"";
   const arr=Boolean(psg&&psg.id&&(psg.id.endsWith("_1")||!/_\d+$/.test(psg.id)));
-  const col=kd==="solar_gate"||kd==="boss_gate"?"255,218,116":(kd==="vault_entry"||kd==="astral_vault")?"168,204,255":(kd==="door_in"||kd==="door_exit")?"255,232,148":"212,234,255";
-  el(ctx,`rgba(${col},${((arr ? 0.3 + 0.18 * p : 0.14) * 0.62).toFixed(2)})`,sx+16,sy+16,12.5,8.5);
+  const col=kd==="solar_gate"||kd==="boss_gate"?"255,218,116":(kd==="vault_entry"||kd==="astral_vault")?"168,204,255":(kd==="door_in"||kd==="door_exit")?"255,232,148":"186,216,255";
+  const gr=ctx.createRadialGradient(sx+16,sy+16,2,sx+16,sy+16,15);
+  gr.addColorStop(0,`rgba(${col},${(arr?0.22+0.08*p:0.07).toFixed(2)})`);
+  gr.addColorStop(1,`rgba(${col},0)`);
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(sx+16,sy+16,15,0,6.2832);ctx.fill();
   if(arr){
    const sz=(s&&s.mapSize)||38,oy=Math.sin((t||0)*3.8)*1.5;
-   ctx.strokeStyle=`rgba(255,248,224,${(0.68 + 0.3 * p).toFixed(2)})`;
-   ctx.lineWidth=2;ctx.beginPath();
-   if(r<=2){ctx.moveTo(sx+10,sy+19+oy);ctx.lineTo(sx+16,sy+12+oy);ctx.lineTo(sx+22,sy+19+oy);}
-   else if(c<=2){ctx.moveTo(sx+19+oy,sy+10);ctx.lineTo(sx+12+oy,sy+16);ctx.lineTo(sx+19+oy,sy+22);}
-   else if(c>=sz-3){ctx.moveTo(sx+13-oy,sy+10);ctx.lineTo(sx+20-oy,sy+16);ctx.lineTo(sx+13-oy,sy+22);}
-   else{ctx.moveTo(sx+10,sy+13-oy);ctx.lineTo(sx+16,sy+20-oy);ctx.lineTo(sx+22,sy+13-oy);}
-   ctx.stroke();
+   const dir=r<=2?"N":r>=sz-3?"S":c<=2?"W":c>=sz-3?"E":(kd==="door_in"?"N":"S");
+   const path=()=>{
+    ctx.beginPath();
+    if(dir==="N"){ctx.moveTo(sx+10,sy+19+oy);ctx.lineTo(sx+16,sy+12+oy);ctx.lineTo(sx+22,sy+19+oy);}
+    else if(dir==="W"){ctx.moveTo(sx+19+oy,sy+10);ctx.lineTo(sx+12+oy,sy+16);ctx.lineTo(sx+19+oy,sy+22);}
+    else if(dir==="E"){ctx.moveTo(sx+13-oy,sy+10);ctx.lineTo(sx+20-oy,sy+16);ctx.lineTo(sx+13-oy,sy+22);}
+    else{ctx.moveTo(sx+10,sy+13-oy);ctx.lineTo(sx+16,sy+20-oy);ctx.lineTo(sx+22,sy+13-oy);}
+   };
+   ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+   ctx.strokeStyle="rgba(38,30,72,0.68)";ctx.lineWidth=4.2;path();ctx.stroke();
+   ctx.strokeStyle=`rgba(255,248,214,${(0.86+0.12*p).toFixed(2)})`;ctx.lineWidth=2.2;path();ctx.stroke();
+   ctx.restore();
   }
   return true;
  }
@@ -1073,6 +1117,15 @@
     const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS;
     setCtx(th,s);
     if(sb&&sb.drawGroundTile&&sb.drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc,th))return true;
+    if(tile===T_WALL){
+     const ex=isBorderExitOpening(s,r,c);
+     if(ex){
+      drawSanctuaireFloor(ctx,sx,sy,r,c,th,s,t);
+      drawSanctuairePath(ctx,sx,sy,r,c,null,th,s,t);
+      drawExitEdgeFade(ctx,sx,sy,ex.dir);
+      return true;
+     }
+    }
     if(tile===T_HAZARD){drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s);return true;}
     if(tile===T_BRIDGE){drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s);return true;}
     drawSanctuaireFloor(ctx,sx,sy,r,c,th,s,t);

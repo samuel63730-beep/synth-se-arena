@@ -1086,13 +1086,6 @@
     const isLeft = sideDir === "left";
     const dir = isLeft ? -1 : 1;
     c2d.save();
-    const signX = isLeft ? sx + 7 : sx + 3;
-    const signY = sy - 14;
-    c2d.fillStyle = "rgba(18, 28, 16, 0.34)";
-    c2d.beginPath();
-    c2d.ellipse(signX + 11, signY + 20, 7, 3, 0, 0, Math.PI * 2);
-    c2d.fill();
-    spr(c2d, isLeft ? "b1.vil_sign_l" : "b1.vil_sign_r", signX, signY, 22, 22);
     const grad = c2d.createRadialGradient(sx + 16, sy + 16, 2, sx + 16, sy + 16, 14);
     grad.addColorStop(0, `rgba(254, 243, 199, ${(0.28 + 0.12 * pulse).toFixed(2)})`);
     grad.addColorStop(1, "rgba(254, 243, 199, 0)");

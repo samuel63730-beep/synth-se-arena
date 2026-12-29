@@ -767,6 +767,8 @@
     const bossAlive = Boolean(session.bossEntity && !session.bossEntity.defeated);
     const mbAlive = Boolean(!isTower && session.minibossEntity && !session.minibossEntity.defeated && session.minibossEntity.alive !== false);
 
+    const hasCustomBiome = Boolean(!isTower && session.themeHint && window._WE && window._WE.BIOME_RENDERERS && window._WE.BIOME_RENDERERS[session.themeHint]);
+
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
 
@@ -817,13 +819,16 @@
             drawRadialLight(cx, cy, 52 * pulse, "rgba(56, 189, 248, 0.35)", "rgba(14, 165, 233, 0.13)");
           }
         } else if (tile === T_PASSAGE) {
+          if (hasCustomBiome) continue;
           const psg = findTileItem(session.passages, c, r);
+          const isCenter = !psg || !psg.id || psg.id.endsWith("_1") || !/_\d+$/.test(psg.id);
+          if (!isCenter) continue;
           const isPrev = Boolean(psg && psg.direction === "prev");
           const pulse = 1 + 0.08 * Math.sin(t * 5.0 + c - r);
           if (isPrev) {
-            drawRadialLight(cx, cy, 48 * pulse, "rgba(56, 189, 248, 0.32)", "rgba(14, 165, 233, 0.12)");
+            drawRadialLight(cx, cy, 34 * pulse, "rgba(56, 189, 248, 0.16)", "rgba(14, 165, 233, 0.06)");
           } else {
-            drawRadialLight(cx, cy, 50 * pulse, "rgba(52, 211, 153, 0.34)", "rgba(16, 185, 129, 0.13)");
+            drawRadialLight(cx, cy, 34 * pulse, "rgba(52, 211, 153, 0.16)", "rgba(16, 185, 129, 0.06)");
           }
         }
       }

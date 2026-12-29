@@ -840,6 +840,9 @@
   }
 
   function drawCoeurWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW) {
+    if (r === 31 && c >= 14 && c <= 16) return false;
+    if (r === 31 && c === 13) eW = false;
+    if (r === 31 && c === 17) wW = false;
     // Tours/bastions d'angle célestes en marbre ivoire-or (strictement bornés r=0)
     fr(ctx, "#1b244e", sx, sy, T, T);
     fr(ctx, "#35447a", sx + 1, sy + 2, T - 2, T - 4);
@@ -861,7 +864,7 @@
     if (tile === T_WALL || tile === T_HAZARD || tile === T_BRIDGE) return false;
     const dx = c - 15.0, dy = r - 13.0, dist = Math.hypot(dx, dy);
     const ring1 = dist < 4.3, ring2 = dist > 7.2 && dist < 8.6, onAxis = c >= 14 && c <= 16 && r >= 13;
-    const gold = ring2 || tile === T_ALTAR || (onAxis && tile === T_PATH);
+    const gold = ring2 || tile === T_ALTAR || (onAxis && (tile === T_PATH || tile === T_PASSAGE));
     if (ring1) {
       // Dais intérieur indigo royal lisse autour de l'autel solaire
       const alt = (c + r) & 1;
@@ -1031,7 +1034,7 @@
     if (th === "sanctuaire_observatoire") return drawObsRelief(ctx, sx, sy, r, c, tile, t, s);
     if (th === "sanctuaire_coeur") {
       if (tile === T_ALTAR) return drawCoeurAltar(ctx, sx, sy, t, isBossAlive(s, ex));
-      if (tile === T_PASSAGE) { drawChevron(ctx, sx, sy + 2, "S", t, "255,240,180", 0.2); return true; }
+      if (tile === T_PASSAGE) { if (c === 15) drawChevron(ctx, sx, sy + 2, "S", t, "255,240,180", 0.2); return true; }
     }
     return false;
   };

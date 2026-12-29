@@ -741,9 +741,11 @@
     if (th === "ruines_archives" && tile === T_PASSAGE) return drawArchivesExitDoor(ctx, sx, sy, r, c, t, s);
     if (th === "ruines_trone" && tile === T_ALTAR) return drawUnifiedBossAltar(ctx, sx, sy, t, ex);
     if (th === "ruines_trone" && tile === T_PASSAGE) {
-      fr(ctx, "rgba(18,12,32,0.72)", sx, sy, T, T); fr(ctx, "#d8b060", sx, sy + 2, T, 2);
-      drawGlow(ctx, sx + 16, sy + 16, 26, "202,126,255", 0.22 + 0.08 * osc(t, 2.4, 0.2));
-      drawChevron(ctx, sx, sy + 2, "S", t, "255,232,168", 0.2); return true;
+      if (c === 15) {
+        drawGlow(ctx, sx + 16, sy + 16, 22, "202,126,255", 0.16 + 0.06 * osc(t, 2.4, 0.2));
+        drawChevron(ctx, sx, sy + 2, "S", t, "255,232,168", 0.2);
+      }
+      return true;
     }
     return false;
   };

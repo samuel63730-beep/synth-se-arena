@@ -130,9 +130,45 @@
   const resTh = (th, s) => (th && ZONE_PROFILES[th] && th) || (s && s.themeHint && ZONE_PROFILES[s.themeHint] && s.themeHint) || (s && s.areaId && ZONE_PROFILES[s.areaId] && s.areaId) || (ZONE_PROFILES[_theme] ? _theme : "ruines_portique");
   const setCtx = (th, s) => { if (th && ZONE_PROFILES[th]) _theme = th; if (s) _sess = s; };
   const getCell = (s, r, c) => { const g = s && s.grid; return (!g || r < 0 || c < 0 || r >= g.length || c >= g[r].length) ? T_WALL : g[r][c]; };
-  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL;
+  function isBorderExitOpening(s, r, c) {
+    if (!s || !s.grid || !Array.isArray(s.passages) || s.themeHint === "ruines_archives") return null;
+    const rows = s.grid.length, cols = s.grid[0].length, lm = s.landmarks || {};
+    const ces = lm.cryptEntries, sg = lm.sovereignGate;
+    for (let i = 0; i < s.passages.length; i++) {
+      const p = s.passages[i], k = p.kind;
+      if (k === "crypt_entry" || k === "crypt_exit" || k === "door_in" || k === "door_exit") continue;
+      if (p.id && p.id.startsWith("r_z6_to_z4_")) continue;
+      if (ces && ces.some(ce => (ce.dir === "W" || ce.dir === "E") ? (p.x === ce.x && Math.abs(p.y - ce.y) <= 1) : (p.y === ce.y && Math.abs(p.x - ce.x) <= 1))) continue;
+      if (k === "boss_gate" && p.y <= 2) continue;
+      if (sg && p.y === sg.y && p.x >= sg.x0 && p.x <= sg.x1) continue;
+      if (p.y <= 2 && r < p.y && c === p.x) return { p, dir: "N" };
+      if (p.y >= rows - 3 && r > p.y && c === p.x) return { p, dir: "S" };
+      if (p.x <= 2 && c < p.x && r === p.y) return { p, dir: "W" };
+      if (p.x >= cols - 3 && c > p.x && r === p.y) return { p, dir: "E" };
+    }
+    return null;
+  }
+  function drawExitEdgeFade(ctx, sx, sy, dir) {
+    const g = dir === "N" ? ctx.createLinearGradient(sx, sy, sx, sy + 16)
+            : dir === "S" ? ctx.createLinearGradient(sx, sy + T, sx, sy + T - 16)
+            : dir === "W" ? ctx.createLinearGradient(sx, sy, sx + 16, sy)
+            : ctx.createLinearGradient(sx + T, sy, sx + T - 16, sy);
+    g.addColorStop(0, "rgba(18,12,34,0.50)"); g.addColorStop(1, "rgba(18,12,34,0)");
+    ctx.fillStyle = g;
+    if (dir === "N") ctx.fillRect(sx, sy, T, 16);
+    else if (dir === "S") ctx.fillRect(sx, sy + T - 16, T, 16);
+    else if (dir === "W") ctx.fillRect(sx, sy, 16, T);
+    else ctx.fillRect(sx + T - 16, sy, 16, T);
+  }
+  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL && !isBorderExitOpening(s, r, c);
   const isWater = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE; };
-  const isPath = (s, r, c) => isPathTile(getCell(s, r, c));
+  const isPath = (s, r, c) => {
+    const g = s && s.grid;
+    if (g && (r < 0 || c < 0 || r >= g.length || c >= g[0].length)) {
+      return Boolean(isBorderExitOpening(s, Math.max(0, Math.min(g.length - 1, r)), Math.max(0, Math.min(g[0].length - 1, c))));
+    }
+    return isPathTile(getCell(s, r, c)) || Boolean(isBorderExitOpening(s, r, c));
+  };
   const isWalk = (s, r, c) => { const t = getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
   const p9 = (n, s, w, e) => !n && !w ? "tl" : !n && !e ? "tr" : !s && !w ? "bl" : !s && !e ? "br" : !n ? "t" : !s ? "b" : !w ? "l" : !e ? "r" : "c";
   const boxAt = (ls, r, c) => { if (!ls) return null; for (let i = 0; i < ls.length; i++) { if (inBox(ls[i], c, r, 0)) return ls[i]; } return null; };
@@ -481,6 +517,8 @@
   function drawRuinesWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
     const rb = WE.RUINES_BUILDINGS;
     if (rb && rb.drawWallTile && rb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s)) return true;
+    if (s && isBorderExitOpening(s, r, c)) return true;
+    if (s) { nW = isWall(s, r - 1, c); sW = isWall(s, r + 1, c); wW = isWall(s, r, c - 1); eW = isWall(s, r, c + 1); }
     const s2W = s ? isWall(s, r + 2, c) : sW;
     if (th === "ruines_archives") {
       const P = WP.interior, pf = (r <= 2 || c <= 1 || c >= 20) ? "r7.int_swall_" : "r7.int_cwall_";
@@ -897,15 +935,24 @@
     const p = osc(t, 3, r * .7 + c * .9), psg = ex && ex.psgInfo, kd = (psg && psg.kind) || (ex && ex.pKind) || "";
     const arr = Boolean(psg && psg.id && (psg.id.endsWith("_1") || !/_\d+$/.test(psg.id)));
     const col = kd === "boss_gate" ? "212,148,255" : (kd === "crypt_entry" || kd === "crypt_exit") ? "142,174,255" : (kd === "door_in" || kd === "door_exit") ? "248,214,116" : "212,202,246";
-    el(ctx, `rgba(${col},${((arr ? .28 + .18 * p : .11) * .58).toFixed(2)})`, sx + 16, sy + 16, 12.5, 8.5);
+    const gr = ctx.createRadialGradient(sx + 16, sy + 16, 2, sx + 16, sy + 16, 15);
+    gr.addColorStop(0, `rgba(${col},${(arr ? .22 + .09 * p : .07).toFixed(2)})`);
+    gr.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(sx + 16, sy + 16, 15, 0, Math.PI * 2); ctx.fill();
     if (arr) {
       const sz = (s && s.mapSize) || 38, oy = Math.sin((t || 0) * 3.8) * 1.5;
-      ctx.strokeStyle = `rgba(244,234,255,${(.6 + .35 * p).toFixed(2)})`; ctx.lineWidth = 2; ctx.beginPath();
-      if (r <= 2) { ctx.moveTo(sx + 10, sy + 19 + oy); ctx.lineTo(sx + 16, sy + 12 + oy); ctx.lineTo(sx + 22, sy + 19 + oy); }
-      else if (c <= 2) { ctx.moveTo(sx + 19 + oy, sy + 10); ctx.lineTo(sx + 12 + oy, sy + 16); ctx.lineTo(sx + 19 + oy, sy + 22); }
-      else if (c >= sz - 3) { ctx.moveTo(sx + 13 - oy, sy + 10); ctx.lineTo(sx + 20 - oy, sy + 16); ctx.lineTo(sx + 13 - oy, sy + 22); }
-      else { ctx.moveTo(sx + 10, sy + 13 - oy); ctx.lineTo(sx + 16, sy + 20 - oy); ctx.lineTo(sx + 22, sy + 13 - oy); }
-      ctx.stroke();
+      const dir = r <= 2 ? "N" : r >= sz - 3 ? "S" : c <= 2 ? "W" : c >= sz - 3 ? "E" : (kd === "door_in" ? "N" : "S");
+      const path = () => {
+        ctx.beginPath();
+        if (dir === "N") { ctx.moveTo(sx + 10, sy + 19 + oy); ctx.lineTo(sx + 16, sy + 12 + oy); ctx.lineTo(sx + 22, sy + 19 + oy); }
+        else if (dir === "W") { ctx.moveTo(sx + 19 + oy, sy + 10); ctx.lineTo(sx + 12 + oy, sy + 16); ctx.lineTo(sx + 19 + oy, sy + 22); }
+        else if (dir === "E") { ctx.moveTo(sx + 13 - oy, sy + 10); ctx.lineTo(sx + 20 - oy, sy + 16); ctx.lineTo(sx + 13 - oy, sy + 22); }
+        else { ctx.moveTo(sx + 10, sy + 13 - oy); ctx.lineTo(sx + 16, sy + 20 - oy); ctx.lineTo(sx + 22, sy + 13 - oy); }
+      };
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(18,10,34,0.65)"; ctx.lineWidth = 4.2; path(); ctx.stroke();
+      ctx.strokeStyle = `rgba(246,236,255,${(.82 + .16 * p).toFixed(2)})`; ctx.lineWidth = 2.2; path(); ctx.stroke();
+      ctx.restore();
     }
     return true;
   }
@@ -984,6 +1031,15 @@
         const s = rc && rc.session, th = resTh(id, s), t = (rc && rc.t) || 0, rb = WE.RUINES_BUILDINGS;
         setCtx(th, s);
         if (rb && rb.drawGroundTile && rb.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)) return true;
+        if (tile === T_WALL) {
+          const ex = isBorderExitOpening(s, r, c);
+          if (ex) {
+            drawRuinesFloor(ctx, sx, sy, r, c, th, s, t);
+            drawRuinesPath(ctx, sx, sy, r, c, null, th, s, t);
+            drawExitEdgeFade(ctx, sx, sy, ex.dir);
+            return true;
+          }
+        }
         if (tile === T_HAZARD) { drawRuinesWater(ctx, sx, sy, r, c, t, nb, th, s); return true; }
         if (tile === T_BRIDGE) { drawRuinesBridge(ctx, sx, sy, r, c, t, nb, th, s); return true; }
         drawRuinesFloor(ctx, sx, sy, r, c, th, s, t);

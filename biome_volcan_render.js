@@ -186,13 +186,47 @@
     return m ? m[c + "," + r] : undefined;
   };
   const isSolidDecor = (s, r, c) => getSolidDecorFloor(s, r, c) !== undefined;
-  const isCliffWall = (s, r, c) => isWall(s, r, c) && !isSolidDecor(s, r, c);
+  function isBorderExitOpening(s, r, c) {
+    if (!s || !s.grid || !Array.isArray(s.passages) || s.themeHint === "volcan_forge" || s.areaId === "volcan_forge") return null;
+    const rows = s.grid.length, cols = s.grid[0].length, lm = s.landmarks || {};
+    const ces = lm.caveEntries, cg = lm.citadelGate;
+    for (let i = 0; i < s.passages.length; i++) {
+      const p = s.passages[i], k = p.kind;
+      if (k === "mine_entry" || k === "mine_exit" || k === "door_in" || k === "door_exit") continue;
+      if (ces && ces.some(ce => p.y === ce.y && Math.abs(p.x - ce.x) <= 1)) continue;
+      if (cg && p.y === cg.y && Math.abs(p.x - cg.x) <= 1) continue;
+      if (p.y <= 2 && r < p.y && c === p.x) return { p, dir: "N" };
+      if (p.y >= rows - 3 && r > p.y && c === p.x) return { p, dir: "S" };
+      if (p.x <= 2 && c < p.x && r === p.y) return { p, dir: "W" };
+      if (p.x >= cols - 3 && c > p.x && r === p.y) return { p, dir: "E" };
+    }
+    return null;
+  }
+  function drawExitEdgeFade(ctx, sx, sy, dir) {
+    const g = dir === "N" ? ctx.createLinearGradient(sx, sy, sx, sy + 16)
+            : dir === "S" ? ctx.createLinearGradient(sx, sy + T, sx, sy + T - 16)
+            : dir === "W" ? ctx.createLinearGradient(sx, sy, sx + 16, sy)
+            : ctx.createLinearGradient(sx + T, sy, sx + T - 16, sy);
+    g.addColorStop(0, "rgba(18,10,12,0.52)"); g.addColorStop(1, "rgba(18,10,12,0)");
+    ctx.fillStyle = g;
+    if (dir === "N") ctx.fillRect(sx, sy, T, 16);
+    else if (dir === "S") ctx.fillRect(sx, sy + T - 16, T, 16);
+    else if (dir === "W") ctx.fillRect(sx, sy, 16, T);
+    else ctx.fillRect(sx + T - 16, sy, 16, T);
+  }
+  const isCliffWall = (s, r, c) => isWall(s, r, c) && !isSolidDecor(s, r, c) && !isBorderExitOpening(s, r, c);
   const getFloorTile = (s, r, c) => {
     const o = getSolidDecorFloor(s, r, c);
     return o !== undefined ? o : getCell(s, r, c);
   };
   const isLava = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE; };
-  const isPath = (s, r, c) => isPathTile(getFloorTile(s, r, c));
+  const isPath = (s, r, c) => {
+    const g = s && s.grid;
+    if (g && (r < 0 || c < 0 || r >= g.length || c >= g[0].length)) {
+      return Boolean(isBorderExitOpening(s, Math.max(0, Math.min(g.length - 1, r)), Math.max(0, Math.min(g[0].length - 1, c))));
+    }
+    return isPathTile(getFloorTile(s, r, c)) || Boolean(isBorderExitOpening(s, r, c));
+  };
   const isWalk = (s, r, c) => { const t = getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
   const isCrust = (s, r, c) => getFloorTile(s, r, c) === T_GRASS;
 
@@ -557,6 +591,7 @@
       return true;
     }
     if (vb && vb.drawWallTile && vb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
+    if (session && isBorderExitOpening(session, r, c)) return true;
     if (session) {
       nW = isCliffWall(session, r - 1, c);
       sW = isCliffWall(session, r + 1, c);
@@ -949,25 +984,28 @@
       ctx.fillRect(sx + 2, sy + 18, T - 4, 12);
       return true;
     }
-    // Petit chevron directionnel discret au lieu d'un carré fluo
-    const isCenter = Boolean(psg && psg.id && psg.id.endsWith("_1"));
-    const baseA = isCenter ? (0.34 + 0.22 * p) : (0.12 + 0.08 * p);
+    const isCenter = Boolean(psg && psg.id && (psg.id.endsWith("_1") || !/_\d+$/.test(psg.id)));
     const col = (kind === "mine_entry" || kind === "mine_exit") ? "196,181,253" :
                 (kind === "boss_gate" || kind === "gate_boss") ? "251,113,133" : "251,191,36";
-    ctx.fillStyle = `rgba(${col}, ${(baseA * 0.45).toFixed(2)})`;
-    ctx.beginPath();
-    ctx.ellipse(sx + 16, sy + 16, 12, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const gr = ctx.createRadialGradient(sx + 16, sy + 16, 2, sx + 16, sy + 16, 15);
+    gr.addColorStop(0, `rgba(${col}, ${(isCenter ? 0.24 + 0.10 * p : 0.08 + 0.04 * p).toFixed(2)})`);
+    gr.addColorStop(1, `rgba(${col}, 0)`);
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(sx + 16, sy + 16, 15, 0, Math.PI * 2); ctx.fill();
     if (isCenter) {
-      ctx.strokeStyle = `rgba(254, 240, 138, ${(0.45 + 0.35 * p).toFixed(2)})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      const oy = Math.sin((t || 0) * 4.5) * 1.6;
-      if (r <= 2) { ctx.moveTo(sx + 10, sy + 19 + oy); ctx.lineTo(sx + 16, sy + 12 + oy); ctx.lineTo(sx + 22, sy + 19 + oy); }
-      else if (c <= 2) { ctx.moveTo(sx + 19 + oy, sy + 10); ctx.lineTo(sx + 12 + oy, sy + 16); ctx.lineTo(sx + 19 + oy, sy + 22); }
-      else if (c >= (session.mapSize || 38) - 3) { ctx.moveTo(sx + 13 - oy, sy + 10); ctx.lineTo(sx + 20 - oy, sy + 16); ctx.lineTo(sx + 13 - oy, sy + 22); }
-      else { ctx.moveTo(sx + 10, sy + 13 - oy); ctx.lineTo(sx + 16, sy + 20 - oy); ctx.lineTo(sx + 22, sy + 13 - oy); }
-      ctx.stroke();
+      const sz = (session && session.mapSize) || 38, oy = Math.sin((t || 0) * 4.5) * 1.5;
+      const dir = r <= 2 ? "N" : r >= sz - 3 ? "S" : c <= 2 ? "W" : c >= sz - 3 ? "E" : (kind === "door_in" ? "N" : "S");
+      const path = () => {
+        ctx.beginPath();
+        if (dir === "N") { ctx.moveTo(sx + 10, sy + 19 + oy); ctx.lineTo(sx + 16, sy + 12 + oy); ctx.lineTo(sx + 22, sy + 19 + oy); }
+        else if (dir === "W") { ctx.moveTo(sx + 19 + oy, sy + 10); ctx.lineTo(sx + 12 + oy, sy + 16); ctx.lineTo(sx + 19 + oy, sy + 22); }
+        else if (dir === "E") { ctx.moveTo(sx + 13 - oy, sy + 10); ctx.lineTo(sx + 20 - oy, sy + 16); ctx.lineTo(sx + 13 - oy, sy + 22); }
+        else { ctx.moveTo(sx + 10, sy + 13 - oy); ctx.lineTo(sx + 16, sy + 20 - oy); ctx.lineTo(sx + 22, sy + 13 - oy); }
+      };
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(14,8,10,0.55)"; ctx.lineWidth = 4; path(); ctx.stroke();
+      ctx.strokeStyle = `rgba(254,240,138,${(0.76 + 0.22 * p).toFixed(2)})`; ctx.lineWidth = 2.2; path(); ctx.stroke();
+      ctx.restore();
     }
     return true;
   }
@@ -1412,6 +1450,15 @@
         setContext(theme, session);
         const t = (rc && rc.t) || 0;
         const isSD = tile === T_WALL && isSolidDecor(session, r, c);
+        if (tile === T_WALL && !isSD) {
+          const exitOpen = isBorderExitOpening(session, r, c);
+          if (exitOpen) {
+            drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
+            drawVolcanPath(ctx, sx, sy, r, c, null, theme, session);
+            drawExitEdgeFade(ctx, sx, sy, exitOpen.dir);
+            return true;
+          }
+        }
         const effTile = isSD ? getFloorTile(session, r, c) : tile;
         const vb = WE.VOLCAN_BUILDINGS;
         const handled = vb && vb.drawGroundTile && vb.drawGroundTile(ctx, sx, sy, r, c, effTile, nb, rc, theme);

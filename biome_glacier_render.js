@@ -126,9 +126,43 @@
   }
   const setContext = (th, s) => { if (th && ZONE_PROFILES[th]) _activeTheme = th; if (s) _activeSession = s; };
   function getCell(s, r, c) { const g = s && s.grid; return (!g || r < 0 || c < 0 || r >= g.length || c >= g[r].length) ? T_WALL : g[r][c]; }
-  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL;
+  function isBorderExitOpening(s, r, c) {
+    if (!s || !s.grid || !Array.isArray(s.passages) || s.themeHint === "glacier_chalet") return null;
+    const rows = s.grid.length, cols = s.grid[0].length, lm = s.landmarks || {};
+    const ces = lm.caveEntries, cg = lm.citadelGate;
+    for (let i = 0; i < s.passages.length; i++) {
+      const p = s.passages[i], k = p.kind;
+      if (k === "cave_entry" || k === "cave_exit" || k === "door_in" || k === "door_exit") continue;
+      if (ces && ces.some(ce => (ce.dir === "W" || ce.dir === "E") ? (p.x === ce.x && Math.abs(p.y - ce.y) <= 1) : (p.y === ce.y && Math.abs(p.x - ce.x) <= 1))) continue;
+      if (cg && p.y === cg.y && p.x >= cg.x0 && p.x <= cg.x1) continue;
+      if (p.y <= 2 && r < p.y && c === p.x) return { p, dir: "N" };
+      if (p.y >= rows - 3 && r > p.y && c === p.x) return { p, dir: "S" };
+      if (p.x <= 2 && c < p.x && r === p.y) return { p, dir: "W" };
+      if (p.x >= cols - 3 && c > p.x && r === p.y) return { p, dir: "E" };
+    }
+    return null;
+  }
+  function drawExitEdgeFade(ctx, sx, sy, dir) {
+    const g = dir === "N" ? ctx.createLinearGradient(sx, sy, sx, sy + 16)
+            : dir === "S" ? ctx.createLinearGradient(sx, sy + T, sx, sy + T - 16)
+            : dir === "W" ? ctx.createLinearGradient(sx, sy, sx + 16, sy)
+            : ctx.createLinearGradient(sx + T, sy, sx + T - 16, sy);
+    g.addColorStop(0, "rgba(22,48,78,0.36)"); g.addColorStop(1, "rgba(22,48,78,0)");
+    ctx.fillStyle = g;
+    if (dir === "N") ctx.fillRect(sx, sy, T, 16);
+    else if (dir === "S") ctx.fillRect(sx, sy + T - 16, T, 16);
+    else if (dir === "W") ctx.fillRect(sx, sy, 16, T);
+    else ctx.fillRect(sx + T - 16, sy, 16, T);
+  }
+  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL && !isBorderExitOpening(s, r, c);
   const isWater = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE; };
-  const isPath = (s, r, c) => isPathTile(getCell(s, r, c));
+  const isPath = (s, r, c) => {
+    const g = s && s.grid;
+    if (g && (r < 0 || c < 0 || r >= g.length || c >= g[0].length)) {
+      return Boolean(isBorderExitOpening(s, Math.max(0, Math.min(g.length - 1, r)), Math.max(0, Math.min(g[0].length - 1, c))));
+    }
+    return isPathTile(getCell(s, r, c)) || Boolean(isBorderExitOpening(s, r, c));
+  };
   const isWalk = (s, r, c) => { const t = getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
   const pick3x3 = (n, s, w, e) => !n && !w ? "tl" : !n && !e ? "tr" : !s && !w ? "bl" : !s && !e ? "br" : !n ? "t" : !s ? "b" : !w ? "l" : !e ? "r" : "c";
   const findBox = (ls, r, c) => { if (!ls) return null; for (let i = 0; i < ls.length; i++) { const b = ls[i]; if (c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1) return b; } return null; };
@@ -419,6 +453,8 @@
   function drawGlacierWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
     const gb = WE.GLACIER_BUILDINGS;
     if (gb && gb.drawWallTile && gb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s)) return true;
+    if (s && isBorderExitOpening(s, r, c)) return true;
+    if (s) { nW = isWall(s, r - 1, c); sW = isWall(s, r + 1, c); wW = isWall(s, r, c - 1); eW = isWall(s, r, c + 1); }
     if (th === "glacier_chalet") return drawInteriorWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);
     if (th === "glacier_caverne") return drawCaveWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);
     const kind = getProf(th).wall || "scliff", pal = CLIFF_PAL[kind] || CLIFF_PAL.scliff;
@@ -717,17 +753,26 @@
   /* 8. PASSAGE, CONGÈRES VIVANTES, FONTAINE & AUTEL */
   function drawPassageMarker(ctx, sx, sy, r, c, t, s, extra) {
     const p = osc(t, 3.2, r * 0.7 + c * 0.9), psg = extra && extra.psgInfo, kind = (psg && psg.kind) || (extra && extra.pKind) || "";
-    const arrow = Boolean(psg && psg.id && psg.id.endsWith("_1"));
-    const col = kind === "boss_gate" ? "165,243,252" : (kind === "cave_entry" || kind === "cave_exit") ? "147,197,253" : (kind === "door_in" || kind === "door_exit") ? "253,224,71" : "224,242,254";
-    el(ctx, `rgba(${col},${((arrow ? 0.28 + 0.18 * p : 0.10) * 0.55).toFixed(2)})`, sx + 16, sy + 16, 12, 8);
+    const arrow = Boolean(psg && psg.id && (psg.id.endsWith("_1") || !/_\d+$/.test(psg.id)));
+    const col = kind === "boss_gate" ? "165,243,252" : (kind === "cave_entry" || kind === "cave_exit") ? "147,197,253" : (kind === "door_in" || kind === "door_exit") ? "253,224,71" : "125,211,252";
+    const gr = ctx.createRadialGradient(sx + 16, sy + 16, 2, sx + 16, sy + 16, 15);
+    gr.addColorStop(0, `rgba(${col},${(arrow ? 0.22 + 0.08 * p : 0.07).toFixed(2)})`);
+    gr.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(sx + 16, sy + 16, 15, 0, Math.PI * 2); ctx.fill();
     if (arrow) {
       const sz = (s && s.mapSize) || 38, oy = Math.sin((t || 0) * 4) * 1.5;
-      ctx.strokeStyle = `rgba(240,249,255,${(0.55 + 0.35 * p).toFixed(2)})`; ctx.lineWidth = 2; ctx.beginPath();
-      if (r <= 2) { ctx.moveTo(sx + 10, sy + 19 + oy); ctx.lineTo(sx + 16, sy + 12 + oy); ctx.lineTo(sx + 22, sy + 19 + oy); }
-      else if (c <= 2) { ctx.moveTo(sx + 19 + oy, sy + 10); ctx.lineTo(sx + 12 + oy, sy + 16); ctx.lineTo(sx + 19 + oy, sy + 22); }
-      else if (c >= sz - 3) { ctx.moveTo(sx + 13 - oy, sy + 10); ctx.lineTo(sx + 20 - oy, sy + 16); ctx.lineTo(sx + 13 - oy, sy + 22); }
-      else { ctx.moveTo(sx + 10, sy + 13 - oy); ctx.lineTo(sx + 16, sy + 20 - oy); ctx.lineTo(sx + 22, sy + 13 - oy); }
-      ctx.stroke();
+      const dir = r <= 2 ? "N" : r >= sz - 3 ? "S" : c <= 2 ? "W" : c >= sz - 3 ? "E" : (kind === "door_in" ? "N" : "S");
+      const path = () => {
+        ctx.beginPath();
+        if (dir === "N") { ctx.moveTo(sx + 10, sy + 19 + oy); ctx.lineTo(sx + 16, sy + 12 + oy); ctx.lineTo(sx + 22, sy + 19 + oy); }
+        else if (dir === "W") { ctx.moveTo(sx + 19 + oy, sy + 10); ctx.lineTo(sx + 12 + oy, sy + 16); ctx.lineTo(sx + 19 + oy, sy + 22); }
+        else if (dir === "E") { ctx.moveTo(sx + 13 - oy, sy + 10); ctx.lineTo(sx + 20 - oy, sy + 16); ctx.lineTo(sx + 13 - oy, sy + 22); }
+        else { ctx.moveTo(sx + 10, sy + 13 - oy); ctx.lineTo(sx + 16, sy + 20 - oy); ctx.lineTo(sx + 22, sy + 13 - oy); }
+      };
+      ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(14,38,68,0.65)"; ctx.lineWidth = 4.2; path(); ctx.stroke();
+      ctx.strokeStyle = `rgba(240,250,255,${(0.84 + 0.14 * p).toFixed(2)})`; ctx.lineWidth = 2.2; path(); ctx.stroke();
+      ctx.restore();
     }
     return true;
   }
@@ -921,6 +966,15 @@
         const s = rc && rc.session, th = resolveTheme(id, s), t = (rc && rc.t) || 0, gb = WE.GLACIER_BUILDINGS;
         setContext(th, s);
         if (gb && gb.drawGroundTile && gb.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)) return true;
+        if (tile === T_WALL) {
+          const ex = isBorderExitOpening(s, r, c);
+          if (ex) {
+            drawGlacierFloor(ctx, sx, sy, r, c, th, s);
+            drawGlacierPath(ctx, sx, sy, r, c, null, th, s);
+            drawExitEdgeFade(ctx, sx, sy, ex.dir);
+            return true;
+          }
+        }
         if (tile === T_HAZARD) { drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s); return true; }
         if (tile === T_BRIDGE) { drawGlacierBridge(ctx, sx, sy, r, c, t, nb, th, s); return true; }
         drawGlacierFloor(ctx, sx, sy, r, c, th, s);
