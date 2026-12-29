@@ -69,10 +69,11 @@
     volcan_galeries:  { floor: F_CDARK,  alt: F_CMID,   path: F_CMID,   lava: "blava", wall: "cave",         fc:"#574436", pc:"#6e5744", wc:"#2d221c", bridge:"cave_arch",    tint:"rgba(28,14,16,0.13)",    embers:10, ash:4,  wild:true },
     volcan_faille:    { floor: F_BASALT, alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_basalt", fc:"#5d4343", pc:"#8b7c74", wc:"#38292b", bridge:"basalt",       tint:"rgba(240,95,30,0.06)",   embers:22, ash:12, wild:true },
     volcan_fumeurs:   { floor: F_ASH,    alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_ash",    fc:"#8f6666", pc:"#998f86", wc:"#5c3e3e", bridge:"suspended",    tint:"rgba(210,130,110,0.06)", embers:14, ash:24, wild:true },
-    volcan_citadelle: { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "dlava", wall: "dungeon",      fc:"#59483b", pc:"#4c3a32", wc:"#2e2422", bridge:"citadel",      tint:"rgba(60,24,20,0.07)",    embers:18, ash:8  },
+    volcan_citadelle: { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "blava", wall: "dungeon",      fc:"#59483b", pc:"#4c3a32", wc:"#2e2422", bridge:"citadel",      tint:"rgba(60,24,20,0.07)",    embers:18, ash:8  },
     volcan_crete:     { floor: F_BASALT, alt: F_BTOP,   path: F_ASH,    lava: "blava", wall: "cliff_basalt", fc:"#584040", pc:"#8a6c64", wc:"#342527", bridge:"citadel",      tint:"rgba(255,95,28,0.08)",   embers:28, ash:16 },
     volcan_cratere:   { floor: F_DFLR2,  alt: F_BASALT, path: F_DFLOOR, lava: "dlava", wall: "dungeon",      fc:"#4e3b35", pc:"#6e5a4c", wc:"#291e1e", bridge:"citadel",      tint:"rgba(255,80,20,0.09)",   embers:32, ash:10 },
-    volcan_forge:     { floor: F_FSTONE, alt: F_FWOOD,  path: F_FWOOD,  lava: "dlava", wall: "forge",        fc:"#4b4c5e", pc:"#8f6a44", wc:"#26232d", bridge:"citadel",      tint:"rgba(255,130,45,0.05)",  embers:6,  ash:0  }
+    volcan_forge:     { floor: F_FSTONE, alt: F_FWOOD,  path: F_FWOOD,  lava: "dlava", wall: "forge",        fc:"#4b4c5e", pc:"#8f6a44", wc:"#26232d", bridge:"citadel",      tint:"rgba(255,130,45,0.05)",  embers:6,  ash:0  },
+    volcan_chateau:   { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "blava", wall: "dungeon",      fc:"#6d5240", pc:"#8a6d56", wc:"#3d281e", bridge:"citadel",      tint:"rgba(255,120,40,0.05)",  embers:12, ash:2  }
   };
   const ZONE_IDS = Object.keys(ZONE_PROFILES);
 
@@ -187,7 +188,7 @@
   };
   const isSolidDecor = (s, r, c) => getSolidDecorFloor(s, r, c) !== undefined;
   function isBorderExitOpening(s, r, c) {
-    if (!s || !s.grid || !Array.isArray(s.passages) || s.themeHint === "volcan_forge" || s.areaId === "volcan_forge") return null;
+    if (!s || !s.grid || !Array.isArray(s.passages) || s.themeHint === "volcan_forge" || s.areaId === "volcan_forge" || s.themeHint === "volcan_chateau" || s.areaId === "volcan_chateau") return null;
     const rows = s.grid.length, cols = s.grid[0].length, lm = s.landmarks || {};
     const ces = lm.caveEntries, cg = lm.citadelGate;
     for (let i = 0; i < s.passages.length; i++) {
@@ -523,6 +524,7 @@
   function getCliffColInfo(session, r, c, theme) {
     if (!session || !session.grid || !isCliffWall(session, r, c)) return null;
     if (theme === "volcan_forgerons" && isForgeFootprint(session, r, c)) return null;
+    if (theme === "volcan_citadelle" && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.isCastleFootprint(session, r, c)) return null;
     const N = session.grid.length;
     let distS = 0, distN = 0;
     while (distS < 8 && (r + distS + 1) < N && isCliffWall(session, r + distS + 1, c) &&
@@ -984,6 +986,11 @@
       ctx.fillRect(sx + 2, sy + 18, T - 4, 12);
       return true;
     }
+    if (session && session.areaId === "volcan_chateau" && r === 22) {
+      ctx.fillStyle = `rgba(255, 210, 110, ${(0.16 + 0.12 * p).toFixed(2)})`;
+      ctx.fillRect(sx + 2, sy + 18, T - 4, 12);
+      return true;
+    }
     const isCenter = Boolean(psg && psg.id && (psg.id.endsWith("_1") || !/_\d+$/.test(psg.id)));
     const col = (kind === "mine_entry" || kind === "mine_exit") ? "196,181,253" :
                 (kind === "boss_gate" || kind === "gate_boss") ? "251,113,133" : "251,191,36";
@@ -1315,7 +1322,8 @@
     const session = rc && rc.session;
     const lm = session && session.landmarks;
     // 1. Petits cailloux & fissures discrètes sur le sol nu
-    if (tile === T_FLOOR && theme !== "volcan_forge") {
+    const inCastleYard = theme === "volcan_citadelle" && lm && lm.castleFortress && c >= 10 && c <= 28 && r >= 10 && r <= 28;
+    if (tile === T_FLOOR && theme !== "volcan_forge" && theme !== "volcan_chateau" && !inCastleYard) {
       const h = tileHash(r, c, 911);
       if ((h % 11) === 0) {
         sprClean(ctx, PEBBLES[tileHash(r, c, 919) % PEBBLES.length], sx + 5, sy + 6, 20, 20);

@@ -21,7 +21,7 @@
     fd_castle:         { url: "assets/tiles/fdr/fd_castle.png",         tile: 16, cols: 32, rows: 16 }
   });
 
-  var SHARED_SHEETS = Object.freeze(["fdr_caves", "fdr_blacksmith", "fdr_dungeon", "fdr_interior"]);
+  var SHARED_SHEETS = Object.freeze(["fdr_caves", "fdr_blacksmith", "fdr_dungeon", "fdr_interior", "fdr_castle"]);
   var POS9 = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
 
   function addGrid(dst, tbl) {
@@ -87,7 +87,7 @@
   function buildVolcanCoords() {
     var d = {
       fd_lava_anim: {}, fd_dungeon_lava: {}, fd_mountains_anim: {}, fd_mountains: {}, fd_castle: {},
-      fdr_caves: {}, fdr_blacksmith: {}, fdr_dungeon: {}, fdr_interior: {}
+      fdr_caves: {}, fdr_blacksmith: {}, fdr_dungeon: {}, fdr_interior: {}, fdr_castle: {}
     };
 
     // 1. fd_lava_anim (240x368) : UNIQUEMENT les bassins pleins 3x3 (rangées by+3..by+5) — 0 trou, 0 chiffre blanc
@@ -293,11 +293,15 @@
       "int_bunk_l":[386,160,14,24],"int_bunk_r":[400,160,14,24],
       "int_bunk_alt_l":[448,160,14,24],"int_bunk_alt_r":[462,160,14,24],
       "int_shelf_a":[384,96,16,24],"int_shelf_b":[400,96,16,24],
-      "int_crate":[368,483,16,10]
+      "int_crate":[368,483,16,10],
+      "int_throne_red":[128,368,32,16],"int_throne_gold":[64,368,32,16],
+      "int_table_wood":[256,16,48,48],"int_table_red":[320,16,48,48],
+      "int_scroll_a":[320,136,16,16],"int_scroll_b":[336,136,16,16]
     });
 
-    // 9. fd_castle (512x256) : dalles pierre chaude, briques taillées & ponts voûtés 2.5D (Z4..Z8)
-    addPx(d.fd_castle, {
+    // 9. fd_castle (512x256) : dalles pierre chaude, briques taillées, ponts voûtés 2.5D & château fort (Z4..Z9)
+    var fca = d.fd_castle;
+    addPx(fca, {
       "cdeck_w0": [416, 48,  16, 16],
       "cbrick_a": [304, 48,  16, 16],
       "cbrick_b": [320, 48,  16, 16],
@@ -310,7 +314,52 @@
       "csbr_m1":  [64,  224, 16, 15],
       "csbr_m2":  [80,  224, 16, 16],
       "csbr_b0":  [48,  240, 15, 16],
-      "csbr_b2":  [81,  240, 15, 16]
+      "csbr_b2":  [81,  240, 15, 16],
+      "cw_tower_full": [400, 96,  48, 80],
+      "cw_tower_rim":  [448, 96,  48, 80],
+      "cw_arch_wall":  [288, 128, 48, 64],
+      "cw_pillar":     [352, 144, 16, 48],
+      "cw_gate_o":     [400, 192, 32, 64],
+      "cw_gate_c":     [464, 192, 48, 64]
+    });
+    addGrid(fca, {
+      "cw_cf_0":[17,1],"cw_cf_1":[16,2],"cw_cf_2":[17,2],"cw_cf_3":[16,3],
+      "cw_cf_4":[17,3],"cw_cf_5":[16,4],"cw_cf_6":[17,4],"cw_cf_7":[16,6],
+      "cw_wall_f0":[18,3],"cw_wall_f1":[19,3],"cw_wall_f2":[20,3],
+      "cw_wall_b0":[18,4],"cw_wall_b1":[19,4],"cw_wall_b2":[20,4]
+    });
+    for (var wi = 0; wi < 8; wi++) {
+      fca["v5.cw_win_" + wi] = [(16 + (wi % 2)) * 16, (8 + Math.floor(wi / 2)) * 16, 16, 16];
+    }
+    for (var ri = 0; ri < 9; ri++) {
+      var rx = ri % 3, ry = Math.floor(ri / 3);
+      fca["v5.cw_roof_" + POS9[ri]] = [(18 + rx) * 16, ry * 16, 16, 16];
+      fca["v5.cw_ramp_" + POS9[ri]] = [(25 + rx) * 16, (2 + ry) * 16, 16, 16];
+      if (ri !== 4) fca["v5.cw_rrim_" + POS9[ri]] = [(28 + rx) * 16, (2 + ry) * 16, 16, 16];
+    }
+
+    // 10. fdr_castle (512x384) : moitié gauche pierre brune chaude (cols 0..15) — Château Z5 & Salle Z9
+    var rca = d.fdr_castle;
+    for (var cfi = 0; cfi < 5; cfi++) {
+      rca["v5.rc_fw_" + cfi]    = [(7 + cfi) * 16,  0,   16, 16];
+      rca["v5.rc_crest_" + cfi] = [(10 + cfi) * 16, 176, 16, 16];
+      rca["v5.rc_ban_r" + cfi]  = [64 + cfi * 16,   195, 16, 20];
+      rca["v5.rc_ban_k" + cfi]  = [64 + cfi * 16,   227, 16, 20];
+    }
+    for (var cbf = 0; cbf < 8; cbf++) {
+      rca["v5.rc_braz_" + cbf] = [48 + cbf * 16, 256, 16, 32];
+    }
+    addPx(rca, {
+      "rc_stair":      [160, 208, 32, 48],
+      "rc_stair_full": [144, 208, 64, 48],
+      "rc_door_c":     [192, 256, 48, 32],
+      "rc_door_h":     [240, 256, 48, 32],
+      "rc_door_o":     [288, 256, 48, 32],
+      "rc_door_a":     [336, 256, 48, 32],
+      "rc_grate_c":    [112, 320, 48, 32],
+      "rc_grate_1":    [160, 320, 48, 32],
+      "rc_grate_2":    [208, 320, 48, 32],
+      "rc_grate_o":    [304, 320, 48, 32]
     });
 
     return d;
@@ -385,7 +434,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v78l",
+    VERSION: "V8.0-v78o",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,

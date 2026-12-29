@@ -3,7 +3,8 @@
    + Crête sommitale en anneau (Z6) + Arène circulaire du Cratère (Z7, Boss magma_brute) + Grande Forge (Z8).
    Z0 Piémont Volcanique (40x40) | Z1 Village des Forgerons (40x40) | Z2 Galeries Minières (36x36)
    Z3 Faille du Magma (42x42)    | Z4 Flanc des Fumeurs (38x38)     | Z5 Citadelle d'Obsidienne (38x38)
-   Z6 Crête des Cendres (38x38)  | Z7 Cœur du Cratère (32x32)       | Z8 Grande Forge (22x22) */
+   Z6 Crête des Cendres (38x38)  | Z7 Cœur du Cratère (32x32)       | Z8 Grande Forge (22x22)
+   Z9 Salle du Château (24x24) */
 window._WE = window._WE || {};
 window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
@@ -14,7 +15,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     findPath, pruneIsolatedWalkablePockets
   } = window._WE;
 
-  const SIZES = [40, 40, 36, 42, 38, 38, 38, 32, 22];
+  const SIZES = [40, 40, 36, 42, 38, 38, 38, 32, 22, 24];
 
   /* Points de passage partagés (toutes les liaisons sont bidirectionnelles) */
   const Z0_N_TO_Z1   = { x: 20, y: 2 };
@@ -36,11 +37,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const Z5_WN_TO_Z4  = { x: 1,  y: 12 };
   const Z5_SE_TO_Z2  = { x: 31, y: 36 };
   const Z5_N_TO_Z6   = { x: 19, y: 1 };
+  const Z5_CASTLE    = { x: 19, y: 19 };
   const Z6_SW_TO_Z4  = { x: 8,  y: 36 };
   const Z6_SE_TO_Z5  = { x: 29, y: 36 };
   const Z6_N_TO_Z7   = { x: 19, y: 1 };
   const Z7_S_TO_Z6   = { x: 15, y: 30 };
   const Z8_EXIT      = { x: 10, y: 20 };
+  const Z9_EXIT      = { x: 11, y: 22 };
 
   const VOLCAN_AREAS = [
     {
@@ -76,8 +79,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     {
       id: "volcan_citadelle", name: "Citadelle d'Obsidienne", role: "overworld", kind: "forteresse", icon: "🛡️",
       hasBoss: false, isAnnex: false,
-      sub: "Forteresse sombre sur douves de lave, bivouac avancé et portail vers la Crête sommitale",
-      hint: "Reposez-vous au bivouac des Veilleurs puis franchissez le portail Nord vers la Crête."
+      sub: "Château fort en pierre brune volcanique sur douves de lave, 4 tours rondes, donjon visitable et bivouac avancé",
+      hint: "Franchissez les ponts pour visiter le donjon central ou passez par le portail Nord vers la Crête."
     },
     {
       id: "volcan_crete", name: "Crête des Cendres", role: "overworld", kind: "crete", icon: "🌋",
@@ -96,6 +99,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       hasBoss: false, isAnnex: true,
       sub: "Intérieur chaleureux : double haut-fourneau, enclumes, vitrines d'armes et quartiers des forgerons",
       hint: "Inspectez le fourneau et les notes des prospecteurs avant de ressortir au Sud."
+    },
+    {
+      id: "volcan_chateau", name: "Salle du Château d'Obsidienne", role: "annex", kind: "interieur", icon: "🏰",
+      hasBoss: false, isAnnex: true,
+      sub: "Grande salle en pierre brune volcanique : canaux de lave intérieurs, estrade du trône, colonnade et trésors",
+      hint: "Montez l'escalier royal pour parler aux Veilleurs avant de ressortir au Sud."
     }
   ];
 
@@ -142,6 +151,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     /* Z8 */ [
       { id: "atelier_ouest", name: "Atelier des Hauts-Fourneaux", icon: "⚒️", lvOffset: 1, bounds: { x0: 2, y0: 2, x1: 12, y1: 19 } },
       { id: "quartiers_est", name: "Quartiers des Prospecteurs", icon: "🛏️", lvOffset: 1, bounds: { x0: 13, y0: 2, x1: 19, y1: 19 } }
+    ],
+    /* Z9 */ [
+      { id: "nef_chateau", name: "Nef des Braseros", icon: "🔥", lvOffset: 3, bounds: { x0: 2, y0: 8, x1: 21, y1: 21 } },
+      { id: "trone_veilleurs", name: "Estrade des Veilleurs", icon: "🏰", lvOffset: 3, bounds: { x0: 2, y0: 2, x1: 21, y1: 7 } }
     ]
   ];
 
@@ -825,35 +838,71 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   }
 
   /* ========================================================================
-     Z5 — CITADELLE D'OBSIDIENNE (38×38) — Forteresse sombre + Douves + Bivouac 2
+     Z5 — CITADELLE D'OBSIDIENNE (38×38) — Château fort pierre brune + Douves + Donjon visitable
      ======================================================================== */
   function buildZ5() {
     const N = SIZES[5], g = createGrid(N, T_WALL);
     fillRect(g, 2, 2, N - 3, N - 3, T_FLOOR);
-    // Douves de lave entourant la cour centrale de la Citadelle
-    fillRect(g, 7, 7, 30, 30, T_HAZARD);
-    fillRect(g, 11, 11, 26, 26, T_FLOOR);
-    // Bastions d'angle
+    // Douves de lave continues de 3 cases tout autour de l'île du château
+    fillRect(g, 7, 7, 31, 31, T_HAZARD);
+    // Îlot central du château fort (19×19 centré sur 19,19)
+    fillRect(g, 10, 10, 28, 28, T_FLOOR);
+    // Bastions d'angle extérieurs (NO / NE)
     fillRect(g, 3, 3, 6, 6, T_WALL);
-    fillRect(g, 31, 3, 34, 6, T_WALL);
-    // Rencontres dans la cour
-    fillEllipse(g, 14, 21, 2.2, 2.0, T_GRASS);
-    fillEllipse(g, 23, 21, 2.2, 2.0, T_GRASS);
-    // Voies hors-douves (aucune bande parasite sur le bord des douves de lave)
-    fillRect(g, 2,  24, 6,  27, T_PATH); // Entrée Ouest-Sud
-    fillRect(g, 11, 24, 20, 26, T_PATH); // Allée Sud de la cour
+    fillRect(g, 32, 3, 35, 6, T_WALL);
+    // 4 Tours rondes d'angle (3×3 chacune)
+    const towers = [
+      { id: "nw", x0: 10, y0: 10, x1: 12, y1: 12 },
+      { id: "ne", x0: 26, y0: 10, x1: 28, y1: 12 },
+      { id: "sw", x0: 10, y0: 26, x1: 12, y1: 28 },
+      { id: "se", x0: 26, y0: 26, x1: 28, y1: 28 }
+    ];
+    for (const tw of towers) fillRect(g, tw.x0, tw.y0, tw.x1, tw.y1, T_WALL);
+    // 4 Courtines crénelées (8 segments, ouvertes devant les 4 portes cardinales)
+    const ramparts = [
+      { x0: 13, y0: 10, x1: 17, y1: 11, dir: "h" },
+      { x0: 21, y0: 10, x1: 25, y1: 11, dir: "h" },
+      { x0: 13, y0: 27, x1: 17, y1: 28, dir: "h" },
+      { x0: 21, y0: 27, x1: 25, y1: 28, dir: "h" },
+      { x0: 10, y0: 13, x1: 10, y1: 17, dir: "v" },
+      { x0: 10, y0: 21, x1: 10, y1: 25, dir: "v" },
+      { x0: 28, y0: 13, x1: 28, y1: 17, dir: "v" },
+      { x0: 28, y0: 21, x1: 28, y1: 25, dir: "v" }
+    ];
+    for (const rm of ramparts) fillRect(g, rm.x0, rm.y0, rm.x1, rm.y1, T_WALL);
+    // Grand Donjon central (9×5 solides, porte visitable centrée en x=18..20, y=19)
+    const keep = {
+      x0: 15, y0: 14, x1: 23, y1: 18,
+      doorX0: 18, doorX1: 20, doorY: 19,
+      parvisX0: 17, parvisY0: 19, parvisX1: 21, parvisY1: 20
+    };
+    fillRect(g, keep.x0, keep.y0, keep.x1, keep.y1, T_WALL);
+    // Hautes braises discrètes dans les angles de la cour Sud (peintes avant les allées)
+    fillEllipse(g, 13, 23, 1.8, 1.6, T_GRASS);
+    fillEllipse(g, 25, 23, 1.8, 1.6, T_GRASS);
+    // Voies extérieures (strictement hors des douves de lave)
+    fillRect(g, 2,  11, 5,  13, T_PATH); // Entrée Ouest-Nord (Z4)
+    fillRect(g, 2,  25, 5,  27, T_PATH); // Entrée Ouest-Sud (Z3)
+    fillRect(g, 4,  12, 5,  27, T_PATH); // Rocade Ouest extérieure
+    fillRect(g, 4,  18, 6,  20, T_PATH); // Approche Pont Ouest
     fillRect(g, 18, 2,  20, 6,  T_PATH); // Parvis Nord devant le portail
-    fillRect(g, 18, 11, 20, 26, T_PATH); // Axe central N-S de la cour
-    fillRect(g, 2,  11, 6,  13, T_PATH); // Entrée Ouest-Nord
-    fillRect(g, 11, 11, 20, 13, T_PATH); // Allée Nord de la cour
-    fillRect(g, 18, 18, 26, 20, T_PATH); // Allée Est de la cour
-    fillRect(g, 31, 18, 33, 35, T_PATH); // Route Est extérieure
-    fillRect(g, 30, 34, 32, 36, T_PATH); // Approche sortie Sud-Est
-    // 4 ponts de douves rectangulaires nets (48 cases)
-    fillRect(g, 18, 7,  20, 10, T_BRIDGE); // Pont Nord
-    fillRect(g, 7,  11, 10, 13, T_BRIDGE); // Pont Nord-Ouest
-    fillRect(g, 7,  24, 10, 26, T_BRIDGE); // Pont Sud-Ouest
-    fillRect(g, 27, 18, 30, 20, T_BRIDGE); // Pont Est
+    fillRect(g, 5,  32, 32, 34, T_PATH); // Rocade Sud extérieure
+    fillRect(g, 32, 18, 34, 34, T_PATH); // Rocade Est extérieure
+    fillRect(g, 30, 34, 32, 36, T_PATH); // Approche sortie Sud-Est (Z2)
+    // Allées de la cour & grand parvis du Donjon
+    fillRect(g, 18, 10, 20, 13, T_PATH); // Porte Nord
+    fillRect(g, 13, 12, 25, 13, T_PATH); // Chemin derrière le Donjon
+    fillRect(g, 13, 13, 14, 20, T_PATH); // Galerie Ouest
+    fillRect(g, 24, 13, 25, 20, T_PATH); // Galerie Est
+    fillRect(g, 10, 18, 14, 20, T_PATH); // Porte Ouest -> cour
+    fillRect(g, 24, 18, 28, 20, T_PATH); // Porte Est -> cour
+    fillRect(g, 15, 19, 23, 21, T_PATH); // Grand parvis devant le Donjon
+    fillRect(g, 18, 21, 20, 28, T_PATH); // Axe royal Sud -> Porte Sud
+    // 4 Ponts cardinaux symétriques (3×3 chacun = 36 cases)
+    fillRect(g, 18, 7,  20, 9,  T_BRIDGE); // Pont Nord
+    fillRect(g, 18, 29, 20, 31, T_BRIDGE); // Pont Sud
+    fillRect(g, 7,  18, 9,  20, T_BRIDGE); // Pont Ouest
+    fillRect(g, 29, 18, 31, 20, T_BRIDGE); // Pont Est
     sealBorder(g);
 
     const passages = [];
@@ -877,39 +926,57 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       target: 6, dir: "next", kind: "gate_boss", label: "🌋 Crête des Cendres",
       destX: Z6_SE_TO_Z5.x, destY: Z6_SE_TO_Z5.y - 2, destDir: "up"
     });
+    // Triple passage d'entrée dans le Donjon central (x=18..20, y=19)
+    for (let i = 0; i < 3; i++) {
+      const px = keep.doorX0 + i, py = keep.doorY;
+      g[py][px] = T_PASSAGE;
+      passages.push({
+        id: "v_z5_to_z9_" + i, x: px, y: py,
+        targetSectorIndex: 9, direction: "next", kind: "door_in",
+        label: "🏰 Salle du Château d'Obsidienne",
+        destX: Z9_EXIT.x, destY: Z9_EXIT.y - 2, destDir: "up"
+      });
+    }
+
+    const castleFortress = {
+      bounds: { x0: 10, y0: 10, x1: 28, y1: 28 },
+      towers,
+      ramparts,
+      gates: [
+        { x: 19, y: 10, dir: "N" },
+        { x: 19, y: 27, dir: "S" },
+        { x: 10, y: 19, dir: "W" },
+        { x: 28, y: 19, dir: "E" }
+      ],
+      keep
+    };
 
     return makeResult(5, g, 4, 26, {
       campSpot: { x: 4, y: 31 },
-      chestSpots: [{ x: 13, y: 14 }, { x: 24, y: 14 }, { x: 34, y: 10 }],
-      poiSpots: [{ x: 19, y: 18, type: "shrine" }, { x: 24, y: 24, type: "stele" }],
+      chestSpots: [{ x: 12, y: 15 }, { x: 26, y: 15 }, { x: 34, y: 10 }],
+      poiSpots: [{ x: 19, y: 23, type: "shrine" }, { x: 24, y: 24, type: "stele" }],
       passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.70, allowForgeShard: true,
       landmarks: {
         cliffHeights: [
           { x0: 0,  y0: 0,  x1: 37, y1: 6,  h: 4 },
           { x0: 2,  y0: 2,  x1: 7,  y1: 7,  h: 3 },
-          { x0: 30, y0: 2,  x1: 35, y1: 7,  h: 3 }
+          { x0: 31, y0: 2,  x1: 36, y1: 7,  h: 3 }
         ],
+        castleFortress,
         citadelGate: { x: 19, y: 1 },
         mineEntries: [{ x: 31, y: 35, dir: "S" }],
-        pillars: [
-          { x: 16, y: 15, kind: "dpillar" }, { x: 22, y: 15, kind: "dpillar" },
-          { x: 16, y: 22, kind: "dpillar" }, { x: 22, y: 22, kind: "dpillar" }
-        ],
         runeTiles: [
-          { x: 18, y: 18 }, { x: 20, y: 18 }, { x: 19, y: 17 }, { x: 19, y: 19 }
+          { x: 17, y: 23 }, { x: 21, y: 23 }, { x: 19, y: 22 }, { x: 19, y: 25 }
         ],
         torches: [
-          { x: 12, y: 12 }, { x: 25, y: 12 }, { x: 12, y: 25 }, { x: 25, y: 25 },
           { x: 17, y: 6 },  { x: 21, y: 6 },  { x: 17, y: 3 },  { x: 21, y: 3 },
-          { x: 5,  y: 23 }, { x: 5,  y: 10 }
+          { x: 16, y: 21 }, { x: 22, y: 21 }, { x: 17, y: 26 }, { x: 21, y: 26 },
+          { x: 11, y: 17 }, { x: 11, y: 21 }, { x: 27, y: 17 }, { x: 27, y: 21 },
+          { x: 6,  y: 17 }, { x: 6,  y: 21 }, { x: 5,  y: 23 }, { x: 5,  y: 10 }
         ],
         banners: [
-          { x: 16, y: 11, idx: 0 }, { x: 22, y: 11, idx: 1 },
           { x: 16, y: 2,  idx: 2 }, { x: 22, y: 2,  idx: 3 },
           { x: 3,  y: 30, idx: 0 }
-        ],
-        tatteredBanners: [
-          { x: 13, y: 26, idx: 0 }, { x: 25, y: 26, idx: 1 }
         ],
         props: [
           { x: 5, y: 30, kind: "crate", w: 22, h: 22 },
@@ -1109,7 +1176,85 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
   }
 
-  const BUILDERS = [buildZ0, buildZ1, buildZ2, buildZ3, buildZ4, buildZ5, buildZ6, buildZ7, buildZ8];
+  /* ========================================================================
+     Z9 — SALLE DU CHÂTEAU D'OBSIDIENNE (24×24) — Grande salle visitable pierre brune
+     Canaux de lave intérieurs, estrade du trône, tapis royal, colonnade & 2 PNJ
+     ======================================================================== */
+  function buildZ9() {
+    const N = SIZES[9], g = createGrid(N, T_WALL);
+    fillRect(g, 2, 3, 21, 21, T_FLOOR);
+    // Deux canaux de lave intérieurs symétriques (3 cases de large, thinLava=0)
+    fillRect(g, 2, 7, 4, 17, T_HAZARD);
+    fillRect(g, 19, 7, 21, 17, T_HAZARD);
+    // Nef royale, estrade surélevée du Trône & galerie Sud
+    fillRect(g, 10, 7, 13, 21, T_PATH);
+    fillRect(g, 8, 4, 15, 6, T_PATH);
+    fillRect(g, 5, 18, 18, 20, T_PATH);
+    // Mobilier massif & colonnade (tous alignés sur castleProps / castlePillars / castleBraziers)
+    const castlePillars = [
+      { x: 7, y: 9 }, { x: 16, y: 9 },
+      { x: 7, y: 13 }, { x: 16, y: 13 },
+      { x: 7, y: 17 }, { x: 16, y: 17 }
+    ];
+    const castleBraziers = [
+      { x: 9, y: 8 }, { x: 14, y: 8 },
+      { x: 9, y: 13 }, { x: 14, y: 13 },
+      { x: 9, y: 18 }, { x: 14, y: 18 }
+    ];
+    const solids = [
+      [11, 3, 12, 4], // Trône volcanique d'obsidienne & or
+      [2, 3, 4, 3],   // Étagères d'archives NO
+      [6, 3, 7, 3],   // Table de guerre NO
+      [16, 3, 17, 3], // Vitrines d'armure & bouclier NE
+      [19, 3, 21, 3], // Râteliers d'armes NE
+      [3, 20, 5, 20], // Table de banquet SO
+      [18, 20, 20, 20] // Table de banquet SE
+    ];
+    for (const [x0, y0, x1, y1] of solids) fillRect(g, x0, y0, x1, y1, T_WALL);
+    for (const p of castlePillars) g[p.y][p.x] = T_WALL;
+    for (const b of castleBraziers) g[b.y][b.x] = T_WALL;
+    sealBorder(g);
+
+    const passages = [];
+    pushPassage(g, passages, {
+      id: "v_z9_to_z5", axis: "x", x: Z9_EXIT.x, y: Z9_EXIT.y, approachDy: -1, width: 2,
+      target: 5, dir: "prev", kind: "door_exit", label: "🛡️ Citadelle d'Obsidienne",
+      destX: 19, destY: 20, destDir: "down"
+    });
+
+    return makeResult(9, g, 11, 19, {
+      chestSpots: [{ x: 3, y: 5 }, { x: 20, y: 5 }, { x: 20, y: 19 }],
+      poiSpots: [{ x: 8, y: 11, type: "shrine" }, { x: 15, y: 11, type: "stele" }],
+      passages, patrolCount: 0, levelShift: 3, sectorProgress: 0.74, allowForgeShard: true,
+      landmarks: {
+        room: { x0: 2, y0: 3, x1: 21, y1: 21 },
+        dais: { x0: 8, y0: 3, x1: 15, y1: 6 },
+        stairs: { x0: 10, y0: 7, x1: 13, y1: 7 },
+        throne: { x0: 11, y0: 3, x1: 12, y1: 4 },
+        rugs: [{ x0: 10, y0: 8, x1: 13, y1: 21 }],
+        castlePillars,
+        castleBraziers,
+        castleBanners: [
+          { x: 5, y: 1, kind: "r", idx: 2 }, { x: 9, y: 1, kind: "k", idx: 1 },
+          { x: 14, y: 1, kind: "k", idx: 2 }, { x: 18, y: 1, kind: "r", idx: 2 }
+        ],
+        castleProps: [
+          { x: 2, y: 3, kind: "shelves_nw" },
+          { x: 6, y: 3, kind: "war_table" },
+          { x: 16, y: 3, kind: "armory_cases" },
+          { x: 19, y: 3, kind: "armory_racks" },
+          { x: 3, y: 20, kind: "banquet_sw" },
+          { x: 18, y: 20, kind: "banquet_se" }
+        ],
+        npcSpots: [
+          { id: "chatelain_volcan", name: "Commandant Kaelen", role: "castellan", x: 9, y: 6, dir: "down" },
+          { id: "erudite_volcan", name: "Érudite Brasa", role: "archivist", x: 15, y: 15, dir: "left" }
+        ]
+      }
+    });
+  }
+
+  const BUILDERS = [buildZ0, buildZ1, buildZ2, buildZ3, buildZ4, buildZ5, buildZ6, buildZ7, buildZ8, buildZ9];
 
   function findSubzoneAt(areaIndex, x, y) {
     const list = SUBZONES[areaIndex | 0] || SUBZONES[0];
@@ -1134,8 +1279,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     Z2_W_TO_Z1, Z2_NW_TO_Z3, Z2_NE_TO_Z5,
     Z3_S_TO_Z1, Z3_E_TO_Z2, Z3_NW_TO_Z4, Z3_NE_TO_Z5,
     Z4_S_TO_Z3, Z4_E_TO_Z5, Z4_N_TO_Z6,
-    Z5_WS_TO_Z3, Z5_WN_TO_Z4, Z5_SE_TO_Z2, Z5_N_TO_Z6,
+    Z5_WS_TO_Z3, Z5_WN_TO_Z4, Z5_SE_TO_Z2, Z5_N_TO_Z6, Z5_CASTLE,
     Z6_SW_TO_Z4, Z6_SE_TO_Z5, Z6_N_TO_Z7,
-    Z7_S_TO_Z6, Z8_EXIT
+    Z7_S_TO_Z6, Z8_EXIT, Z9_EXIT
   };
 })();

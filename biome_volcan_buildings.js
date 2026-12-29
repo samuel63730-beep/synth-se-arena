@@ -1068,7 +1068,8 @@
   function drawCitadelGateAt(ctx, sx, sy, r, c, session) {
     const cg = session && session.landmarks && session.landmarks.citadelGate;
     if (!cg || cg.x !== c || cg.y !== r) return false;
-    sprClean(ctx, "v5.dgate_open", sx - 32, sy - 8, 96, 64);
+    const key = (session.areaId === "volcan_citadelle") ? "v5.rc_grate_o" : "v5.dgate_open";
+    sprClean(ctx, key, sx - 32, sy - 8, 96, 64);
     return true;
   }
 
@@ -1178,6 +1179,10 @@
     if (theme === "volcan_cratere") {
       const cx = 16 * T - camX, cy = 14.5 * T - camY;
       drawGlow(ctx, cx, cy, 290, "255,80,24", 0.16 + 0.06 * osc(t, 2.6, 1));
+    }
+
+    if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawAtmosphere) {
+      WE.VOLCAN_CASTLE.drawAtmosphere(rc, theme);
     }
   }
 
@@ -1518,7 +1523,7 @@
         ctx.fillStyle = `rgba(255, 130, 38, ${wa})`; ctx.fillRect(sx + 6, sy + 22, 20, 2);
       }
       if (style === "citadel") {
-        ctx.fillStyle = "rgba(38, 20, 22, 0.34)";
+        ctx.fillStyle = theme === "volcan_citadelle" ? "rgba(38, 20, 22, 0.10)" : "rgba(38, 20, 22, 0.34)";
         ctx.fillRect(sx, sy, T, role === "c" ? 12 : 24);
       }
     }
@@ -1542,11 +1547,13 @@
 
   /* 7. API PUBLIQUE BRANCHÉE SUR BIOME_RENDERERS.volcan */
   WE.VOLCAN_BUILDINGS = {
-    VERSION: "V8.0-v78l",
+    VERSION: "V8.0-v78o",
     drawBridge: drawVolcanBridgeDetail,
     drawBridgeOverLava: drawBridgeOverLava,
     drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme) {
       const session = rc && rc.session;
+      const vc = WE.VOLCAN_CASTLE;
+      if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && vc && vc.drawGroundTile && vc.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme)) return true;
       if (theme === "volcan_forge") return drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session);
       if (theme === "volcan_forgerons" && session && session.landmarks && session.landmarks.forgeBuilding) {
         const fb = session.landmarks.forgeBuilding;
@@ -1570,17 +1577,25 @@
       // Arches de mine et portails posés sur tuiles sol/passage
       drawMineEntriesAt(ctx, sx, sy, r, c, session);
       drawCitadelGateAt(ctx, sx, sy, r, c, session);
+      if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawGroundDecal) {
+        WE.VOLCAN_CASTLE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, theme);
+      }
       // Dessin des PNJ vivants (secours uniquement si non géré en passe Y-sorted solide)
       if (lm && lm.npcSpots && !(VH.isSolidDecor && VH.isSolidDecor(session, r, c))) {
         for (let i = 0; i < lm.npcSpots.length; i++) {
           const np = lm.npcSpots[i];
-          if (np.x === c && np.y === r) drawVolcanNpc(ctx, sx, sy, np, t);
+          if (np.x === c && np.y === r) {
+            if (!(WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawNpcAt && WE.VOLCAN_CASTLE.drawNpcAt(ctx, sx, sy, r, c, t, session))) {
+              drawVolcanNpc(ctx, sx, sy, np, t);
+            }
+          }
         }
       }
       void tile; void theme;
       return false;
     },
     drawNpcAt(ctx, sx, sy, r, c, t, session) {
+      if (WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawNpcAt && WE.VOLCAN_CASTLE.drawNpcAt(ctx, sx, sy, r, c, t, session)) return true;
       const lm = session && session.landmarks;
       if (!lm || !lm.npcSpots) return false;
       for (let i = 0; i < lm.npcSpots.length; i++) {
@@ -1592,6 +1607,7 @@
     drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {
       if (drawCaveEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
       if (drawMineEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
+      if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawWallTile && WE.VOLCAN_CASTLE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
       if (theme === "volcan_forge") return drawZ8Wall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session);
       if (theme === "volcan_forgerons") return drawForgeExtWall(ctx, sx, sy, r, c, t, theme, session);
       return false;
@@ -1605,6 +1621,7 @@
     drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme) {
       const session = rc && rc.session;
       const t = (rc && rc.t) || 0;
+      if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawReliefTile && WE.VOLCAN_CASTLE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme)) return true;
       if (theme === "volcan_forgerons" && session && session.landmarks && session.landmarks.forgeBuilding) {
         const fb = session.landmarks.forgeBuilding;
         if (r === fb.doorY && c >= fb.doorX0 && c <= fb.doorX1) {
