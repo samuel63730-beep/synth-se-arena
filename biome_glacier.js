@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79p Grand Arc, Étape 1/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79q Grand Arc, Étape 2/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -45,8 +45,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Port abrité à l'Est de la banquise : Grand Chalet du Refuge, fontaine gelée et montée vers la Pinède",
       hint: "Visitez le Refuge (NO), reposez-vous près de la fontaine ou montez au Nord (Pinède)." },
     { id: "glacier_banquise", name: "Dérive des Icebergs", role: "overworld", kind: "banquise", icon: "🧊", hasBoss: false, isAnnex: false,
-      sub: "Banquises dérivantes reliées par des ponts de bois entre le Débarcadère (O), le Hameau (E) et les Crevasses (N)",
-      hint: "Traversez vers l'Est (Hameau Boréal) ou prenez le raccourci Nord (Crevasses Givrées)." },
+      sub: "Archipel d'îlots de glace éclatés en diagonale, ponts naturels, camp de pêche boréal au Nord-Est et liaisons vers le Hameau et les Crevasses",
+      hint: "Suivez l'archipel vers l'Est (Hameau Boréal), faites halte au camp de pêche (NE) ou remontez au Nord (Crevasses)." },
     { id: "glacier_crevasses", name: "Crevasses Givrées", role: "overworld", kind: "faille", icon: "🏔️", hasBoss: false, isAnnex: false,
       sub: "Paliers de falaises de glace, ponts au-dessus des failles et îlot gardé reliant la Banquise au Bastion",
       hint: "Rejoignez le Bastion (N), la Caverne des Cristaux (O) ou la Pinède du Blizzard (E)." },
@@ -80,9 +80,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "place_fontaine", name: "Fontaine Gelée", icon: "⛲", lvOffset: 1, bounds: { x0: 14, y0: 14, x1: 26, y1: 27 } },
       { id: "entree_cristaux", name: "Bouche des Cristaux", icon: "💎", lvOffset: 1, bounds: { x0: 1, y0: 14, x1: 12, y1: 27 } },
       { id: "bassin_hameau", name: "Bassin Boréal", icon: "🌉", lvOffset: 1, bounds: { x0: 6, y0: 28, x1: 34, y1: 38 } } ],
-    [ { id: "iceberg_ouest", name: "Banquise d'Accostage", icon: "🧊", lvOffset: 1, bounds: { x0: 1, y0: 10, x1: 14, y1: 35 } },
-      { id: "camp_peche", name: "Camp de Pêche", icon: "🎣", lvOffset: 1, bounds: { x0: 13, y0: 14, x1: 28, y1: 28 } },
-      { id: "banquise_nord", name: "Dérive Nord", icon: "❄️", lvOffset: 2, bounds: { x0: 6, y0: 1, x1: 36, y1: 13 } } ],
+    [ { id: "iceberg_ouest", name: "Banquise d'Accostage", icon: "🧊", lvOffset: 1, bounds: { x0: 1, y0: 21, x1: 14, y1: 38 } },
+      { id: "banquise_nord", name: "Dérive des Crevasses", icon: "❄️", lvOffset: 2, bounds: { x0: 1, y0: 1, x1: 22, y1: 20 } },
+      { id: "camp_peche", name: "Camp de Pêche Boréal", icon: "🎣", lvOffset: 1, bounds: { x0: 23, y0: 1, x1: 38, y1: 20 } },
+      { id: "cap_hameau", name: "Archipel du Hameau", icon: "🌉", lvOffset: 1, bounds: { x0: 15, y0: 21, x1: 38, y1: 38 } } ],
     [ { id: "palier_sud_crevasse", name: "Rebord Sud", icon: "🏔️", lvOffset: 2, bounds: { x0: 2, y0: 26, x1: 38, y1: 38 } },
       { id: "ilot_givre", name: "Îlot du Givre", icon: "⚔️", lvOffset: 2, bounds: { x0: 13, y0: 15, x1: 27, y1: 26 } },
       { id: "palier_nord_crevasse", name: "Terrasse des Failles", icon: "❄️", lvOffset: 3, bounds: { x0: 2, y0: 1, x1: 38, y1: 14 } } ],
@@ -405,24 +406,167 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
   }
 
-  /* === Z2 — DÉRIVE DES ICEBERGS (40×40) === */
+  /* === Z2 — DÉRIVE DES ICEBERGS (40×40 — Archipel éclaté en diagonale) === */
   function buildZ2() {
-    const g = createGrid(SIZES[2], T_HAZARD);
-    fillEllipse(g, 7, 28, 6.2, 5.2, T_FLOOR); fillEllipse(g, 7, 14, 6.0, 5.0, T_FLOOR);
-    fillEllipse(g, 20, 21, 7.2, 6.2, T_FLOOR); fillEllipse(g, 13, 6, 6.2, 5.0, T_FLOOR);
-    fillEllipse(g, 30, 7, 6.5, 5.2, T_FLOOR); fillEllipse(g, 32, 27, 5.2, 4.5, T_FLOOR);
-    fillRect(g, 1, 26, 8, 30, T_FLOOR); fillRect(g, 1, 12, 8, 16, T_FLOOR);
-    fillRect(g, 11, 1, 15, 7, T_FLOOR); fillRect(g, 27, 1, 31, 7, T_FLOOR);
-    fillRect(g, 33, 24, 38, 28, T_FLOOR);
-    fillRect(g, 31, 29, 34, 31, T_WALL); fillRect(g, 4, 3, 6, 5, T_WALL); fillRect(g, 35, 13, 37, 16, T_WALL);
-    fillEllipse(g, 8, 29, 2.2, 1.8, T_GRASS); fillEllipse(g, 22, 24, 2.5, 2.0, T_GRASS);
-    fillEllipse(g, 32, 25, 2.4, 1.8, T_GRASS); fillEllipse(g, 30, 8, 2.5, 1.8, T_GRASS);
-    drawPath(g, [[1, 28], [10, 28], [18, 22]], 3, T_PATH, true);
-    drawPath(g, [[1, 14], [10, 14], [18, 19]], 3, T_PATH, true);
-    drawPath(g, [[13, 1], [13, 12], [18, 18]], 3, T_PATH, true);
-    drawPath(g, [[29, 1], [29, 10], [23, 19]], 3, T_PATH, true);
-    drawPath(g, [[24, 22], [31, 26], [38, 26]], 3, T_PATH, true);
-    drawPath(g, [[15, 6], [28, 6]], 2, T_PATH, true);
+    const N = SIZES[2], g = createGrid(N, T_HAZARD);
+    const fillGrass = (cx, cy, rx, ry) => {
+      for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(N - 2, Math.ceil(cy + ry)); y++)
+        for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(N - 2, Math.ceil(cx + rx)); x++)
+          if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0 && g[y][x] === T_FLOOR) g[y][x] = T_GRASS;
+    };
+    const paintLandLine = (x0, y0, x1, y1, w) => {
+      const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+      const r0 = -Math.floor((w - 1) / 2), r1 = r0 + w - 1;
+      for (let i = 0; i <= steps; i++) {
+        const f = i / steps, cx = Math.round(x0 + (x1 - x0) * f), cy = Math.round(y0 + (y1 - y0) * f);
+        for (let dy = r0; dy <= r1; dy++) for (let dx = r0; dx <= r1; dx++) {
+          const nx = cx + dx, ny = cy + dy;
+          if (inB(g, nx, ny, 1) && (g[ny][nx] === T_FLOOR || g[ny][nx] === T_GRASS)) g[ny][nx] = T_PATH;
+        }
+      }
+    };
+    const paintLandPath = (pts, w = 2) => {
+      for (let i = 0; i < pts.length - 1; i++) paintLandLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], w);
+    };
+    const addBridge = (bridges, x0, y0, x1, y1, orient, style) => {
+      fillRect(g, x0, y0, x1, y1, T_BRIDGE);
+      bridges.push({ x0, y0, x1, y1, orient, style });
+      if (orient === "h") {
+        for (let y = y0; y <= y1; y++) {
+          if (inB(g, x0 - 1, y, 1) && (g[y][x0 - 1] === T_FLOOR || g[y][x0 - 1] === T_GRASS)) g[y][x0 - 1] = T_PATH;
+          if (inB(g, x1 + 1, y, 1) && (g[y][x1 + 1] === T_FLOOR || g[y][x1 + 1] === T_GRASS)) g[y][x1 + 1] = T_PATH;
+        }
+      } else {
+        for (let x = x0; x <= x1; x++) {
+          if (inB(g, x, y0 - 1, 1) && (g[y0 - 1][x] === T_FLOOR || g[y0 - 1][x] === T_GRASS)) g[y0 - 1][x] = T_PATH;
+          if (inB(g, x, y1 + 1, 1) && (g[y1 + 1][x] === T_FLOOR || g[y1 + 1][x] === T_GRASS)) g[y1 + 1][x] = T_PATH;
+        }
+      }
+    };
+
+    // 1. Îlot 1 — Banquise d'Accostage (SO, moyen allongé)
+    fillRect(g, 1, 26, 9, 30, T_FLOOR);
+    fillEllipse(g, 6.5, 28.5, 4.6, 4.2, T_FLOOR);
+    fillEllipse(g, 8.5, 31.8, 2.8, 2.0, T_FLOOR);
+    fillRect(g, 10, 28, 11, 29, T_FLOOR);
+    fillRect(g, 7, 25, 8, 25, T_FLOOR);
+
+    // 2. Îlot 2 — Éclat de la Dérive (Sud-Centre, petit îlot-relais)
+    fillEllipse(g, 17.5, 29.5, 2.8, 3.2, T_FLOOR);
+    fillEllipse(g, 18.8, 31.2, 1.8, 1.8, T_FLOOR);
+    fillRect(g, 15, 28, 15, 29, T_FLOOR);
+    fillRect(g, 20, 29, 20, 30, T_FLOOR);
+    fillRect(g, 17, 27, 18, 27, T_FLOOR);
+
+    // 3. Îlot 3 — Banc de Givre Ouest (Ouest-Centre, îlot compact)
+    fillEllipse(g, 8.2, 17.2, 4.2, 3.1, T_FLOOR);
+    fillEllipse(g, 6.2, 15.2, 2.4, 2.0, T_FLOOR);
+    fillEllipse(g, 9.8, 15.8, 2.2, 2.1, T_FLOOR);
+    fillRect(g, 10, 14, 11, 14, T_FLOOR);
+    fillRect(g, 12, 18, 12, 19, T_FLOOR);
+    fillRect(g, 7, 20, 8, 20, T_FLOOR);
+
+    // 4. Îlot 4 — Crête Diagonale (Centre, épine étroite SO -> NE)
+    fillEllipse(g, 17.2, 19.6, 2.9, 2.5, T_FLOOR);
+    fillEllipse(g, 19.8, 17.6, 3.2, 2.5, T_FLOOR);
+    fillEllipse(g, 22.0, 15.0, 2.5, 2.2, T_FLOOR);
+    fillRect(g, 15, 18, 15, 19, T_FLOOR);
+    fillRect(g, 17, 22, 18, 22, T_FLOOR);
+    fillRect(g, 24, 14, 24, 15, T_FLOOR);
+
+    // 5. Îlot 5 — Banquise du Nord (NO, passage Z3 + terrasse coffre Ouest)
+    fillRect(g, 11, 1, 15, 7, T_FLOOR);
+    fillEllipse(g, 13.5, 6.2, 5.0, 3.2, T_FLOOR);
+    fillEllipse(g, 8.2, 5.5, 2.8, 2.2, T_FLOOR);
+    fillRect(g, 10, 8, 11, 9, T_FLOOR);
+    fillRect(g, 18, 5, 18, 6, T_FLOOR);
+
+    // 7. Îlot 7 — Camp de Pêche Boréal (Grand iceberg décalé au NE-Est)
+    fillEllipse(g, 32.2, 15.0, 4.9, 4.2, T_FLOOR);
+    fillEllipse(g, 30.0, 16.5, 2.6, 2.4, T_FLOOR);
+    fillEllipse(g, 34.5, 13.5, 2.6, 2.2, T_FLOOR);
+    fillRect(g, 28, 14, 28, 15, T_FLOOR);
+    fillRect(g, 30, 11, 31, 11, T_FLOOR);
+    fillRect(g, 32, 19, 33, 19, T_FLOOR);
+
+    // 8. Îlot 8 — Éperon Boréal (Haut NE, îlot d'exploration + coffre)
+    fillEllipse(g, 27.5, 5.4, 4.8, 2.5, T_FLOOR);
+    fillEllipse(g, 31.8, 5.2, 2.6, 2.3, T_FLOOR);
+    fillRect(g, 23, 5, 23, 6, T_FLOOR);
+    fillRect(g, 30, 7, 31, 7, T_FLOOR);
+
+    // 6. Îlot 6 — Cap du Hameau (SE, passage Z1)
+    fillRect(g, 32, 24, 38, 28, T_FLOOR);
+    fillEllipse(g, 32.0, 26.8, 5.2, 4.1, T_FLOOR);
+    fillEllipse(g, 27.5, 29.2, 3.0, 2.3, T_FLOOR);
+    fillRect(g, 25, 29, 25, 30, T_FLOOR);
+    fillRect(g, 32, 23, 33, 23, T_FLOOR);
+    fillRect(g, 27, 31, 28, 31, T_FLOOR);
+
+    // 9. Îlot 9 — Récif de Glace Sud (Petit éclat au Sud pour coffre bonus)
+    fillEllipse(g, 27.0, 35.6, 3.2, 1.9, T_FLOOR);
+    fillRect(g, 27, 34, 28, 34, T_FLOOR);
+
+    // Dégager les chenaux d'eau autour des 11 ponts pour garantir des flancs nets
+    fillRect(g, 12, 27, 14, 30, T_HAZARD);
+    fillRect(g, 6, 21, 9, 24, T_HAZARD);
+    fillRect(g, 16, 23, 19, 26, T_HAZARD);
+    fillRect(g, 21, 28, 24, 31, T_HAZARD);
+    fillRect(g, 9, 10, 12, 13, T_HAZARD);
+    fillRect(g, 13, 17, 14, 20, T_HAZARD);
+    fillRect(g, 25, 13, 27, 16, T_HAZARD);
+    fillRect(g, 19, 4, 22, 7, T_HAZARD);
+    fillRect(g, 29, 8, 32, 10, T_HAZARD);
+    fillRect(g, 31, 20, 34, 22, T_HAZARD);
+    fillRect(g, 26, 32, 29, 33, T_HAZARD);
+
+    // 4 éperons de falaises de glace asymétriques (blocs 3×3)
+    fillRect(g, 3, 3, 5, 5, T_WALL);
+    fillRect(g, 13, 35, 15, 37, T_WALL);
+    fillRect(g, 36, 11, 38, 13, T_WALL);
+    fillRect(g, 34, 30, 36, 32, T_WALL);
+
+    // 5 congères de rencontre en bordure d'îlots (uniquement sur T_FLOOR)
+    fillGrass(6, 31, 1.9, 1.3);
+    fillGrass(6, 16, 1.8, 1.4);
+    fillGrass(19, 18, 1.9, 1.4);
+    fillGrass(26, 5, 2.1, 1.2);
+    fillGrass(30, 25, 1.9, 1.4);
+
+    // 11 ponts orthogonaux propres (7 glace naturelle + 4 bois)
+    const bridges = [];
+    addBridge(bridges, 12, 28, 14, 29, "h", "ice_stone");
+    addBridge(bridges, 7, 21, 8, 24, "v", "wood");
+    addBridge(bridges, 17, 23, 18, 26, "v", "ice_stone");
+    addBridge(bridges, 21, 29, 24, 30, "h", "wood");
+    addBridge(bridges, 10, 10, 11, 13, "v", "ice_stone");
+    addBridge(bridges, 13, 18, 14, 19, "h", "ice_stone");
+    addBridge(bridges, 25, 14, 27, 15, "h", "wood");
+    addBridge(bridges, 19, 5, 22, 6, "h", "ice_stone");
+    addBridge(bridges, 30, 8, 31, 10, "v", "ice_stone");
+    addBridge(bridges, 32, 20, 33, 22, "v", "wood");
+    addBridge(bridges, 27, 32, 28, 33, "v", "ice_stone");
+
+    // Sentiers intra-îlots uniquement sur la terre (0 escalier diagonal sur l'eau)
+    paintLandPath([[1, 28], [8, 28], [11, 28]], 2);
+    paintLandPath([[8, 28], [8, 25]], 2);
+    paintLandPath([[15, 29], [18, 29], [20, 29]], 2);
+    paintLandPath([[18, 29], [18, 27]], 2);
+    paintLandPath([[8, 20], [8, 18], [12, 18]], 2);
+    paintLandPath([[10, 18], [10, 14]], 2);
+    paintLandPath([[15, 18], [18, 18], [21, 15], [24, 15]], 2);
+    paintLandPath([[18, 22], [18, 18]], 2);
+    paintLandPath([[13, 1], [13, 6], [18, 6]], 2);
+    paintLandPath([[11, 9], [13, 6]], 2);
+    paintLandPath([[13, 6], [8, 5]], 2);
+    paintLandPath([[28, 15], [32, 15], [32, 19]], 2);
+    paintLandPath([[31, 11], [31, 15]], 2);
+    paintLandPath([[23, 5], [31, 5], [31, 7]], 2);
+    paintLandPath([[25, 29], [31, 26], [38, 26]], 2);
+    paintLandPath([[32, 23], [32, 26]], 2);
+    paintLandPath([[28, 29], [28, 31]], 2);
+    paintLandPath([[27, 34], [27, 35]], 2);
+
     sealBorder(g);
 
     const passages = [];
@@ -430,24 +574,52 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     ensurePassage(g, passages, { id: "g_z2_to_z1", axis: "y", x: Z2_E_TO_Z1.x, y: Z2_E_TO_Z1.y, approachDx: -1, target: 1, dir: "next", kind: "bridge", label: "🏘️ Hameau Boréal", destX: Z1_W_TO_Z2.x + 2, destY: Z1_W_TO_Z2.y, destDir: "right" });
     ensurePassage(g, passages, { id: "g_z2_to_z3", axis: "x", x: Z2_N_TO_Z3.x, y: Z2_N_TO_Z3.y, approachDy: 1, target: 3, dir: "next", kind: "bridge", label: "🏔️ Crevasses Givrées", destX: Z3_S_TO_Z2.x, destY: Z3_S_TO_Z2.y - 2, destDir: "up" });
     const chests = [], pois = [];
-    placeChest(chests, 33, 24); placeChest(chests, 33, 6); placeChest(chests, 9, 5);
-    placePoi(pois, 17, 22, "stele"); placePoi(pois, 24, 18, "shrine");
+    placeChest(chests, 7, 5); placeChest(chests, 33, 5); placeChest(chests, 26, 35);
+    placePoi(pois, 18, 31, "stele"); placePoi(pois, 35, 15, "shrine");
 
     return makeResult(2, g, 4, 28, {
-      campSpot: { x: 20, y: 20 }, chestSpots: chests, poiSpots: pois,
+      campSpot: { x: 32, y: 15 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.28, allowForgeShard: false,
       landmarks: {
-        cliffHeights: [{ x0: 31, y0: 29, x1: 34, y1: 31, h: 2 }, { x0: 4, y0: 3, x1: 6, y1: 5, h: 2 }, { x0: 35, y0: 13, x1: 37, y1: 16, h: 2 }],
-        fishingCamp: { x: 20, y: 21, iglooX: 18, iglooY: 18, holeX: 22, holeY: 22 },
-        igloos: [{ x: 18, y: 18 }],
-        icebergs: [
-          { x: 5, y: 22, kind: "berg_sm" }, { x: 18, y: 33, kind: "berg_lg" }, { x: 26, y: 34, kind: "berg_sm" },
-          { x: 35, y: 20, kind: "berg_md" }, { x: 21, y: 10, kind: "berg_sm" }
+        cliffHeights: [
+          { x0: 3, y0: 3, x1: 5, y1: 5, h: 2 },
+          { x0: 13, y0: 35, x1: 15, y1: 37, h: 2 },
+          { x0: 36, y0: 11, x1: 38, y1: 13, h: 2 },
+          { x0: 34, y0: 30, x1: 36, y1: 32, h: 2 }
         ],
-        crystals: [{ x: 29, y: 26 }, { x: 11, y: 8 }, { x: 32, y: 4 }],
-        lanterns: [{ x: 18, y: 20 }, { x: 22, y: 20 }, { x: 11, y: 4 }, { x: 27, y: 4 }, { x: 4, y: 26 }, { x: 4, y: 12 }],
-        props: [{ x: 21, y: 21, kind: "fishing_rod" }, { x: 19, y: 22, kind: "barrel_ice" }, { x: 17, y: 19, kind: "crate_snow" }],
-        signs: [{ x: 16, y: 20, text: "O : Débarcadère · E : Hameau · N : Crevasses" }]
+        bridges,
+        fishingCamp: { x: 32, y: 15, iglooX: 30, iglooY: 13, holeX: 34, holeY: 17 },
+        igloos: [{ x: 30, y: 13 }],
+        icebergs: [
+          { x: 3, y: 10, kind: "berg_lg" }, { x: 3, y: 21, kind: "berg_sm" },
+          { x: 12, y: 23, kind: "berg_md" }, { x: 5, y: 36, kind: "berg_lg" },
+          { x: 20, y: 36, kind: "berg_sm" }, { x: 35, y: 36, kind: "berg_md" },
+          { x: 37, y: 6, kind: "berg_sm" }, { x: 24, y: 10, kind: "berg_md" },
+          { x: 17, y: 12, kind: "berg_sm" }, { x: 24, y: 24, kind: "berg_lg" },
+          { x: 37, y: 20, kind: "berg_sm" }, { x: 19, y: 2, kind: "berg_sm" }
+        ],
+        crystals: [
+          { x: 16, y: 31 }, { x: 10, y: 4 }, { x: 31, y: 4 },
+          { x: 28, y: 36 }, { x: 21, y: 15 }, { x: 34, y: 24 }
+        ],
+        boulders: [
+          { x: 5, y: 15, kind: "ice_rock_b" }, { x: 17, y: 21, kind: "ice_rock_a" },
+          { x: 25, y: 4, kind: "ice_rock_b" }, { x: 33, y: 28, kind: "ice_rock_a" },
+          { x: 29, y: 35, kind: "ice_rock_b" }
+        ],
+        lanterns: [
+          { x: 4, y: 27 }, { x: 10, y: 27 }, { x: 11, y: 4 },
+          { x: 29, y: 15 }, { x: 33, y: 14 }, { x: 31, y: 18 }, { x: 35, y: 25 }
+        ],
+        fences: [
+          { x: 28, y: 13 }, { x: 28, y: 16 }, { x: 33, y: 12 }, { x: 34, y: 12 }
+        ],
+        props: [
+          { x: 33, y: 17, kind: "fishing_rod" }, { x: 31, y: 17, kind: "barrel_ice" },
+          { x: 29, y: 13, kind: "crate_snow" }, { x: 31, y: 13, kind: "firewood" },
+          { x: 34, y: 13, kind: "snowman" }
+        ],
+        signs: [{ x: 9, y: 27, text: "E : Hameau · NE : Camp de Pêche · N : Crevasses" }]
       }
     });
   }
