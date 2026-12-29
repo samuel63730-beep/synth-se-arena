@@ -1167,33 +1167,6 @@
     return false;
   }
 
-  /* 5. AUTEL DU BOSS Z7 (DOUBLE CERCLE RUNIQUE & 4 GLYPHES) */
-  function drawZ7Altar(ctx, sx, sy, r, c, t, session) {
-    const alt = (session && session.landmarks && session.landmarks.altarSpot) || { x: 15, y: 13 };
-    if (c !== alt.x || r !== alt.y) return false;
-    const p = osc(t, 3.2, 1);
-    const cx = sx + 16, cy = sy + 16;
-    drawGlow(ctx, cx, cy, 82, "255,96,24", 0.34 + 0.14 * p);
-    ctx.save();
-    ctx.strokeStyle = `rgba(251, 146, 60, ${(0.60 + 0.30 * p).toFixed(2)})`;
-    ctx.lineWidth = 2.8;
-    ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = `rgba(254, 240, 138, ${(0.45 + 0.30 * p).toFixed(2)})`;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(cx, cy, 19, 0, Math.PI * 2); ctx.stroke();
-    // 4 glyphes cardinaux pulsants
-    const ang = (t || 0) * 0.4;
-    for (let i = 0; i < 4; i++) {
-      const a = ang + i * Math.PI * 0.5;
-      const gx = cx + Math.cos(a) * 24.5;
-      const gy = cy + Math.sin(a) * 24.5;
-      ctx.fillStyle = `rgba(254, 240, 138, ${(0.55 + 0.40 * p).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(gx, gy, 3, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-    return true;
-  }
-
   /* 6. EFFETS ATMOSPHÉRIQUES DES BÂTIMENTS (FUMÉE FORGE, FOURNEAUX, HALO CRATÈRE) */
   function drawBuildingsAtmosphere(rc, theme) {
     const ctx = rc && rc.ctx;
@@ -1271,9 +1244,8 @@
       drawGlow(ctx, 19.5 * T - camX, 1.4 * T - camY, 72, "255,75,24", 0.20 + 0.08 * osc(t, 3.0, 2));
     }
 
-    if (theme === "volcan_cratere") {
-      const cx = 16 * T - camX, cy = 14.5 * T - camY;
-      drawGlow(ctx, cx, cy, 290, "255,80,24", 0.16 + 0.06 * osc(t, 2.6, 1));
+    if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawAtmosphere) {
+      WE.VOLCAN_BOSS.drawAtmosphere(rc);
     }
 
     if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawAtmosphere) {
@@ -1649,6 +1621,7 @@
       const session = rc && rc.session;
       const vc = WE.VOLCAN_CASTLE;
       if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && vc && vc.drawGroundTile && vc.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme)) return true;
+      if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawGroundTile && WE.VOLCAN_BOSS.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, session)) return true;
       if (theme === "volcan_forge") return drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session);
       if (theme === "volcan_forgerons" && session && session.landmarks && session.landmarks.forgeBuilding) {
         const fb = session.landmarks.forgeBuilding;
@@ -1675,6 +1648,9 @@
       if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawGroundDecal) {
         WE.VOLCAN_CASTLE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, theme);
       }
+      if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawGroundDecal) {
+        WE.VOLCAN_BOSS.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, session);
+      }
       // Dessin des PNJ vivants (secours uniquement si non géré en passe Y-sorted solide)
       if (lm && lm.npcSpots && !(VH.isSolidDecor && VH.isSolidDecor(session, r, c))) {
         for (let i = 0; i < lm.npcSpots.length; i++) {
@@ -1700,6 +1676,7 @@
       return false;
     },
     drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {
+      if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawWallTile && WE.VOLCAN_BOSS.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session)) return true;
       if (drawCaveEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
       if (drawMineEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
       if (drawBossLairGateWall(ctx, sx, sy, r, c, t, session)) return true;
@@ -1714,9 +1691,10 @@
       void t; void theme;
     },
     drawWallCanopy() { return false; },
-    drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme) {
+    drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme, extra) {
       const session = rc && rc.session;
       const t = (rc && rc.t) || 0;
+      if (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawReliefTile && WE.VOLCAN_BOSS.drawReliefTile(ctx, sx, sy, r, c, tile, rc, extra, session)) return true;
       if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawReliefTile && WE.VOLCAN_CASTLE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, theme)) return true;
       if (theme === "volcan_forgerons" && session && session.landmarks && session.landmarks.forgeBuilding) {
         const fb = session.landmarks.forgeBuilding;
@@ -1745,7 +1723,6 @@
       if (tile === T_PASSAGE && drawCaveEntriesPassage(ctx, sx, sy, r, c, t, theme, session)) return true;
       if (tile === T_PASSAGE && drawMineEntriesPassage(ctx, sx, sy, r, c, t, session)) return true;
       if (tile === T_PASSAGE && drawBossLairGatePassage(ctx, sx, sy, r, c, t, session)) return true;
-      if (theme === "volcan_cratere" && tile === T_ALTAR) return drawZ7Altar(ctx, sx, sy, r, c, t, session);
       return false;
     },
     drawAtmosphere: drawBuildingsAtmosphere

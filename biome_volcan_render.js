@@ -71,7 +71,7 @@
     volcan_fumeurs:   { floor: F_ASH,    alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_ash",    fc:"#8f6666", pc:"#998f86", wc:"#5c3e3e", bridge:"suspended",    tint:"rgba(210,130,110,0.06)", embers:14, ash:24, wild:true },
     volcan_citadelle: { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "blava", wall: "dungeon",      fc:"#59483b", pc:"#4c3a32", wc:"#2e2422", bridge:"citadel",      tint:"rgba(60,24,20,0.07)",    embers:18, ash:8  },
     volcan_crete:     { floor: F_BASALT, alt: F_BTOP,   path: F_ASH,    lava: "blava", wall: "cliff_basalt", fc:"#584040", pc:"#8a6c64", wc:"#342527", bridge:"citadel",      tint:"rgba(255,95,28,0.08)",   embers:28, ash:16 },
-    volcan_cratere:   { floor: F_DFLR2,  alt: F_BASALT, path: F_DFLOOR, lava: "dlava", wall: "dungeon",      fc:"#4e3b35", pc:"#6e5a4c", wc:"#291e1e", bridge:"citadel",      tint:"rgba(255,80,20,0.09)",   embers:32, ash:10 },
+    volcan_cratere:   { floor: F_DFLR2,  alt: F_BASALT, path: F_DFLOOR, lava: "blava", wall: "cliff_basalt", fc:"#382829", pc:"#4e3532", wc:"#24181b", bridge:"citadel",      tint:"rgba(255,72,18,0.06)",   embers:36, ash:10 },
     volcan_forge:     { floor: F_FSTONE, alt: F_FWOOD,  path: F_FWOOD,  lava: "dlava", wall: "forge",        fc:"#4b4c5e", pc:"#8f6a44", wc:"#26232d", bridge:"citadel",      tint:"rgba(255,130,45,0.05)",  embers:6,  ash:0  },
     volcan_chateau:   { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "blava", wall: "dungeon",      fc:"#6d5240", pc:"#8a6d56", wc:"#3d281e", bridge:"citadel",      tint:"rgba(255,120,40,0.05)",  embers:12, ash:2  }
   };
@@ -1464,7 +1464,10 @@
         if (tile === T_WALL && !isSD) {
           const exitOpen = isBorderExitOpening(session, r, c);
           if (exitOpen) {
-            if (!(theme === "volcan_citadelle" && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawGroundTile && WE.VOLCAN_CASTLE.drawGroundTile(ctx, sx, sy, r, c, T_PASSAGE, nb, rc, theme))) {
+            const handledExit =
+              (theme === "volcan_citadelle" && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawGroundTile && WE.VOLCAN_CASTLE.drawGroundTile(ctx, sx, sy, r, c, T_PASSAGE, nb, rc, theme)) ||
+              (theme === "volcan_cratere" && WE.VOLCAN_BOSS && WE.VOLCAN_BOSS.drawGroundTile && WE.VOLCAN_BOSS.drawGroundTile(ctx, sx, sy, r, c, T_PASSAGE, nb, rc, session));
+            if (!handledExit) {
               drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
               if (!prof.wild) drawVolcanPath(ctx, sx, sy, r, c, null, theme, session);
             }

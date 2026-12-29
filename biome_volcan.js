@@ -91,8 +91,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     {
       id: "volcan_cratere", name: "Cœur du Cratère", role: "boss", kind: "sanctuaire", icon: "👑",
       hasBoss: true, isAnnex: false,
-      sub: "Arène circulaire entourée de magma où veille le Colosse Magma_Brute",
-      hint: "Avancez sur la chaussée sacrée et défiez le Seigneur du Volcan."
+      sub: "Caldeira monumentale : Pont des Titans, Arène octogonale du Creuset, Monolithe Couronne et cascades de lave où veille Magma_Brute",
+      hint: "Franchissez le Pont des Titans et défiez le Seigneur du Volcan sur le Creuset."
     },
     {
       id: "volcan_forge", name: "Grande Forge des Cendres", role: "annex", kind: "interieur", icon: "🔥",
@@ -145,8 +145,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "seuil_sommet", name: "Seuil du Cratère", icon: "👑", lvOffset: 4, bounds: { x0: 10, y0: 1, x1: 28, y1: 10 } }
     ],
     /* Z7 */ [
-      { id: "chaussee_sacree", name: "Chaussée Sacrée", icon: "🔥", lvOffset: 4, bounds: { x0: 12, y0: 20, x1: 19, y1: 31 } },
-      { id: "arene_magma", name: "Arène du Cratère", icon: "👑", lvOffset: 4, bounds: { x0: 6, y0: 6, x1: 25, y1: 22 } }
+      { id: "seuil_gouffre", name: "Seuil du Gouffre", icon: "🌋", lvOffset: 4, bounds: { x0: 10, y0: 27, x1: 20, y1: 31 } },
+      { id: "pont_titans", name: "Pont des Titans", icon: "🔥", lvOffset: 4, bounds: { x0: 12, y0: 21, x1: 18, y1: 26 } },
+      { id: "arene_magma", name: "Arène du Creuset", icon: "👑", lvOffset: 4, bounds: { x0: 4, y0: 5, x1: 27, y1: 20 } }
     ],
     /* Z8 */ [
       { id: "atelier_ouest", name: "Atelier des Hauts-Fourneaux", icon: "⚒️", lvOffset: 1, bounds: { x0: 2, y0: 2, x1: 12, y1: 19 } },
@@ -1069,17 +1070,68 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   }
 
   /* ========================================================================
-     Z7 — CŒUR DU CRATÈRE (32×32) — Arène circulaire du Boss magma_brute
+     Z7 — CŒUR DU CRATÈRE (32×32) — Caldeira monumentale du Boss magma_brute
      ======================================================================== */
   function buildZ7() {
     const N = SIZES[7], g = createGrid(N, T_WALL);
-    // Mer de magma périphérique entourant l'arène circulaire en pierre sombre
-    fillRect(g, 2, 2, N - 3, N - 3, T_HAZARD);
-    fillEllipse(g, 15.5, 14, 9.5, 9.0, T_FLOOR);
-    // Chaussée cérémonielle Sud menant à l'arène
-    fillRect(g, 13, 21, 18, 30, T_PATH);
-    fillRect(g, 14, 12, 17, 22, T_PATH);
-    fillEllipse(g, 15.5, 13.5, 4.2, 4.0, T_PATH);
+    // Mer de magma de caldeira + 4 promontoires rocheux d'angle brisant le rectangle
+    fillRect(g, 2, 4, 29, 29, T_HAZARD);
+    const promontories = [
+      [2, 4, 4, 6],   [2, 7, 2, 9],     // NO
+      [26, 4, 29, 6], [28, 7, 29, 9],   // NE
+      [2, 26, 5, 29], [2, 23, 3, 25],   // SO
+      [25, 26, 29, 29], [27, 23, 29, 25] // SE
+    ];
+    for (const [x0, y0, x1, y1] of promontories) fillRect(g, x0, y0, x1, y1, T_WALL);
+
+    // Arène octogonale du Creuset (symétrique autour de x = 15) + Terrasse Couronne & Bastions Trésors
+    fillRect(g, 7, 10, 23, 17, T_FLOOR);
+    fillRect(g, 9, 8, 21, 19, T_FLOOR);
+    fillRect(g, 11, 7, 19, 20, T_FLOOR);
+    fillRect(g, 13, 6, 17, 7, T_FLOOR);   // Terrasse Couronne Nord
+    fillRect(g, 4, 11, 7, 15, T_FLOOR);   // Bastion Trésor Ouest
+    fillRect(g, 23, 11, 26, 15, T_FLOOR); // Bastion Trésor Est
+
+    // Pont des Titans (5 cases de large, voie centrale libre 14..16)
+    fillRect(g, 13, 21, 17, 26, T_BRIDGE);
+
+    // Parvis Sud du Seuil du Gouffre
+    fillRect(g, 11, 27, 19, 30, T_FLOOR);
+    fillRect(g, 14, 27, 16, 30, T_PATH);
+
+    // Axes cérémoniels & Dais central du Creuset
+    fillRect(g, 14, 16, 16, 20, T_PATH);
+    fillRect(g, 14, 7, 16, 10, T_PATH);
+    fillRect(g, 5, 13, 25, 13, T_PATH);
+    fillEllipse(g, 15, 13, 3.2, 3.2, T_PATH);
+
+    // Décors solides alignés avec biome_volcan_boss.js (zéro chevauchement chemin/coffre/POI/boss)
+    const bossPillars = [
+      { x: 12, y: 20 }, { x: 18, y: 20 },
+      { x: 8,  y: 16 }, { x: 22, y: 16 },
+      { x: 9,  y: 9  }, { x: 21, y: 9  },
+      { x: 12, y: 7  }, { x: 18, y: 7  }
+    ];
+    const bossBraziers = [
+      { x: 12, y: 28 }, { x: 18, y: 28 },
+      { x: 13, y: 25 }, { x: 17, y: 25 },
+      { x: 13, y: 22 }, { x: 17, y: 22 },
+      { x: 6,  y: 11 }, { x: 6,  y: 15 },
+      { x: 24, y: 11 }, { x: 24, y: 15 },
+      { x: 13, y: 6  }, { x: 17, y: 6  }
+    ];
+    const bossOrbs = [
+      { x: 12, y: 10 }, { x: 18, y: 10 },
+      { x: 12, y: 16 }, { x: 18, y: 16 }
+    ];
+    const bossBanners = [
+      { x: 11, y: 27 }, { x: 19, y: 27 },
+      { x: 10, y: 19 }, { x: 20, y: 19 }
+    ];
+    for (const p of bossPillars) g[p.y][p.x] = T_WALL;
+    for (const b of bossBraziers) g[b.y][b.x] = T_WALL;
+    for (const o of bossOrbs) g[o.y][o.x] = T_WALL;
+    for (const bn of bossBanners) g[bn.y][bn.x] = T_WALL;
     sealBorder(g);
 
     const passages = [];
@@ -1089,32 +1141,32 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       destX: Z6_N_TO_Z7.x, destY: Z6_N_TO_Z7.y + 2, destDir: "down"
     });
 
-    return makeResult(7, g, 15, 27, {
+    return makeResult(7, g, 15, 28, {
       hasBoss: true, bossX: 15, bossY: 13,
-      chestSpots: [{ x: 8, y: 13 }, { x: 23, y: 13 }, { x: 15, y: 7 }],
-      poiSpots: [{ x: 11, y: 18, type: "stele" }, { x: 20, y: 18, type: "shrine" }],
+      chestSpots: [{ x: 5, y: 13 }, { x: 25, y: 13 }, { x: 15, y: 7 }],
+      poiSpots: [{ x: 11, y: 18, type: "stele" }, { x: 19, y: 18, type: "shrine" }],
       passages, patrolCount: 0, levelShift: 4, sectorProgress: 1.0, allowForgeShard: true,
       landmarks: {
         altarSpot: { x: 15, y: 13 },
-        pillars: [
-          { x: 9,  y: 10, kind: "dpillar" }, { x: 22, y: 10, kind: "dpillar" },
-          { x: 8,  y: 16, kind: "dpillar" }, { x: 23, y: 16, kind: "dpillar" },
-          { x: 11, y: 7,  kind: "dpillar" }, { x: 20, y: 7,  kind: "dpillar" }
+        monolith: { x0: 13, y0: 0, x1: 17, y1: 3 },
+        lavaFalls: [
+          { x0: 9,  x1: 10, yTop: 0, yBot: 3 },
+          { x0: 20, x1: 21, yTop: 0, yBot: 3 }
         ],
-        runeTiles: [
-          { x: 15, y: 10 }, { x: 15, y: 16 }, { x: 12, y: 13 }, { x: 18, y: 13 },
-          { x: 14, y: 12 }, { x: 16, y: 12 }, { x: 14, y: 14 }, { x: 16, y: 14 }
+        sideCascades: [
+          { x: 1, y: 13, side: "W" }, { x: 1, y: 21, side: "W" },
+          { x: 30, y: 13, side: "E" }, { x: 30, y: 21, side: "E" }
         ],
-        braziers: [{ x: 13, y: 27 }, { x: 18, y: 27 }],
-        torches: [
-          { x: 13, y: 24 }, { x: 18, y: 24 }, { x: 10, y: 10 }, { x: 21, y: 10 },
-          { x: 10, y: 17 }, { x: 21, y: 17 }, { x: 13, y: 7 },  { x: 18, y: 7 }
+        lavaSpires: [
+          { x: 10, y: 24, h: 2 }, { x: 20, y: 24, h: 2 },
+          { x: 8,  y: 27, h: 1 }, { x: 22, y: 27, h: 1 },
+          { x: 3,  y: 18, h: 2 }, { x: 27, y: 18, h: 2 },
+          { x: 5,  y: 7,  h: 1 }, { x: 25, y: 7,  h: 1 }
         ],
-        banners: [
-          { x: 12, y: 21, idx: 0 }, { x: 19, y: 21, idx: 1 },
-          { x: 13, y: 6,  idx: 2 }, { x: 18, y: 6,  idx: 3 }
-        ],
-        orbs: [{ x: 12, y: 11 }, { x: 19, y: 11 }, { x: 12, y: 16 }, { x: 19, y: 16 }]
+        bossPillars,
+        bossBraziers,
+        bossOrbs,
+        bossBanners
       }
     });
   }
