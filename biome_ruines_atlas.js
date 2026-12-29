@@ -1,6 +1,6 @@
 /**
- * biome_ruines_atlas.js — Atlas dédié Biome 7 Ruines (v77c — B1)
- * 4 PNG-8 dédiés + 5 planches partagées, coordonnées pixel-vérifiées.
+ * biome_ruines_atlas.js — Atlas dédié Biome 7 Ruines (v79z — Grand Arc Étape 0 Cité Solaire)
+ * 8 PNG-8 dédiés + 9 planches partagées, coordonnées pixel-vérifiées.
  * Enregistre r7.* dans MapEngine.SpriteAtlas + window.RuinesAtlas sans gonfler tile_atlas.js.
  */
 (function(G){
@@ -10,18 +10,25 @@ var SHEETS=Object.freeze({
   fdr_dungeon_animations:{url:"assets/tiles/fdr/fdr_dungeon_animations.png",tile:16,cols:18,rows:13},
   fd_dungeon:{url:"assets/tiles/fdr/fd_dungeon.png",tile:16,cols:32,rows:41},
   fd_dungeon_doors:{url:"assets/tiles/fdr/fd_dungeon_doors.png",tile:16,cols:25,rows:11},
-  fd_castle:{url:"assets/tiles/fdr/fd_castle.png",tile:16,cols:32,rows:16}
+  fd_castle:{url:"assets/tiles/fdr/fd_castle.png",tile:16,cols:32,rows:16},
+  fdr_city:{url:"assets/tiles/fdr/fdr_city.png",tile:16,cols:32,rows:48},
+  fd_animated_water_city:{url:"assets/tiles/fdr/fd_animated_water_city.png",tile:16,cols:15,rows:23},
+  fd_animated_water:{url:"assets/tiles/fdr/fd_animated_water.png",tile:16,cols:15,rows:23},
+  fdr_laboratory:{url:"assets/tiles/fdr/fdr_laboratory.png",tile:16,cols:32,rows:49}
 });
-var SHARED_SHEETS=Object.freeze(["fdr_dungeon","fdr_castle","fdr_caves","fdr_interior","fdr_water"]);
+var SHARED_SHEETS=Object.freeze(["fdr_dungeon","fdr_castle","fdr_caves","fdr_interior","fdr_water","fdr_grasslands","fdr_ground","fdr_village","fdr_blacksmith"]);
 var P9=["tl","t","tr","l","c","r","bl","b","br"];
 function g(d,o){for(var k in o)d["r7."+k]=[o[k][0]*16,o[k][1]*16,16,16];}
 function p(d,o){for(var k in o)d["r7."+k]=o[k];}
 function b3(d,n,c,r,sc){for(var i=0;i<9;i++){if(sc&&i===4)continue;d["r7."+n+"_"+P9[i]]=[(c+i%3)*16,(r+(i/3|0))*16,16,16];}}
 function rw(d,n,c,r,m,w,h){w=w||16;h=h||16;for(var i=0;i<m;i++)d["r7."+n+"_"+i]=[(c+i)*16,r*16,w,h];}
 function pl(d,n,y,f){for(var j=0;j<f;j++)for(var i=0;i<9;i++)d["r7."+n+"_"+P9[i]+"_"+j]=[(j*6+i%3)*16,(y+(i/3|0))*16,16,16];}
+function wc(d,n,r0,sc){for(var f=0;f<4;f++)for(var i=0;i<9;i++){if(sc&&i===4)continue;d["r7."+n+"_"+P9[i]+"_"+f]=[(f*4+i%3)*16,(r0+(i/3|0))*16,16,16];}}
 function build(){
   var d={fdr_dungeon_animations:{},fd_dungeon:{},fd_dungeon_doors:{},fd_castle:{},
-    fdr_dungeon:{},fdr_castle:{},fdr_caves:{},fdr_interior:{},fdr_water:{}};
+    fdr_city:{},fd_animated_water_city:{},fd_animated_water:{},fdr_laboratory:{},
+    fdr_dungeon:{},fdr_castle:{},fdr_caves:{},fdr_interior:{},fdr_water:{},
+    fdr_grasslands:{},fdr_ground:{},fdr_village:{},fdr_blacksmith:{}};
 
   // 1. fdr_dungeon_animations (288x208, 18x13) — cols 8,17 et (4,12),(9,12) exclus
   var da=d.fdr_dungeon_animations;
@@ -163,6 +170,56 @@ function build(){
 
   // 9. fdr_water (384x384, 24x24, SHARED) — douves sombres cerclées pierre (0 bloc numéroté)
   pl(d.fdr_water,"water",0,4);pl(d.fdr_water,"water2",4,4);
+
+  // 10. fdr_city (512x768, 32x48) — Cité Solaire : dallages calcaire clair, grès doré, terre cuite
+  var ct=d.fdr_city;
+  b3(ct,"sol_plaza",10,1);b3(ct,"sol_brick",10,5);b3(ct,"sol_light",10,9);b3(ct,"sol_warm",10,13);
+  b3(ct,"sol_sand",16,10);b3(ct,"sol_sand2",16,13);
+  g(ct,{sol_swatch_g:[2,0],sol_swatch_s:[5,0],sol_swatch_i:[7,0],sol_crate_w0:[26,5],sol_crate_w1:[27,5],sol_crate_s0:[20,5]});
+  p(ct,{sol_bench_h:[448,192,32,16],sol_terra_top:[80,256,48,48],sol_terra_wall:[80,304,48,32],sol_terra_arch:[256,320,32,32]});
+
+  // 11. fd_animated_water_city (240x368, 15x23) — canaux turquoise & or solaire animés (4 frames)
+  var cwc=d.fd_animated_water_city;
+  wc(cwc,"cwat_l",2);wc(cwc,"cwat_d",8);wc(cwc,"cwat_g",14);
+  for(var cf=0;cf<4;cf++)for(var ci=0;ci<3;ci++)cwc["r7.cwat_l_t"+ci+"_"+cf]=[(cf*4+ci)*16,0,16,16];
+
+  // 12. fd_animated_water (240x368, 15x23) — eau turquoise animée (pure, rives terre & calcaire)
+  var tw=d.fd_animated_water;
+  wc(tw,"twat_p",3);wc(tw,"twat_e",11);wc(tw,"twat_s",19);wc(tw,"twat_sr",16,1);
+
+  // 13. fdr_laboratory (512x784, 32x49) — horlogerie laiton/or, conduits, bobines, cuves émeraude/turquoise
+  var lb=d.fdr_laboratory;
+  b3(lb,"clk_bframe",0,20,1);
+  g(lb,{clk_fl_0:[1,1],clk_fl_1:[6,1],clk_fl_2:[11,1],clk_chest_0:[12,22],clk_chest_1:[13,22],clk_chest_2:[14,22],clk_crate_0:[7,17],clk_crate_1:[8,17]});
+  p(lb,{clk_bar_v:[48,320,16,32],clk_grid:[64,320,32,32],clk_pipe_grid:[256,464,48,48],clk_pipe_box:[304,464,48,48],
+    clk_pipe_v:[352,464,16,48],clk_coil_g:[208,384,16,32],clk_coil_r:[192,384,16,32],clk_coil_3:[160,480,32,32],
+    clk_eng_a:[384,448,32,48],clk_eng_b:[448,448,32,48],clk_cond_v:[352,400,32,48],clk_vat_e:[448,384,32,48],
+    clk_vat_t:[480,384,32,48],clk_cons_0:[256,288,32,16],clk_cons_1:[288,288,32,16]});
+
+  // 14. fdr_grasslands (512x512, 32x32, SHARED) — dalles/arches/monolithes solaires & flore émeraude
+  var gr=d.fdr_grasslands;
+  rw(gr,"sol_rpil",16,25,3);rw(gr,"sol_braz",16,29,8);
+  g(gr,{em_bush_0:[12,0],em_bush_1:[13,0],em_flw_0:[4,1],em_flw_1:[5,1],em_flw_2:[6,1]});
+  p(gr,{sol_dais_lg:[256,256,80,80],sol_dais_sm:[336,256,48,48],sol_dais_md:[256,336,32,48],sol_dais_pl:[288,336,32,48],
+    sol_rwall_a:[384,256,48,16],sol_rwall_b:[384,272,48,16],sol_arch_l:[400,288,48,48],sol_arch_r:[464,288,48,48],
+    sol_mono_0:[256,416,32,32],sol_mono_1:[288,416,32,32],sol_mono_2:[320,416,32,32],sol_mono_3:[352,416,32,32],
+    em_tree_a:[0,256,32,48],em_tree_b:[96,256,32,48]});
+
+  // 15. fdr_ground (384x192, 24x12, SHARED) — pelouse émeraude, lierre & grès ivoire
+  var gn=d.fdr_ground;
+  g(gn,{em_grass_c:[13,1],em_vine_l:[13,5],em_vine_d:[19,5],sol_gnd_i0:[13,9],sol_gnd_i1:[19,9]});
+
+  // 16. fdr_village (512x512, 32x32, SHARED) — pavés clairs, fontaines & puits calcaire
+  var vl=d.fdr_village;
+  rw(vl,"sol_cobble",0,1,3);
+  p(vl,{fnt_lg:[0,400,64,64],fnt_md:[144,416,48,48],fnt_sm:[96,416,48,48],fnt_jet:[64,416,32,48],sol_well:[128,128,32,32]});
+
+  // 17. fdr_blacksmith (512x256, 32x16, SHARED) — atelier horloger, enclumes, fourneaux & établis
+  var bs=d.fdr_blacksmith;
+  p(bs,{clk_oct_well:[256,64,64,96],clk_anvil_0:[400,128,32,16],clk_anvil_1:[400,144,32,16],
+    clk_furn_0:[480,128,32,32],clk_furn_1:[448,176,32,48],clk_furn_2:[480,176,32,48],
+    clk_bench:[432,80,48,32],clk_trough:[480,96,32,16],
+    clk_rack_0:[352,48,32,32],clk_rack_1:[384,48,32,32],clk_rack_2:[416,48,32,32],sol_bs_wall:[256,192,48,48]});
   return d;
 }
 
@@ -195,7 +252,7 @@ function isReady(){
 }
 function has(k){var a=atlas();return(a&&typeof a.hasTile==="function")?a.hasTile(k):KEYS.indexOf(k)>=0;}
 var MAPPED=register();loadAll();
-var api=Object.freeze({VERSION:"V8.0-v77c",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
+var api=Object.freeze({VERSION:"V8.0-v79z",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
   COORDS:COORDS,KEYS:KEYS,MAPPED:MAPPED,register:register,loadSheet:loadSheet,loadAll:loadAll,isReady:isReady,has:has});
 G.RuinesAtlas=api;G._WE=G._WE||{};G._WE.RUINES_ATLAS=api;
 })(typeof window!=="undefined"?window:this);

@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79y` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79z` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -22,7 +22,7 @@
 ## 2. Architecture active (84 fichiers JS + index/css + 2 docs)
 
 - **Chargement (`index.html`, `10,7 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `84` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier*`, `biome_ruines*`, `biome_sanctuaire*`, `world_gen`, `tower_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `biome_sanctuaire_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_volcan_castle`→`biome_volcan_boss`→`biome_volcan_forge`→`biome_glacier_*` (incl. `refuge`, `caverne`, `crevasses`, `pinede`, `corniche`, `bastion`, `pic`)→`biome_ruines_*`→`biome_sanctuaire_*`→`tower_render`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*` incl. `village_hub_render`/`village_hub`, `pause_menu`, `app_*`).
-- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `VOLCAN_CASTLE` / `VOLCAN_BOSS` / `VOLCAN_FORGE` / `GLACIER_BUILDINGS` / `GLACIER_REFUGE` / `GLACIER_CAVERNE` / `GLACIER_CREVASSES` / `GLACIER_PINEDE` / `GLACIER_CORNICHE` / `GLACIER_BASTION` / `GLACIER_PIC` / `RUINES_BUILDINGS` / `SANCTUAIRE_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `window.VillageHub` ↔ `VillageHubRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `VolcanAtlas` (`v78o`) + `GlacierAtlas` (`584` `g6.*`) + `RuinesAtlas` (`824` `r7.*`) + `SanctuaireAtlas` (`840` `s8.*`), `returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
+- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `VOLCAN_CASTLE` / `VOLCAN_BOSS` / `VOLCAN_FORGE` / `GLACIER_BUILDINGS` / `GLACIER_REFUGE` / `GLACIER_CAVERNE` / `GLACIER_CREVASSES` / `GLACIER_PINEDE` / `GLACIER_CORNICHE` / `GLACIER_BASTION` / `GLACIER_PIC` / `RUINES_BUILDINGS` / `SANCTUAIRE_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `window.VillageHub` ↔ `VillageHubRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `VolcanAtlas` (`v78o`) + `GlacierAtlas` (`584` `g6.*`) + `RuinesAtlas` (`1234` `r7.*`) + `SanctuaireAtlas` (`840` `s8.*`), `returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
 
 ---
 
@@ -37,22 +37,34 @@
 
 ---
 
-## 4. État actuel (V8.0-v79y — Glacier « Grand Arc » 10/10 terminé ✅ : Z9 Pic du Gardien Polaire)
+## 4. État actuel (V8.0-v79z — Ruines Grand Arc Étape 0 : Décors Cité Solaire + feuille de route 11 zones)
 
-- **Tour d'Éveil V8.0 (`v79o`, `tower_gen.js` + `tower_render.js`) ✅ :** Grille `30×30` (5–7 salles variées chanfreinées/piliers, couloirs 2 cases + boucles tactiques, ponts sur gouffres animés), **5 paliers cycliques ×5** (*Vestibule d'Azur*, *Galerie des Runes*, *Cloître Doré*, *Crypte de Basalte*, *Sanctuaire Céleste*). Fontaines garanties paliers ×5, Sources de Mana (`+45% PM`), Autels d'Éveil (bonus coffre), Coffres Royaux (`+35%` sur ×5), correctif `group` Évo/Shiny, `world_gen.js` allégé (`59 Ko`). Audit BFS `50/50` étages OK, `0` clé d'atlas manquante.
-- **Carrefour des Horizons (`v79j`, `village_hub.js` + `village_hub_render.js`) ✅ :** Grille `28×29` (`298/298` BFS, `8/8` accès). Esplanade octogonale, Rose des Vents gravée, débordements organiques, dalles de passage, reliefs séparateurs naturels, `8` entrées fondues, particules, Arche Nord, Relais, Étal, Panneau, Belvédère Sud, `4` PNJ, verrous centrés.
-- **Grotte du Dojo (`v79h`, `village_sanctuary.js` + `village_render.js` + `village.js`) ✅ :** Entrée Nord rocheuse (lueur cyan), caverne `22×20` (`2` bassins, `114` cases BFS `0` isolée), sortie Sud fluide.
-- **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Dojo, **Prairie** (`7`, BFS `7/7`), **Forêt** (`7`, BFS `7/7`).
-- **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (`7` zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
-- **Biome 4 Désert (`v70→v72`, `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, *Lac Souterrain* `Z9`, Relais `Z7`.
-- **Biome 5 Volcan Cendré (`v75aq→v75az`, `v78j→v78p`, `v79k→v79n`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `biome_volcan_render.js` (`76,7 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `biome_volcan_castle.js` (`50,1 Ko`), `biome_volcan_boss.js` (`44,5 Ko`), `biome_volcan_forge.js` (`41,4 Ko`). `v79m` : *Cœur du Cratère* `Z7`. `v79n` : intérieur *Grande Forge des Cendres* `Z8`.
-- **Biome 6 Glacier (`v76a→v76h`, Grand Arc `v79p→v79y`) ✅ :** `10/10` zones refaites (BFS `10/10`, `13` paires/`26` liens, Boss `snow_hare`), `biome_glacier.js` (`71,8 Ko`), `ext` (`46,7 Ko`), `atlas` (`14,0 Ko`), `render` (`70,1 Ko`), `buildings` (`35,9 Ko`), `refuge` (`34,1 Ko`), `caverne` (`33,4 Ko`), `crevasses` (`25,1 Ko`), `pinede` (`27,0 Ko`), `corniche` (`27,7 Ko`), `bastion` (`27,1 Ko`), `pic` (`35,4 Ko`). **`v79y` (10/10) :** **`Z9` Pic du Gardien Polaire** (`32×32`, arène circulaire + Grand Dais, Monolithe Couronne 5 flèches, Abîme Boréal étoilé, Chaussée Sacrée + tapis/vasques, Portail Sud, autel runique animé, `29` props, `283/283` BFS `0` isolée, `thinHaz/Wall 0`).
-- **Biome 7 Ruines (`v77a→v77h`) ✅ :** `11` zones (BFS `11/11`, Boss `steel_brute`), `biome_ruines_atlas.js` (`12,5 Ko`, `824` `r7.*`), `biome_ruines_render.js` (`71,5 Ko`), `biome_ruines_buildings.js` (`58,3 Ko`).
-- **Biome 8 Sanctuaire Astral (`v78a→v78h`, `v79b→v79f`) ✅ :** `12` zones (BFS `12/12`, Boss `solar_eye`), `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` `s8.*`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_sanctuaire_buildings.js` (`61,8 Ko`). Bleu nuit & or (`v79d`), vide nuages parallaxe + îlots + cascades (`v79f`).
-- **Passages de zone (`v78m`) ✅ :** Ouvertures propres à fondu doux, chevrons lisibles.
-- **Passes antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
-- **Prochaine étape :**
-  1. **Passe de correction finale biome par biome** en commençant par la **reprise du Marais** (Biome 3, 7 zones) + nettoyage `_tilesets_ref/` à la fin.
+- **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
+- **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
+- **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 », **Prairie** (`7/7`), **Forêt** (`7/7`).
+- **Biome 3 Marais ⏸️ :** `7` zones (BFS `7/7`, Boss `venom_coil`), figé pour passe finale.
+- **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
+- **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
+- **Biome 6 Glacier (`v79p→v79y`) ✅ :** Grand Arc `10/10` (BFS `10/10`, `13` paires/`26` liens, Boss `snow_hare`), `Z9` Pic (`v79y`, `283/283`).
+- **Biome 7 Ruines (`v77a→v77h`, Grand Arc Étape 0 `v79z`) 🔄 :** `11` zones (BFS `11/11`, Boss `steel_brute`), **`biome_ruines_atlas.js` (`16,7 Ko`, `1234` `r7.*`)** enrichi en `v79z` (+`4` PNG-8 : `fdr_city`, `fd_animated_water_city`, `fd_animated_water`, `fdr_laboratory` + `4` partagées : `fdr_grasslands`, `fdr_ground`, `fdr_village`, `fdr_blacksmith`). Cartes/rendu intacts.
+- **Biome 8 Sanctuaire (`v78a→v79f`) ✅ :** `12` zones (BFS `12/12`, Boss `solar_eye`), bleu nuit & or + parallaxe vide.
+- **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
+
+### Feuille de route « Grand Arc » — Ruines Oubliées (*Cité Solaire Engloutie* : calcaire ivoire, émeraude, eau turquoise, laiton/bronze)
+`11` zones `Z0..Z10`, `17` paires / `34` liens bidirectionnels, Boss `steel_brute` :
+1. **`v80a` (1/11) — `Z0` Portique Solaire (`40×40`)** + socle palette/rendu Cité Solaire · `N↔Z1`, `E↔Z2`
+2. **`v80b` (2/11) — `Z1` Cour des Automates (`40×40`)** · `S↔Z0`, `NO↔Z9`, `E↔Z2`, `N↔Z3`, `O↔Z4`
+3. **`v80c` (3/11) — `Z9` Salle des Archives & Horlogerie (`22×22`, Solène & Orin)** · `S↔Z1`
+4. **`v80d` (4/11) — `Z2` Aqueduc Solaire (`40×40`)** · `SO↔Z0`, `NO↔Z1`, `N↔Z3`, `NE↔Z5`
+5. **`v80e` (5/11) — `Z3` Cloître de Jade (`40×40`)** · `S↔Z1`, `SE↔Z2`, `O↔Z4`, `E↔Z5`, `N↔Z6`
+6. **`v80f` (6/11) — `Z4` Cryptes Englouties (`36×36`, annexe)** · `E↔Z1`, `NE↔Z3`, `N↔Z6`
+7. **`v80g` (7/11) — `Z5` Remparts d'Ivoire (`38×38`)** · `SO↔Z2`, `O↔Z3`, `N↔Z7`
+8. **`v80h` (8/11) — `Z6` Galerie des Engrenages (`38×38`, annexe)** · `SO↔Z4`, `S↔Z3`, `E↔Z7`, `N↔Z8`
+9. **`v80i` (9/11) — `Z7` Parvis de la Citadelle (`38×38`)** · `S↔Z5`, `O↔Z6`, `N↔Z8`
+10. **`v80j` (10/11) — `Z8` Antichambre du Souverain (`36×36`)** · `SO↔Z6`, `S↔Z7`, `N↔Z10`
+11. **`v80k` (11/11) — `Z10` Salle du Souverain Déchu (`32×32`, Boss `steel_brute`)** + audit `11/11` · `S↔Z8`
+
+- **Prochaine étape :** `v80a` — Ruines Grand Arc 1/11 (`Z0` Portique Solaire + socle rendu Cité Solaire).
 
 ---
 
@@ -70,7 +82,7 @@
 | **1–4** | `7/7/7/8` | Tous exportés (`v35→v72`) | *(Prairie ✅, Forêt ✅, Marais ⏸️, Désert ✅)* |
 | **5. Volcan** | **`10`** | `fdr_caves`, `fdr_overworld`, `fdr_blacksmith`, `fdr_interior`, `fd_mountains*`, `fd_dungeon_lava`, `fd_lava_anim`, `fdr_castle`, `fd_castle` | *(Clos ✅)* |
 | **6. Glacier** | **`10`** | `fdr_winter_village`, `fdr_water`, `fdr_caves`, `fdr_interior`, `fd_winter_village`, `fd_caves_minerals_medium` | *(Clos `v76c` ✅)* |
-| **7. Ruines** | **`11`** | `fdr_dungeon*`, `fdr_castle`, `fdr_caves`, `fdr_interior`, `fdr_water`, `fd_dungeon*`, `fd_castle` | *(Clos `v77c` ✅)* |
+| **7. Ruines** | **`11`** | `fdr_dungeon*`, `fdr_castle`, `fdr_caves`, `fdr_interior`, `fdr_water`, `fd_dungeon*`, `fd_castle`, `fdr_city`, `fd_animated_water_city`, `fd_animated_water`, `fdr_laboratory` (+ part. `fdr_grasslands`, `fdr_ground`, `fdr_village`, `fdr_blacksmith`) | *(Cité Solaire `v79z` ✅)* |
 | **8. Sanctuaire** | **`12`** | `fdr_castle`, `fdr_enchanted_*`, `fdr_interior`, `fdr_water`, `fd_dreams`, `fd_animated_dream`, `fd_castle_animations` | *(Clos `v78c` ✅)* |
 
 ### Ordre des chantiers après les 8 Biomes
