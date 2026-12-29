@@ -16,10 +16,10 @@
     createGrid, inB, fillRect, drawCircle, fillEllipse,
     drawPath, sealBorder, cleanCliffContours,
     protectRect, ensurePassage, placeChest, placePoi, makeResult,
-    Z2_NE_TO_Z5, Z3_E_TO_Z5, Z3_N_TO_Z6, Z4_N_TO_Z6,
-    Z5_SW_TO_Z2, Z5_W_TO_Z3, Z5_N_TO_Z6, Z5_NE_TO_Z7,
-    Z6_SW_TO_Z4, Z6_S_TO_Z3, Z6_SE_TO_Z5, Z6_N_TO_Z7,
-    Z7_S_TO_Z6, Z7_SE_TO_Z5, Z7_N_TO_Z9,
+    Z1_N_TO_Z5, Z3_E_TO_Z5, Z3_N_TO_Z7, Z4_N_TO_Z7,
+    Z5_S_TO_Z1, Z5_W_TO_Z3, Z5_N_TO_Z6,
+    Z6_S_TO_Z5, Z6_W_TO_Z7,
+    Z7_S_TO_Z3, Z7_W_TO_Z4, Z7_E_TO_Z6, Z7_N_TO_Z9,
     Z8_EXIT, Z9_S_TO_Z7, Z1_CHALET
   } = H;
 
@@ -101,10 +101,9 @@
     g[17][14] = T_FLOOR; g[17][26] = T_FLOOR; g[21][14] = T_FLOOR; g[21][26] = T_FLOOR;
 
     const passages = [];
-    ensurePassage(g, passages, { id: "g_z5_to_z2", axis: "x", x: Z5_SW_TO_Z2.x, y: Z5_SW_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "path", label: "🧊 Dérive des Icebergs", destX: Z2_NE_TO_Z5.x, destY: Z2_NE_TO_Z5.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "g_z5_to_z1", axis: "x", x: Z5_S_TO_Z1.x, y: Z5_S_TO_Z1.y, approachDy: -1, target: 1, dir: "prev", kind: "stair_down", label: "🏘️ Hameau Boréal", destX: Z1_N_TO_Z5.x, destY: Z1_N_TO_Z5.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "g_z5_to_z3", axis: "y", x: Z5_W_TO_Z3.x, y: Z5_W_TO_Z3.y, approachDx: 1, target: 3, dir: "prev", kind: "path", label: "🏔️ Crevasses Givrées", destX: Z3_E_TO_Z5.x - 2, destY: Z3_E_TO_Z5.y, destDir: "left" });
-    ensurePassage(g, passages, { id: "g_z5_to_z6", axis: "x", x: Z5_N_TO_Z6.x, y: Z5_N_TO_Z6.y, approachDy: 1, target: 6, dir: "next", kind: "path", label: "🌌 Corniche des Aurores", destX: Z6_SE_TO_Z5.x, destY: Z6_SE_TO_Z5.y - 2, destDir: "up" });
-    ensurePassage(g, passages, { id: "g_z5_to_z7", axis: "x", x: Z5_NE_TO_Z7.x, y: Z5_NE_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "path", label: "🏰 Bastion de Givre", destX: Z7_SE_TO_Z5.x, destY: Z7_SE_TO_Z5.y - 2, destDir: "up" });
+    ensurePassage(g, passages, { id: "g_z5_to_z6", axis: "x", x: Z5_N_TO_Z6.x, y: Z5_N_TO_Z6.y, approachDy: 1, target: 6, dir: "next", kind: "path", label: "🌌 Corniche des Aurores", destX: Z6_S_TO_Z5.x, destY: Z6_S_TO_Z5.y - 2, destDir: "up" });
 
     const chests = [], pois = [];
     placeChest(chests, 6, 9);
@@ -162,7 +161,7 @@
           { x: 24, y: 29, kind: "crate_snow" }, { x: 28, y: 28, kind: "barrel_ice" },
           { x: 11, y: 31, kind: "snowman" }
         ],
-        signs: [{ x: 12, y: 21, text: "E : Lac & Abri · N : Corniche · NE : Bastion" }]
+        signs: [{ x: 12, y: 21, text: "S : Hameau · O : Crevasses · N : Corniche" }]
       }
     });
   }
@@ -176,8 +175,9 @@
     fillRect(g, 17, 33, 21, 36, T_FLOOR);
     fillRect(g, 28, 33, 32, 36, T_FLOOR);
 
-    // Palier Médian (bivouac des Aurores)
+    // Palier Médian (bivouac des Aurores) + débouché Ouest vers Bastion (Z7)
     fillRect(g, 4, 15, 33, 23, T_FLOOR);
+    fillRect(g, 1, 16, 5, 20, T_FLOOR);
 
     // Crête Nord (terrasse panoramique face au gouffre glacial)
     fillRect(g, 4, 3, 33, 11, T_FLOOR);
@@ -213,12 +213,14 @@
     // Réseau de sentiers propres
     drawPath(g, [[8, 36], [8, 31], [30, 31], [30, 36]], 3, T_PATH, true);
     drawPath(g, [[19, 36], [19, 31]], 3, T_PATH, true);
+    drawPath(g, [[1, 18], [11, 20]], 3, T_PATH, true);
     drawPath(g, [[11, 31], [11, 20], [26, 20], [26, 31]], 3, T_PATH, true);
     drawPath(g, [[19, 20], [19, 1]], 3, T_PATH, true);
     // Promenade panoramique face au gouffre
     drawPath(g, [[14, 9], [24, 9]], 2, T_PATH, true);
     fillRect(g, 16, 17, 21, 21, T_PATH); // aire du bivouac
 
+    protectRect(prot, 1, 15, 5, 21);
     protectRect(prot, 6, 32, 11, 37);
     protectRect(prot, 17, 32, 21, 37);
     protectRect(prot, 28, 32, 33, 37);
@@ -232,10 +234,8 @@
     sealBorder(g);
 
     const passages = [];
-    ensurePassage(g, passages, { id: "g_z6_to_z4", axis: "x", x: Z6_SW_TO_Z4.x, y: Z6_SW_TO_Z4.y, approachDy: -1, target: 4, dir: "prev", kind: "cave_entry", label: "💎 Caverne des Cristaux", destX: Z4_N_TO_Z6.x, destY: Z4_N_TO_Z6.y + 2, destDir: "down" });
-    ensurePassage(g, passages, { id: "g_z6_to_z3", axis: "x", x: Z6_S_TO_Z3.x, y: Z6_S_TO_Z3.y, approachDy: -1, target: 3, dir: "prev", kind: "stair_down", label: "🏔️ Crevasses Givrées", destX: Z3_N_TO_Z6.x, destY: Z3_N_TO_Z6.y + 2, destDir: "down" });
-    ensurePassage(g, passages, { id: "g_z6_to_z5", axis: "x", x: Z6_SE_TO_Z5.x, y: Z6_SE_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", kind: "path", label: "🌲 Pinède du Blizzard", destX: Z5_N_TO_Z6.x, destY: Z5_N_TO_Z6.y + 2, destDir: "down" });
-    ensurePassage(g, passages, { id: "g_z6_to_z7", axis: "x", x: Z6_N_TO_Z7.x, y: Z6_N_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "stair_up", label: "🏰 Bastion de Givre", destX: Z7_S_TO_Z6.x, destY: Z7_S_TO_Z6.y - 2, destDir: "up" });
+    ensurePassage(g, passages, { id: "g_z6_to_z5", axis: "x", x: Z6_S_TO_Z5.x, y: Z6_S_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", kind: "path", label: "🌲 Pinède du Blizzard", destX: Z5_N_TO_Z6.x, destY: Z5_N_TO_Z6.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "g_z6_to_z7", axis: "y", x: Z6_W_TO_Z7.x, y: Z6_W_TO_Z7.y, approachDx: 1, target: 7, dir: "next", kind: "stair_up", label: "🏰 Bastion de Givre", destX: Z7_E_TO_Z6.x - 2, destY: Z7_E_TO_Z6.y, destDir: "left" });
 
     const chests = [], pois = [];
     placeChest(chests, 4, 29);
@@ -244,7 +244,7 @@
     placePoi(pois, 11, 17, "stele");
     placePoi(pois, 24, 9, "shrine");
 
-    return makeResult(6, g, 19, 32, {
+    return makeResult(6, g, 30, 32, {
       campSpot: { x: 18, y: 19 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.72, allowForgeShard: true,
       landmarks: {
@@ -259,7 +259,6 @@
           { x0: 18, y0: 12, x1: 20, y1: 14, style: "ice" },
           { x0: 18, y0: 3, x1: 20, y1: 5, style: "ice" }
         ],
-        caveEntries: [{ x: 8, y: 36, dir: "S", style: "ice" }],
         auroraViewpoints: [{ x: 14, y: 9 }, { x: 24, y: 9 }],
         trees: [
           { x: 5, y: 33, kind: "pine_snow" }, { x: 15, y: 33, kind: "pine_snow" },
@@ -284,7 +283,7 @@
           { x: 17, y: 17, kind: "tent_snow" }, { x: 20, y: 18, kind: "firewood" },
           { x: 16, y: 21, kind: "crate_snow" }, { x: 20, y: 21, kind: "barrel_ice" }
         ],
-        signs: [{ x: 22, y: 30, text: "N : Bivouac & Bastion · SO : Caverne · SE : Pinède" }]
+        signs: [{ x: 22, y: 30, text: "O : Bastion de Givre · SE : Pinède du Blizzard" }]
       }
     });
   }
@@ -294,8 +293,9 @@
     const N = SIZES[7], g = createGrid(N, T_WALL), prot = [];
     // Terrain extérieur autour de la forteresse
     fillRect(g, 3, 2, 34, 35, T_FLOOR);
-    fillRect(g, 11, 34, 17, 36, T_FLOOR); // arrivée S -> Z6
-    fillRect(g, 25, 34, 31, 36, T_FLOOR); // arrivée SE -> Z5
+    fillRect(g, 11, 34, 17, 36, T_FLOOR); // arrivée S -> Z3
+    fillRect(g, 1, 17, 4, 21, T_FLOOR);   // arrivée O -> Z4 (grotte)
+    fillRect(g, 33, 17, 36, 21, T_FLOOR); // arrivée E -> Z6
     fillRect(g, 14, 1, 24, 6, T_FLOOR);   // parvis Nord devant le Grand Portail
 
     // Douves gelées continues (largeur 3–4 cases sur les 4 côtés)
@@ -315,7 +315,9 @@
     fillRect(g, 25, 22, 28, 25, T_WALL);
 
     // Voie sacrée centrale : approche Sud → pont douves → cour → porte Nord → pont → Grand Portail
-    drawPath(g, [[14, 36], [14, 32], [28, 32], [28, 36]], 3, T_PATH, true);
+    drawPath(g, [[14, 36], [14, 32], [28, 32], [28, 34]], 3, T_PATH, true);
+    drawPath(g, [[1, 19], [3, 19], [3, 32], [14, 32]], 2, T_PATH, true);
+    drawPath(g, [[36, 19], [34, 19], [34, 32], [19, 32]], 2, T_PATH, true);
     drawPath(g, [[19, 32], [19, 1]], 3, T_PATH, true);
     // Cour d'honneur pavée & axes Est-Ouest symétriques (centrés sur x=19)
     fillRect(g, 13, 15, 25, 21, T_PATH);
@@ -332,15 +334,17 @@
     protectRect(prot, 9, 11, 28, 25);
     protectRect(prot, 15, 1, 23, 7);
     protectRect(prot, 11, 33, 17, 37);
-    protectRect(prot, 25, 33, 31, 37);
+    protectRect(prot, 1, 16, 4, 22);
+    protectRect(prot, 33, 16, 36, 22);
     protectRect(prot, 18, 7, 20, 11);
     protectRect(prot, 18, 25, 20, 32);
     cleanCliffContours(g, prot);
     sealBorder(g);
 
     const passages = [];
-    ensurePassage(g, passages, { id: "g_z7_to_z6", axis: "x", x: Z7_S_TO_Z6.x, y: Z7_S_TO_Z6.y, approachDy: -1, target: 6, dir: "prev", kind: "stair_down", label: "🌌 Corniche des Aurores", destX: Z6_N_TO_Z7.x, destY: Z6_N_TO_Z7.y + 2, destDir: "down" });
-    ensurePassage(g, passages, { id: "g_z7_to_z5", axis: "x", x: Z7_SE_TO_Z5.x, y: Z7_SE_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", kind: "path", label: "🌲 Pinède du Blizzard", destX: Z5_NE_TO_Z7.x, destY: Z5_NE_TO_Z7.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "g_z7_to_z3", axis: "x", x: Z7_S_TO_Z3.x, y: Z7_S_TO_Z3.y, approachDy: -1, target: 3, dir: "prev", kind: "stair_down", label: "🏔️ Crevasses Givrées", destX: Z3_N_TO_Z7.x, destY: Z3_N_TO_Z7.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "g_z7_to_z4", axis: "y", x: Z7_W_TO_Z4.x, y: Z7_W_TO_Z4.y, approachDx: 1, target: 4, dir: "prev", kind: "cave_entry", label: "💎 Caverne des Cristaux", destX: Z4_N_TO_Z7.x, destY: Z4_N_TO_Z7.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "g_z7_to_z6", axis: "y", x: Z7_E_TO_Z6.x, y: Z7_E_TO_Z6.y, approachDx: -1, target: 6, dir: "prev", kind: "stair_down", label: "🌌 Corniche des Aurores", destX: Z6_W_TO_Z7.x + 2, destY: Z6_W_TO_Z7.y, destDir: "right" });
     ensurePassage(g, passages, { id: "g_z7_to_z9", axis: "x", x: Z7_N_TO_Z9.x, y: Z7_N_TO_Z9.y, approachDy: 1, width: 3, target: 9, dir: "next", kind: "boss_gate", label: "👑 Pic du Gardien Polaire", destX: Z9_S_TO_Z7.x, destY: Z9_S_TO_Z7.y - 2, destDir: "up" });
 
     const chests = [], pois = [];
@@ -362,6 +366,7 @@
           { x0: 9, y0: 15, x1: 10, y1: 21, h: 3 }, { x0: 27, y0: 15, x1: 28, y1: 21, h: 3 },
           { x0: 0, y0: 0, x1: 14, y1: 3, h: 4 }, { x0: 24, y0: 0, x1: 37, y1: 3, h: 4 }
         ],
+        caveEntries: [{ x: 1, y: 19, dir: "W", style: "ice" }],
         citadelGate: { x0: 18, x1: 20, y: 1, parvisX0: 15, parvisY0: 2, parvisX1: 23, parvisY1: 6, style: "frost_monumental" },
         ramparts: { x0: 9, y0: 11, x1: 28, y1: 25, gateNorthX0: 18, gateNorthX1: 20, gateSouthX0: 18, gateSouthX1: 20 },
         moat: { x0: 5, y0: 7, x1: 32, y1: 29, innerX0: 9, innerY0: 11, innerX1: 28, innerY1: 25 },
@@ -380,7 +385,7 @@
         ],
         crystals: [
           { x: 14, y: 3 }, { x: 24, y: 3 }, { x: 12, y: 15 }, { x: 25, y: 15 },
-          { x: 12, y: 21 }, { x: 25, y: 21 }, { x: 3, y: 18 }, { x: 34, y: 18 }
+          { x: 12, y: 21 }, { x: 25, y: 21 }, { x: 3, y: 15 }, { x: 34, y: 15 }
         ],
         lanterns: [
           { x: 16, y: 30 }, { x: 22, y: 30 }, { x: 16, y: 6 }, { x: 22, y: 6 },
@@ -390,7 +395,7 @@
           { x: 13, y: 22, kind: "banner_ice" }, { x: 24, y: 22, kind: "banner_ice" },
           { x: 15, y: 5, kind: "banner_ice" }, { x: 23, y: 5, kind: "banner_ice" }
         ],
-        signs: [{ x: 22, y: 31, text: "N : Grand Portail de Givre (Gardien Polaire)" }]
+        signs: [{ x: 22, y: 31, text: "S : Crevasses · O : Caverne · E : Corniche · N : Grand Portail" }]
       }
     });
   }

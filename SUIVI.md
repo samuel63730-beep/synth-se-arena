@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79o` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79p` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v79o — Tour d'Éveil V8.0 refondue ✅)
+## 4. État actuel (V8.0-v79p — Glacier « Grand Arc » Étape 1/10 : Graphe + Z0 ✅)
 
 - **Tour d'Éveil V8.0 (`v79o`, `tower_gen.js` + `tower_render.js`) ✅ :** Grille `30×30` (5–7 salles variées chanfreinées/piliers, couloirs 2 cases + boucles tactiques, ponts sur gouffres animés), **5 paliers cycliques ×5** (*Vestibule d'Azur*, *Galerie des Runes*, *Cloître Doré*, *Crypte de Basalte*, *Sanctuaire Céleste*). Fontaines garanties paliers ×5, Sources de Mana (`+45% PM`), Autels d'Éveil (bonus coffre), Coffres Royaux (`+35%` sur ×5), correctif `group` Évo/Shiny, `world_gen.js` allégé (`59 Ko`). Audit BFS `50/50` étages OK, `0` clé d'atlas manquante.
 - **Carrefour des Horizons (`v79j`, `village_hub.js` + `village_hub_render.js`) ✅ :** Grille `28×29` (`298/298` BFS, `8/8` accès). Esplanade octogonale, Rose des Vents gravée, débordements organiques, dalles de passage, reliefs séparateurs naturels, `8` entrées fondues, particules, Arche Nord, Relais, Étal, Panneau, Belvédère Sud, `4` PNJ, verrous centrés.
@@ -45,14 +45,14 @@
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Dojo, **Prairie** (`7`, BFS `7/7`), **Forêt** (`7`, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (`7` zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, *Lac Souterrain* `Z9`, Relais `Z7`.
-- **Biome 5 Volcan Cendré (`v75aq→v75az`, `v78j→v78p`, `v79k→v79n`) ✅ :** **`10` zones `Z0..Z9`** (BFS `10/10`, Boss `magma_brute`), `biome_volcan_render.js` (`76,7 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `biome_volcan_castle.js` (`50,1 Ko`), `biome_volcan_boss.js` (`44,5 Ko`), **`biome_volcan_forge.js` (`41,4 Ko`)**. **`v79m`** : refonte *Cœur du Cratère* `Z7`. **`v79n`** : refonte complète de l'intérieur *Grande Forge des Cendres* `Z8` (module dédié `biome_volcan_forge.js`, palette basalte/bronze/chêne de la Forge-Bastion, murs Nord/cloison propres jamais cassés, grand double haut-fourneau allumé avec 2 foyers animés + cheminées, vapeur du bac de trempe, enclumes/brasero, râtelier/caisses/tonneaux, plancher chêne uniforme, bibliothèque, 2 lits + chevet bougie, table rustique, établi de cartographie du Volcan, 2 tapis bordeaux à médaillon losange, seuil Sud illuminé ; BFS `245` cases `0` isolée, `0` chevauchement, vérifié visuellement).
-- **Biome 6 Glacier (`v76a→v76h`) ✅ :** `10` zones (BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`).
+- **Biome 5 Volcan Cendré (`v75aq→v75az`, `v78j→v78p`, `v79k→v79n`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `biome_volcan_render.js` (`76,7 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `biome_volcan_castle.js` (`50,1 Ko`), `biome_volcan_boss.js` (`44,5 Ko`), `biome_volcan_forge.js` (`41,4 Ko`). `v79m` : *Cœur du Cratère* `Z7`. `v79n` : intérieur *Grande Forge des Cendres* `Z8`.
+- **Biome 6 Glacier (`v76a→v76h`, refonte Grand Arc `v79p`) 🔄 :** `10` zones (BFS `10/10`, `13` paires bidirectionnelles / `26` liens orientés, Boss `snow_hare`), `biome_glacier.js` (`44,6 Ko`), `biome_glacier_ext.js` (`28,3 Ko`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`). **`v79p` (Étape 1/10) :** nouveau graphe **Grand Arc** (O→E→N→O→Sommet) + refonte complète de **`Z0` Débarcadère de Givre** (presqu'île en croissant face au fjord, ponton SO, grotte marine Nord→Z4, pont Est→Z2, îlot-écueil SE en boucle basse, `0` croix symétrique, `0` case isolée). Passages `Z1..Z7` raccordés en attente de leur refonte individuelle.
 - **Biome 7 Ruines (`v77a→v77h`) ✅ :** `11` zones (BFS `11/11`, Boss `steel_brute`), `biome_ruines_atlas.js` (`12,5 Ko`, `824` `r7.*`), `biome_ruines_render.js` (`71,5 Ko`), `biome_ruines_buildings.js` (`58,3 Ko`).
 - **Biome 8 Sanctuaire Astral (`v78a→v78h`, `v79b→v79f`) ✅ :** `12` zones (BFS `12/12`, Boss `solar_eye`), `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` `s8.*`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_sanctuaire_buildings.js` (`61,8 Ko`). Bleu nuit & or (`v79d`), vide nuages parallaxe + îlots + cascades (`v79f`).
 - **Passages de zone (`v78m`) ✅ :** Ouvertures propres à fondu doux, chevrons lisibles.
 - **Passes antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
 - **Prochaine étape :**
-  1. **Passe de correction finale biome par biome** — commencer par le **Biome 3 Marais** (`7` zones), avant le contrôle global + suppression de `_tilesets_ref/`.
+  1. **Refonte Glacier « Grand Arc » Étape 2/10 : `Z2` *Dérive des Icebergs*** (archipel éclaté en diagonale), puis `Z1`→`Z8`→`Z4`→`Z3`→`Z5`→`Z6`→`Z7`→`Z9` une par une. Ensuite passe de correction finale biome par biome (dont Marais) + suppression de `_tilesets_ref/`.
 
 ---
 
