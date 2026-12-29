@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79i` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79j` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,9 +38,9 @@
 
 ---
 
-## 4. État actuel (V8.0-v79i — Carrefour des Horizons refondu & embelli ✅)
+## 4. État actuel (V8.0-v79j — Carrefour des Horizons à transitions organiques ✅)
 
-- **Carrefour des Horizons (`v79i`, `village_hub.js` + `village_hub_render.js`) ✅ :** Grille symétrique `28×29` (remplace `v79g`, `0` chevauchement, `298/298` cases BFS `0` isolée, `8/8` accès droits courts de `5` cases). Esplanade octogonale pavée, **Rose des Vents centrée + 8 rayons colorés & seuils en pierre**, coins d'enclaves adoucis, particules locales d'ambiance par biome, sol ocre du Désert préchargé (`fd_desert_ground`), décors nettoyés sans placeholder, bancs & étiquettes dégagés, Arche Nord, Relais, Étal, Panneau des Routes, Belvédère panoramique Sud, `4` PNJ, verrous à chaînes centrés, vérifié visuellement (`0` erreur JS).
+- **Carrefour des Horizons (`v79j`, `village_hub.js` + `village_hub_render.js`) ✅ :** Grille `28×29` (`298/298` BFS, `8/8` accès courts sans chevauchement). Esplanade octogonale adoucie, **Rose des Vents aux rayons gravés** (`N/S/O/E` dégagés), **débordements de sol organiques** sans découpe rectangulaire, **dalles de passage progressives** + poussière de biome sur le pavé, **reliefs séparateurs naturels** (rochers moussus, basalte, grès, glace, haies fleuries Sud), **8 entrées naturelles fondues**, particules locales, Arche Nord, Relais, Étal, Panneau, Belvédère Sud, `4` PNJ, verrous centrés (`0` erreur JS).
 - **Grotte du Dojo (`v79h`, `village_sanctuary.js` + `village_render.js` + `village.js`) ✅ :** Entrée Nord en massif rocheux naturel (mousse, 2 plans, lueur cyan, clic direct) ; caverne `22×20` (`ROW_SPANS`, `2` bassins bioluminescents, `114` cases BFS `0` isolée) ; sortie Sud fluide (`▼`, vérifié visuellement).
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Grotte du Dojo (`v79h` ✅), **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
@@ -82,4 +82,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`77,2 Ko`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `biome_volcan_render.js` (`75,7 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_buildings.js` (`73,1 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `biome_ruines_render.js` (`71,5 Ko`), `world_render.js` (`71,0 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `village_render.js` (`66,4 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `village_hub_render.js` (`78,4 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`77,2 Ko`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `biome_volcan_render.js` (`75,7 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_buildings.js` (`73,1 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `biome_ruines_render.js` (`71,5 Ko`), `world_render.js` (`71,0 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `village_render.js` (`66,4 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).

@@ -1,10 +1,9 @@
 /* ============================================================================
-   CARREFOUR DES HORIZONS — RENDERER 2D (V8.0-v79i)
-   Rendu 100 % terrestre symétrique : grande esplanade octogonale pavée,
-   Rose des Vents centrée & 8 rayons dorés, seuils thématiques en pierre,
-   8 accès courts sans chevauchement avec coins adoucis, particules locales
-   d'ambiance par biome, Arche Nord, Relais, Étal, Panneau des Routes,
-   4 poteaux directionnels, Belvédère panoramique Sud et 4 PNJ voyageurs.
+   CARREFOUR DES HORIZONS — RENDERER 2D (V8.0-v79j)
+   Rendu terrestre organique : esplanade octogonale pavée adoucie, Rose des
+   Vents aux rayons gravés, transitions naturelles & débordements de sol,
+   dalles de passage progressives, reliefs séparateurs entre biomes,
+   8 entrées naturelles fondues, particules locales, Belvédère Sud et 4 PNJ.
    ============================================================================ */
 window.VillageHubRender = (() => {
   "use strict";
@@ -36,54 +35,26 @@ window.VillageHubRender = (() => {
 
   // Palettes thématiques des 8 routes (Sanctuaire harmonisé Bleu Nuit & Or v79d)
   const STYLES = {
-    prairie: {
-      roadBase: "#cbb17c", roadAlt: "#be9f6a", roadEdge: "#4ade80", post: "#5c3418",
-      gateColor: "rgba(134,239,172,0.52)", gateDeep: "rgba(22,101,52,0.85)",
-      lightIn: "rgba(187,247,208,0.34)", lightMid: "rgba(74,222,128,0.14)",
-      pillBorder: "#4ade80", pillText: "#dcfce7"
-    },
-    foret: {
-      roadBase: "#5c4632", roadAlt: "#4b3827", roadEdge: "#34d399", post: "#2e1f14",
-      gateColor: "rgba(16,185,129,0.52)", gateDeep: "rgba(6,78,59,0.88)",
-      lightIn: "rgba(110,231,183,0.32)", lightMid: "rgba(16,185,129,0.14)",
-      pillBorder: "#34d399", pillText: "#d1fae5"
-    },
-    marais: {
-      roadBase: "#554b38", roadAlt: "#443c2d", roadEdge: "#84cc16", post: "#262319",
-      gateColor: "rgba(132,204,22,0.48)", gateDeep: "rgba(54,83,20,0.90)",
-      lightIn: "rgba(190,242,100,0.28)", lightMid: "rgba(101,163,13,0.14)",
-      pillBorder: "#84cc16", pillText: "#ecfccb"
-    },
-    desert: {
-      roadBase: "#d8aa62", roadAlt: "#c7974f", roadEdge: "#f59e0b", post: "#6e4726",
-      gateColor: "rgba(245,158,11,0.54)", gateDeep: "rgba(146,64,14,0.88)",
-      lightIn: "rgba(253,224,71,0.32)", lightMid: "rgba(245,158,11,0.14)",
-      pillBorder: "#f59e0b", pillText: "#fef3c7"
-    },
-    volcan: {
-      roadBase: "#3c2829", roadAlt: "#2f1f21", roadEdge: "#f97316", post: "#1e1617",
-      gateColor: "rgba(249,115,22,0.56)", gateDeep: "rgba(127,29,29,0.92)",
-      lightIn: "rgba(251,146,60,0.48)", lightMid: "rgba(220,38,38,0.22)",
-      pillBorder: "#fb923c", pillText: "#ffedd5"
-    },
-    glacier: {
-      roadBase: "#9bc6e5", roadAlt: "#82b4d9", roadEdge: "#e0f2fe", post: "#274c6e",
-      gateColor: "rgba(125,211,252,0.56)", gateDeep: "rgba(12,74,110,0.88)",
-      lightIn: "rgba(186,230,253,0.42)", lightMid: "rgba(56,189,248,0.18)",
-      pillBorder: "#38bdf8", pillText: "#e0f2fe"
-    },
-    ruines: {
-      roadBase: "#4f3e6e", roadAlt: "#40315c", roadEdge: "#c084fc", post: "#241936",
-      gateColor: "rgba(168,85,247,0.52)", gateDeep: "rgba(59,7,100,0.90)",
-      lightIn: "rgba(216,180,254,0.36)", lightMid: "rgba(139,92,246,0.18)",
-      pillBorder: "#c084fc", pillText: "#f3e8ff"
-    },
-    sanctuaire: {
-      roadBase: "#28355c", roadAlt: "#1c2647", roadEdge: "#facc15", post: "#0f172a",
-      gateColor: "rgba(250,204,21,0.48)", gateDeep: "rgba(15,23,48,0.92)",
-      lightIn: "rgba(254,240,138,0.46)", lightMid: "rgba(96,165,250,0.18)",
-      pillBorder: "#facc15", pillText: "#fefce8"
-    }
+    prairie: { roadBase: "#cbb17c", roadAlt: "#be9f6a", roadEdge: "#4ade80", post: "#5c3418", gateColor: "rgba(134,239,172,0.52)", gateDeep: "rgba(22,101,52,0.85)", lightIn: "rgba(187,247,208,0.34)", lightMid: "rgba(74,222,128,0.14)", pillBorder: "#4ade80", pillText: "#dcfce7" },
+    foret: { roadBase: "#5c4632", roadAlt: "#4b3827", roadEdge: "#34d399", post: "#2e1f14", gateColor: "rgba(16,185,129,0.52)", gateDeep: "rgba(6,78,59,0.88)", lightIn: "rgba(110,231,183,0.32)", lightMid: "rgba(16,185,129,0.14)", pillBorder: "#34d399", pillText: "#d1fae5" },
+    marais: { roadBase: "#554b38", roadAlt: "#443c2d", roadEdge: "#84cc16", post: "#262319", gateColor: "rgba(132,204,22,0.48)", gateDeep: "rgba(54,83,20,0.90)", lightIn: "rgba(190,242,100,0.28)", lightMid: "rgba(101,163,13,0.14)", pillBorder: "#84cc16", pillText: "#ecfccb" },
+    desert: { roadBase: "#d8aa62", roadAlt: "#c7974f", roadEdge: "#f59e0b", post: "#6e4726", gateColor: "rgba(245,158,11,0.54)", gateDeep: "rgba(146,64,14,0.88)", lightIn: "rgba(253,224,71,0.32)", lightMid: "rgba(245,158,11,0.14)", pillBorder: "#f59e0b", pillText: "#fef3c7" },
+    volcan: { roadBase: "#3c2829", roadAlt: "#2f1f21", roadEdge: "#f97316", post: "#1e1617", gateColor: "rgba(249,115,22,0.56)", gateDeep: "rgba(127,29,29,0.92)", lightIn: "rgba(251,146,60,0.48)", lightMid: "rgba(220,38,38,0.22)", pillBorder: "#fb923c", pillText: "#ffedd5" },
+    glacier: { roadBase: "#9bc6e5", roadAlt: "#82b4d9", roadEdge: "#e0f2fe", post: "#274c6e", gateColor: "rgba(125,211,252,0.56)", gateDeep: "rgba(12,74,110,0.88)", lightIn: "rgba(186,230,253,0.42)", lightMid: "rgba(56,189,248,0.18)", pillBorder: "#38bdf8", pillText: "#e0f2fe" },
+    ruines: { roadBase: "#4f3e6e", roadAlt: "#40315c", roadEdge: "#c084fc", post: "#241936", gateColor: "rgba(168,85,247,0.52)", gateDeep: "rgba(59,7,100,0.90)", lightIn: "rgba(216,180,254,0.36)", lightMid: "rgba(139,92,246,0.18)", pillBorder: "#c084fc", pillText: "#f3e8ff" },
+    sanctuaire: { roadBase: "#28355c", roadAlt: "#1c2647", roadEdge: "#facc15", post: "#0f172a", gateColor: "rgba(250,204,21,0.48)", gateDeep: "rgba(15,23,48,0.92)", lightIn: "rgba(254,240,138,0.46)", lightMid: "rgba(96,165,250,0.18)", pillBorder: "#facc15", pillText: "#fefce8" }
+  };
+
+  // Matières de transition organiques (débordements herbe, poussière pavé, lisières)
+  const BLEND_CFG = {
+    prairie:    { spillA: "145,186,88",  spillB: "198,176,108", plazaDust: "110,168,72",  edgeDark: "66,94,38",   edgeAcc: "#86efac", fog: "rgba(38,94,48,0.68)",  stoneTint: "#d5cfa6" },
+    foret:      { spillA: "38,78,46",    spillB: "86,66,44",    plazaDust: "42,88,52",    edgeDark: "28,46,30",   edgeAcc: "#34d399", fog: "rgba(12,48,36,0.78)",  stoneTint: "#b2bcab" },
+    marais:     { spillA: "72,82,42",    spillB: "56,66,34",    plazaDust: "78,92,46",    edgeDark: "36,42,22",   edgeAcc: "#84cc16", fog: "rgba(32,48,22,0.80)",  stoneTint: "#a8ae92" },
+    desert:     { spillA: "218,174,102", spillB: "198,150,82",  plazaDust: "214,166,94",  edgeDark: "138,92,38",  edgeAcc: "#f59e0b", fog: "rgba(146,84,32,0.68)", stoneTint: "#dfc696" },
+    volcan:     { spillA: "92,68,52",    spillB: "58,42,40",    plazaDust: "68,48,46",    edgeDark: "28,18,18",   edgeAcc: "#f97316", fog: "rgba(56,18,18,0.84)",  stoneTint: "#9b8c86" },
+    glacier:    { spillA: "204,230,248", spillB: "148,196,228", plazaDust: "186,220,246", edgeDark: "68,112,148", edgeAcc: "#bae6fd", fog: "rgba(28,74,112,0.72)", stoneTint: "#cfe2f0" },
+    ruines:     { spillA: "110,96,132",  spillB: "78,66,98",    plazaDust: "96,82,120",   edgeDark: "44,34,62",   edgeAcc: "#c084fc", fog: "rgba(42,24,68,0.80)",  stoneTint: "#b5adc6" },
+    sanctuaire: { spillA: "46,64,108",   spillB: "112,96,52",   plazaDust: "234,196,88",  edgeDark: "22,32,62",   edgeAcc: "#facc15", fog: "rgba(18,28,58,0.82)",  stoneTint: "#c8cbd8" }
   };
 
   // Petits papillons & oiseaux de prairie planant près du bocage
@@ -131,210 +102,192 @@ window.VillageHubRender = (() => {
     g.closePath();
   }
 
-  function drawRoadBorderEdge(g, road, x, y, TILE, hub) {
-    const px = x * TILE, py = y * TILE;
-    const st = STYLES[road.id] || STYLES.prairie;
-    const edgeN = !hub.getRoadAtLane(x, y - 1) && !hub.isPlazaTile(x, y - 1) && !hub.isNorthYardTile(x, y - 1);
-    const edgeS = !hub.getRoadAtLane(x, y + 1) && !hub.isPlazaTile(x, y + 1) && !hub.isBelvedereTile(x, y + 1);
-    const edgeW = !hub.getRoadAtLane(x - 1, y) && !hub.isPlazaTile(x - 1, y) && !hub.isBelvedereTile(x - 1, y);
-    const edgeE = !hub.getRoadAtLane(x + 1, y) && !hub.isPlazaTile(x + 1, y) && !hub.isBelvedereTile(x + 1, y);
-    g.fillStyle = st.roadEdge;
+  function drawBiomeGroundSpill(g, road, TILE) {
+    const id = road.id, bc = BLEND_CFG[id] || BLEND_CFG.prairie, e = road.enclave;
+    const x0 = e.x0 * TILE, y0 = e.y0 * TILE, x1 = (e.x1 + 1) * TILE, y1 = (e.y1 + 1) * TILE;
+    const cx = (x0 + x1) * 0.5, cy = (y0 + y1) * 0.5, hw = (x1 - x0) * 0.5, hh = (y1 - y0) * 0.5;
+    g.save();
+    g.beginPath(); g.rect(0, 0, g.canvas.width, g.canvas.height); g.rect(7 * TILE, 8 * TILE, 14 * TILE, 14 * TILE); g.clip("evenodd");
+    const rx = hw + 26, ry = hh + 22;
+    g.save(); g.translate(cx, cy); g.scale(1, ry / rx);
+    const gr = g.createRadialGradient(0, 0, Math.max(8, hw * 0.45), 0, 0, rx);
+    gr.addColorStop(0, `rgba(${bc.spillB},0.56)`); gr.addColorStop(0.62, `rgba(${bc.spillA},0.34)`); gr.addColorStop(1, `rgba(${bc.spillA},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+    const pts = [];
+    if (road.dir !== "south") for (let tx = e.x0; tx <= e.x1; tx++) pts.push([tx * TILE + 16, y0 - 4, 1], [tx * TILE + 16, y1 + 4, -1]);
+    else for (let ty = e.y0; ty <= e.y1; ty++) pts.push([x0 - 4, ty * TILE + 16, 1], [x1 + 4, ty * TILE + 16, -1]);
+    pts.forEach(([px, py, sgn], i) => {
+      const h = hash2(Math.round(px) + i * 7, Math.round(py) + e.x0 * 3);
+      const ox = (h % 14) - 7, oy = ((h >> 3) % 10) - 5, fx = px + ox + (h % 16) - 8, fy = py + oy + ((h >> 4) % 14) - 7;
+      g.fillStyle = `rgba(${i % 2 ? bc.spillB : bc.spillA},${(0.32 + (h % 18) * 0.012).toFixed(2)})`;
+      g.beginPath(); g.ellipse(px + ox, py + oy + (road.dir !== "south" ? -sgn * 3 : 0), 14 + (h % 12), 8 + ((h >> 2) % 7), ((h % 7) - 3) * 0.12, 0, Math.PI * 2); g.fill();
+      if (id === "prairie") { g.fillStyle = i % 2 ? "#f9a8d4" : "#fef08a"; g.fillRect(fx, fy, 2, 2); g.fillStyle = "#4d7c0f"; g.fillRect(fx + 5, fy + 3, 2, 3); }
+      else if (id === "foret") { g.fillStyle = i % 2 ? "#78350f" : "#9a5b25"; g.fillRect(fx, fy, 3, 2); g.fillStyle = "#166534"; g.fillRect(fx + 6, fy + 2, 4, 2); }
+      else if (id === "marais") { g.fillStyle = "rgba(77,124,15,0.42)"; g.beginPath(); g.ellipse(fx, fy, 6, 3.5, 0, 0, Math.PI * 2); g.fill(); }
+      else if (id === "desert") { g.fillStyle = "rgba(234,192,116,0.58)"; g.fillRect(fx - 3, fy, 9, 2); g.fillStyle = "rgba(180,126,56,0.42)"; g.fillRect(fx + 2, fy + 4, 5, 2); }
+      else if (id === "volcan") { g.fillStyle = "rgba(120,88,62,0.46)"; g.beginPath(); g.ellipse(fx, fy, 7, 4, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#3b2c2a"; g.fillRect(fx + 3, fy + 2, 3, 2); }
+      else if (id === "glacier") { g.fillStyle = "rgba(236,248,255,0.68)"; g.beginPath(); g.ellipse(fx, fy, 6, 3.5, 0, 0, Math.PI * 2); g.fill(); }
+      else if (id === "ruines") { g.fillStyle = "#94a3b8"; g.fillRect(fx, fy, 4, 3); g.fillStyle = "rgba(167,139,250,0.45)"; g.fillRect(fx + 5, fy + 3, 2, 2); }
+      else { g.fillStyle = "rgba(250,204,21,0.55)"; g.fillRect(fx, fy, 2, 2); g.fillStyle = "rgba(96,165,250,0.40)"; g.fillRect(fx + 5, fy + 2, 2, 2); }
+    });
+    g.restore();
+  }
+
+  const TRIM_COL = { glacier: "rgba(235,248,255,0.72)", desert: "rgba(244,210,136,0.58)", prairie: "rgba(92,148,58,0.52)", foret: "rgba(92,148,58,0.52)", marais: "rgba(74,98,38,0.58)", volcan: "rgba(42,26,26,0.62)", ruines: "rgba(156,144,178,0.52)", sanctuaire: "rgba(234,196,88,0.42)" };
+  function drawNaturalLaneEdge(g, road, x, y, TILE, hub) {
+    const px = x * TILE, py = y * TILE, h = hash2(x * 13 + 3, y * 17 + 5), bc = BLEND_CFG[road.id] || BLEND_CFG.prairie;
+    const isOpen = (nx, ny) => !hub.getRoadAtLane(nx, ny) && !hub.isPlazaTile(nx, ny) && !hub.getRoadAtGate(nx, ny);
+    const drawTrim = (hz, s) => {
+      g.fillStyle = `rgba(${bc.edgeDark},0.20)`;
+      if (hz) g.fillRect(px, s < 0 ? py : py + TILE - 3, TILE, 3); else g.fillRect(s < 0 ? px : px + TILE - 3, py, 3, TILE);
+      g.fillStyle = TRIM_COL[road.id] || TRIM_COL.prairie;
+      for (let i = 0; i < 3; i++) {
+        const sh = hash2(x + i * 5, y + (s > 0 ? 11 : 3)); if (sh % 3 === 2) continue;
+        const pos = 4 + i * 10 + (sh % 4), w = 4 + (sh % 5), t = 2 + (sh % 2);
+        if (hz) g.fillRect(px + pos, s < 0 ? py - 1 : py + TILE - t, w, t + 1); else g.fillRect(s < 0 ? px - 1 : px + TILE - t, py + pos, t + 1, w);
+      }
+      if (h % 4 === 0) { g.fillStyle = bc.edgeAcc; g.globalAlpha = 0.28; if (hz) g.fillRect(px + (h % 20) + 4, s < 0 ? py + 1 : py + TILE - 3, 2, 2); else g.fillRect(s < 0 ? px + 1 : px + TILE - 3, py + (h % 20) + 4, 2, 2); g.globalAlpha = 1; }
+    };
     if (road.dir !== "south") {
-      if (edgeN && !hub.getRoadAtGate(x, y - 1)) g.fillRect(px, py, TILE, 2);
-      if (edgeS && !hub.getRoadAtGate(x, y + 1)) g.fillRect(px, py + TILE - 2, TILE, 2);
+      if (isOpen(x, y - 1) && !hub.isNorthYardTile(x, y - 1)) drawTrim(true, -1);
+      if (isOpen(x, y + 1) && !hub.isBelvedereTile(x, y + 1)) drawTrim(true, 1);
     } else {
-      if (edgeW && !hub.getRoadAtGate(x - 1, y)) g.fillRect(px, py, 2, TILE);
-      if (edgeE && !hub.getRoadAtGate(x + 1, y)) g.fillRect(px + TILE - 2, py, 2, TILE);
+      if (isOpen(x - 1, y) && !hub.isBelvedereTile(x - 1, y)) drawTrim(false, -1);
+      if (isOpen(x + 1, y) && !hub.isBelvedereTile(x + 1, y)) drawTrim(false, 1);
     }
   }
 
-  function drawEnclaveTile(g, road, x, y, isLane, TILE, hub) {
-    const id = road.id, px = x * TILE, py = y * TILE, h = hash2(x, y);
-    const st = STYLES[id] || STYLES.prairie;
-    const enc = road.enclave;
-    const cornerTL = !isLane && x === enc.x0 && y === enc.y0 && !hub.isPlazaTile(x - 1, y) && !hub.isPlazaTile(x, y - 1);
-    const cornerTR = !isLane && x === enc.x1 && y === enc.y0 && !hub.isPlazaTile(x + 1, y) && !hub.isPlazaTile(x, y - 1);
-    const cornerBL = !isLane && x === enc.x0 && y === enc.y1 && !hub.isPlazaTile(x - 1, y) && !hub.isPlazaTile(x, y + 1);
-    const cornerBR = !isLane && x === enc.x1 && y === enc.y1 && !hub.isPlazaTile(x + 1, y) && !hub.isPlazaTile(x, y + 1);
-    const roundCorner = cornerTL || cornerTR || cornerBL || cornerBR;
-
-    if (roundCorner) {
-      const r = 10;
-      g.save();
-      g.beginPath();
-      g.moveTo(px + (cornerTL ? r : 0), py);
-      g.lineTo(px + TILE - (cornerTR ? r : 0), py);
-      if (cornerTR) g.quadraticCurveTo(px + TILE, py, px + TILE, py + r);
-      g.lineTo(px + TILE, py + TILE - (cornerBR ? r : 0));
-      if (cornerBR) g.quadraticCurveTo(px + TILE, py + TILE, px + TILE - r, py + TILE);
-      g.lineTo(px + (cornerBL ? r : 0), py + TILE);
-      if (cornerBL) g.quadraticCurveTo(px, py + TILE, px, py + TILE - r);
-      g.lineTo(px, py + (cornerTL ? r : 0));
-      if (cornerTL) g.quadraticCurveTo(px, py, px + r, py);
-      g.closePath();
-      g.clip();
+  function drawEnclaveTile(g, road, x, y, isLane, TILE, hub, skipEdge) {
+    const id = road.id, px = x * TILE, py = y * TILE, h = hash2(x, y), bc = BLEND_CFG[id] || BLEND_CFG.prairie, e = road.enclave;
+    const og = (nx, ny) => !hub.isPlazaTile(nx, ny) && !hub.getRoadAtEnclave(nx, ny) && !hub.getRoadAtGate(nx, ny) && !hub.isBelvedereTile(nx, ny);
+    const oN = !isLane && y === e.y0 && og(x, y - 1), oS = !isLane && y === e.y1 && og(x, y + 1);
+    const oW = !isLane && x === e.x0 && og(x - 1, y), oE = !isLane && x === e.x1 && og(x + 1, y);
+    const hasOrg = oN || oS || oW || oE;
+    if (hasOrg) {
+      const m = 4 + (h % 5), wv = 3 + ((h >> 2) % 6), t = oN ? m : 0, b = oS ? m : 0, l = oW ? m : 0, r = oE ? m : 0;
+      g.save(); g.beginPath();
+      g.moveTo(px + l + (oN && oW ? 5 : 0), py + t);
+      if (oN) g.quadraticCurveTo(px + 16, py + t + (h % 2 ? wv * 0.8 : -wv * 0.6), px + TILE - r - (oN && oE ? 5 : 0), py + t); else g.lineTo(px + TILE - r, py + t);
+      if (oN && oE) g.quadraticCurveTo(px + TILE - r, py + t, px + TILE - r, py + t + 5);
+      if (oE) g.quadraticCurveTo(px + TILE - r + (h % 3 ? -wv * 0.7 : wv * 0.5), py + 16, px + TILE - r, py + TILE - b - (oS && oE ? 5 : 0)); else g.lineTo(px + TILE - r, py + TILE - b);
+      if (oS && oE) g.quadraticCurveTo(px + TILE - r, py + TILE - b, px + TILE - r - 5, py + TILE - b);
+      if (oS) g.quadraticCurveTo(px + 16, py + TILE - b + (h % 2 ? -wv * 0.8 : wv * 0.6), px + l + (oS && oW ? 5 : 0), py + TILE - b); else g.lineTo(px + l, py + TILE - b);
+      if (oS && oW) g.quadraticCurveTo(px + l, py + TILE - b, px + l, py + TILE - b - 5);
+      if (oW) g.quadraticCurveTo(px + l + (h % 3 ? wv * 0.7 : -wv * 0.5), py + 16, px + l, py + t + (oN && oW ? 5 : 0)); else g.lineTo(px + l, py + t);
+      if (oN && oW) g.quadraticCurveTo(px + l, py + t, px + l + 5, py + t);
+      g.closePath(); g.clip();
     }
 
     if (id === "prairie") {
       if (isLane) {
-        g.fillStyle = (h % 2 === 0) ? "#d8bc82" : "#ccb076";
-        g.fillRect(px, py, TILE, TILE);
-        g.fillStyle = "rgba(134,239,172,0.16)"; g.fillRect(px, py, TILE, TILE);
+        g.fillStyle = h % 2 ? "#ccb076" : "#d8bc82"; g.fillRect(px, py, TILE, TILE);
+        g.fillStyle = "rgba(134,239,172,0.14)"; g.fillRect(px, py, TILE, TILE);
         if (h % 3 === 0) { g.fillStyle = "#b5965d"; g.fillRect(px + (h % 18) + 4, py + ((h * 3) % 18) + 4, 4, 3); }
         if (h % 5 === 0) { g.fillStyle = "#efe0b4"; g.fillRect(px + ((h * 7) % 20) + 4, py + (h % 16) + 6, 3, 2); }
       } else {
-        if (!drawAtlas(g, (h % 5 === 0) ? "village.grass_flower" : "village.grass", px, py, TILE, TILE)) {
-          g.fillStyle = (h % 2 === 0) ? "#6db047" : "#62a13e";
-          g.fillRect(px, py, TILE, TILE);
-        }
-        if (h % 5 === 0) {
-          g.fillStyle = "#fef08a"; g.fillRect(px + 8, py + 12, 3, 3);
-          g.fillStyle = "#f472b6"; g.fillRect(px + 20, py + 22, 3, 3);
-        }
+        if (!drawAtlas(g, h % 5 === 0 ? "village.grass_flower" : "village.grass", px, py, TILE, TILE)) { g.fillStyle = h % 2 ? "#62a13e" : "#6db047"; g.fillRect(px, py, TILE, TILE); }
+        if (h % 5 === 0) { g.fillStyle = "#fef08a"; g.fillRect(px + 8, py + 12, 3, 3); g.fillStyle = "#f472b6"; g.fillRect(px + 20, py + 22, 3, 3); }
       }
     } else if (id === "foret") {
       if (isLane) {
-        g.fillStyle = (h % 2 === 0) ? "#634b35" : "#56402c";
-        g.fillRect(px, py, TILE, TILE);
+        g.fillStyle = h % 2 ? "#56402c" : "#634b35"; g.fillRect(px, py, TILE, TILE);
         g.fillStyle = "rgba(16,185,129,0.10)"; g.fillRect(px, py, TILE, TILE);
         if (h % 2 === 0) { g.fillStyle = "#463222"; g.fillRect(px + (h % 18) + 4, py + ((h * 5) % 18) + 4, 5, 3); }
         if (h % 4 === 0) { g.fillStyle = "#34d399"; g.fillRect(px + ((h * 3) % 20) + 5, py + (h % 18) + 5, 2, 2); }
       } else {
-        if (!drawAtlas(g, "village.sanc_moss", px, py, TILE, TILE)) {
-          g.fillStyle = (h % 2 === 0) ? "#1f5a38" : "#184c2f";
-          g.fillRect(px, py, TILE, TILE);
-        }
-        g.fillStyle = "rgba(16,185,129,0.18)"; g.fillRect(px, py, TILE, TILE);
+        if (!drawAtlas(g, "village.sanc_moss", px, py, TILE, TILE)) { g.fillStyle = h % 2 ? "#184c2f" : "#1f5a38"; g.fillRect(px, py, TILE, TILE); }
+        g.fillStyle = "rgba(16,185,129,0.16)"; g.fillRect(px, py, TILE, TILE);
         if (h % 3 === 0) { g.fillStyle = "#6ee7b7"; g.fillRect(px + 10, py + 18, 2, 2); }
       }
     } else if (id === "marais") {
-      if (drawAtlas(g, isLane ? "village.path" : "village.sanc_moss", px, py, TILE, TILE)) {
-        g.fillStyle = isLane ? "rgba(63,72,38,0.48)" : "rgba(62,72,22,0.52)";
-        g.fillRect(px, py, TILE, TILE);
-      } else {
-        g.fillStyle = isLane ? "#4b4e32" : ((h % 2 === 0) ? "#3b4728" : "#313c21");
-        g.fillRect(px, py, TILE, TILE);
-      }
-      if (isLane) {
-        for (let bx = 0; bx < TILE; bx += 8) {
-          g.fillStyle = ((bx / 8) % 2 === 0) ? "#5a4630" : "#4b3926";
-          g.fillRect(px + bx, py + 2, 7, TILE - 4);
-          g.fillStyle = "rgba(0,0,0,0.22)"; g.fillRect(px + bx + 7, py + 2, 1, TILE - 4);
-        }
-      } else {
-        g.fillStyle = "rgba(77,124,15,0.46)";
-        g.beginPath(); g.ellipse(px + 16, py + 16, 11, 7, 0, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "rgba(190,242,100,0.26)"; g.fillRect(px + 10, py + 13, 8, 2);
-      }
+      if (drawAtlas(g, isLane ? "village.path" : "village.sanc_moss", px, py, TILE, TILE)) { g.fillStyle = isLane ? "rgba(63,72,38,0.46)" : "rgba(62,72,22,0.50)"; g.fillRect(px, py, TILE, TILE); }
+      else { g.fillStyle = isLane ? "#4b4e32" : (h % 2 ? "#313c21" : "#3b4728"); g.fillRect(px, py, TILE, TILE); }
+      if (isLane) for (let bx = 0; bx < TILE; bx += 8) { g.fillStyle = (bx / 8) % 2 ? "#4b3926" : "#5a4630"; g.fillRect(px + bx, py + 2, 7, TILE - 4); g.fillStyle = "rgba(0,0,0,0.22)"; g.fillRect(px + bx + 7, py + 2, 1, TILE - 4); }
+      else { g.fillStyle = "rgba(77,124,15,0.46)"; g.beginPath(); g.ellipse(px + 16, py + 16, 11, 7, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "rgba(190,242,100,0.24)"; g.fillRect(px + 10, py + 13, 8, 2); }
     } else if (id === "desert") {
-      const k = isLane ? "d4.ochre_0" : ("d4.sand_" + (h % 4));
-      if (!drawAtlas(g, k, px, py, TILE, TILE)) {
-        g.fillStyle = isLane ? "#d8aa62" : ((h % 2 === 0) ? "#dfb971" : "#d1a65b");
-        g.fillRect(px, py, TILE, TILE);
+      if (!drawAtlas(g, isLane ? "d4.ochre_0" : "d4.sand_" + (h % 4), px, py, TILE, TILE)) {
+        g.fillStyle = isLane ? "#d8aa62" : (h % 2 ? "#d1a65b" : "#dfb971"); g.fillRect(px, py, TILE, TILE);
+        g.fillStyle = "rgba(180,108,34,0.20)"; g.fillRect(px + (h % 10), py + 8 + (h % 5), 14, 2); g.fillRect(px + ((h * 3) % 12), py + 22, 12, 2);
+        g.fillStyle = "rgba(255,244,206,0.28)"; g.fillRect(px + (h % 10), py + 6 + (h % 5), 10, 1);
       }
-      if (isLane) {
-        g.fillStyle = "rgba(254,243,199,0.18)"; g.fillRect(px, py, TILE, TILE);
-        g.fillStyle = "rgba(180,83,9,0.18)"; g.fillRect(px + 6, py + ((h % 16) + 6), 12, 2);
-      } else if (h % 3 === 0) {
-        g.fillStyle = "rgba(180,83,9,0.18)"; g.fillRect(px + 5, py + 14, 14, 2);
-      }
+      if (isLane) { g.fillStyle = "rgba(254,243,199,0.16)"; g.fillRect(px, py, TILE, TILE); g.fillStyle = "rgba(180,83,9,0.16)"; g.fillRect(px + 6, py + (h % 16) + 6, 12, 2); }
+      else if (h % 3 === 0) { g.fillStyle = "rgba(180,83,9,0.18)"; g.fillRect(px + 5, py + 14, 14, 2); }
     } else if (id === "volcan") {
-      const k = isLane ? "v5.ash_plat_0" : ((h % 3 === 0) ? "v5.ash_rose_0" : ((h % 2 === 0) ? "v5.dark_soil_0" : "v5.dark_soil_1"));
-      if (!drawAtlas(g, k, px, py, TILE, TILE)) {
-        g.fillStyle = isLane ? "#3c2829" : ((h % 2 === 0) ? "#2e1a1b" : "#241315");
-        g.fillRect(px, py, TILE, TILE);
-      }
-      g.fillStyle = isLane ? "rgba(52,18,18,0.40)" : "rgba(88,18,18,0.48)";
-      g.fillRect(px, py, TILE, TILE);
-      if (isLane) {
-        g.fillStyle = "rgba(30,22,23,0.45)";
-        g.fillRect(px + 2, py + 2, 13, 12); g.fillRect(px + 17, py + 16, 13, 13);
-        if (h % 3 === 0) { g.fillStyle = "rgba(249,115,22,0.34)"; g.fillRect(px + 15, py + 6, 2, 18); }
-      } else {
-        g.fillStyle = "#991b1b"; g.fillRect(px + 5, py + 13, 12, 3); g.fillRect(px + 14, py + 11, 3, 9);
-        g.fillStyle = "#f97316"; g.fillRect(px + 6, py + 14, 10, 2); g.fillRect(px + 15, py + 12, 2, 7);
-        g.fillStyle = "#fde047"; g.fillRect(px + 9, py + 14, 4, 1);
-      }
+      const k = isLane ? "v5.ash_plat_0" : (h % 3 === 0 ? "v5.ash_rose_0" : "v5.dark_soil_" + (h % 2));
+      if (!drawAtlas(g, k, px, py, TILE, TILE)) { g.fillStyle = isLane ? "#3c2829" : (h % 2 ? "#241315" : "#2e1a1b"); g.fillRect(px, py, TILE, TILE); }
+      g.fillStyle = isLane ? "rgba(52,18,18,0.38)" : "rgba(74,22,20,0.44)"; g.fillRect(px, py, TILE, TILE);
+      if (isLane) { g.fillStyle = "rgba(30,22,23,0.42)"; g.fillRect(px + 2, py + 2, 13, 12); g.fillRect(px + 17, py + 16, 13, 13); if (h % 3 === 0) { g.fillStyle = "rgba(249,115,22,0.30)"; g.fillRect(px + 15, py + 6, 2, 18); } }
+      else { g.fillStyle = "#991b1b"; g.fillRect(px + 5, py + 13, 12, 3); g.fillRect(px + 14, py + 11, 3, 9); g.fillStyle = "#f97316"; g.fillRect(px + 6, py + 14, 10, 2); g.fillRect(px + 15, py + 12, 2, 7); g.fillStyle = "#fde047"; g.fillRect(px + 9, py + 14, 4, 1); }
     } else if (id === "glacier") {
-      const k = isLane ? "g6.f_ice_0" : ((h % 2 === 0) ? "g6.snow_0" : "g6.snow_1");
-      if (!drawAtlas(g, k, px, py, TILE, TILE)) {
-        g.fillStyle = isLane ? "#9bc6e5" : ((h % 2 === 0) ? "#cfe7f7" : "#bcdbf0");
-        g.fillRect(px, py, TILE, TILE);
-      }
-      if (isLane) {
-        g.fillStyle = "rgba(224,242,254,0.22)"; g.fillRect(px, py, TILE, TILE);
-        g.fillStyle = "rgba(255,255,255,0.45)";
-        g.fillRect(px + 4, py + 8, 12, 2); g.fillRect(px + 16, py + 20, 10, 2);
-        g.fillStyle = "rgba(56,189,248,0.28)";
-        g.fillRect(px + 2, py + 16, 10, 1); g.fillRect(px + 18, py + 6, 9, 1);
-      } else {
-        g.fillStyle = "rgba(224,242,254,0.52)";
-        g.fillRect(px + 6, py + 12, 10, 3); g.fillRect(px + 18, py + 22, 6, 2);
-        g.fillStyle = "rgba(56,189,248,0.26)"; g.fillRect(px + 4, py + 20, 8, 1);
-        if (h % 4 === 0) drawAtlas(g, "g6.snow_speck_" + (h % 4), px + 8, py + 8, 16, 16);
-      }
+      if (!drawAtlas(g, isLane ? "g6.f_ice_0" : "g6.snow_" + (h % 2), px, py, TILE, TILE)) { g.fillStyle = isLane ? "#9bc6e5" : (h % 2 ? "#bcdbf0" : "#cfe7f7"); g.fillRect(px, py, TILE, TILE); }
+      if (isLane) { g.fillStyle = "rgba(224,242,254,0.20)"; g.fillRect(px, py, TILE, TILE); g.fillStyle = "rgba(255,255,255,0.42)"; g.fillRect(px + 4, py + 8, 12, 2); g.fillRect(px + 16, py + 20, 10, 2); g.fillStyle = "rgba(56,189,248,0.24)"; g.fillRect(px + 2, py + 16, 10, 1); g.fillRect(px + 18, py + 6, 9, 1); }
+      else { g.fillStyle = "rgba(224,242,254,0.52)"; g.fillRect(px + 6, py + 12, 10, 3); g.fillRect(px + 18, py + 22, 6, 2); g.fillStyle = "rgba(56,189,248,0.24)"; g.fillRect(px + 4, py + 20, 8, 1); if (h % 4 === 0) drawAtlas(g, "g6.snow_speck_" + (h % 4), px + 8, py + 8, 16, 16); }
     } else if (id === "ruines") {
-      if (!drawAtlas(g, isLane ? "village.sanc_arena" : "village.sanc_floor", px, py, TILE, TILE)) {
-        g.fillStyle = isLane ? "#3a2d5a" : ((h % 2 === 0) ? "#2e2447" : "#271d3d");
-        g.fillRect(px, py, TILE, TILE);
-      }
-      g.fillStyle = isLane ? "rgba(139,92,246,0.22)" : "rgba(124,58,237,0.16)";
-      g.fillRect(px, py, TILE, TILE);
-      g.strokeStyle = "rgba(167,139,250,0.28)"; g.lineWidth = 1; g.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
+      if (!drawAtlas(g, isLane ? "village.sanc_arena" : "village.sanc_floor", px, py, TILE, TILE)) { g.fillStyle = isLane ? "#3a2d5a" : (h % 2 ? "#271d3d" : "#2e2447"); g.fillRect(px, py, TILE, TILE); }
+      g.fillStyle = isLane ? "rgba(139,92,246,0.18)" : "rgba(124,58,237,0.14)"; g.fillRect(px, py, TILE, TILE);
+      g.strokeStyle = "rgba(167,139,250,0.18)"; g.lineWidth = 1; g.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
     } else {
-      const k = isLane ? ("s8.gold_floor_" + (h % 3)) : ("s8.sky_floor_" + (h % 3));
-      if (!drawAtlas(g, k, px, py, TILE, TILE)) {
-        g.fillStyle = isLane ? "#28355c" : ((h % 2 === 0) ? "#16213d" : "#121b33");
-        g.fillRect(px, py, TILE, TILE);
-      }
-      g.fillStyle = isLane ? "rgba(250,204,21,0.16)" : "rgba(15,23,48,0.34)";
-      g.fillRect(px, py, TILE, TILE);
-      g.strokeStyle = "rgba(250,204,21,0.34)"; g.lineWidth = 1; g.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
+      if (!drawAtlas(g, (isLane ? "s8.gold_floor_" : "s8.sky_floor_") + (h % 3), px, py, TILE, TILE)) { g.fillStyle = isLane ? "#28355c" : (h % 2 ? "#121b33" : "#16213d"); g.fillRect(px, py, TILE, TILE); }
+      g.fillStyle = isLane ? "rgba(250,204,21,0.14)" : "rgba(15,23,48,0.30)"; g.fillRect(px, py, TILE, TILE);
+      g.strokeStyle = "rgba(250,204,21,0.22)"; g.lineWidth = 1; g.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
     }
-
-    if (isLane) drawRoadBorderEdge(g, road, x, y, TILE, hub);
-    else if (h % 3 === 0) {
-      g.fillStyle = st.roadEdge; g.globalAlpha = 0.22;
-      g.fillRect(px + 4, py + 4, 2, 2); g.fillRect(px + 24, py + 22, 2, 2);
-      g.globalAlpha = 1;
+    if (isLane && !skipEdge) drawNaturalLaneEdge(g, road, x, y, TILE, hub);
+    else if (!isLane && h % 3 === 0) { g.fillStyle = bc.edgeAcc; g.globalAlpha = 0.16; g.fillRect(px + 6, py + 6, 2, 2); g.fillRect(px + 22, py + 20, 2, 2); g.globalAlpha = 1; }
+    if (hasOrg) {
+      g.restore(); g.fillStyle = "rgba(76,128,46,0.62)";
+      if (oN) { g.fillRect(px + 6 + (h % 10), py + 2, 5, 3); g.fillRect(px + 18, py + 4, 4, 2); }
+      if (oS) { g.fillRect(px + 5 + (h % 10), py + TILE - 5, 5, 3); g.fillRect(px + 19, py + TILE - 6, 4, 2); }
+      if (oW) g.fillRect(px + 2, py + 8 + (h % 10), 3, 5);
+      if (oE) g.fillRect(px + TILE - 5, py + 9 + (h % 10), 3, 5);
     }
-
-    if (roundCorner) g.restore();
   }
 
-  function drawGateFade(g, road, TILE) {
-    const gr = road.gateRect;
-    const st = STYLES[road.id] || STYLES.prairie;
-    const x = gr.x0 * TILE, y = gr.y0 * TILE;
-    const w = (gr.x1 - gr.x0 + 1) * TILE, h = (gr.y1 - gr.y0 + 1) * TILE;
-    let grad;
-    if (road.dir === "west") {
-      grad = g.createLinearGradient(x + w, y, x, y);
-      grad.addColorStop(0, st.gateColor); grad.addColorStop(1, st.gateDeep);
-    } else if (road.dir === "east") {
-      grad = g.createLinearGradient(x, y, x + w, y);
-      grad.addColorStop(0, st.gateColor); grad.addColorStop(1, st.gateDeep);
+  function drawPlazaToBiomeTransition(g, road, TILE) {
+    const bc = BLEND_CFG[road.id] || BLEND_CFG.prairie;
+    const stone = (sx, sy, sw, sh, shd) => { g.fillStyle = "rgba(62,52,38,0.34)"; g.fillRect(sx, sy + 1, sw, sh); g.fillStyle = shd ? bc.stoneTint : "#cfc09d"; g.fillRect(sx, sy, sw, sh - 1); g.fillStyle = "rgba(255,250,235,0.42)"; g.fillRect(sx + 1, sy, Math.max(1, sw - 2), 2); };
+    const cairn = (cx, cy) => { g.fillStyle = "rgba(24,24,24,0.32)"; g.beginPath(); g.ellipse(cx, cy + 4, 7, 3, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#6e675d"; g.beginPath(); g.ellipse(cx, cy + 1, 6, 4, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = "#9c9385"; g.beginPath(); g.ellipse(cx - 1, cy - 2, 4.5, 3, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = bc.edgeAcc; g.fillRect(cx - 2, cy - 4, 3, 2); };
+    const st = [[2,-22,11,14,1],[3,-3,12,12,0],[2,13,10,11,1],[15,-14,10,11,0],[17,6,9,10,1],[28,-6,8,9,1],[35,9,6,7,0]];
+    if (road.dir === "west" || road.dir === "east") {
+      const sgn = road.dir === "west" ? -1 : 1, ex = road.dir === "west" ? 7 * TILE : 21 * TILE, my = (road.triggers[0][1] + 1) * TILE;
+      const pg = g.createLinearGradient(ex, my, ex - sgn * 28, my); pg.addColorStop(0, `rgba(${bc.plazaDust},0.46)`); pg.addColorStop(1, `rgba(${bc.plazaDust},0)`);
+      g.fillStyle = pg; g.fillRect(sgn < 0 ? ex : ex - 28, my - TILE + 2, 28, TILE * 2 - 4);
+      for (let i = 0; i < 6; i++) { const h = hash2(ex + i * 7, my + i * 11); g.fillStyle = `rgba(${bc.plazaDust},0.42)`; g.fillRect(ex - sgn * (4 + (h % 18)), my - 22 + (h % 44), 4 + (h % 4), 2 + (h % 2)); }
+      st.forEach(([d, oy, w, h, sh]) => stone(sgn < 0 ? ex - d - w : ex + d, my + oy, w, h, sh));
+      cairn(ex + sgn * 2, my - TILE - 2); cairn(ex + sgn * 2, my + TILE + 2);
     } else {
-      grad = g.createLinearGradient(x, y, x, y + h);
-      grad.addColorStop(0, st.gateColor); grad.addColorStop(1, st.gateDeep);
+      const mx = (road.triggers[0][0] + 1) * TILE, ey = 22 * TILE;
+      const pg = g.createLinearGradient(mx, ey, mx, ey - 28); pg.addColorStop(0, `rgba(${bc.plazaDust},0.46)`); pg.addColorStop(1, `rgba(${bc.plazaDust},0)`);
+      g.fillStyle = pg; g.fillRect(mx - TILE + 2, ey - 28, TILE * 2 - 4, 28);
+      for (let i = 0; i < 6; i++) { const h = hash2(mx + i * 9, ey + i * 5); g.fillStyle = `rgba(${bc.plazaDust},0.42)`; g.fillRect(mx - 22 + (h % 44), ey - 4 - (h % 18), 3 + (h % 3), 3 + (h % 2)); }
+      st.forEach(([d, oy, w, h, sh]) => stone(mx + oy, ey + d, h, w, sh));
+      cairn(mx - TILE - 2, ey + 2); cairn(mx + TILE + 2, ey + 2);
     }
-    g.fillStyle = grad; g.fillRect(x, y, w, h);
+  }
 
-    // Bornes de pierre encadrant proprement l'ouverture (style v78m, zéro halo néon)
-    g.fillStyle = "#475569";
-    if (road.dir === "west") {
-      g.fillRect(x + w - 8, y - 5, 10, 7); g.fillRect(x + w - 8, y + h - 2, 10, 7);
-      g.fillStyle = st.roadEdge;
-      g.fillRect(x + w - 6, y - 4, 6, 3); g.fillRect(x + w - 6, y + h, 6, 3);
-    } else if (road.dir === "east") {
-      g.fillRect(x - 2, y - 5, 10, 7); g.fillRect(x - 2, y + h - 2, 10, 7);
-      g.fillStyle = st.roadEdge;
-      g.fillRect(x, y - 4, 6, 3); g.fillRect(x, y + h, 6, 3);
-    } else {
-      g.fillRect(x - 5, y - 2, 7, 10); g.fillRect(x + w - 2, y - 2, 7, 10);
-      g.fillStyle = st.roadEdge;
-      g.fillRect(x - 4, y, 3, 6); g.fillRect(x + w, y, 3, 6);
-    }
+  function drawSeparatorReliefs(g, TILE) {
+    [[0,6,12,"72,96,52","60,68,38"],[0,6,17,"54,58,36","58,38,34"],[21,27,12,"44,82,48","194,154,88"],[21,27,17,"194,150,88","156,198,228"]].forEach(([x0,x1,y,cA,cB]) => {
+      const cx = (x0 + x1 + 1) * 0.5 * TILE, cy = (y + 0.5) * TILE, rx = (x1 - x0 + 1) * 0.52 * TILE;
+      g.save(); g.translate(cx, cy); g.scale(1, 0.22);
+      const gr = g.createRadialGradient(0, 0, rx * 0.2, 0, 0, rx);
+      gr.addColorStop(0, "rgba(48,44,38,0.44)"); gr.addColorStop(0.65, `rgba(${cA},0.28)`); gr.addColorStop(1, `rgba(${cB},0)`);
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+    });
+    [11, 16].forEach((sx, i) => {
+      const cx = (sx + 0.5) * TILE, cy = 23.6 * TILE, ry = 1.65 * TILE;
+      g.save(); g.translate(cx, cy); g.scale(0.36, 1);
+      const gr = g.createRadialGradient(0, 0, 6, 0, 0, ry);
+      gr.addColorStop(0, i ? "rgba(46,66,52,0.34)" : "rgba(62,56,74,0.34)"); gr.addColorStop(1, "rgba(42,58,52,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, ry, 0, Math.PI * 2); g.fill(); g.restore();
+    });
+  }
+
+  function drawGateFade(g, road, TILE, hub) {
+    const gr = road.gateRect, bc = BLEND_CFG[road.id] || BLEND_CFG.prairie, st = STYLES[road.id] || STYLES.prairie;
+    for (let y = gr.y0; y <= gr.y1; y++) for (let x = gr.x0; x <= gr.x1; x++) drawEnclaveTile(g, road, x, y, true, TILE, hub, true);
+    const x = gr.x0 * TILE, y = gr.y0 * TILE, w = (gr.x1 - gr.x0 + 1) * TILE, h = (gr.y1 - gr.y0 + 1) * TILE;
+    const grad = road.dir === "west" ? g.createLinearGradient(x + w, y, x, y) : road.dir === "east" ? g.createLinearGradient(x, y, x + w, y) : g.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, "rgba(0,0,0,0)"); grad.addColorStop(0.65, bc.fog); grad.addColorStop(1, st.gateDeep);
+    g.fillStyle = grad; g.fillRect(x, y, w, h);
   }
 
   function drawBelvedereCliff(g, TILE) {
@@ -390,8 +343,12 @@ window.VillageHubRender = (() => {
       }
     }
 
-    // 2. Vallée & falaise panoramique au sud du Belvédère
+    // 2. Vallée & falaise panoramique au sud du Belvédère + talus séparateurs
     drawBelvedereCliff(g, TILE);
+    drawSeparatorReliefs(g, TILE);
+
+    // 2b. Débordements organiques de sol des 8 biomes dans la pelouse
+    for (const r of ROADS) drawBiomeGroundSpill(g, r, TILE);
 
     // 3. Enclaves et 8 accès thématiques courts
     for (let y = 0; y < MAP_H; y++) {
@@ -410,23 +367,26 @@ window.VillageHubRender = (() => {
       for (let x = 0; x < W; x++) {
         const isStone = isPlazaTile(x, y) || isNorthAvenueTile(x, y) || isNorthYardTile(x, y) || isBelvedereTile(x, y);
         if (!isStone) continue;
-        const px = x * TILE, py = y * TILE;
+        const px = x * TILE, py = y * TILE, h = hash2(x, y);
         if (!drawAtlas(g, "village.plaza", px, py, TILE, TILE)) {
           g.fillStyle = ((x + y) % 2 === 0) ? "#dcd0b0" : "#cfc09d";
           g.fillRect(px, py, TILE, TILE);
         }
         const adjStone = (nx, ny) => isPlazaTile(nx, ny) || isNorthAvenueTile(nx, ny) || isNorthYardTile(nx, ny) || isBelvedereTile(nx, ny) || Boolean(getRoadAtLane(nx, ny));
-        if (!adjStone(x, y - 1)) { g.fillStyle = "#e2e8f0"; g.fillRect(px, py, TILE, 2); g.fillStyle = "#64748b"; g.fillRect(px, py + 2, TILE, 2); }
-        if (!adjStone(x, y + 1)) { g.fillStyle = "#94a3b8"; g.fillRect(px, py + TILE - 4, TILE, 2); g.fillStyle = "#475569"; g.fillRect(px, py + TILE - 2, TILE, 2); }
-        if (!adjStone(x - 1, y)) { g.fillStyle = "#cbd5e1"; g.fillRect(px, py, 2, TILE); g.fillStyle = "#64748b"; g.fillRect(px + 2, py, 2, TILE); }
-        if (!adjStone(x + 1, y)) { g.fillStyle = "#64748b"; g.fillRect(px + TILE - 4, py, 2, TILE); g.fillStyle = "#475569"; g.fillRect(px + TILE - 2, py, 2, TILE); }
+        const adjEnc = (nx, ny) => Boolean(getRoadAtEnclave(nx, ny));
+        [[0,-1,"rgba(182,174,154,0.55)","#c8bfa8","rgba(82,76,68,0.42)",0,0,TILE,2,0,2,TILE,2,4,0,5,2],[0,1,"rgba(148,142,126,0.55)","#9e9784","rgba(62,58,52,0.48)",0,TILE-4,TILE,2,0,TILE-2,TILE,2,4,TILE-2,5,2],[-1,0,"rgba(176,168,148,0.55)","#bcb39c","rgba(82,76,68,0.42)",0,0,2,TILE,2,0,2,TILE,0,4,2,5],[1,0,"rgba(138,132,118,0.55)","#8f8876","rgba(62,58,52,0.48)",TILE-4,0,2,TILE,TILE-2,0,2,TILE,TILE-2,4,2,5]].forEach(([dx,dy,ec,sc,dc,x1,y1,w1,h1,x2,y2,w2,h2,mx,my,mw,mh]) => {
+          if (adjStone(x + dx, y + dy)) return;
+          g.fillStyle = adjEnc(x + dx, y + dy) ? ec : sc; g.fillRect(px + x1, py + y1, w1, h1);
+          g.fillStyle = dc; g.fillRect(px + x2, py + y2, w2, h2);
+          if (h % 2 === 0) { g.fillStyle = "rgba(74,124,52,0.45)"; g.fillRect(px + (dx ? mx : (h % 18) + mx), py + (dy ? my : (h % 18) + my), mw, mh); }
+        });
         // Fines bordures dorées le long de l'allée Nord
         if (x === 12 && y >= 2 && y <= 7) {
-          g.fillStyle = "rgba(82,66,42,0.50)"; g.fillRect(px, py, 3, TILE);
+          g.fillStyle = "rgba(82,66,42,0.42)"; g.fillRect(px, py, 3, TILE);
           if (y % 2 === 0) { g.fillStyle = "#f59e0b"; g.fillRect(px + 1, py + 13, 2, 4); }
         }
         if (x === 15 && y >= 2 && y <= 7) {
-          g.fillStyle = "rgba(82,66,42,0.50)"; g.fillRect(px + TILE - 3, py, 3, TILE);
+          g.fillStyle = "rgba(82,66,42,0.42)"; g.fillRect(px + TILE - 3, py, 3, TILE);
           if (y % 2 === 0) { g.fillStyle = "#f59e0b"; g.fillRect(px + TILE - 3, py + 13, 2, 4); }
         }
         // Rambarde de pierre sculptée au bord sud du Belvédère
@@ -437,20 +397,21 @@ window.VillageHubRender = (() => {
       }
     }
 
-    // Cadre pavé décoratif discret sur l'esplanade (x=8..19, y=9..20)
+    // Cadre pavé décoratif adouci sur l'esplanade (x=8..19, y=9..20)
     g.save();
-    g.strokeStyle = "rgba(120,82,36,0.34)";
-    g.lineWidth = 2;
+    g.strokeStyle = "rgba(120,82,36,0.22)"; g.lineWidth = 2;
     g.strokeRect(8 * TILE + 2, 9 * TILE + 2, 12 * TILE - 4, 12 * TILE - 4);
-    g.strokeStyle = "rgba(250,204,21,0.28)";
-    g.lineWidth = 1;
+    g.strokeStyle = "rgba(250,204,21,0.16)"; g.lineWidth = 1;
     g.strokeRect(8 * TILE + 6, 9 * TILE + 6, 12 * TILE - 12, 12 * TILE - 12);
     g.restore();
 
-    // 5. Ouvertures fondues des 8 sorties vers les biomes
-    for (const r of ROADS) drawGateFade(g, r, TILE);
+    // 5. Sorties fondues (texture prolongée + brume douce) & dalles de passage progressives
+    for (const r of ROADS) {
+      drawGateFade(g, r, TILE, hub);
+      drawPlazaToBiomeTransition(g, r, TILE);
+    }
 
-    // 6. Grand médaillon Étoile / Rose des Vents centré (14*T, 15*T) + 8 rayons + seuils thématiques
+    // 6. Grand médaillon Étoile / Rose des Vents centré (14*T, 15*T) + rayons gravés discrets
     const rcx = 14 * TILE, rcy = 15 * TILE;
     g.save();
     ROADS.forEach(r => {
@@ -460,30 +421,18 @@ window.VillageHubRender = (() => {
       else if (r.dir === "east") { sx = 21 * TILE; sy = (r.triggers[0][1] + 1) * TILE; }
       else { sx = (r.triggers[0][0] + 1) * TILE; sy = 22 * TILE; }
       const ang = Math.atan2(sy - rcy, sx - rcx);
-      const x1 = rcx + Math.cos(ang) * 74, y1 = rcy + Math.sin(ang) * 74;
-      const x2 = r.dir === "south" ? sx : sx + (r.dir === "west" ? 8 : -8);
-      const y2 = r.dir === "south" ? sy - 8 : sy;
-      g.strokeStyle = "rgba(120,82,36,0.26)"; g.lineWidth = 4;
+      const x1 = rcx + Math.cos(ang) * 76, y1 = rcy + Math.sin(ang) * 76;
+      const x2 = r.dir === "south" ? sx : sx + (r.dir === "west" ? 18 : -18);
+      const y2 = r.dir === "south" ? sy - 18 : sy;
+      g.strokeStyle = "rgba(100,74,42,0.22)"; g.lineWidth = 3;
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
-      g.strokeStyle = st.roadEdge; g.globalAlpha = 0.50; g.lineWidth = 1.6;
+      g.strokeStyle = st.roadEdge; g.globalAlpha = 0.24; g.lineWidth = 1.2;
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      // Petit losange gravé discret à mi-distance
+      const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+      g.globalAlpha = 0.30; g.fillStyle = st.roadEdge;
+      g.beginPath(); g.moveTo(mx, my - 3); g.lineTo(mx + 3, my); g.lineTo(mx, my + 3); g.lineTo(mx - 3, my); g.closePath(); g.fill();
       g.globalAlpha = 1;
-      // Seuil thématique en pierre taillée à l'embouchure exacte du biome
-      if (r.dir === "west" || r.dir === "east") {
-        const bx = r.dir === "west" ? 7 * TILE : 21 * TILE - 10;
-        const by = r.triggers[0][1] * TILE;
-        g.fillStyle = "#475569"; g.fillRect(bx, by, 10, 2 * TILE);
-        g.fillStyle = "#cbd5e1"; g.fillRect(bx + 1, by + 2, 8, 2 * TILE - 4);
-        g.fillStyle = st.roadEdge; g.fillRect(bx + 3, by + 4, 4, 2 * TILE - 8);
-        g.fillStyle = "#facc15"; g.fillRect(bx + 3, by + TILE - 3, 4, 6);
-      } else {
-        const bx = r.triggers[0][0] * TILE;
-        const by = 22 * TILE - 10;
-        g.fillStyle = "#475569"; g.fillRect(bx, by, 2 * TILE, 10);
-        g.fillStyle = "#cbd5e1"; g.fillRect(bx + 2, by + 1, 2 * TILE - 4, 8);
-        g.fillStyle = st.roadEdge; g.fillRect(bx + 4, by + 3, 2 * TILE - 8, 4);
-        g.fillStyle = "#facc15"; g.fillRect(bx + TILE - 3, by + 3, 6, 4);
-      }
     });
 
     g.fillStyle = "rgba(30,41,59,0.18)";
@@ -511,8 +460,8 @@ window.VillageHubRender = (() => {
     g.fillStyle = "#fef9c3"; g.beginPath(); g.arc(rcx, rcy, 3, 0, Math.PI * 2); g.fill();
     g.font = "900 10px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillStyle = "#451a03";
-    g.fillText("N", rcx, rcy - 78); g.fillText("S", rcx, rcy + 79);
-    g.fillText("O", rcx - 79, rcy); g.fillText("E", rcx + 79, rcy);
+    g.fillText("N", rcx, rcy - 84); g.fillText("S", rcx, rcy + 85);
+    g.fillText("O", rcx - 85, rcy); g.fillText("E", rcx + 85, rcy);
     g.restore();
 
     // 7. Parterres fleuris non-bloquants & dalles runiques de l'accès Ruines
@@ -541,22 +490,31 @@ window.VillageHubRender = (() => {
         if (x >= 11 && x <= 16 && y >= 25) continue;
         if (x >= 11 && x <= 16 && y <= 1) continue;
         if (isLandTile(x, y) || getRoadAtEnclave(x, y) || getRoadAtGate(x, y)) continue;
-        // Bandes séparatrices et coins chanfreinés : uniquement végétation basse pour ne rien masquer
-        const isSeparator = (y === 12 || y === 17) && (x <= 6 || x >= 21);
+        const isSepW = (y === 12 || y === 17) && x <= 6;
+        const isSepE = (y === 12 || y === 17) && x >= 21;
         const isNorthBenchClear = y === 6 && ((x >= 9 && x <= 11) || (x >= 16 && x <= 18));
-        const isSouthSep = y >= 22 && (x === 11 || x === 16);
+        const isSouthSep = y >= 23 && (x === 11 || x === 16);
         const isChamfer = (x === 7 || x === 20) && (y === 8 || y === 21);
-        const lowOnly = isSeparator || isNorthBenchClear || isSouthSep || isChamfer;
-        const h = hash2(x * 3 + 7, y * 5 + 11);
-        const mod = h % 11;
-        if (lowOnly) {
-          if (isSouthSep && y === 22) continue;
-          if (!isNorthBenchClear && mod <= 5) {
-            const k = (h % 3 === 0) ? "village.bush_pink" : ((h % 2 === 0) ? "village.bush_blue" : "village.bush");
-            list.push({ x, y, kind: "bush", key: k, sy: (y + 0.85) * TILE });
-          } else if (mod <= 8) {
-            const k = (h % 2 === 0) ? "village.flowerbed_p" : "village.flowerbed_w";
-            list.push({ x, y, kind: "flower", key: k, sy: (y + 0.70) * TILE });
+        const h = hash2(x * 3 + 7, y * 5 + 11), mod = h % 11;
+
+        if (isSepW || isSepE) {
+          const rid = isSepW ? (y === 12 ? "pm" : "mv") : (y === 12 ? "fd" : "dg");
+          const isOuter = x <= 1 || x >= 26;
+          if (rid === "pm") list.push({ x, y, kind: isOuter ? "tree" : "relief", rType: "mossRock", key: isOuter ? "village.sanc_tree_a" : (x % 2 === 0 ? "village.bush" : ""), sy: (y + 0.88) * TILE });
+          else if (rid === "mv") list.push({ x, y, kind: "relief", rType: "basalt", key: x % 2 === 0 ? "v5.rock_ash_0" : "", sy: (y + 0.88) * TILE });
+          else if (rid === "fd") list.push({ x, y, kind: "relief", rType: isOuter ? "sandPalm" : "sandRock", key: isOuter ? "d4.palm_a" : (x % 2 === 0 ? "d4.spire_a" : ""), sy: (y + 0.88) * TILE });
+          else list.push({ x, y, kind: "relief", rType: x >= 25 ? "icePine" : "iceRock", key: x >= 25 ? "g6.pine_round_a" : "", sy: (y + 0.88) * TILE });
+          continue;
+        }
+        if (isSouthSep) {
+          if (x === 11 && y === 23) list.push({ x, y, kind: "relief", rType: "mossRock", key: "village.sanc_pillar_broken", sy: (y + 0.88) * TILE });
+          else if (y === 24) list.push({ x, y, kind: "bush", key: x === 11 ? "village.bush" : "village.bush_pink", sy: (y + 0.85) * TILE });
+          else list.push({ x, y, kind: "relief", rType: "mossRock", key: x === 11 ? "village.bush" : "village.flowerbed_w", sy: (y + 0.88) * TILE });
+          continue;
+        }
+        if (isNorthBenchClear || isChamfer || (y === 22 && (x === 11 || x === 16))) {
+          if (!isNorthBenchClear && !(y === 22 && (x === 11 || x === 16)) && mod <= 6) {
+            list.push({ x, y, kind: mod <= 4 ? "bush" : "flower", key: mod <= 4 ? (h % 2 === 0 ? "village.bush_pink" : "village.bush") : "village.flowerbed_w", sy: (y + 0.82) * TILE });
           }
           continue;
         }
@@ -668,6 +626,75 @@ window.VillageHubRender = (() => {
     ];
   }
 
+  function drawReliefItem(g, f, TILE) {
+    const px = f.x * TILE, py = f.y * TILE, rt = f.rType, h = hash2(f.x * 7, f.y * 11);
+    const rock = (ox, oy, rw, rh, c0, c1, c2) => {
+      g.fillStyle = "rgba(15,23,20,0.34)"; g.beginPath(); g.ellipse(px + ox, py + oy + rh * 0.55, rw * 1.05, rh * 0.45, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = c0; g.beginPath(); g.ellipse(px + ox, py + oy, rw, rh, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = c1; g.beginPath(); g.ellipse(px + ox - rw * 0.2, py + oy - rh * 0.25, rw * 0.65, rh * 0.5, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = c2; g.fillRect(px + ox - 3, py + oy - rh * 0.65, Math.max(4, rw * 0.6), 2);
+    };
+    if (rt === "mossRock") {
+      rock(16, 17, 13, 9, "#475569", "#64748b", "#4d7c0f");
+      if (f.key) drawAtlas(g, f.key, px + (h % 2 ? 2 : 6), py + 2, 22, 22);
+    } else if (rt === "basalt") {
+      rock(16, 18, 14, 10, "#1c1917", "#3f3332", "#57534e");
+      if (f.key && drawAtlas(g, f.key, px + 2, py + 4, 28, 28)) return;
+      rock(9, 13, 7, 8, "#292524", "#44403c", "#7c2d12");
+      if (h % 3 === 0) { g.fillStyle = "rgba(249,115,22,0.55)"; g.fillRect(px + 13, py + 22, 6, 2); }
+    } else if (rt === "sandRock" || rt === "sandPalm") {
+      rock(16, 18, 13, 9, "#92400e", "#b45309", "#fcd34d");
+      if (rt === "sandPalm") {
+        if (!drawAtlas(g, "d4.palm_a", px - 6, py - 14, 44, 44)) { drawAtlas(g, "village.bush", px + 4, py + 2, 24, 24); }
+      } else if (f.key && drawAtlas(g, f.key, px + 5, py - 10, 22, 38)) return;
+      else rock(23, 15, 6, 6, "#78350f", "#d97706", "#fde68a");
+    } else if (rt === "iceRock" || rt === "icePine") {
+      rock(16, 18, 14, 9, "#335474", "#6495b8", "#e0f2fe");
+      if (rt === "icePine" && f.key) drawAtlas(g, f.key, px - 2, py - 10, 36, 38);
+      else { g.fillStyle = "#bae6fd"; g.beginPath(); g.moveTo(px + 10, py + 15); g.lineTo(px + 16, py + 3); g.lineTo(px + 22, py + 15); g.closePath(); g.fill(); }
+    }
+  }
+
+  function drawBiomeGateFrame(g, road, TILE, tSec) {
+    const gr = road.gateRect, id = road.id, f4 = Math.floor(tSec * 5) % 4;
+    const isS = road.dir === "south", isW = road.dir === "west";
+    const ax = isS ? (gr.x0 - 0.9) * TILE : (isW ? 0.1 * TILE : 26.8 * TILE);
+    const bx = isS ? (gr.x1 + 1.0) * TILE : ax;
+    const ay = isS ? (gr.y0 - 0.1) * TILE : (gr.y0 - 0.85) * TILE;
+    const by = isS ? ay : (gr.y1 + 0.65) * TILE;
+    const put = (k, x, y, w, h) => drawAtlas(g, k, x, y, w, h);
+    const shoulder = (x, y, idx) => {
+      if (id === "prairie") { put(idx ? "village.tree_fdr_a" : "village.garden_tree_blossom", x - 4, y - 16, 40, 52); g.fillStyle = "#6b4423"; g.fillRect(x + 14, y + 20, 5, 12); }
+      else if (id === "foret") { put(idx ? "village.tree_fdr_b" : "village.sanc_tree_a", x - 5, y - 18, 42, 54); g.fillStyle = "rgba(16,185,129,0.28)"; g.fillRect(x + 8, y + 8, 4, 16); }
+      else if (id === "marais") { put("village.sanc_tree_b", x - 4, y - 16, 40, 52); g.fillStyle = "#3f6212"; g.fillRect(x + 6, y + 18, 2, 16); g.fillRect(x + 24, y + 16, 2, 18); g.fillStyle = "rgba(132,204,22,0.20)"; g.beginPath(); g.ellipse(x + 16, y + 32, 18, 6, 0, 0, Math.PI * 2); g.fill(); }
+      else if (id === "desert") { put(idx ? "d4.palm_a" : "d4.spire_a", x - 4, y - 16, idx ? 42 : 30, idx ? 44 : 48); }
+      else if (id === "volcan") {
+        g.fillStyle = "#1c1917"; g.beginPath(); g.moveTo(x + 2, y + 32); g.lineTo(x + 14, y + 2); g.lineTo(x + 28, y + 32); g.closePath(); g.fill();
+        g.fillStyle = "#44403c"; g.beginPath(); g.moveTo(x + 10, y + 30); g.lineTo(x + 14, y + 4); g.lineTo(x + 20, y + 30); g.closePath(); g.fill();
+        put("v5.rock_ash_0", x + 2, y + 8, 26, 26);
+      } else if (id === "glacier") {
+        put(idx ? "g6.pine_round_a" : "g6.cry_tall_" + f4, x - 2, y - 16, idx ? 36 : 28, idx ? 38 : 48);
+        g.fillStyle = "rgba(224,242,254,0.68)"; g.beginPath(); g.ellipse(x + 16, y + 30, 16, 6, 0, 0, Math.PI * 2); g.fill();
+      } else if (id === "ruines") {
+        put(idx ? "r7.pil_s_3" : "r7.pil_m_4", x + 2, y - 18, 28, 50);
+        g.fillStyle = "#4d7c0f"; g.fillRect(x + 4, y + 20, 8, 4);
+      } else {
+        put("s8.d_pillar_v", x + 2, y - 20, 28, 52);
+        g.fillStyle = "rgba(250,204,21,0.52)"; g.fillRect(x + 10, y - 18, 12, 3);
+      }
+    };
+    const items = [
+      { y: ay + (isS ? 32 : 24), draw: () => shoulder(ax, ay, 0) },
+      { y: by + 32, draw: () => shoulder(bx, by, 1) }
+    ];
+    if (id === "volcan") {
+      const gx = isS ? (gr.x0 + 1) * TILE : (isW ? 0.35 * TILE : 27.65 * TILE);
+      const gy = isS ? (gr.y1 + 0.5) * TILE : (gr.y0 + 1) * TILE;
+      items.push({ y: gy - 18, draw: () => { const p = 0.20 + 0.08 * Math.sin(tSec * 3.8); g.fillStyle = `rgba(249,115,22,${p.toFixed(2)})`; g.beginPath(); g.ellipse(gx, gy, isS ? 26 : 12, isS ? 12 : 26, 0, 0, Math.PI * 2); g.fill(); } });
+    }
+    return items;
+  }
+
   function drawCrossroadsSignpost(g, tx, ty, idx, TILE) {
     const px = tx * TILE, py = ty * TILE;
     const cfg = SIGN_LABELS[idx % SIGN_LABELS.length];
@@ -744,37 +771,20 @@ window.VillageHubRender = (() => {
   }
 
   function drawRoadLock(g, road, TILE) {
-    if (road.dir === "south") {
-      const cy = (road.triggers[0][1] - 1) * TILE + 16;
-      const ax = road.triggers[0][0] * TILE, bx = (road.triggers[1][0] + 1) * TILE;
-      g.fillStyle = "#1e293b"; g.fillRect(ax - 2, cy - 5, 10, 10); g.fillRect(bx - 8, cy - 5, 10, 10);
-      g.fillStyle = "#64748b"; g.fillRect(ax, cy - 3, 6, 4); g.fillRect(bx - 6, cy - 3, 6, 4);
-      for (let lx = ax + 8; lx < bx - 8; lx += 6) {
-        g.fillStyle = "#0f172a"; g.fillRect(lx, cy - 2, 5, 4);
-        g.fillStyle = ((lx / 6) % 2 === 0) ? "#94a3b8" : "#475569"; g.fillRect(lx + 1, cy - 1, 3, 2);
-      }
-      const mx = (ax + bx) * 0.5;
-      g.fillStyle = "#1e293b"; g.beginPath(); g.arc(mx, cy, 10, 0, Math.PI * 2); g.fill();
-      g.fillStyle = "#be123c"; g.beginPath(); g.arc(mx, cy, 8, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "#fde047"; g.lineWidth = 1.6; g.beginPath(); g.arc(mx, cy - 2, 3.5, Math.PI, 0); g.stroke();
-      g.fillStyle = "#fde047"; g.fillRect(mx - 4, cy - 1, 8, 6);
-      g.fillStyle = "#451a03"; g.fillRect(mx - 1, cy + 1, 2, 3);
-      return;
+    const hz = road.dir === "south";
+    const cPos = hz ? (road.triggers[0][1] - 1) * TILE + 16 : (road.dir === "west" ? road.triggers[0][0] + 1 : road.triggers[0][0] - 1) * TILE + 16;
+    const a = (hz ? road.triggers[0][0] : road.triggers[0][1]) * TILE, b = ((hz ? road.triggers[1][0] : road.triggers[1][1]) + 1) * TILE;
+    g.fillStyle = "#1e293b"; if (hz) { g.fillRect(a - 2, cPos - 5, 10, 10); g.fillRect(b - 8, cPos - 5, 10, 10); } else { g.fillRect(cPos - 5, a - 2, 10, 10); g.fillRect(cPos - 5, b - 8, 10, 10); }
+    g.fillStyle = "#64748b"; if (hz) { g.fillRect(a, cPos - 3, 6, 4); g.fillRect(b - 6, cPos - 3, 6, 4); } else { g.fillRect(cPos - 3, a, 6, 4); g.fillRect(cPos - 3, b - 6, 6, 4); }
+    for (let p = a + 8; p < b - 8; p += 6) {
+      g.fillStyle = "#0f172a"; if (hz) g.fillRect(p, cPos - 2, 5, 4); else g.fillRect(cPos - 2, p, 4, 5);
+      g.fillStyle = (p / 6) % 2 ? "#475569" : "#94a3b8"; if (hz) g.fillRect(p + 1, cPos - 1, 3, 2); else g.fillRect(cPos - 1, p + 1, 2, 3);
     }
-    const cx = (road.dir === "west" ? road.triggers[0][0] + 1 : road.triggers[0][0] - 1) * TILE + 16;
-    const y0 = road.triggers[0][1] * TILE, y1 = (road.triggers[1][1] + 1) * TILE;
-    g.fillStyle = "#1e293b"; g.fillRect(cx - 5, y0 - 2, 10, 10); g.fillRect(cx - 5, y1 - 8, 10, 10);
-    g.fillStyle = "#64748b"; g.fillRect(cx - 3, y0, 6, 4); g.fillRect(cx - 3, y1 - 6, 6, 4);
-    for (let ly = y0 + 8; ly < y1 - 8; ly += 6) {
-      g.fillStyle = "#0f172a"; g.fillRect(cx - 2, ly, 4, 5);
-      g.fillStyle = ((ly / 6) % 2 === 0) ? "#94a3b8" : "#475569"; g.fillRect(cx - 1, ly + 1, 2, 3);
-    }
-    const my = (y0 + y1) * 0.5;
-    g.fillStyle = "#1e293b"; g.beginPath(); g.arc(cx, my, 10, 0, Math.PI * 2); g.fill();
-    g.fillStyle = "#be123c"; g.beginPath(); g.arc(cx, my, 8, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = "#fde047"; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, my - 2, 3.5, Math.PI, 0); g.stroke();
-    g.fillStyle = "#fde047"; g.fillRect(cx - 4, my - 1, 8, 6);
-    g.fillStyle = "#451a03"; g.fillRect(cx - 1, my + 1, 2, 3);
+    const mx = hz ? (a + b) * 0.5 : cPos, my = hz ? cPos : (a + b) * 0.5;
+    g.fillStyle = "#1e293b"; g.beginPath(); g.arc(mx, my, 10, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#be123c"; g.beginPath(); g.arc(mx, my, 8, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#fde047"; g.lineWidth = 1.6; g.beginPath(); g.arc(mx, my - 2, 3.5, Math.PI, 0); g.stroke();
+    g.fillStyle = "#fde047"; g.fillRect(mx - 4, my - 1, 8, 6); g.fillStyle = "#451a03"; g.fillRect(mx - 1, my + 1, 2, 3);
   }
 
   function drawLocalBiomeEffects(g, ROADS, TILE, tSec) {
@@ -990,6 +1000,8 @@ window.VillageHubRender = (() => {
     for (const f of forest) {
       if (f.kind === "tree") {
         items.push({ y: f.sy, draw: () => { if (!drawAtlas(g, f.key, f.x * TILE - 5, f.y * TILE - 30, 42, 62)) { g.fillStyle = "#5c3418"; g.fillRect(f.x * TILE + 12, f.y * TILE + 10, 8, 18); g.fillStyle = "#2d6a32"; g.fillRect(f.x * TILE + 2, f.y * TILE - 8, 28, 22); } } });
+      } else if (f.kind === "relief") {
+        items.push({ y: f.sy, draw: () => drawReliefItem(g, f, TILE) });
       } else if (f.kind === "bush") {
         items.push({ y: f.sy, draw: () => { if (!drawAtlas(g, f.key, f.x * TILE + 2, f.y * TILE + 4, 28, 28)) { g.fillStyle = "#2f7a38"; g.beginPath(); g.arc(f.x * TILE + 16, f.y * TILE + 18, 11, 0, Math.PI * 2); g.fill(); } } });
       } else {
@@ -999,6 +1011,7 @@ window.VillageHubRender = (() => {
 
     for (const r of ROADS) {
       drawBiomeProps(g, r, TILE, tSec, brFrame, stFrame).forEach(it => items.push(it));
+      drawBiomeGateFrame(g, r, TILE, tSec).forEach(it => items.push(it));
     }
 
     // Arche Nord + 2 braseros + fanions
