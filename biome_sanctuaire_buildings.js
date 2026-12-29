@@ -8,6 +8,8 @@
   if (!RH) return;
 
   const T = WE.TILE_PX || 32, T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
+  const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1, T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
+  const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4, T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5, T_ALTAR = WE.T_ALTAR !== undefined ? WE.T_ALTAR : 7;
   const { spr, sprClean, ready, drawGlow, drawShadow, osc } = RH;
   const inRect = (c, r, b) => Boolean(b && c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1);
   const fr = (ctx, col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
@@ -526,15 +528,506 @@
     if (EXT.drawAtmosphere) EXT.drawAtmosphere(rc, th);
   }
 
-  /* 6. EXPORTS & HOOKS WE.SANCTUAIRE_BUILDINGS */
+  /* 6. EXTENSION C2 (v78g) : Z10 OBSERVATOIRE CÉLESTE & Z11 CŒUR D'ÉTHER (BOSS) */
+  const hasKey = (arr, c, r) => {
+    if (!Array.isArray(arr)) return false;
+    for (let i = 0; i < arr.length; i++) if (arr[i].x === c && arr[i].y === r) return true;
+    return false;
+  };
+  const inBoxList = (arr, c, r) => {
+    if (!Array.isArray(arr)) return false;
+    for (let i = 0; i < arr.length; i++) if (inRect(c, r, arr[i])) return true;
+    return false;
+  };
+  const isBossAlive = (s, ex) =>
+    ex && typeof ex.bossAlive === "boolean"
+      ? ex.bossAlive
+      : Boolean(s && s.bossEntity ? !s.bossEntity.defeated : (!s || !("bossEntity" in s)));
+
+  function drawCandle(ctx, x, y, t, ph) {
+    const p = osc(t, 6.2, ph || 0), sway = Math.sin((t || 0) * 5.1 + (ph || 0)) * 0.6;
+    fr(ctx, "#c89e44", x - 3, y + 3, 6, 2);
+    fr(ctx, "#f7f0dc", x - 1.5, y - 2, 3, 5);
+    fr(ctx, "#ffcf68", x - 1.5 + sway, y - 6, 3, 4);
+    fr(ctx, "#fffbe0", x - 0.8 + sway, y - 5, 1.6, 2.6);
+    drawGlow(ctx, x, y - 4, 13 + p * 3, "255,214,124", 0.24 + 0.08 * p);
+  }
+
+  function drawObsWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
+    const rm = s && s.landmarks && s.landmarks.room;
+    const x0 = rm ? rm.x0 : 2, y0 = rm ? rm.y0 : 3, x1 = rm ? rm.x1 : 19, y1 = rm ? rm.y1 : 19;
+    const isNorthFace = !sW && r === y0 - 1 && c >= x0 - 1 && c <= x1 + 1;
+    const isSideL = !eW && c === x0 - 1 && r >= y0 - 1 && r <= y1 + 1;
+    const isSideR = !wW && c === x1 + 1 && r >= y0 - 1 && r <= y1 + 1;
+    const isSouthWall = r === y1 + 1 && c >= x0 - 1 && c <= x1 + 1;
+
+    // Plafond indigo profond (aucune lumière extérieure)
+    fr(ctx, "#141d3c", sx, sy, T, T);
+    if (r < y0 - 1 && c >= x0 && c <= x1) {
+      fr(ctx, "#1a264d", sx, sy + 2, T, T - 4);
+      if (r === y0 - 2) { fr(ctx, "#c89f46", sx, sy + T - 3, T, 2); fr(ctx, "#fff0b8", sx, sy + T - 3, T, 1); }
+      else if ((c & 3) === 0) star4(ctx, sx + 16, sy + 14, 1.8, "rgba(182,216,255,0.28)");
+      return true;
+    }
+    if (isNorthFace) {
+      if (!spr(ctx, "s8.obs_wall_bb", sx, sy, T, T)) {
+        fr(ctx, "#233466", sx, sy, T, 12); fr(ctx, "#324a88", sx, sy + 12, T, 17);
+      }
+      // Lambris ivoire-or & corniche supérieure
+      fr(ctx, "#1d2c58", sx, sy, T, 10);
+      fr(ctx, "#e8c468", sx, sy, T, 2); fr(ctx, "#fff2c2", sx, sy + 1, T, 1);
+      fr(ctx, "#2d427c", sx, sy + 10, T, 19);
+      fr(ctx, "#e8c468", sx, sy + 10, T, 2);
+      fr(ctx, "#c9a042", sx, sy + 24, T, 2);
+      fr(ctx, "#1a2448", sx, sy + 26, T, 6);
+      fr(ctx, "#6c5942", sx, sy + 30, T, 2);
+      // Grands vitraux étoilés (colonnes 6, 8, 13, 15... décalées des bibliothèques 3..5 et 16..18)
+      if (c === 7 || c === 10 || c === 11 || c === 14) {
+        fr(ctx, "#172348", sx + 4, sy + 3, 24, 22);
+        fr(ctx, "#e8c468", sx + 5, sy + 4, 22, 20);
+        const wg = ctx.createLinearGradient(sx, sy + 5, sx, sy + 23);
+        wg.addColorStop(0, "#7dd4ff"); wg.addColorStop(0.55, "#3a78d8"); wg.addColorStop(1, "#f2cf78");
+        ctx.fillStyle = wg; ctx.fillRect(sx + 7, sy + 6, 18, 16);
+        fr(ctx, "#e8c468", sx + 15, sy + 5, 2, 18); fr(ctx, "#e8c468", sx + 7, sy + 13, 18, 2);
+        star4(ctx, sx + 16, sy + 10, 2.6 + osc(t, 2.1, c) * 0.7, "#fffbe0");
+      } else if (c === 9 || c === 12) {
+        drawBannerCloth(ctx, sx + 9, sy + 3, 14, 26, t, c * 0.9, "#244d9e", "#f0cf72", "#fff6d2");
+      } else if (c === 6 || c === 15) {
+        drawCandle(ctx, sx + 16, sy + 18, t, c * 0.7);
+      }
+      return true;
+    }
+    if (isSideL || isSideR) {
+      fr(ctx, "#1f2e5a", sx, sy, T, T);
+      const ex = isSideL ? sx + T - 8 : sx;
+      fr(ctx, "#2f4682", ex, sy, 8, T);
+      fr(ctx, "#e8c468", isSideL ? sx + T - 3 : sx + 1, sy, 2, T);
+      if (r === 7 || r === 13) drawCandle(ctx, isSideL ? sx + T - 6 : sx + 6, sy + 16, t, r * 0.8 + c);
+      if (r === 10) fr(ctx, "#72c4ff", isSideL ? sx + T - 7 : sx + 2, sy + 8, 5, 16);
+      return true;
+    }
+    if (isSouthWall) {
+      fr(ctx, "#182346", sx, sy, T, T);
+      fr(ctx, "#c9a042", sx, sy, T, 2); fr(ctx, "#283a70", sx, sy + 2, T, 8);
+      if (c === 9 || c === 12) {
+        fr(ctx, "#e8c468", c === 9 ? sx + T - 4 : sx, sy, 4, T);
+        fr(ctx, "#fff2c2", c === 9 ? sx + T - 3 : sx + 1, sy, 1, T);
+      }
+      return true;
+    }
+    // Coins & épaisseur extérieure
+    if (!nW) fr(ctx, "#32467c", sx, sy, T, 2);
+    if (!wW) fr(ctx, "#32467c", sx, sy, 2, T);
+    if (!eW) fr(ctx, "#32467c", sx + T - 2, sy, 2, T);
+    return true;
+  }
+
+  function drawObsGround(ctx, sx, sy, r, c, tile, rc, s) {
+    if (tile === T_WALL || tile === T_HAZARD) return false;
+    const lm = s && s.landmarks, sp = lm && lm.astralSphere;
+    const near = sp && Math.abs(c - sp.x - 0.5) < 3.4 && Math.abs(r - sp.y - 0.5) < 3.4;
+    // Parquet céleste chaud + dalles ardoise/or soignées autour de la sphère astrale
+    if (near) {
+      const alt = (c + r) & 1;
+      if (!spr(ctx, alt ? "s8.obs_chk_b" : "s8.obs_chk_d", sx, sy, T, T)) fr(ctx, alt ? "#324570" : "#253459", sx, sy, T, T);
+      fr(ctx, "rgba(255,224,148,0.06)", sx, sy, T, T);
+      const dx = c - (sp.x + 0.5), dy = r - (sp.y + 0.5), dist = Math.hypot(dx, dy);
+      if (dist > 2.35 && dist < 3.05) fr(ctx, "rgba(232,196,104,0.22)", sx, sy, T, T);
+    } else if (r <= 5 || c <= 3 || c >= 18) {
+      if (!spr(ctx, "s8.obs_gold_" + ((c + r * 3) % 3), sx, sy, T, T)) fr(ctx, "#9c8256", sx, sy, T, T);
+      fr(ctx, "rgba(26,34,62,0.16)", sx, sy, T, T);
+    } else {
+      if (!spr(ctx, "s8.obs_wood_" + ((c * 2 + r) % 3), sx, sy, T, T)) fr(ctx, "#7a5e42", sx, sy, T, T);
+      fr(ctx, "rgba(255,226,162,0.05)", sx, sy, T, 1);
+      fr(ctx, "rgba(24,16,10,0.14)", sx, sy + T - 1, T, 1);
+    }
+    // Tapis azur-or UNI avec liseré doré continu (fusion de lm.carpets, ZÉRO point répété par tuile)
+    if (lm && (inBoxList(lm.carpets, c, r) || (r === 20 && (c === 10 || c === 11)))) {
+      const has = (x, y) => inBoxList(lm.carpets, x, y) || (y === 20 && (x === 10 || x === 11));
+      const n = has(c, r - 1), sv = has(c, r + 1), w = has(c - 1, r), e = has(c + 1, r);
+      fr(ctx, "#1f3d7a", sx, sy, T, T);
+      fr(ctx, "rgba(44,86,162,0.52)", sx + (w ? 0 : 4), sy + (n ? 0 : 4), T - (w ? 0 : 4) - (e ? 0 : 4), T - (n ? 0 : 4) - (sv ? 0 : 4));
+      if (!n) { fr(ctx, "#e8c468", sx, sy, T, 3); fr(ctx, "#fff3c4", sx, sy + 1, T, 1); }
+      if (!sv) { fr(ctx, "#e8c468", sx, sy + T - 3, T, 3); fr(ctx, "#fff3c4", sx, sy + T - 2, T, 1); }
+      if (!w) { fr(ctx, "#e8c468", sx, sy, 3, T); fr(ctx, "#fff3c4", sx + 1, sy, 1, T); }
+      if (!e) { fr(ctx, "#e8c468", sx + T - 3, sy, 3, T); fr(ctx, "#fff3c4", sx + T - 2, sy, 1, T); }
+      if (!n && !w) fr(ctx, "#fff6d4", sx + 2, sy + 2, 3, 3);
+      if (!n && !e) fr(ctx, "#fff6d4", sx + T - 5, sy + 2, 3, 3);
+      if (!sv && !w) fr(ctx, "#fff6d4", sx + 2, sy + T - 5, 3, 3);
+      if (!sv && !e) fr(ctx, "#fff6d4", sx + T - 5, sy + T - 5, 3, 3);
+    }
+    void rc;
+    return true;
+  }
+
+  function drawBookshelfTile(ctx, sx, sy, bs, c, r, t) {
+    const horiz = bs.x1 > bs.x0, idx = horiz ? c - bs.x0 : r - bs.y0;
+    const isL = horiz ? c === bs.x0 : r === bs.y0, isR = horiz ? c === bs.x1 : r === bs.y1;
+    const cols = ["#2c60b8", "#b44254", "#328668", "#d4a644", "#6e4ea8", "#dfd4ba"];
+    if (horiz) {
+      drawShadow(ctx, sx + 16, sy + 27, 16, 4.5, 0.36);
+      fr(ctx, "#3d2a20", sx, sy - 14, T, 42);
+      fr(ctx, "#5c3f2e", sx + (isL ? 2 : 0), sy - 11, T - (isL ? 2 : 0) - (isR ? 2 : 0), 36);
+      fr(ctx, "#e8c468", sx, sy - 14, T, 3); fr(ctx, "#fff2c0", sx, sy - 14, T, 1);
+      fr(ctx, "#c9a042", sx, sy + 24, T, 2);
+      [0, 12].forEach((oy, row) => {
+        fr(ctx, "#261914", sx + (isL ? 3 : 0), sy - 9 + oy, T - (isL ? 3 : 0) - (isR ? 3 : 0), 10);
+        for (let i = 0; i < 6; i++) {
+          const bx = sx + 3 + i * 4.5, bh = 7 + ((i + idx + row) % 3);
+          if (row === 0 && idx === 1 && i === 3) {
+            el(ctx, "#86d8ff", bx + 2, sy - 3, 2.2, 2.8);
+            drawGlow(ctx, bx + 2, sy - 3, 9, "148,220,255", 0.22 + 0.08 * osc(t, 2.4, c));
+          } else fr(ctx, cols[(i * 3 + idx + row * 2) % cols.length], bx, sy + 1 + oy - bh, 3.6, bh);
+        }
+        fr(ctx, "#805a3a", sx, sy + 1 + oy, T, 2);
+      });
+      fr(ctx, "#7a5436", sx + (isL ? 2 : 0), sy + 14, T - (isL ? 2 : 0) - (isR ? 2 : 0), 10);
+      fr(ctx, "#e8c468", sx + 12, sy + 18, 8, 2);
+    } else {
+      const left = c < 10;
+      drawShadow(ctx, sx + 16, sy + 26, 14, 5, 0.34);
+      fr(ctx, "#3d2a20", sx + 2, sy - 8, 28, 38);
+      fr(ctx, "#5c3f2e", sx + 4, sy - 6, 24, 34);
+      if (isL) fr(ctx, "#e8c468", sx + 2, sy - 8, 28, 3);
+      if (isR) fr(ctx, "#c9a042", sx + 2, sy + 28, 28, 2);
+      fr(ctx, "#e8c468", left ? sx + 28 : sx + 2, sy - 6, 2, 34);
+      for (let i = 0; i < 4; i++) {
+        fr(ctx, "#261914", sx + 5, sy - 3 + i * 7, 22, 5);
+        for (let k = 0; k < 4; k++) fr(ctx, cols[(k + i + idx) % cols.length], sx + 6 + k * 5, sy - 2 + i * 7, 4, 4);
+      }
+      if (idx === 1) drawCandle(ctx, sx + 16, sy - 9, t, r * 0.9);
+    }
+  }
+
+  function drawStudyTable(ctx, sx, sy, tb, c, t) {
+    if (tb.style === "lectern") {
+      drawShadow(ctx, sx + 16, sy + 26, 11, 4.5, 0.36);
+      if (!sprClean(ctx, "s8.d_lectern_w", sx + 4, sy - 10, 24, 36)) {
+        fr(ctx, "#8c6f3e", sx + 11, sy + 8, 10, 16);
+        fr(ctx, "#e8c468", sx + 8, sy + 22, 16, 4);
+        fr(ctx, "#f0e4c8", sx + 6, sy, 20, 10);
+      }
+      // Codex céleste ouvert sans quadrillage dur
+      fr(ctx, "#f8f0d8", sx + 9, sy + 1, 14, 9);
+      fr(ctx, "#4670c2", sx + 15.5, sy + 1, 1, 9);
+      ctx.strokeStyle = "rgba(72,126,216,0.68)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(sx + 12.5, sy + 5.5, 2.2, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx + 18, sy + 4); ctx.lineTo(sx + 21, sy + 7); ctx.stroke();
+      drawGlow(ctx, sx + 16, sy + 4, 15, "148,216,255", 0.20 + 0.08 * osc(t, 2.2, c));
+      return;
+    }
+    // Grande table d'étude 2×1 rendue d'un seul tenant sur tb.x0 avec carte céleste CONTINUE
+    if (c !== tb.x0) return;
+    const tw = (tb.x1 - tb.x0 + 1) * T;
+    drawShadow(ctx, sx + tw * 0.5, sy + 26, tw * 0.46, 5.5, 0.38);
+    // Pieds sculptés & plateau acajou-or
+    fr(ctx, "#3d291d", sx + 6, sy + 17, 6, 11); fr(ctx, "#3d291d", sx + tw - 12, sy + 17, 6, 11);
+    fr(ctx, "#4c3222", sx + 2, sy + 1, tw - 4, 18);
+    fr(ctx, "#724c34", sx + 4, sy + 3, tw - 8, 12);
+    fr(ctx, "#e8c468", sx + 2, sy + 1, tw - 4, 2); fr(ctx, "#e8c468", sx + 2, sy + 17, tw - 4, 2);
+    // Parchemin continu de carte céleste (courbes orbitales & constellations, ZÉRO quadrillage!)
+    const px = sx + 10, py = sy + 4, pw = tw - 28, ph = 11;
+    fr(ctx, "#efe3c2", px, py, pw, ph); fr(ctx, "#d8c494", px, py + ph - 1, pw, 1);
+    ctx.save();
+    ctx.strokeStyle = "rgba(44,82,158,0.62)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(px + pw * 0.48, py + ph * 0.5, pw * 0.38, ph * 0.36, -0.08, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = "rgba(182,132,38,0.68)";
+    ctx.beginPath(); ctx.ellipse(px + pw * 0.48, py + ph * 0.5, pw * 0.22, ph * 0.24, 0.14, 0, 6.2832); ctx.stroke();
+    [[0.22, 0.35], [0.48, 0.50], [0.74, 0.38], [0.64, 0.72]].forEach(([fx, fy]) => {
+      fr(ctx, "#2c54a6", px + pw * fx, py + ph * fy, 1.8, 1.8);
+    });
+    ctx.restore();
+    // Bougeoir doré animé à l'extrémité droite
+    drawCandle(ctx, sx + tw - 11, sy + 6, t, tb.x0 * 0.7);
+  }
+
+  function drawAstralSphereBase(ctx, sx, sy, sp, r, c, t) {
+    if (!sp || r !== sp.y1 || c !== sp.x1) return;
+    // Ancré au coin central partagé des 4 tuiles (10..11, 10..11) → 0 écrasement de tuile
+    const cx = sx, cy = sy, p = osc(t, 2.0, 0.3);
+    drawShadow(ctx, cx, cy + 16, 28, 14, 0.42);
+    // Socle octogonal marbre-or à degrés
+    el(ctx, "#6c6258", cx, cy + 14, 26, 12);
+    el(ctx, "#e8dfca", cx, cy + 12, 24, 11);
+    el(ctx, "#e8c468", cx, cy + 12, 22, 9.5);
+    el(ctx, "#f8f4e8", cx, cy + 10, 18, 7.5);
+    el(ctx, "#32589e", cx, cy + 10, 13, 5.2);
+    fr(ctx, "#c89e44", cx - 3, cy - 2, 6, 12);
+    fr(ctx, "#fff0b5", cx - 1, cy - 2, 2, 11);
+    // Globe céleste étoilé (verre indigo-azur)
+    const gy = cy - 12, gr = 17;
+    ctx.save();
+    const gg = ctx.createRadialGradient(cx - 5, gy - 6, 2, cx, gy, gr);
+    gg.addColorStop(0, "#9be2ff"); gg.addColorStop(0.38, "#3a7ce0"); gg.addColorStop(0.78, "#182d6a"); gg.addColorStop(1, "#0d183e");
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, gy, gr, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = "#f0cf72"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(cx, gy, gr + 0.5, 0, 6.2832); ctx.stroke();
+    // Étoiles scintillantes dans le globe
+    [[-6, -5], [5, -7], [-8, 4], [7, 3], [0, -1], [-2, 8], [3, -2]].forEach(([ox, oy], i) => {
+      const tw = 0.45 + 0.55 * osc(t, 2.2 + (i % 3) * 0.4, i * 1.1);
+      star4(ctx, cx + ox, gy + oy, i % 3 === 0 ? 2.2 : 1.4, `rgba(255,248,208,${tw.toFixed(2)})`);
+    });
+    // Flèche & calotte dorées
+    el(ctx, "#e8c468", cx, gy - gr - 1, 4, 2.2);
+    fr(ctx, "#fff4c6", cx - 1, gy - gr - 5, 2, 4);
+    ctx.restore();
+    drawGlow(ctx, cx, gy, 36 + p * 6, "132,208,255", 0.24 + 0.10 * p);
+  }
+
+  function drawObsNpc(ctx, sx, sy, npc, t) {
+    if (!npc || (npc.role !== "oracle" && npc.role !== "guardian")) return false;
+    const ph = npc.x * 1.4 + npc.y * 0.7, bob = Math.sin((t || 0) * 2.3 + ph) > 0.35 ? -1 : 0, p = osc(t, 2.5, ph);
+    const ex = npc.dir === "right" ? 1 : npc.dir === "left" ? -1 : 0;
+    const x = Math.round(sx + 6), y = Math.round(sy - 4 + bob);
+    drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.35);
+    const f = (c, ox, oy, w, h) => fr(ctx, c, x + ox, y + oy, w, h);
+    if (npc.role === "oracle") {
+      // Oracle Aeliana : robe violette-nuit & ivoire brodée or, diadème lunaire, orbe astral flottant
+      f("#281f48", 3, 25, 5, 5); f("#281f48", 12, 25, 5, 5);
+      f("#3f3276", 2, 12, 16, 14); f("#6252a8", 4, 13, 12, 12);
+      f("#f5f0e2", 7, 13, 6, 12); f("#9ce0ff", 9, 14, 2, 10);
+      f("#e8c468", 2, 11, 16, 2); f("#e8c468", 3, 24, 14, 2);
+      f("#f2d6c4", 5, 4, 10, 8); f("#222648", 6 + ex, 7, 2, 2); f("#222648", 12 + ex, 7, 2, 2);
+      f("#dce2f8", 4, 0, 12, 5); f("#f4f6ff", 5, 1, 10, 3);
+      f("#c4cce8", 3, 3, 2, 9); f("#c4cce8", 15, 3, 2, 9);
+      f("#e8f0ff", 6, 2, 8, 1.5); f("#88dcff", 9, 0, 2, 3);
+      const oy = Math.round(Math.sin((t || 0) * 3.0) * 1.4);
+      el(ctx, "#88dcff", x + 19, y + 10 + oy, 3.6, 3.6);
+      el(ctx, "#fffbe4", x + 18, y + 9 + oy, 1.6, 1.6);
+      drawGlow(ctx, x + 19, y + 10 + oy, 14, "148,218,255", 0.26 + 0.12 * p);
+    } else {
+      // Gardien Lyros : armure ivoire-or, cape azur royale, heaume empanaché & lance solaire
+      f("#31426b", 3, 25, 5, 5); f("#31426b", 12, 25, 5, 5);
+      f("#244c98", 1, 12, 18, 14); // Cape azur
+      f("#e6dec8", 4, 12, 12, 12); f("#f7f2e4", 6, 13, 8, 10);
+      f("#e8c468", 2, 11, 16, 3); f("#e8c468", 4, 21, 12, 2);
+      f("#4d8be0", 8, 13, 4, 7);
+      f("#f0d4be", 5, 5, 10, 7); f("#1e2644", 6 + ex, 7, 2, 2); f("#1e2644", 12 + ex, 7, 2, 2);
+      f("#d8cfba", 4, 1, 12, 5); f("#e8c468", 4, 4, 12, 2); f("#4d8be0", 8, -2, 4, 4);
+      // Lance solaire à lame azur-or
+      f("#8c6e3a", 1, 2, 2, 27); f("#f5d982", 0, -1, 4, 4);
+      f("#9ce2ff", 1, -4, 2, 4);
+      drawGlow(ctx, x + 2, y - 1, 11, "255,228,136", 0.22 + 0.10 * p);
+    }
+    return true;
+  }
+
+  function drawObsRelief(ctx, sx, sy, r, c, tile, t, s) {
+    if (tile !== T_PASSAGE) return false;
+    const ps = s && s.passages;
+    if (!hasKey(ps, c, r) && !(r === 20 && (c === 10 || c === 11))) return false;
+    const p = osc(t, 2.8, c * 0.4);
+    fr(ctx, "#d8cfb8", sx, sy + 20, T, 12);
+    fr(ctx, "#f5efe0", sx, sy + 20, T, 3);
+    fr(ctx, "#e8c468", sx, sy + 19, T, 2);
+    fr(ctx, `rgba(255,228,142,${(0.20 + 0.12 * p).toFixed(2)})`, sx, sy, T, 20);
+    if (c === 10 || c === 11) drawChevron(ctx, sx, sy + 4, "S", t, "255,246,198", c * 0.3);
+    drawGlow(ctx, sx + 16, sy + 14, 26, "255,226,142", 0.20 + 0.08 * p);
+    return true;
+  }
+
+  function drawCoeurWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW) {
+    // Tours/bastions d'angle célestes en marbre ivoire-or (strictement bornés r=0)
+    fr(ctx, "#1b244e", sx, sy, T, T);
+    fr(ctx, "#35447a", sx + 1, sy + 2, T - 2, T - 4);
+    if (!sW) {
+      fr(ctx, "#e8dfca", sx, sy + 10, T, 18); fr(ctx, "#c8b48c", sx, sy + 26, T, 6);
+      fr(ctx, "#e8c468", sx, sy + 9, T, 2); fr(ctx, "#fff4cc", sx, sy + 10, T, 1);
+      if ((c & 1) === 0) {
+        fr(ctx, "#233664", sx + 10, sy + 14, 12, 11);
+        fr(ctx, `rgba(255,224,132,${(0.55 + 0.3 * osc(t, 2.1, c + r)).toFixed(2)})`, sx + 12, sy + 16, 8, 7);
+      }
+    }
+    if (!nW) { fr(ctx, "#e8c468", sx, sy, T, 2); fr(ctx, "#fff4cc", sx, sy + 1, T, 1); }
+    if (!wW) fr(ctx, "#e8c468", sx, sy, 2, T);
+    if (!eW) fr(ctx, "#e8c468", sx + T - 2, sy, 2, T);
+    return true;
+  }
+
+  function drawCoeurGround(ctx, sx, sy, r, c, tile, t) {
+    if (tile === T_WALL || tile === T_HAZARD || tile === T_BRIDGE) return false;
+    const dx = c - 15.0, dy = r - 13.0, dist = Math.hypot(dx, dy);
+    const ring1 = dist < 4.5, ring2 = dist > 7.4 && dist < 8.9, onAxis = c >= 14 && c <= 16 && r >= 13;
+    const gold = ring1 || ring2 || tile === T_ALTAR || (onAxis && tile === T_PATH);
+    if (!spr(ctx, gold ? "s8.cloud_p_c" : "s8.marble_r_c", sx, sy, T, T)) fr(ctx, gold ? "#efe2c2" : "#564878", sx, sy, T, T);
+    // Voile soyeux céleste & anneaux dorés lisses (zéro points répétés!)
+    if (gold) {
+      fr(ctx, onAxis && !ring1 ? "rgba(240,204,108,0.22)" : "rgba(255,232,162,0.16)", sx, sy, T, T);
+      if (onAxis && r >= 17 && c === 14) fr(ctx, "#e8c468", sx, sy, 3, T);
+      if (onAxis && r >= 17 && c === 16) fr(ctx, "#e8c468", sx + T - 3, sy, 3, T);
+      if (onAxis && r >= 17 && c === 15) fr(ctx, "rgba(255,242,190,0.28)", sx + 12, sy, 8, T);
+    } else {
+      fr(ctx, "rgba(38,52,110,0.22)", sx, sy, T, T);
+    }
+    if (Math.abs(dist - 4.5) < 0.45 || Math.abs(dist - 8.2) < 0.40) {
+      fr(ctx, `rgba(255,222,126,${(0.24 + 0.10 * osc(t, 1.9, dist)).toFixed(2)})`, sx, sy, T, T);
+    }
+    return true;
+  }
+
+  function drawCoeurAltar(ctx, sx, sy, t, alive) {
+    const p = osc(t, 2.2, 0.2), f = Math.floor((t || 0) * 4) & 3;
+    drawShadow(ctx, sx + 16, sy + 20, 22, 13, 0.44);
+    el(ctx, "#d8cfb8", sx + 16, sy + 18, 17, 11);
+    el(ctx, alive ? "#e8c468" : "#8ea4c8", sx + 16, sy + 17, 15, 9.5);
+    el(ctx, alive ? "#fff0b5" : "#dce6f8", sx + 16, sy + 16, 11, 7);
+    if (!sprClean(ctx, "s8.pad_r_" + f, sx, sy, T, T)) el(ctx, alive ? "rgba(255,216,118,0.45)" : "rgba(156,192,238,0.3)", sx + 16, sy + 16, 10, 6);
+    if (alive) {
+      sprClean(ctx, "s8.d_altar_w_0", sx, sy - 14, T, T);
+      el(ctx, "#ffcf68", sx + 16, sy - 1, 6, 6);
+      el(ctx, "#fffbe0", sx + 16, sy - 1, 3, 3);
+      drawGlow(ctx, sx + 16, sy + 4, 48 + p * 8, "255,218,120", 0.30 + 0.12 * p);
+    } else {
+      el(ctx, "#a8d8ff", sx + 16, sy + 12, 5, 3.5);
+      drawGlow(ctx, sx + 16, sy + 12, 28, "148,208,255", 0.22 + 0.06 * p);
+    }
+    return true;
+  }
+
+  function drawCoeurAtmosphere(rc) {
+    const ctx = rc.ctx, s = rc.session, t = rc.t || 0, camX = rc.camX || 0, camY = rc.camY || 0;
+    const w = rc.viewW || rc.VIEW_W || 448, h = rc.viewH || rc.VIEW_H || 352;
+    const lm = s && s.landmarks, al = lm && (lm.bossAltar || lm.altarSpot) || { x: 15, y: 13 };
+    const alive = isBossAlive(s, null), p = osc(t, 2.0, 0.3);
+    const ax = (al.x + 0.5) * T - camX, ay = (al.y + 0.5) * T - camY;
+    // Double cercle runique doré-azur contre-rotatif (12 runes célestes + étoile radiante + 4 éclats orbitants)
+    ctx.save();
+    ctx.translate(ax, ay);
+    const rO = 50, rOy = 33, rI = 29, rIy = 19;
+    ctx.strokeStyle = alive ? `rgba(255,222,126,${(0.62 + 0.24 * p).toFixed(2)})` : "rgba(176,204,238,0.42)";
+    ctx.lineWidth = 2.0; ctx.beginPath(); ctx.ellipse(0, 0, rO, rOy, 0, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = alive ? `rgba(138,208,255,${(0.55 + 0.24 * p).toFixed(2)})` : "rgba(156,192,226,0.34)";
+    ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(0, 0, rI, rIy, 0, 0, 6.2832); ctx.stroke();
+    // 12 runes célestes tournant dans le sens horaire
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * 6.2832 + t * (alive ? 0.38 : 0.12);
+      const rx = Math.cos(a) * ((rO + rI) * 0.5), ry = Math.sin(a) * ((rOy + rIy) * 0.5);
+      star4(ctx, rx, ry, i % 3 === 0 ? 3.1 : 1.9, alive ? (i & 1 ? "#9ce2ff" : "#fff2b5") : "#c8dff8");
+    }
+    // 6 marques intérieures contre-rotatives
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * 6.2832 - t * (alive ? 0.58 : 0.18);
+      fr(ctx, alive ? "rgba(255,232,148,0.78)" : "rgba(182,212,248,0.42)", Math.cos(a) * rI - 1.5, Math.sin(a) * rIy - 1.5, 3, 3);
+    }
+    // Étoile solaire radiante centrale
+    star4(ctx, 0, -2, alive ? 14 + p * 3 : 8, alive ? `rgba(255,238,162,${(0.75 + 0.2 * p).toFixed(2)})` : "rgba(182,224,255,0.46)");
+    // 4 éclats solaires orbitants si le boss est vivant
+    if (alive) {
+      for (let i = 0; i < 4; i++) {
+        const a = (i * 1.5708) + t * 1.15;
+        const ex = Math.cos(a) * 44, ey = Math.sin(a) * 26 - 10 + Math.sin(t * 3 + i) * 3;
+        ctx.fillStyle = "#ffe07e";
+        ctx.beginPath(); ctx.moveTo(ex, ey - 6); ctx.lineTo(ex + 4, ey); ctx.lineTo(ex, ey + 6); ctx.lineTo(ex - 4, ey); ctx.closePath(); ctx.fill();
+        fr(ctx, "#fffbe4", ex - 1, ey - 3, 2, 4);
+        drawGlow(ctx, ex, ey, 16, "255,222,126", 0.30);
+      }
+    }
+    ctx.restore();
+    // Poussières d'étoiles dorées-azur supplémentaires en atmosphère
+    for (let i = 0; i < 12; i++) {
+      const lx = ((i * 73 + t * (i & 1 ? 6 : -5)) % w + w) % w;
+      const ly = ((i * 97 - t * (7 + (i % 3) * 3)) % h + h) % h;
+      star4(ctx, lx, ly, i % 3 === 0 ? 2.2 : 1.3, `rgba(${i & 1 ? "255,238,168" : "164,224,255"},${(0.35 + 0.35 * osc(t, 1.8, i)).toFixed(2)})`);
+    }
+  }
+
+  function drawObsAtmosphere(rc) {
+    const ctx = rc.ctx, s = rc.session, t = rc.t || 0, camX = rc.camX || 0, camY = rc.camY || 0;
+    const lm = s && s.landmarks, sp = lm && lm.astralSphere;
+    if (sp) {
+      const cx = (sp.x0 + sp.x1 + 1) * 0.5 * T - camX, cy = (sp.y0 + sp.y1 + 1) * 0.5 * T - camY - 12;
+      const p = osc(t, 2.0, 0.4);
+      ctx.save();
+      ctx.translate(cx, cy);
+      // 3 anneaux orbitaux dorés tournants & planètes miniatures
+      [[27, 9, 0.25, 0.85, "#ffe488"], [23, 8, -0.58, -0.68, "#9ce2ff"], [31, 6, 0.04, 0.45, "#fff4cc"]].forEach(([rx, ry, tilt, spd, col], i) => {
+        ctx.strokeStyle = i === 1 ? "rgba(156,220,255,0.72)" : "rgba(240,204,108,0.82)";
+        ctx.lineWidth = i === 0 ? 1.8 : 1.3;
+        ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, tilt + Math.sin(t * 0.25 + i) * 0.08, 0, 6.2832); ctx.stroke();
+        const a = t * spd + i * 2.1, px = Math.cos(a) * rx, py = Math.sin(a) * ry;
+        const rot = tilt + Math.sin(t * 0.25 + i) * 0.08;
+        const fx = px * Math.cos(rot) - py * Math.sin(rot), fy = px * Math.sin(rot) + py * Math.cos(rot);
+        el(ctx, col, fx, fy, 2.6, 2.6);
+      });
+      ctx.restore();
+      drawGlow(ctx, cx, cy, 56 + p * 8, "148,214,255", 0.20 + 0.08 * p);
+      drawGlow(ctx, cx, cy, 28, "255,228,142", 0.14 + 0.06 * p);
+    }
+    // Halos doux des vitraux Nord (intérieur strict)
+    [7, 10, 11, 14].forEach((vc, i) => {
+      drawGlow(ctx, (vc + 0.5) * T - camX, 2.5 * T - camY, 34, i & 1 ? "255,226,142" : "138,214,255", 0.14 + 0.06 * osc(t, 2.1, i));
+    });
+  }
+
+  EXT.drawNpc = drawObsNpc;
+  EXT.drawGroundTile = (ctx, sx, sy, r, c, tile, nb, rc, th) => {
+    const s = rc && rc.session, t = (rc && rc.t) || 0;
+    void nb;
+    if (th === "sanctuaire_observatoire") return drawObsGround(ctx, sx, sy, r, c, tile, rc, s);
+    if (th === "sanctuaire_coeur") return drawCoeurGround(ctx, sx, sy, r, c, tile, t);
+    return false;
+  };
+  EXT.drawWallTile = (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) => {
+    if (th === "sanctuaire_observatoire") return drawObsWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s);
+    if (th === "sanctuaire_coeur") return drawCoeurWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW);
+    return false;
+  };
+  EXT.drawGroundDecal = (ctx, sx, sy, r, c, tile, rc, th) => {
+    const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
+    void tile;
+    if (th === "sanctuaire_observatoire" && lm) {
+      if (Array.isArray(lm.bookshelves)) {
+        for (let i = 0; i < lm.bookshelves.length; i++) if (inRect(c, r, lm.bookshelves[i])) drawBookshelfTile(ctx, sx, sy, lm.bookshelves[i], c, r, t);
+      }
+      if (Array.isArray(lm.tables)) {
+        for (let i = 0; i < lm.tables.length; i++) if (inRect(c, r, lm.tables[i])) drawStudyTable(ctx, sx, sy, lm.tables[i], c, t);
+      }
+      if (lm.astralSphere) drawAstralSphereBase(ctx, sx, sy, lm.astralSphere, r, c, t);
+    } else if (th === "sanctuaire_coeur" && lm) {
+      if (hasKey(lm.pillars, c, r)) {
+        const p = osc(t, 1.8, c + r);
+        el(ctx, "rgba(232,196,104,0.22)", sx + 16, sy + 27, 15, 6);
+        fr(ctx, `rgba(255,232,148,${(0.45 + 0.35 * p).toFixed(2)})`, sx + 8, sy - 20, 16, 3);
+        drawGlow(ctx, sx + 16, sy - 18, 16, "255,226,136", 0.22 + 0.08 * p);
+      }
+      if (hasKey(lm.obelisks, c, r)) {
+        const p = osc(t, 2.1, c * 0.7 + r);
+        el(ctx, "rgba(182,224,255,0.20)", sx + 16, sy + 27, 16, 7);
+        star4(ctx, sx + 16, sy - 20, 3.8 + p * 1.4, "#fffbe0");
+        drawGlow(ctx, sx + 16, sy - 18, 22, "255,222,126", 0.26 + 0.10 * p);
+      }
+      if (hasKey(lm.braziers, c, r)) {
+        const p = osc(t, 4.6, c + r * 0.5);
+        el(ctx, "rgba(232,196,104,0.30)", sx + 16, sy + 26, 12, 4.5);
+        drawGlow(ctx, sx + 16, sy + 5, 22, "255,212,112", 0.26 + 0.10 * p);
+      }
+    }
+  };
+  EXT.drawReliefTile = (ctx, sx, sy, r, c, tile, rc, th, ex) => {
+    const s = rc && rc.session, t = (rc && rc.t) || 0;
+    if (th === "sanctuaire_observatoire") return drawObsRelief(ctx, sx, sy, r, c, tile, t, s);
+    if (th === "sanctuaire_coeur") {
+      if (tile === T_ALTAR) return drawCoeurAltar(ctx, sx, sy, t, isBossAlive(s, ex));
+      if (tile === T_PASSAGE) { drawChevron(ctx, sx, sy + 2, "S", t, "255,240,180", 0.2); return true; }
+    }
+    return false;
+  };
+  EXT.drawAtmosphere = (rc, th) => {
+    if (th === "sanctuaire_observatoire") drawObsAtmosphere(rc);
+    else if (th === "sanctuaire_coeur") drawCoeurAtmosphere(rc);
+  };
+
+  /* 7. EXPORTS & HOOKS WE.SANCTUAIRE_BUILDINGS */
   WE._sanctuaireBldgHelpers = {
-    VERSION: "V8.0-v78f", EXT, inRect, fr, el, star4, drawChevron, drawBannerCloth, drawSanctuaireNpc,
+    VERSION: "V8.0-v78g", EXT, inRect, fr, el, star4, drawChevron, drawBannerCloth, drawSanctuaireNpc,
     getObservatoryCanvas, drawObservatoryWall, drawObservatoryDoorRelief,
     getVaultEntries, findVault, drawVaultArchWall, drawVaultPassage,
-    getSolarGate, drawSolarGateWall, drawSolarGatePassage, drawSolarGateFlankBrazier
+    getSolarGate, drawSolarGateWall, drawSolarGatePassage, drawSolarGateFlankBrazier,
+    drawObsWall, drawObsGround, drawBookshelfTile, drawStudyTable, drawAstralSphereBase, drawObsNpc, drawObsRelief,
+    drawCoeurWall, drawCoeurGround, drawCoeurAltar, drawCoeurAtmosphere, drawObsAtmosphere
   };
   WE.SANCTUAIRE_BUILDINGS = {
-    VERSION: "V8.0-v78f",
+    VERSION: "V8.0-v78g",
     drawGroundTile: (ctx, sx, sy, r, c, tile, nb, rc, th) => Boolean(EXT.drawGroundTile && EXT.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)),
     drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
       const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
