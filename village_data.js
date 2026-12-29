@@ -59,8 +59,8 @@ window.VillageData = (() => {
   // Passage Nord & Portique ancien centré dans l'axe de la Croix Royale (Sanctuaire du Dojo)
   const NORTH_GATE = {
     id: "north_sanctuary",
-    name: "Passage du Sanctuaire (Dojo)",
-    shortName: "Sanctuaire",
+    name: "Grotte du Sanctuaire (Dojo)",
+    shortName: "Grotte du Dojo",
     icon: "⛩️",
     targetZone: "dojo_sanctuary",
     enabled: true,

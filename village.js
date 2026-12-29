@@ -1387,6 +1387,9 @@ const Village2D = (() => {
     if (typeof window !== "undefined" && window.TileAtlas && typeof window.TileAtlas.loadSheet === "function") {
       window.TileAtlas.loadSheet("village").then(r => { if (r && r.ok) { tileCache = null; initTileCache(); } });
       window.TileAtlas.loadSheet("characters").then(() => {});
+      if (typeof window.TileAtlas.loadFdrSheet === "function") {
+        window.TileAtlas.loadFdrSheet("fdr_caves").then(() => {});
+      }
     }
     const afInit = ensureAmbientField();
     if (afInit) afInit.reset();
