@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v78d` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v78e` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,7 +38,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v78d — Biome 8 Sanctuaire B2 : `biome_sanctuaire_render.js` `30,0 Ko`, `12/12` ✅)
+## 4. État actuel (V8.0-v78e — Biome 8 Sanctuaire B3 : `biome_sanctuaire_render.js` `57,5 Ko`, `12/12` ✅)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Sanctuaire Dojo, **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
@@ -46,10 +46,10 @@
 - **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, Boss `magma_brute`), `biome_volcan_render.js` (`73,9 Ko`), Grande Forge-Bastion Z1.
 - **Biome 6 Glacier (`v76a→v76h`, vérifié `Z0..Z9`) ✅ :** `10` zones (BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`), V1 `v76h` validée (`0` erreur console/404).
 - **Biome 7 Ruines (`v77a→v77h`, 100 % clos & vérifié `Z0..Z10`) ✅ :** `biome_ruines.js` (`46,7 Ko`) + `biome_ruines_ext.js` (`30,9 Ko`, `11` zones, BFS `11/11`, `17` liaisons, Boss `steel_brute`), `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`), `biome_ruines_render.js` (`68,3 Ko`), `biome_ruines_buildings.js` (`58,3 Ko`), V1 `v77h` validée.
-- **Biome 8 Sanctuaire Astral (`v78a` `A1` + `v78b` `A2` + `v78c` `B1` + `v78d` `B2` ✅) :** `biome_sanctuaire.js` (`41,9 Ko`, `Z0..Z5`) + `biome_sanctuaire_ext.js` (`32,9 Ko`, `Z6..Z11`, BFS `12/12`, `19` liaisons, Boss `solar_eye`) + `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` clés `s8.*`) + `biome_sanctuaire_render.js` (`30,0 Ko`, socle `Z0..Z11`, `192` clés `s8.*` vérifiées, `skipWallCastShadow: true`, `resTh` string, hooks `SANCTUAIRE_BUILDINGS`).
+- **Biome 8 Sanctuaire Astral (`v78a` `A1` + `v78b` `A2` + `v78c` `B1` + `v78d` `B2` + `v78e` `B3` ✅) :** `biome_sanctuaire.js` (`41,9 Ko`, `Z0..Z5`) + `biome_sanctuaire_ext.js` (`32,9 Ko`, `Z6..Z11`, BFS `12/12`, `19` liaisons, Boss `solar_eye`) + `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` clés `s8.*`) + `biome_sanctuaire_render.js` (`57,5 Ko`, socle + décors complets `Z0..Z11`, `354` clés `s8.*` utilisées, `0` manquante, herbes sans ovale dur, `0` effet extérieur en `Z10`, hooks `SANCTUAIRE_BUILDINGS`).
 - **Passes corrections antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
 - **Prochaine étape :**
-  1. **`v78e` (Biome 8 Sanctuaire — `B3`) :** détails visuels `biome_sanctuaire_render.js` (arbres enchantés bleus/dorés, statues, brasiers/lanternes, bannières, cristaux, obélisques, particules et décors `Z0..Z11`).
+  1. **`v78f` (Biome 8 Sanctuaire — `C1`) :** structures extérieures & façades `biome_sanctuaire_buildings.js` (`≤ 30 Ko` : Portique Z0, Observatoire Z1, Voûtes Z1/Z3/Z4, Grand Portail Solaire Z9).
 
 ---
 

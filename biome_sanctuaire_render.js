@@ -1,331 +1,1050 @@
-/* BIOME 8 — SANCTUAIRE ASTRAL : RENDU SOCLE (v78d — Phase B2)
-   12 zones Z0..Z11 via clés s8.* (window.SanctuaireAtlas). Hooks WE.SANCTUAIRE_BUILDINGS prêts pour C1/C2. */
+/* BIOME 8 — SANCTUAIRE ASTRAL : RENDU COMPLET (v78e — Phases B2 + B3)
+   12 zones Z0..Z11 via clés s8.* (window.SanctuaireAtlas).
+   Décors complets (arbres bleus/dorés, buissons, fleurs, obélisques, piliers, statues, tours,
+   cristaux, brasiers, lanternes, bannières animées, panneaux 16x16, props, barrières),
+   herbes interactives sans ovale dur, ambiance stellaire (0 effet extérieur en Z10).
+   Hooks WE.SANCTUAIRE_BUILDINGS préservés pour C1/C2 (v78f/v78g). */
 (()=>{
-  "use strict";
-  const WE=(window._WE=window._WE||{});
-  WE.BIOME_RENDERERS=WE.BIOME_RENDERERS||{};
-  const d=(v,fb)=>(v!==undefined?v:fb);
-  const T_FLOOR=d(WE.T_FLOOR,0),T_PATH=d(WE.T_PATH,1),T_WALL=d(WE.T_WALL,2),T_GRASS=d(WE.T_GRASS,3),T_HAZARD=d(WE.T_HAZARD,4),T_BRIDGE=d(WE.T_BRIDGE,5),T_CAMP=d(WE.T_CAMP,6),T_ALTAR=d(WE.T_ALTAR,7),T_FOUNTAIN=d(WE.T_FOUNTAIN,8),T_PASSAGE=d(WE.T_PASSAGE,9);
-  const T=WE.TILE_PX||32,TH=WE._terrainHelpers||{};
-  const tileHash=TH.tileHash||((r,c,s)=>{let h=((r*374761393)^(c*668265263)^((s||0)*1442695041))>>>0;return((h=Math.imul(h^(h>>>13),1274126177)>>>0)^(h>>>16))>>>0;});
-  const isPathTile=TH.isPathTile||(t=>t===T_PATH||t===T_CAMP||t===T_ALTAR||t===T_BRIDGE||t===T_FOUNTAIN||t===T_PASSAGE);
-  const fr=(ctx,col,x,y,w,h)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
-  const el=(ctx,col,cx,cy,rx,ry)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(Math.round(cx),Math.round(cy),rx,ry,0,0,6.2832);ctx.fill();};
-  const inBox=(b,c,r,p)=>Boolean(b&&c>=b.x0-(p||0)&&c<=b.x1+(p||0)&&r>=b.y0-(p||0)&&r<=b.y1+(p||0));
-  const boxAt=(ls,r,c)=>{if(!Array.isArray(ls))return null;for(let i=0;i<ls.length;i++)if(inBox(ls[i],c,r,0))return ls[i];return null;};
-  const p9=(n,s,w,e)=>!n&&!w?"tl":!n&&!e?"tr":!s&&!w?"bl":!s&&!e?"br":!n?"t":!s?"b":!w?"l":!e?"r":"c";
-  const rim=(ctx,col,x,y,n,s,w,e,k)=>{ctx.fillStyle=col;const rx=Math.round(x),ry=Math.round(y);if(!n)ctx.fillRect(rx,ry,T,k);if(!s)ctx.fillRect(rx,ry+T-k,T,k);if(!w)ctx.fillRect(rx,ry,k,T);if(!e)ctx.fillRect(rx+T-k,ry,k,T);};
+ "use strict";
+ const WE=(window._WE=window._WE||{});
+ WE.BIOME_RENDERERS=WE.BIOME_RENDERERS||{};
+ const d=(v,fb)=>(v!==undefined?v:fb);
+ const T_FLOOR=d(WE.T_FLOOR,0),T_PATH=d(WE.T_PATH,1),T_WALL=d(WE.T_WALL,2),T_GRASS=d(WE.T_GRASS,3),T_HAZARD=d(WE.T_HAZARD,4),T_BRIDGE=d(WE.T_BRIDGE,5),T_CAMP=d(WE.T_CAMP,6),T_ALTAR=d(WE.T_ALTAR,7),T_FOUNTAIN=d(WE.T_FOUNTAIN,8),T_PASSAGE=d(WE.T_PASSAGE,9);
+ const T=WE.TILE_PX||32,TH=WE._terrainHelpers||{};
+ const tileHash=TH.tileHash||((r,c,s)=>{
+  let h=((r*374761393)^(c*668265263)^((s||0)*1442695041))>>>0;
+  return((h=Math.imul(h ^(h>>>13),1274126177)>>>0)^(h>>>16))>>>0;
+ });
+ const isPathTile=TH.isPathTile||(t=>t===T_PATH||t===T_CAMP||t===T_ALTAR||t===T_BRIDGE||t===T_FOUNTAIN||t===T_PASSAGE);
+ const fr=(ctx,col,x,y,w,h)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+ const el=(ctx,col,cx,cy,rx,ry)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(Math.round(cx),Math.round(cy),Math.max(0.5,rx),Math.max(0.5,ry),0,0,6.2832);ctx.fill();};
+ const inBox=(b,c,r,p)=>Boolean(b&&c>=b.x0-(p||0)&&c<=b.x1+(p||0)&&r>=b.y0-(p||0)&&r<=b.y1+(p||0));
+ const boxAt=(ls,r,c)=>{if(!Array.isArray(ls))return null;for(let i=0;i<ls.length;i++)if(inBox(ls[i],c,r,0))return ls[i];return null;};
+ const p9=(n,s,w,e)=>!n&&!w?"tl":!n&&!e?"tr":!s&&!w?"bl":!s&&!e?"br":!n?"t":!s?"b":!w?"l":!e?"r":"c";
+ const rim=(ctx,col,x,y,n,s,w,e,k)=>{
+  ctx.fillStyle=col;
+  const rx=Math.round(x),ry=Math.round(y);
+  if(!n)ctx.fillRect(rx,ry,T,k);
+  if(!s)ctx.fillRect(rx,ry+T-k,T,k);
+  if(!w)ctx.fillRect(rx,ry,k,T);
+  if(!e)ctx.fillRect(rx+T-k,ry,k,T);
+ };
+ const star4=(ctx,cx,cy,rad,col)=>{
+  ctx.fillStyle=col;
+  ctx.fillRect(Math.round(cx-rad),Math.round(cy-0.6),Math.round(rad*2),1.4);
+  ctx.fillRect(Math.round(cx-0.6),Math.round(cy-rad),1.4,Math.round(rad*2));
+ };
 
   /* Clés s8.* vérifiées (sols lisses, zéro damier dur) */
-  const F_IVORY=["s8.cf_w_0","s8.cf_w_1","s8.cf_w_2","s8.cf_w_3"],F_AZURE=["s8.cf_s_0","s8.cf_s_1","s8.cf_s_2","s8.cf_s_3"];
-  const F_CLOUD_B=["s8.cloud_b_c","s8.sky_floor_0","s8.sky_floor_1","s8.sky_floor_2"],F_CLOUD_P=["s8.cloud_p_c","s8.gold_floor_0","s8.gold_floor_1","s8.gold_floor_2"];
-  const F_MARBLE_V=["s8.marble_v_c"],F_MARBLE_R=["s8.marble_r_c"],F_EGB_TEAL=["s8.egb_teal_c"],F_EGB_CYAN=["s8.egb_cyan_c"];
-  const F_EGB_GOLD=["s8.egb_gold_c"],F_EGB_CREAM=["s8.egb_cream_c"],F_EG_GOLD=["s8.eg_gold_c"],F_EG_EMER=["s8.eg_emer_c"],F_EG_SAND=["s8.eg_sand_c"];
-  const F_OBS_WOOD=["s8.obs_wood_0","s8.obs_wood_1","s8.obs_wood_2"],F_OBS_GOLD=["s8.obs_gold_0","s8.obs_gold_1","s8.obs_gold_2"],F_OBS_BLUE=["s8.obs_blue_0","s8.obs_blue_1","s8.obs_blue_2"];
+ const F_IVORY=["s8.cf_w_0","s8.cf_w_1","s8.cf_w_2","s8.cf_w_3"];
+ const F_AZURE=["s8.cf_s_0","s8.cf_s_1","s8.cf_s_2","s8.cf_s_3"];
+ const F_CLOUD_B=["s8.cloud_b_c","s8.sky_floor_0","s8.sky_floor_1","s8.sky_floor_2"];
+ const F_CLOUD_P=["s8.cloud_p_c","s8.gold_floor_0","s8.gold_floor_1","s8.gold_floor_2"];
+ const F_MARBLE_V=["s8.marble_v_c"],F_MARBLE_R=["s8.marble_r_c"];
+ const F_EGB_TEAL=["s8.egb_teal_c"],F_EGB_CYAN=["s8.egb_cyan_c"];
+ const F_EGB_GOLD=["s8.egb_gold_c"],F_EGB_CREAM=["s8.egb_cream_c"];
+ const F_EG_GOLD=["s8.eg_gold_c"],F_EG_EMER=["s8.eg_emer_c"],F_EG_SAND=["s8.eg_sand_c"];
+ const F_OBS_WOOD=["s8.obs_wood_0","s8.obs_wood_1","s8.obs_wood_2"];
+ const F_OBS_GOLD=["s8.obs_gold_0","s8.obs_gold_1","s8.obs_gold_2"];
+ const F_OBS_BLUE=["s8.obs_blue_0","s8.obs_blue_1","s8.obs_blue_2"];
+
+  /* Clés B3 (arbres, fleurs, champignons lumineux, pétales, blasons) */
+ const T_BLUE=["s8.bt_blue_0","s8.bt_blue_1","s8.bt_blue_2","s8.bt_blue_3","s8.bt_blue_4"];
+ const T_PURP=["s8.bt_purp_0","s8.bt_purp_1","s8.bt_purp_2","s8.bt_purp_3","s8.bt_purp_4"];
+ const T_GOLD=["s8.wt_amb_0","s8.wt_amb_1","s8.wt_amb_2","s8.bt_red_0","s8.bt_red_1"];
+ const T_WBLUE=["s8.wt_blue_0","s8.wt_blue_1","s8.wt_blue_2"];
+ const FLW_B=["s8.flw_b_0","s8.flw_b_1","s8.flw_b_2","s8.flw_b_3","s8.flw_b_4","s8.flw_b_5"];
+ const FLW_P=["s8.flw_p_0","s8.flw_p_1","s8.flw_p_2","s8.flw_p_3","s8.flw_p_4","s8.flw_p_5"];
+ const MUSH_B=["s8.bmush_s_0","s8.bmush_s_1","s8.bmush_s_2","s8.bmush_s_3"];
+ const MUSH_P=["s8.pmush_s_0","s8.pmush_s_1","s8.pmush_s_2","s8.pmush_s_3"];
+ const MUSH_A=["s8.amush_s_0","s8.amush_s_1","s8.amush_s_2","s8.amush_s_3"];
+ const CREST_W=["s8.crest_w_0","s8.crest_w_1","s8.crest_w_2","s8.crest_w_3","s8.crest_w_4"];
+ const CREST_S=["s8.crest_s_0","s8.crest_s_1","s8.crest_s_2","s8.crest_s_3","s8.crest_s_4"];
 
   /* Palettes de murs célestes (zéro fallback gris) */
-  const WP={
-    marble_gold:{top:"#dfd3bc",hi:"#fff4dc",f:"#b8a384",f2:"#947e62",rim:"#6e5a44",b:"#4a3c2e",trim:"#f2cf78",glow:"rgba(255,228,150,.32)"},
-    marble_azure:{top:"#c9d6e8",hi:"#edf5ff",f:"#899fc0",f2:"#64799b",rim:"#435372",b:"#29344c",trim:"#f0cf7d",glow:"rgba(168,214,255,.32)"},
-    terrace_blue:{top:"#3f6f8a",hi:"#7bc2da",f:"#2c526b",f2:"#203c52",rim:"#15283a",b:"#0e1b29",trim:"#a8e6f4",glow:"rgba(130,220,250,.28)"},
-    terrace_gold:{top:"#8c7b4a",hi:"#e8d084",f:"#695a32",f2:"#4d4123",rim:"#342b17",b:"#211b0f",trim:"#fae29c",glow:"rgba(250,214,120,.30)"},
-    vault_astral:{top:"#4a4f86",hi:"#8f98dc",f:"#353966",f2:"#26294d",rim:"#191b36",b:"#101226",trim:"#b7c8ff",glow:"rgba(168,188,255,.34)"},
-    chasm_rim:{top:"#3c4270",hi:"#8594d4",f:"#2a2f56",f2:"#1d2040",rim:"#13152c",b:"#0b0c1e",trim:"#e8cc84",glow:"rgba(176,204,255,.34)"},
-    solar_ivory:{top:"#e6d8be",hi:"#fff7e2",f:"#bfa782",f2:"#9a825e",rim:"#6e593d",b:"#463724",trim:"#ffdc78",glow:"rgba(255,224,132,.36)"},
-    interior_obs:{top:"#3c486e",hi:"#7c94c8",f:"#2b3454",f2:"#202742",rim:"#151a2e",b:"#0d1120",trim:"#e4bf68",glow:"rgba(240,206,120,.26)"}
-  };
+ const WP={
+  marble_gold:{top:"#dfd3bc",hi:"#fff4dc",f:"#b8a384",f2:"#947e62",rim:"#6e5a44",b:"#4a3c2e",trim:"#f2cf78",glow:"rgba(255,228,150,.32)"},
+  marble_azure:{top:"#c9d6e8",hi:"#edf5ff",f:"#899fc0",f2:"#64799b",rim:"#435372",b:"#29344c",trim:"#f0cf7d",glow:"rgba(168,214,255,.32)"},
+  terrace_blue:{top:"#3f6f8a",hi:"#7bc2da",f:"#2c526b",f2:"#203c52",rim:"#15283a",b:"#0e1b29",trim:"#a8e6f4",glow:"rgba(130,220,250,.28)"},
+  terrace_gold:{top:"#8c7b4a",hi:"#e8d084",f:"#695a32",f2:"#4d4123",rim:"#342b17",b:"#211b0f",trim:"#fae29c",glow:"rgba(250,214,120,.30)"},
+  vault_astral:{top:"#4a4f86",hi:"#8f98dc",f:"#353966",f2:"#26294d",rim:"#191b36",b:"#101226",trim:"#b7c8ff",glow:"rgba(168,188,255,.34)"},
+  chasm_rim:{top:"#3c4270",hi:"#8594d4",f:"#2a2f56",f2:"#1d2040",rim:"#13152c",b:"#0b0c1e",trim:"#e8cc84",glow:"rgba(176,204,255,.34)"},
+  solar_ivory:{top:"#e6d8be",hi:"#fff7e2",f:"#bfa782",f2:"#9a825e",rim:"#6e593d",b:"#463724",trim:"#ffdc78",glow:"rgba(255,224,132,.36)"},
+  interior_obs:{top:"#3c486e",hi:"#7c94c8",f:"#2b3454",f2:"#202742",rim:"#151a2e",b:"#0d1120",trim:"#e4bf68",glow:"rgba(240,206,120,.26)"}
+ };
 
   /* Profils des 12 zones (Z0..Z11) */
-  const ZONE_PROFILES={
-    sanctuaire_parvis:{floor:F_IVORY,alt:F_CLOUD_P,path:F_EGB_CREAM,w:"ether_b",wall:"marble_gold",br:"crystal_g",fc:"#d4c5aa",ac:"#e4d6bb",pc:"#efe4cd",wc:"#1a2c4f",bc:"rgba(242,212,138,.42)",tint:"rgba(255,224,148,.07)",gCol:"#4e879c",gHi:"#a0ddf2",motes:16,mRgb:"255,236,174",star:.08},
-    sanctuaire_colonnes:{floor:F_AZURE,alt:F_IVORY,path:F_CLOUD_B,w:"water",wall:"marble_azure",br:"crystal_b",fc:"#bccbe0",ac:"#d2c7b4",pc:"#dce9f8",wc:"#1b3a63",bc:"rgba(196,222,250,.44)",tint:"rgba(156,206,255,.07)",gCol:"#4f8ca6",gHi:"#a6e2f8",motes:18,mRgb:"218,238,255",star:.1},
-    sanctuaire_bosquet:{floor:F_EGB_TEAL,alt:F_EGB_CYAN,path:F_EG_GOLD,w:"water2",wall:"terrace_blue",br:"crystal_b",fc:"#2d6b80",ac:"#387f91",pc:"#d9c698",wc:"#133552",bc:"rgba(148,224,242,.38)",tint:"rgba(112,202,240,.08)",gCol:"#2d8ca0",gHi:"#8ae6f4",motes:22,mRgb:"178,240,255",star:.12},
-    sanctuaire_degres:{floor:F_CLOUD_P,alt:F_IVORY,path:F_EGB_GOLD,w:"ether_b",wall:"marble_gold",br:"crystal_g",fc:"#d8c4a6",ac:"#e4d6bc",pc:"#ebd59e",wc:"#1c2d54",bc:"rgba(246,216,136,.44)",tint:"rgba(255,218,140,.07)",gCol:"#6b8f52",gHi:"#d6df86",motes:18,mRgb:"255,232,164",star:.1},
-    sanctuaire_voutes:{floor:F_MARBLE_V,alt:F_CLOUD_B,path:F_AZURE,w:"ether_p",wall:"vault_astral",br:"crystal_v",fc:"#3e4472",ac:"#58649a",pc:"#a9b9dc",wc:"#1a1c42",bc:"rgba(182,196,255,.40)",tint:"rgba(128,148,255,.11)",gCol:"#5e6eb8",gHi:"#b2c2ff",motes:24,mRgb:"196,212,255",star:.2,abyss:1},
-    sanctuaire_jardins:{floor:F_EG_GOLD,alt:F_EG_EMER,path:F_EG_SAND,w:"ether_b",wall:"terrace_gold",br:"crystal_g",fc:"#7b8a42",ac:"#438a6b",pc:"#e6d5a8",wc:"#1a3458",bc:"rgba(238,218,142,.42)",tint:"rgba(255,222,138,.08)",gCol:"#4d9a62",gHi:"#d8e882",motes:22,mRgb:"255,238,162",star:.14},
-    sanctuaire_miroir:{floor:F_AZURE,alt:F_CLOUD_B,path:F_EGB_CREAM,w:"ether_b",wall:"marble_azure",br:"crystal_b",fc:"#bfd0e6",ac:"#d2e2f6",pc:"#f0e8d6",wc:"#132245",bc:"rgba(186,222,255,.46)",tint:"rgba(148,198,255,.09)",gCol:"#4d8aa8",gHi:"#b6e8ff",motes:26,mRgb:"218,242,255",star:.22,mirror:1},
-    sanctuaire_cloitre:{floor:F_CLOUD_P,alt:F_EGB_GOLD,path:F_IVORY,w:"water",wall:"terrace_gold",br:"crystal_g",fc:"#d8c3a2",ac:"#e4cf8c",pc:"#e6d8bd",wc:"#1e3f68",bc:"rgba(244,214,132,.44)",tint:"rgba(255,214,128,.08)",gCol:"#6d904c",gHi:"#e2df88",motes:20,mRgb:"255,228,150",star:.12},
-    sanctuaire_pont:{floor:F_AZURE,alt:F_MARBLE_V,path:F_CLOUD_P,w:"ether_b",wall:"chasm_rim",br:"crystal_g",fc:"#b6c5de",ac:"#6e78ac",pc:"#e8d9bd",wc:"#0f1636",bc:"rgba(196,216,255,.48)",tint:"rgba(138,176,255,.11)",gCol:"#5f83ba",gHi:"#c4dcff",motes:28,mRgb:"224,236,255",star:.28,abyss:1},
-    sanctuaire_vestibule:{floor:F_IVORY,alt:F_AZURE,path:F_EGB_GOLD,w:"ether_b",wall:"solar_ivory",br:"crystal_g",fc:"#dcd0b8",ac:"#c6d5e8",pc:"#f2dc9b",wc:"#182c54",bc:"rgba(255,220,126,.48)",tint:"rgba(255,220,142,.09)",gCol:"#648ca4",gHi:"#e6df96",motes:24,mRgb:"255,232,162",star:.16},
-    sanctuaire_observatoire:{floor:F_OBS_WOOD,alt:F_OBS_GOLD,path:F_OBS_BLUE,w:"water",wall:"interior_obs",br:"crystal_g",fc:"#7a5d42",ac:"#b89e64",pc:"#4f6796",wc:"#16223e",bc:"rgba(228,194,116,.38)",tint:"rgba(148,184,255,.05)",gCol:"#4d7fa0",gHi:"#9ed4f2",motes:12,mRgb:"255,232,172",star:.06,interior:1},
-    sanctuaire_coeur:{floor:F_MARBLE_R,alt:F_CLOUD_P,path:F_EGB_GOLD,w:"ether_p",wall:"solar_ivory",br:"crystal_g",fc:"#7c5c82",ac:"#e4cfac",pc:"#f5d88e",wc:"#121238",bc:"rgba(255,216,120,.54)",tint:"rgba(255,204,132,.11)",gCol:"#8c78b8",gHi:"#ffd88e",motes:32,mRgb:"255,232,168",star:.32,abyss:1,arena:1}
-  };
-  const ZONE_IDS=Object.keys(ZONE_PROFILES);
+ const ZONE_PROFILES={
+  sanctuaire_parvis:{floor:F_IVORY,alt:F_CLOUD_P,path:F_EGB_CREAM,w:"ether_b",wall:"marble_gold",br:"crystal_g",fc:"#d4c5aa",ac:"#e4d6bb",pc:"#efe4cd",wc:"#1a2c4f",bc:"rgba(242,212,138,.42)",tint:"rgba(255,224,148,.06)",gCol:"#4e879c",gHi:"#a8e2f6",gTip:"#ffe89e",motes:18,mRgb:"255,236,174",rayRgb:"255,232,164",rayA:0.08,star:0.08,cool:0},
+  sanctuaire_colonnes:{floor:F_AZURE,alt:F_IVORY,path:F_CLOUD_B,w:"water",wall:"marble_azure",br:"crystal_b",fc:"#bccbe0",ac:"#d2c7b4",pc:"#dce9f8",wc:"#1b3a63",bc:"rgba(196,222,250,.44)",tint:"rgba(156,206,255,.06)",gCol:"#4f8ca6",gHi:"#a8e4fa",gTip:"#d8f2ff",motes:20,mRgb:"218,238,255",rayRgb:"178,220,255",rayA:0.09,star:0.1,cool:1},
+  sanctuaire_bosquet:{floor:F_EGB_TEAL,alt:F_EGB_CYAN,path:F_EG_GOLD,w:"water2",wall:"terrace_blue",br:"crystal_b",fc:"#2d6b80",ac:"#387f91",pc:"#d9c698",wc:"#133552",bc:"rgba(148,224,242,.38)",tint:"rgba(112,202,240,.07)",gCol:"#2d8ca0",gHi:"#8ce8f6",gTip:"#e4ffff",motes:24,mRgb:"178,242,255",rayRgb:"152,228,255",rayA:0.08,star:0.12,cool:1,lush:1},
+  sanctuaire_degres:{floor:F_CLOUD_P,alt:F_IVORY,path:F_EGB_GOLD,w:"ether_b",wall:"marble_gold",br:"crystal_g",fc:"#d8c4a6",ac:"#e4d6bc",pc:"#ebd59e",wc:"#1c2d54",bc:"rgba(246,216,136,.44)",tint:"rgba(255,218,140,.06)",gCol:"#6b8f52",gHi:"#d6df86",gTip:"#fff0b0",motes:20,mRgb:"255,232,164",rayRgb:"255,224,142",rayA:0.09,star:0.1,cool:0},
+  sanctuaire_voutes:{floor:F_MARBLE_V,alt:F_CLOUD_B,path:F_AZURE,w:"ether_p",wall:"vault_astral",br:"crystal_v",fc:"#3e4472",ac:"#58649a",pc:"#a9b9dc",wc:"#1a1c42",bc:"rgba(182,196,255,.40)",tint:"rgba(124,142,255,.10)",gCol:"#5e6eb8",gHi:"#b8c8ff",gTip:"#e6dcff",motes:28,mRgb:"200,214,255",rayRgb:"168,184,255",rayA:0.09,star:0.22,abyss:1,cool:1,violet:1},
+  sanctuaire_jardins:{floor:F_EG_GOLD,alt:F_EG_EMER,path:F_EG_SAND,w:"ether_b",wall:"terrace_gold",br:"crystal_g",fc:"#7b8a42",ac:"#438a6b",pc:"#e6d5a8",wc:"#1a3458",bc:"rgba(238,218,142,.42)",tint:"rgba(255,222,138,.07)",gCol:"#4d9a62",gHi:"#d8e882",gTip:"#fff0a8",motes:24,mRgb:"255,238,162",rayRgb:"255,230,148",rayA:0.10,star:0.14,cool:0,lush:1},
+  sanctuaire_miroir:{floor:F_AZURE,alt:F_CLOUD_B,path:F_EGB_CREAM,w:"ether_b",wall:"marble_azure",br:"crystal_b",fc:"#bfd0e6",ac:"#d2e2f6",pc:"#f0e8d6",wc:"#132245",bc:"rgba(186,222,255,.46)",tint:"rgba(148,198,255,.08)",gCol:"#4d8aa8",gHi:"#b6e8ff",gTip:"#ffffff",motes:30,mRgb:"222,244,255",rayRgb:"184,226,255",rayA:0.11,star:0.26,mirror:1,cool:1},
+  sanctuaire_cloitre:{floor:F_CLOUD_P,alt:F_EGB_GOLD,path:F_IVORY,w:"water",wall:"terrace_gold",br:"crystal_g",fc:"#d8c3a2",ac:"#e4cf8c",pc:"#e6d8bd",wc:"#1e3f68",bc:"rgba(244,214,132,.44)",tint:"rgba(255,214,128,.07)",gCol:"#6d904c",gHi:"#e2df88",gTip:"#fff0b2",motes:22,mRgb:"255,228,150",rayRgb:"255,224,136",rayA:0.10,star:0.12,cool:0},
+  sanctuaire_pont:{floor:F_AZURE,alt:F_MARBLE_V,path:F_CLOUD_P,w:"ether_b",wall:"chasm_rim",br:"crystal_g",fc:"#b6c5de",ac:"#6e78ac",pc:"#e8d9bd",wc:"#0f1636",bc:"rgba(196,216,255,.48)",tint:"rgba(138,176,255,.10)",gCol:"#5f83ba",gHi:"#c4dcff",gTip:"#fff2c2",motes:32,mRgb:"224,236,255",rayRgb:"178,212,255",rayA:0.11,star:0.30,abyss:1,cool:1},
+  sanctuaire_vestibule:{floor:F_IVORY,alt:F_AZURE,path:F_EGB_GOLD,w:"ether_b",wall:"solar_ivory",br:"crystal_g",fc:"#dcd0b8",ac:"#c6d5e8",pc:"#f2dc9b",wc:"#182c54",bc:"rgba(255,220,126,.48)",tint:"rgba(255,220,142,.08)",gCol:"#648ca4",gHi:"#e6df96",gTip:"#fff4c0",motes:26,mRgb:"255,232,162",rayRgb:"255,226,142",rayA:0.12,star:0.16,cool:0},
+  sanctuaire_observatoire:{floor:F_OBS_WOOD,alt:F_OBS_GOLD,path:F_OBS_BLUE,w:"water",wall:"interior_obs",br:"crystal_g",fc:"#7a5d42",ac:"#b89e64",pc:"#4f6796",wc:"#16223e",bc:"rgba(228,194,116,.38)",tint:"rgba(255,224,168,.03)",gCol:"#4d7fa0",gHi:"#9ed4f2",gTip:"#ffeaa6",motes:0,mRgb:"255,232,172",rayRgb:"255,220,150",rayA:0,star:0,interior:1,cool:0},
+  sanctuaire_coeur:{floor:F_MARBLE_R,alt:F_CLOUD_P,path:F_EGB_GOLD,w:"ether_p",wall:"solar_ivory",br:"crystal_g",fc:"#7c5c82",ac:"#e4cfac",pc:"#f5d88e",wc:"#121238",bc:"rgba(255,216,120,.54)",tint:"rgba(255,204,132,.10)",gCol:"#8c78b8",gHi:"#ffd88e",gTip:"#fff7cc",motes:36,mRgb:"255,232,168",rayRgb:"255,218,128",rayA:0.15,star:0.34,abyss:1,arena:1,cool:0,violet:1}
+ };
+ const ZONE_IDS=Object.keys(ZONE_PROFILES);
 
-  let _loaded=false,_theme="sanctuaire_parvis",_sess=null;
-  const _dims=Object.create(null),_clean=Object.create(null);
-  const getAtlas=()=>(window.MapEngine&&window.MapEngine.SpriteAtlas)||window.SpriteAtlas||null;
-  const getSA=()=>window.SanctuaireAtlas||WE.SANCTUAIRE_ATLAS||null;
-  const prof=th=>ZONE_PROFILES[th]||ZONE_PROFILES.sanctuaire_parvis;
-  const osc=(t,s,p)=>.5+.5*Math.sin((t||0)*s+(p||0));
-  function syncDims(){const sa=getSA();if(!sa||!sa.COORDS)return;for(const s in sa.COORDS)for(const k in sa.COORDS[s])_dims[k]=[sa.COORDS[s][k][2],sa.COORDS[s][k][3]];}
-  function ensureLoaded(s){if(s)_sess=s;if(_loaded)return;syncDims();const sa=getSA();if(!sa)return;_loaded=true;if(sa.register)sa.register();if(sa.loadAll)sa.loadAll();}
-  const ready=k=>{const a=getAtlas();return Boolean(a&&a.isReady&&a.isReady(k||"s8.cf_w_0"));};
-  function spr(ctx,k,x,y,w,h){const a=getAtlas();if(!a||!a.isReady||!a.isReady(k))return false;ctx.imageSmoothingEnabled=false;return a.drawTile(ctx,k,Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
-  function sprClean(ctx,k,x,y,w,h){
-    const a=getAtlas();if(!a||!a.isReady||!a.isReady(k))return false;if(!_dims[k])syncDims();
-    const dm=_dims[k];if(!dm||typeof document==="undefined")return spr(ctx,k,x,y,w,h);
-    let e=_clean[k];
-    if(!e){const c=document.createElement("canvas");c.width=dm[0]+2;c.height=dm[1]+2;const o=c.getContext("2d");if(o){o.imageSmoothingEnabled=false;a.drawTile(o,k,1,1,dm[0],dm[1]);e=_clean[k]={c,w:dm[0],h:dm[1]};}}
-    if(!e)return spr(ctx,k,x,y,w,h);ctx.imageSmoothingEnabled=false;
-    ctx.drawImage(e.c,1,1,e.w,e.h,Math.round(x),Math.round(y),Math.round(w),Math.round(h));return true;
+ let _loaded=false,_theme="sanctuaire_parvis",_sess=null;
+ const _dims=Object.create(null),_clean=Object.create(null);
+ const _idxCache=typeof WeakMap==="function"?new WeakMap():null;
+ const getAtlas=()=>(window.MapEngine&&window.MapEngine.SpriteAtlas)||window.SpriteAtlas||null;
+ const getSA=()=>window.SanctuaireAtlas||WE.SANCTUAIRE_ATLAS||null;
+ const prof=th=>ZONE_PROFILES[th]||ZONE_PROFILES.sanctuaire_parvis;
+ const osc=(t,s,p)=>0.5+0.5*Math.sin((t||0)*s+(p||0));
+ function syncDims(){
+  const sa=getSA();
+  if(!sa||!sa.COORDS)return;
+  for(const s in sa.COORDS)for(const k in sa.COORDS[s])_dims[k]=[sa.COORDS[s][k][2],sa.COORDS[s][k][3]];
+ }
+ function ensureLoaded(s){
+  if(s)_sess=s;
+  if(_loaded)return;
+  syncDims();
+  const sa=getSA();
+  if(!sa)return;
+  _loaded=true;
+  if(sa.register)sa.register();
+  if(sa.loadAll)sa.loadAll();
+ }
+ const ready=k=>{const a=getAtlas();return Boolean(a&&a.isReady&&a.isReady(k||"s8.cf_w_0"));};
+ function spr(ctx,k,x,y,w,h){
+  const a=getAtlas();
+  if(!a||!a.isReady||!a.isReady(k))return false;
+  ctx.imageSmoothingEnabled=false;
+  return a.drawTile(ctx,k,Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+ }
+ function sprClean(ctx,k,x,y,w,h){
+  const a=getAtlas();
+  if(!a||!a.isReady||!a.isReady(k))return false;
+  if(!_dims[k])syncDims();
+  const dm=_dims[k];
+  if(!dm||typeof document==="undefined")return spr(ctx,k,x,y,w,h);
+  let e=_clean[k];
+  if(!e){
+   const c=document.createElement("canvas");
+   c.width=dm[0]+2;c.height=dm[1]+2;
+   const o=c.getContext("2d");
+   if(o){o.imageSmoothingEnabled=false;a.drawTile(o,k,1,1,dm[0],dm[1]);e=_clean[k]={c,w:dm[0],h:dm[1]};}
   }
-  function drawGlow(ctx,cx,cy,rad,rgb,a0){
-    const a=Number.isFinite(a0)?Math.max(0,Math.min(1,a0)):.2;if(a<=.01)return;
-    ctx.save();const g=ctx.createRadialGradient(cx,cy,1,cx,cy,rad);
-    g.addColorStop(0,`rgba(${rgb},${a.toFixed(2)})`);g.addColorStop(1,`rgba(${rgb},0)`);
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,rad,0,6.2832);ctx.fill();ctx.restore();
-  }
-  const drawShadow=(ctx,cx,cy,rx,ry,a)=>el(ctx,`rgba(14,18,40,${(a||.28).toFixed(2)})`,cx,cy,rx,ry);
+  if(!e)return spr(ctx,k,x,y,w,h);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(e.c,1,1,e.w,e.h,Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+  return true;
+ }
+ function drawGlow(ctx,cx,cy,rad,rgb,a0){
+  const a=Number.isFinite(a0)?Math.max(0,Math.min(1,a0)):0.2;
+  if(a<=0.01||rad<=1)return;
+  ctx.save();
+  const g=ctx.createRadialGradient(cx,cy,1,cx,cy,rad);
+  g.addColorStop(0,`rgba(${rgb},${a.toFixed(2)})`);
+  g.addColorStop(1,`rgba(${rgb},0)`);
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(cx,cy,rad,0,6.2832);ctx.fill();
+  ctx.restore();
+ }
+ const drawShadow=(ctx,cx,cy,rx,ry,a)=>el(ctx,`rgba(14,18,40,${(a || 0.28).toFixed(2)})`,cx,cy,rx,ry);
 
   /* CRITIQUE : resTh retourne TOUJOURS la chaîne themeId, jamais l'objet profil */
-  const resTh=(th,s)=>
-    (typeof th==="string"&&ZONE_PROFILES[th]?th:null)||
-    (s&&typeof s.themeHint==="string"&&ZONE_PROFILES[s.themeHint]?s.themeHint:null)||
-    (s&&typeof s.areaId==="string"&&ZONE_PROFILES[s.areaId]?s.areaId:null)||
-    (ZONE_PROFILES[_theme]?_theme:"sanctuaire_parvis");
-  const setCtx=(th,s)=>{if(typeof th==="string"&&ZONE_PROFILES[th])_theme=th;if(s)_sess=s;};
-  const getCell=(s,r,c)=>{const g=s&&s.grid;return(!g||r<0||c<0||r>=g.length||c>=g[r].length)?T_WALL:g[r][c];};
-  const isWall=(s,r,c)=>getCell(s,r,c)===T_WALL;
-  const isWater=(s,r,c)=>{const t=getCell(s,r,c);return t===T_HAZARD||t===T_BRIDGE;};
-  const isPath=(s,r,c)=>isPathTile(getCell(s,r,c));
-  const isWalk=(s,r,c)=>{const t=getCell(s,r,c);return t!==T_WALL&&t!==T_HAZARD;};
-  const isBridge=(s,r,c)=>getCell(s,r,c)===T_BRIDGE;
-  const pickF=(l,r,c,sa)=>!l||!l.length?"s8.cf_w_0":l.length===1?l[0]:(tileHash(r,c,sa+17)%10<7)?l[0]:l[tileHash(r>>1,c>>1,sa)%l.length];
+ const resTh=(th,s)=>
+  (typeof th==="string"&&ZONE_PROFILES[th]?th:null)||
+  (s&&typeof s.themeHint==="string"&&ZONE_PROFILES[s.themeHint]?s.themeHint:null)||
+  (s&&typeof s.areaId==="string"&&ZONE_PROFILES[s.areaId]?s.areaId:null)||
+  (ZONE_PROFILES[_theme]?_theme:"sanctuaire_parvis");
+ const setCtx=(th,s)=>{if(typeof th==="string"&&ZONE_PROFILES[th])_theme=th;if(s)_sess=s;};
+ const getCell=(s,r,c)=>{const g=s&&s.grid;return(!g||r<0||c<0||r>=g.length||c>=g[r].length)?T_WALL:g[r][c];};
+ const isWall=(s,r,c)=>getCell(s,r,c)===T_WALL;
+ const isWater=(s,r,c)=>{const t=getCell(s,r,c);return t===T_HAZARD||t===T_BRIDGE;};
+ const isPath=(s,r,c)=>isPathTile(getCell(s,r,c));
+ const isWalk=(s,r,c)=>{const t=getCell(s,r,c);return t!==T_WALL&&t!==T_HAZARD;};
+ const isBridge=(s,r,c)=>getCell(s,r,c)===T_BRIDGE;
+ const pickF=(l,r,c,sa)=>!l||!l.length?"s8.cf_w_0":l.length===1?l[0]:(tileHash(r,c,sa+17)% 10<7)?l[0]:l[tileHash(r>>1,c>>1,sa)% l.length];
+
+  /* INDEX MÉMOÏSÉ DES LANDMARKS, LUMIÈRES, BARRIÈRES & ZONES LIBRES (keepOut) */
+ const LM_ARRAYS=[
+  "trees","bushes","flowers","obelisks","pillars","statues",
+  "towers","crystals","braziers","lanterns","banners","signs","props","fences"
+ ];
+ function getLmIndex(s,th){
+  const lm=s&&s.landmarks;
+  if(!lm)return null;
+  if(_idxCache&&_idxCache.has(lm))return _idxCache.get(lm);
+  const id=resTh(th,s),P=prof(id);
+  const byKey=Object.create(null),fenceSet=Object.create(null),keepOut=Object.create(null);
+  const lights=[];
+  const mark=(x,y,rad)=>{
+   if(!Number.isFinite(x)||!Number.isFinite(y))return;
+   const k0=rad||0;
+   for(let dy=-k0;dy<=k0;dy++)for(let dx=-k0;dx<=k0;dx++)keepOut[(x+dx)+","+(y+dy)]=1;
+  };
+  const markBox=(b,pad)=>{
+   if(!b||!Number.isFinite(b.x0))return;
+   const k=pad||0;
+   for(let y=b.y0-k;y<=b.y1+k;y++)for(let x=b.x0-k;x<=b.x1+k;x++)keepOut[x+","+y]=1;
+  };
+  const push=(x,y,type,item)=>{
+   if(!Number.isFinite(x)||!Number.isFinite(y))return;
+   const k=x+","+y;
+   (byKey[k]=byKey[k]||[]).push({type,item});
+   keepOut[k]=1;
+  };
+  const addLight=(x,y,rad,rgb,a,spd,ph,kind)=>{
+   if(Number.isFinite(x)&&Number.isFinite(y))lights.push({x,y,rad,rgb,a,spd,ph,kind});
+  };
+
+  for(let ti=0;ti<LM_ARRAYS.length;ti++){
+   const tp=LM_ARRAYS[ti],arr=lm[tp];
+   if(!Array.isArray(arr))continue;
+   for(let i=0;i<arr.length;i++){
+    const it=arr[i];
+    if(!it||!Number.isFinite(it.x)||!Number.isFinite(it.y))continue;
+    push(it.x,it.y,tp,it);
+    if(tp==="fences")fenceSet[it.x+","+it.y]=1;
+    else if(tp==="braziers"){
+     const cool=P.violet?"196,164,255":P.cool&&(id==="sanctuaire_bosquet"||id==="sanctuaire_miroir")?"148,224,255":"255,204,104";
+     addLight(it.x,it.y,P.interior?58:54,cool,P.interior?0.24:0.20,4.4,it.x*0.7+it.y,"brazier");
+    }else if(tp==="lanterns"){
+     addLight(it.x,it.y,P.interior?50:44,P.cool?"168,224,255":"255,222,138",P.interior?0.22:0.17,2.8,i*1.1,"lantern");
+    }else if(tp==="crystals"){
+     addLight(it.x,it.y,48,P.violet?"204,168,255":P.cool?"132,226,255":"255,226,136",0.22,2.3,it.x+it.y*0.5,"crystal");
+    }else if(tp==="obelisks"){
+     addLight(it.x,it.y,40,P.cool?"156,214,255":"255,222,132",0.14,1.9,i*1.7,"obelisk");
+    }else if(tp==="statues"){
+     addLight(it.x,it.y,38,P.cool?"184,220,255":"255,232,162",0.12,1.6,i*0.9,"statue");
+    }else if(tp==="trees")mark(it.x,it.y,1);
+   }
+  }
+
+    // Zones interdites au scatter (passages, embouchures de ponts, escaliers, autels, portes, PNJ, coffres)
+  if(Array.isArray(s.passages))for(let i=0;i<s.passages.length;i++)mark(s.passages[i].x,s.passages[i].y,2);
+  if(Array.isArray(lm.bridges))for(let i=0;i<lm.bridges.length;i++)markBox(lm.bridges[i],1);
+  if(Array.isArray(lm.stairs))for(let i=0;i<lm.stairs.length;i++)markBox(lm.stairs[i],1);
+  if(Array.isArray(lm.carpets))for(let i=0;i<lm.carpets.length;i++)markBox(lm.carpets[i],0);
+  if(Array.isArray(lm.bookshelves))for(let i=0;i<lm.bookshelves.length;i++)markBox(lm.bookshelves[i],1);
+  if(Array.isArray(lm.tables))for(let i=0;i<lm.tables.length;i++)markBox(lm.tables[i],1);
+  if(Array.isArray(lm.chestSpots))for(let i=0;i<lm.chestSpots.length;i++)mark(lm.chestSpots[i].x,lm.chestSpots[i].y,1);
+  if(Array.isArray(s.chests))for(let i=0;i<s.chests.length;i++)mark(s.chests[i].x,s.chests[i].y,1);
+  if(Array.isArray(s.poiSpots))for(let i=0;i<s.poiSpots.length;i++)mark(s.poiSpots[i].x,s.poiSpots[i].y,1);
+  if(Array.isArray(lm.npcSpots))for(let i=0;i<lm.npcSpots.length;i++)mark(lm.npcSpots[i].x,lm.npcSpots[i].y,1);
+  if(Array.isArray(lm.vaultEntries))for(let i=0;i<lm.vaultEntries.length;i++){
+   const v=lm.vaultEntries[i];mark(v.x,v.y,1);
+   addLight(v.x,v.y,44,"168,204,255",0.22,2.2,i,"vault");
+  }
+  if(s.campSpot)mark(s.campSpot.x,s.campSpot.y,1);
+  if(lm.campSpot)mark(lm.campSpot.x,lm.campSpot.y,1);
+  if(lm.fountain){mark(lm.fountain.x,lm.fountain.y,2);addLight(lm.fountain.x,lm.fountain.y,56,"164,224,255",0.18,2.0,0,"fountain");}
+  if(lm.centralAltar){mark(lm.centralAltar.x,lm.centralAltar.y,2);addLight(lm.centralAltar.x,lm.centralAltar.y,66,"182,226,255",0.24,2.0,0.4,"altar");}
+  if(lm.astralSphere){markBox(lm.astralSphere,1);mark(lm.astralSphere.x,lm.astralSphere.y,1);addLight(lm.astralSphere.x+0.5,lm.astralSphere.y+0.5,86,"204,226,255",0.24,1.8,0.2,"sphere");}
+  if(lm.observatoryBuilding){
+   const ob=lm.observatoryBuilding;
+   markBox(ob,0);
+   if(Number.isFinite(ob.parvisX0))markBox({x0:ob.parvisX0,y0:ob.parvisY0,x1:ob.parvisX1,y1:ob.parvisY1},0);
+  }
+  if(lm.solarGate){
+   const sg=lm.solarGate;
+   markBox({x0:sg.x0-1,y0:sg.y,x1:sg.x1+1,y1:sg.y+3},0);
+   addLight(sg.cx||Math.round((sg.x0+sg.x1)*0.5),sg.y+1,78,"255,218,116",0.26,2.2,0.8,"gate");
+  }
+  const al=lm.bossAltar||lm.altarSpot;
+  if(al&&Number.isFinite(al.x)){
+   mark(al.x,al.y,3);
+   addLight(al.x,al.y,id==="sanctuaire_coeur"?116:76,"255,216,122",id==="sanctuaire_coeur"?0.30:0.20,2.1,0.5,"boss");
+  }
+
+  const idx={byKey,fenceSet,keepOut,lights};
+  if(_idxCache)_idxCache.set(lm,idx);
+  return idx;
+ }
 
   /* 1. Sols célestes lisses & variés */
-  function drawSanctuaireFloor(ctx,sx,sy,r,c,th,s,t){
-    const id=resTh(th,s),P=prof(id),lm=s&&s.landmarks,h=tileHash(r,c,311);
-    if(id==="sanctuaire_observatoire"){
-      const rp=lm&&boxAt(lm.carpets,r,c),sp=lm&&lm.astralSphere,near=sp&&Math.abs(c-sp.x-.5)<3.6&&Math.abs(r-sp.y-.5)<3.6;
-      const fk=near?((c+r)&1?"s8.obs_chk_b":"s8.obs_chk_d"):(r<=5||c<=3||c>=18)?pickF(F_OBS_GOLD,r,c,71):pickF(F_OBS_WOOD,r,c,53);
-      if(!spr(ctx,fk,sx,sy,T,T))fr(ctx,near?"#3c4b70":P.fc,sx,sy,T,T);
-      if(!near&&r>5&&c>3&&c<18)fr(ctx,"rgba(255,226,158,.05)",sx,sy+(h&7)*4,T,1);
-      if(rp){
-        const n=inBox(rp,c,r-1,0),sv=inBox(rp,c,r+1,0),w=inBox(rp,c-1,r,0),e=inBox(rp,c+1,r,0);
-        if(!spr(ctx,"s8.rug_blue_"+p9(n,sv,w,e),sx,sy,T,T))fr(ctx,"#2f5388",sx,sy,T,T);
-        rim(ctx,"#e8c468",sx,sy,n,sv,w,e,2);
-      }
-      return true;
-    }
-    if(id==="sanctuaire_coeur"){
-      const dist=Math.hypot(c-15.5,r-13.5),gold=dist<5.4||(dist>7.8&&dist<9.2);
-      if(!spr(ctx,pickF(gold?F_CLOUD_P:F_MARBLE_R,r,c,gold?97:83),sx,sy,T,T))fr(ctx,gold?P.ac:P.fc,sx,sy,T,T);
-      if(Math.abs(dist-5.4)<.55||Math.abs(dist-8.5)<.45)fr(ctx,`rgba(255,222,126,${(.22+.08*osc(t,1.8,dist)).toFixed(2)})`,sx,sy,T,T);
-      else if(h%23===0)fr(ctx,"rgba(255,232,168,.16)",sx+12,sy+12,6,6);
-      return true;
-    }
-    if(id==="sanctuaire_colonnes"&&lm&&lm.observatoryBuilding&&inBox(lm.observatoryBuilding,c,r,0)){
-      if(!spr(ctx,pickF(F_IVORY,r,c,41),sx,sy,T,T))fr(ctx,"#dfd2bc",sx,sy,T,T);
-      fr(ctx,"rgba(182,216,255,.10)",sx,sy,T,T);return true;
-    }
-    const alt=((Math.sin(r*.42+c*.28)+Math.cos(r*.19-c*.37))>.72)||(h%11===0);
-    if(!spr(ctx,pickF(alt?P.alt:P.floor,r,c,id==="sanctuaire_bosquet"?29:59),sx,sy,T,T))fr(ctx,alt?P.ac:P.fc,sx,sy,T,T);
-    if(id==="sanctuaire_parvis"||id==="sanctuaire_vestibule"||id==="sanctuaire_degres"||id==="sanctuaire_cloitre"){
-      if(h%13===0)fr(ctx,"rgba(255,232,168,.11)",sx+4,sy+4,T-8,2);
-      if(h%29===0)fr(ctx,"rgba(255,248,224,.12)",sx+14,sy+14,3,3);
-    }else if(id==="sanctuaire_miroir"){
-      fr(ctx,"rgba(186,226,255,.07)",sx,sy,T,T);
-      if(h%17===0)fr(ctx,`rgba(220,242,255,${(.16+.1*osc(t,2,r+c)).toFixed(2)})`,sx+(h&15)+4,sy+((h>>4)&15)+4,2,2);
-    }else if((id==="sanctuaire_bosquet"||id==="sanctuaire_jardins")&&h%19===0)spr(ctx,id==="sanctuaire_bosquet"?"s8.egb_leaf_t":"s8.eg_leaf_g",sx+4,sy+4,24,24);
-    else if(id==="sanctuaire_voutes"){
-      fr(ctx,"rgba(96,112,210,.09)",sx,sy,T,T);
-      if(h%23===0)el(ctx,`rgba(196,214,255,${(.18+.1*osc(t,1.7,r*2+c)).toFixed(2)})`,sx+16,sy+16,3,3);
-    }else if(id==="sanctuaire_pont"&&h%9===0)fr(ctx,"rgba(255,226,148,.09)",sx,sy+2,T,2);
-    return true;
+ function drawSanctuaireFloor(ctx,sx,sy,r,c,th,s,t){
+  const id=resTh(th,s),P=prof(id),lm=s&&s.landmarks,h=tileHash(r,c,311);
+  if(id==="sanctuaire_observatoire"){
+   const rp=lm&&boxAt(lm.carpets,r,c),sp=lm&&lm.astralSphere;
+   const near=sp&&Math.abs(c-sp.x-0.5)<3.6&&Math.abs(r-sp.y-0.5)<3.6;
+   const fk=near?((c+r)&1?"s8.obs_chk_b":"s8.obs_chk_d"):(r<=5||c<=3||c>=18)?pickF(F_OBS_GOLD,r,c,71):pickF(F_OBS_WOOD,r,c,53);
+   if(!spr(ctx,fk,sx,sy,T,T))fr(ctx,near?"#3c4b70":P.fc,sx,sy,T,T);
+   if(!near&&r>5&&c>3&&c<18)fr(ctx,"rgba(255,226,158,.05)",sx,sy+(h&7)*4,T,1);
+   if(rp){
+    const n=inBox(rp,c,r-1,0),sv=inBox(rp,c,r+1,0),w=inBox(rp,c-1,r,0),e=inBox(rp,c+1,r,0);
+    if(!spr(ctx,"s8.rug_blue_"+p9(n,sv,w,e),sx,sy,T,T))fr(ctx,"#2f5388",sx,sy,T,T);
+    rim(ctx,"#e8c468",sx,sy,n,sv,w,e,2);
+   }
+   return true;
   }
+  if(id==="sanctuaire_coeur"){
+   const dist=Math.hypot(c-15.5,r-13.5),gold=dist<5.4||(dist>7.8&&dist<9.2);
+   if(!spr(ctx,pickF(gold?F_CLOUD_P:F_MARBLE_R,r,c,gold?97:83),sx,sy,T,T))fr(ctx,gold?P.ac:P.fc,sx,sy,T,T);
+   if(Math.abs(dist-5.4)<0.55||Math.abs(dist-8.5)<0.45)fr(ctx,`rgba(255,222,126,${(0.22 + 0.08 * osc(t, 1.8, dist)).toFixed(2)})`,sx,sy,T,T);
+   else if(h % 23===0)fr(ctx,"rgba(255,232,168,.16)",sx+12,sy+12,6,6);
+   return true;
+  }
+  if(id==="sanctuaire_colonnes"&&lm&&lm.observatoryBuilding&&inBox(lm.observatoryBuilding,c,r,0)){
+   if(!spr(ctx,pickF(F_IVORY,r,c,41),sx,sy,T,T))fr(ctx,"#dfd2bc",sx,sy,T,T);
+   fr(ctx,"rgba(182,216,255,.10)",sx,sy,T,T);
+   return true;
+  }
+  const alt=((Math.sin(r*0.42+c*0.28)+Math.cos(r*0.19-c*0.37))>0.72)||(h % 11===0);
+  if(!spr(ctx,pickF(alt?P.alt:P.floor,r,c,id==="sanctuaire_bosquet"?29:59),sx,sy,T,T))fr(ctx,alt?P.ac:P.fc,sx,sy,T,T);
+  if(id==="sanctuaire_parvis"||id==="sanctuaire_vestibule"||id==="sanctuaire_degres"||id==="sanctuaire_cloitre"){
+   if(h % 13===0)fr(ctx,"rgba(255,232,168,.11)",sx+4,sy+4,T-8,2);
+   if(h % 29===0)fr(ctx,"rgba(255,248,224,.12)",sx+14,sy+14,3,3);
+  }else if(id==="sanctuaire_miroir"){
+   fr(ctx,"rgba(186,226,255,.07)",sx,sy,T,T);
+   if(h % 14===0){
+    const tw=osc(t,2.1,r*1.1+c*0.7);
+    if(tw>0.35)fr(ctx,`rgba(224,246,255,${(0.14 + 0.18 * tw).toFixed(2)})`,sx+(h&15)+4,sy+((h>>4)&15)+4,2,2);
+   }
+  }else if((id==="sanctuaire_bosquet"||id==="sanctuaire_jardins")&&h % 19===0){
+   spr(ctx,id==="sanctuaire_bosquet"?"s8.egb_leaf_t":"s8.eg_leaf_g",sx+4,sy+4,24,24);
+  }else if(id==="sanctuaire_voutes"){
+   fr(ctx,"rgba(96,112,210,.09)",sx,sy,T,T);
+   if(h % 21===0)el(ctx,`rgba(196,214,255,${(0.18 + 0.12 * osc(t, 1.7, r * 2 + c)).toFixed(2)})`,sx+16,sy+16,2.6,2.6);
+  }else if(id==="sanctuaire_pont"&&h % 9===0){
+   fr(ctx,"rgba(255,226,148,.09)",sx,sy+2,T,2);
+  }
+  return true;
+ }
 
   /* 2. Chemins & grands escaliers 3 cases */
-  function drawStair(ctx,sx,sy,r,c,box,id,t){
-    const P=prof(id),lx=c-box.x0,ly=r-box.y0,hR=Math.max(1,box.y1-box.y0+1),az=id==="sanctuaire_voutes"||id==="sanctuaire_colonnes"||id==="sanctuaire_miroir";
-    const bc=az?"#b7c8e6":"#dfd0b4",hi=az?"#e9f3ff":"#fff5de",sh=az?"#6177a0":"#9c8258",rc=az?"#8aa4d0":"#c8ab72";
-    fr(ctx,bc,sx,sy,T,T);
-    for(let i=0;i<3;i++){const yy=sy+Math.round(i*T/3),hh=Math.round(T/3);fr(ctx,(i+ly)&1?hi:bc,sx,yy,T,hh-2);fr(ctx,sh,sx,yy+hh-2,T,2);fr(ctx,"rgba(255,244,204,.22)",sx+2,yy+1,T-4,2);}
-    if(lx===0){fr(ctx,sh,sx,sy,5,T);fr(ctx,rc,sx+1,sy,3,T);fr(ctx,P.bc,sx+4,sy,1,T);}
-    if(lx===box.x1-box.x0){fr(ctx,sh,sx+T-5,sy,5,T);fr(ctx,rc,sx+T-4,sy,3,T);fr(ctx,P.bc,sx+T-5,sy,1,T);}
-    if(ly===0)fr(ctx,`rgba(255,232,158,${(.28+.1*osc(t,2,c)).toFixed(2)})`,sx+(lx?0:4),sy,T-(lx===0||lx===box.x1-box.x0?4:0),3);
-    if(ly===hR-1)fr(ctx,"rgba(38,44,78,.28)",sx,sy+T-2,T,2);
-    return true;
+ function drawStair(ctx,sx,sy,r,c,box,id,t){
+  const P=prof(id),lx=c-box.x0,ly=r-box.y0,hR=Math.max(1,box.y1-box.y0+1);
+  const az=id==="sanctuaire_voutes"||id==="sanctuaire_colonnes"||id==="sanctuaire_miroir";
+  const bc=az?"#b7c8e6":"#dfd0b4",hi=az?"#e9f3ff":"#fff5de",sh=az?"#6177a0":"#9c8258",rc=az?"#8aa4d0":"#c8ab72";
+  fr(ctx,bc,sx,sy,T,T);
+  for(let i=0;i<3;i++){
+   const yy=sy+Math.round(i*T/3),hh=Math.round(T/3);
+   fr(ctx,(i+ly)&1?hi:bc,sx,yy,T,hh-2);
+   fr(ctx,sh,sx,yy+hh-2,T,2);
+   fr(ctx,"rgba(255,244,204,.22)",sx+2,yy+1,T-4,2);
   }
-  function drawSanctuairePath(ctx,sx,sy,r,c,nb,th,s,t){
-    const id=resTh(th,s),P=prof(id),lm=s&&s.landmarks,st=lm&&boxAt(lm.stairs,r,c);
-    if(st)return drawStair(ctx,sx,sy,r,c,st,id,t);
-    const n=isPath(s,r-1,c),sv=isPath(s,r+1,c),w=isPath(s,r,c-1),e=isPath(s,r,c+1);
-    if(!spr(ctx,pickF(P.path,r,c,id==="sanctuaire_observatoire"?67:101),sx,sy,T,T))fr(ctx,P.pc,sx,sy,T,T);
-    rim(ctx,id==="sanctuaire_observatoire"?"rgba(232,196,104,.45)":P.bc,sx,sy,n,sv,w,e,2);
-    if(!n&&id!=="sanctuaire_observatoire")fr(ctx,"rgba(255,248,224,.28)",sx+2,sy+2,T-4,1);
-    if((id==="sanctuaire_coeur"||id==="sanctuaire_vestibule"||id==="sanctuaire_parvis")&&tileHash(r,c,173)%9===0)fr(ctx,`rgba(255,232,158,${(.18+.08*osc(t,2,r+c)).toFixed(2)})`,sx+12,sy+12,8,8);
-    if(id==="sanctuaire_vestibule"&&lm&&lm.solarGate&&r<=lm.solarGate.y+3&&c>=lm.solarGate.x0&&c<=lm.solarGate.x1)fr(ctx,`rgba(255,222,126,${(.24+.1*osc(t,2.4,c)).toFixed(2)})`,sx,sy,T,T);
-    return true;
+  if(lx===0){fr(ctx,sh,sx,sy,5,T);fr(ctx,rc,sx+1,sy,3,T);fr(ctx,P.bc,sx+4,sy,1,T);}
+  if(lx===box.x1-box.x0){fr(ctx,sh,sx+T-5,sy,5,T);fr(ctx,rc,sx+T-4,sy,3,T);fr(ctx,P.bc,sx+T-5,sy,1,T);}
+  if(ly===0)fr(ctx,`rgba(255,232,158,${(0.28 + 0.1 * osc(t, 2, c)).toFixed(2)})`,sx+(lx?0:4),sy,T-(lx===0||lx===box.x1-box.x0?4:0),3);
+  if(ly===hR-1)fr(ctx,"rgba(38,44,78,.28)",sx,sy+T-2,T,2);
+  return true;
+ }
+ function drawSanctuairePath(ctx,sx,sy,r,c,nb,th,s,t){
+  const id=resTh(th,s),P=prof(id),lm=s&&s.landmarks,st=lm&&boxAt(lm.stairs,r,c);
+  if(st)return drawStair(ctx,sx,sy,r,c,st,id,t);
+  const n=isPath(s,r-1,c),sv=isPath(s,r+1,c),w=isPath(s,r,c-1),e=isPath(s,r,c+1);
+  if(!spr(ctx,pickF(P.path,r,c,id==="sanctuaire_observatoire"?67:101),sx,sy,T,T))fr(ctx,P.pc,sx,sy,T,T);
+  rim(ctx,id==="sanctuaire_observatoire"?"rgba(232,196,104,.45)":P.bc,sx,sy,n,sv,w,e,2);
+  if(!n&&id!=="sanctuaire_observatoire")fr(ctx,"rgba(255,248,224,.28)",sx+2,sy+2,T-4,1);
+  if((id==="sanctuaire_coeur"||id==="sanctuaire_vestibule"||id==="sanctuaire_parvis")&&tileHash(r,c,173)% 9===0){
+   fr(ctx,`rgba(255,232,158,${(0.18 + 0.08 * osc(t, 2, r + c)).toFixed(2)})`,sx+12,sy+12,8,8);
   }
+  if(id==="sanctuaire_vestibule"&&lm&&lm.solarGate&&r<=lm.solarGate.y+3&&c>=lm.solarGate.x0&&c<=lm.solarGate.x1){
+   fr(ctx,`rgba(255,222,126,${(0.24 + 0.1 * osc(t, 2.4, c)).toFixed(2)})`,sx,sy,T,T);
+  }
+  return true;
+ }
 
   /* 3. Bassins étoilés & éther animé + berges N/S/O/E */
-  function drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s){
-    const id=resTh(th,s),P=prof(id),nW=isWater(s,r-1,c),sW=isWater(s,r+1,c),wW=isWater(s,r,c-1),eW=isWater(s,r,c+1);
-    const f=(Math.floor((t||0)*3.4)+(r>>1)+(c>>1))&3,eth=P.w==="ether_b"||P.w==="ether_p";
-    const key="s8."+(eth?(P.w==="ether_p"?"ethp_":"ethb_"):P.w+"_")+p9(nW,sW,wW,eW)+"_"+f;
-    if(!spr(ctx,key,sx,sy,T,T)){fr(ctx,P.wc,sx,sy,T,T);fr(ctx,`rgba(${eth?"148,186,255":"128,208,248"},${(.22+.14*osc(t,2.2,r*.7+c*.9)).toFixed(2)})`,sx+4,sy+10+((f*3)&7),T-8,2);}
-    const h=tileHash(r,c,409);
-    if(P.star>0&&h%(P.abyss?4:7)===0){const tw=osc(t,1.8+(h%5)*.35,h&63);if(tw>.38)fr(ctx,`rgba(${h&3?"212,234,255":"255,232,164"},${Math.min(.9,(tw-.3)*1.15).toFixed(2)})`,sx+5+(h%20),sy+5+((h>>5)%20),tw>.78?3:2,tw>.78?3:2);}
-    if(P.mirror&&(r+c)%5===0)fr(ctx,`rgba(196,228,255,${(.08+.05*osc(t,1.5,c*.5)).toFixed(2)})`,sx,sy+8,T,6);
-    const hi=P.abyss?"#b8c8f2":"#f2ebd8",sh=P.abyss?"#2b3268":"#4b6a8e";
-    if(!nW){fr(ctx,hi,sx,sy,T,3);fr(ctx,sh,sx,sy+3,T,3);}if(!sW){fr(ctx,sh,sx,sy+T-4,T,4);fr(ctx,hi,sx,sy+T-5,T,1);}
-    if(!wW){fr(ctx,hi,sx,sy,3,T);fr(ctx,sh,sx+3,sy,2,T);}if(!eW){fr(ctx,sh,sx+T-3,sy,3,T);fr(ctx,hi,sx+T-4,sy,1,T);}
-    return true;
+ function drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s){
+  const id=resTh(th,s),P=prof(id),nW=isWater(s,r-1,c),sW=isWater(s,r+1,c),wW=isWater(s,r,c-1),eW=isWater(s,r,c+1);
+  const f=(Math.floor((t||0)*3.4)+(r>>1)+(c>>1))&3,eth=P.w==="ether_b"||P.w==="ether_p";
+  const key="s8."+(eth?(P.w==="ether_p"?"ethp_":"ethb_"):P.w+"_")+p9(nW,sW,wW,eW)+"_"+f;
+  if(!spr(ctx,key,sx,sy,T,T)){
+   fr(ctx,P.wc,sx,sy,T,T);
+   fr(ctx,`rgba(${eth ? "148,186,255" : "128,208,248"},${(0.22 + 0.14 * osc(t, 2.2, r * 0.7 + c * 0.9)).toFixed(2)})`,sx+4,sy+10+((f*3)&7),T-8,2);
   }
+  const h=tileHash(r,c,409);
+  if(P.star>0&&h %(P.abyss?4:7)===0){
+   const tw=osc(t,1.8+(h % 5)*0.35,h&63);
+   if(tw>0.38){
+    const sc=`rgba(${h & 3 ? "212,234,255" : "255,232,164"},${Math.min(0.92, (tw - 0.3) * 1.15).toFixed(2)})`;
+    const px=sx+5+(h % 20),py=sy+5+((h>>5)% 20);
+    if(tw>0.8&&(P.mirror||P.abyss))star4(ctx,px+1,py+1,2.6,sc);
+    else fr(ctx,sc,px,py,tw>0.78?3:2,tw>0.78?3:2);
+   }
+  }
+  if(P.mirror&&(r+c)% 5===0)fr(ctx,`rgba(196,228,255,${(0.08 + 0.05 * osc(t, 1.5, c * 0.5)).toFixed(2)})`,sx,sy+8,T,6);
+  const hi=P.abyss?"#b8c8f2":"#f2ebd8",sh=P.abyss?"#2b3268":"#4b6a8e";
+  if(!nW){fr(ctx,hi,sx,sy,T,3);fr(ctx,sh,sx,sy+3,T,3);}
+  if(!sW){fr(ctx,sh,sx,sy+T-4,T,4);fr(ctx,hi,sx,sy+T-5,T,1);}
+  if(!wW){fr(ctx,hi,sx,sy,3,T);fr(ctx,sh,sx+3,sy,2,T);}
+  if(!eW){fr(ctx,sh,sx+T-3,sy,3,T);fr(ctx,hi,sx+T-4,sy,1,T);}
+  return true;
+ }
 
   /* 4. Ponts cristallins auto-orientés (0 rambarde en travers sur !nB && !sB) */
-  function drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s){
-    const id=resTh(th,s),P=prof(id);drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,id,s);
-    const nB=isBridge(s,r-1,c),sB=isBridge(s,r+1,c),wB=isBridge(s,r,c-1),eB=isBridge(s,r,c+1);
-    const nW=isWalk(s,r-1,c),sW=isWalk(s,r+1,c),wW=isWalk(s,r,c-1),eW=isWalk(s,r,c+1);
-    const isH=(!nB&&!sB)?true:(!wB&&!eB)?false:((wB||eB)&&!(nB&&sB));
-    const g=P.br==="crystal_g",v=P.br==="crystal_v",dk=g?"#efe3c8":v?"#ccd6f2":"#d8eaf9",da=g?"#dfd0ad":v?"#b6c2e6":"#bed8f2",hi=g?"#fff8e6":"#f2f8ff",rl=g?"#d8b45c":v?"#8fa2dc":"#7cb8e4",ed=g?"#7c6232":v?"#3c4678":"#32587c";
-    const glow=`rgba(${g?"255,228,150":"180,224,255"},${(.12+.08*osc(t,2.2,r*.5+c*.5)).toFixed(2)})`;
-    if(isH){
-      const tr=!nB&&!nW?4:0,br=!sB&&!sW?4:0,y0=sy+tr,hh=T-tr-br;
-      fr(ctx,"rgba(12,18,44,.38)",sx,sy+T-2,T,3);
-      for(let i=0;i<4;i++){fr(ctx,i&1?da:dk,sx+i*8,y0,8,hh);fr(ctx,"rgba(255,255,255,.22)",sx+i*8,y0+1,7,1);}
-      fr(ctx,glow,sx,y0+Math.round(hh*.35),T,5);
-      if(tr){fr(ctx,ed,sx,sy,T,5);fr(ctx,rl,sx,sy+1,T,3);fr(ctx,hi,sx,sy+1,T,1);}
-      if(br){fr(ctx,ed,sx,sy+T-5,T,5);fr(ctx,rl,sx,sy+T-4,T,3);fr(ctx,hi,sx,sy+T-4,T,1);}
-      if((tr||br)&&(!wB||!eB)){const px=!wB?sx+1:sx+T-5;if(tr){fr(ctx,ed,px,sy-1,4,6);fr(ctx,hi,px+1,sy,2,2);}if(br){fr(ctx,ed,px,sy+T-6,4,6);fr(ctx,hi,px+1,sy+T-5,2,2);}}
-    }else{
-      const lr=!wB&&!wW?4:0,rr=!eB&&!eW?4:0,x0=sx+lr,ww=T-lr-rr;
-      fr(ctx,"rgba(12,18,44,.32)",sx+T-2,sy,3,T);
-      for(let i=0;i<4;i++){fr(ctx,i&1?da:dk,x0,sy+i*8,ww,8);fr(ctx,"rgba(255,255,255,.22)",x0+1,sy+i*8,ww-2,1);}
-      fr(ctx,glow,x0+Math.round(ww*.35),sy,5,T);
-      if(lr){fr(ctx,ed,sx,sy,5,T);fr(ctx,rl,sx+1,sy,3,T);fr(ctx,hi,sx+1,sy,1,T);}
-      if(rr){fr(ctx,ed,sx+T-5,sy,5,T);fr(ctx,rl,sx+T-4,sy,3,T);fr(ctx,hi,sx+T-4,sy,1,T);}
-      if((lr||rr)&&(!nB||!sB)){const py=!nB?sy+1:sy+T-5;if(lr){fr(ctx,ed,sx-1,py,6,4);fr(ctx,hi,sx,py+1,2,2);}if(rr){fr(ctx,ed,sx+T-6,py,6,4);fr(ctx,hi,sx+T-5,py+1,2,2);}}
+ function drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s){
+  const id=resTh(th,s),P=prof(id);
+  drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,id,s);
+  const nB=isBridge(s,r-1,c),sB=isBridge(s,r+1,c),wB=isBridge(s,r,c-1),eB=isBridge(s,r,c+1);
+  const nW=isWalk(s,r-1,c),sW=isWalk(s,r+1,c),wW=isWalk(s,r,c-1),eW=isWalk(s,r,c+1);
+  const isH=(!nB&&!sB)?true:(!wB&&!eB)?false:((wB||eB)&&!(nB&&sB));
+  const g=P.br==="crystal_g",v=P.br==="crystal_v";
+  const dk=g?"#efe3c8":v?"#ccd6f2":"#d8eaf9",da=g?"#dfd0ad":v?"#b6c2e6":"#bed8f2";
+  const hi=g?"#fff8e6":"#f2f8ff",rl=g?"#d8b45c":v?"#8fa2dc":"#7cb8e4",ed=g?"#7c6232":v?"#3c4678":"#32587c";
+  const glow=`rgba(${g ? "255,228,150" : "180,224,255"},${(0.12 + 0.08 * osc(t, 2.2, r * 0.5 + c * 0.5)).toFixed(2)})`;
+  if(isH){
+   const tr=!nB&&!nW?4:0,br=!sB&&!sW?4:0,y0=sy+tr,hh=T-tr-br;
+   fr(ctx,"rgba(12,18,44,.38)",sx,sy+T-2,T,3);
+   for(let i=0;i<4;i++){fr(ctx,i&1?da:dk,sx+i*8,y0,8,hh);fr(ctx,"rgba(255,255,255,.22)",sx+i*8,y0+1,7,1);}
+   fr(ctx,glow,sx,y0+Math.round(hh*0.35),T,5);
+   if(tr){fr(ctx,ed,sx,sy,T,5);fr(ctx,rl,sx,sy+1,T,3);fr(ctx,hi,sx,sy+1,T,1);}
+   if(br){fr(ctx,ed,sx,sy+T-5,T,5);fr(ctx,rl,sx,sy+T-4,T,3);fr(ctx,hi,sx,sy+T-4,T,1);}
+   if((tr||br)&&(!wB||!eB)){
+    const px=!wB?sx+1:sx+T-5;
+    if(tr){fr(ctx,ed,px,sy-1,4,6);fr(ctx,hi,px+1,sy,2,2);}
+    if(br){fr(ctx,ed,px,sy+T-6,4,6);fr(ctx,hi,px+1,sy+T-5,2,2);}
+   }
+  }else{
+   const lr=!wB&&!wW?4:0,rr=!eB&&!eW?4:0,x0=sx+lr,ww=T-lr-rr;
+   fr(ctx,"rgba(12,18,44,.32)",sx+T-2,sy,3,T);
+   for(let i=0;i<4;i++){fr(ctx,i&1?da:dk,x0,sy+i*8,ww,8);fr(ctx,"rgba(255,255,255,.22)",x0+1,sy+i*8,ww-2,1);}
+   fr(ctx,glow,x0+Math.round(ww*0.35),sy,5,T);
+   if(lr){fr(ctx,ed,sx,sy,5,T);fr(ctx,rl,sx+1,sy,3,T);fr(ctx,hi,sx+1,sy,1,T);}
+   if(rr){fr(ctx,ed,sx+T-5,sy,5,T);fr(ctx,rl,sx+T-4,sy,3,T);fr(ctx,hi,sx+T-4,sy,1,T);}
+   if((lr||rr)&&(!nB||!sB)){
+    const py=!nB?sy+1:sy+T-5;
+    if(lr){fr(ctx,ed,sx-1,py,6,4);fr(ctx,hi,sx,py+1,2,2);}
+    if(rr){fr(ctx,ed,sx+T-6,py,6,4);fr(ctx,hi,sx+T-5,py+1,2,2);}
+   }
+  }
+  return true;
+ }
+
+  /* 5. Murs célestes, alcôves animées, blasons & terrasses fleuries (zéro gris) */
+ function drawSanctuaireWall(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,s){
+  const id=resTh(th,s),P=prof(id),W=WP[P.wall]||WP.marble_gold,h=tileHash(r,c,521);
+  if(id==="sanctuaire_observatoire"){
+   if(!spr(ctx,!sW?"s8.obs_wall_bb":!nW?"s8.obs_wall_bt":"s8.obs_wall_bm",sx,sy,T,T)){
+    fr(ctx,W.top,sx,sy,T,T);
+    if(!sW){fr(ctx,W.f,sx,sy+12,T,20);fr(ctx,W.b,sx,sy+29,T,3);}
+   }
+   if(!sW){
+    fr(ctx,W.trim,sx,sy+11,T,2);
+    if(c % 4===1&&c>=4&&c<=17)sprClean(ctx,"s8.obs_win_1",sx+4,sy+2,24,26);
+   }
+   if(!nW)fr(ctx,W.hi,sx,sy,T,2);
+   if(!wW)fr(ctx,W.rim,sx,sy,2,T);
+   if(!eW)fr(ctx,W.rim,sx+T-2,sy,2,T);
+   return true;
+  }
+  const tk=!sW?(P.wall==="terrace_blue"?"s8.ledge_v_0":P.wall==="terrace_gold"?"s8.ledge_r_0":null):null;
+  fr(ctx,W.top,sx,sy,T,T);
+  if(h % 3===0)fr(ctx,W.glow,sx+2,sy+2,T-4,3);
+  if(sW){
+   fr(ctx,"rgba(255,255,255,.06)",sx+(h&7),sy+6,12,6);
+   fr(ctx,"rgba(18,22,48,.10)",sx,sy+T-2,T,2);
+   if(P.lush&&h % 13===0)sprClean(ctx,(P.cool?FLW_B:FLW_P)[h % 6],sx+8,sy+8,16,16);
+   else if(P.abyss&&h % 17===0)fr(ctx,`rgba(212,232,255,${(0.24 + 0.14 * osc(t, 1.8, h)).toFixed(2)})`,sx+10+(h % 8),sy+10+((h>>3)% 8),2,2);
+  }else{
+   if(tk&&spr(ctx,tk,sx,sy,T,14))fr(ctx,W.f,sx,sy+14,T,18);
+   else{
+    fr(ctx,W.hi,sx,sy,T,3);fr(ctx,W.trim,sx,sy+11,T,3);
+    fr(ctx,W.f,sx,sy+14,T,11);fr(ctx,W.f2,sx,sy+25,T,5);fr(ctx,W.b,sx,sy+30,T,2);
+   }
+   fr(ctx,W.rim,sx+(c&1?15:7),sy+14,1,16);
+   fr(ctx,W.rim,sx+(c&1?29:23),sy+14,1,16);
+   if((id==="sanctuaire_voutes"||id==="sanctuaire_pont")&&c % 7===3){
+    const af=(Math.floor((t||0)*3)+c)&3;
+    if(!sprClean(ctx,(P.violet?"s8.alc_vb_":"s8.alc_ro_")+af,sx+8,sy+2,16,30)){
+     fr(ctx,W.b,sx+8,sy+15,16,15);
+     fr(ctx,"rgba(154,186,255,.32)",sx+10,sy+17,12,11);
     }
-    return true;
+   }else if((id==="sanctuaire_parvis"||id==="sanctuaire_vestibule"||id==="sanctuaire_cloitre"||id==="sanctuaire_colonnes")&&c % 6===3){
+    const cr=(P.cool?CREST_S:CREST_W)[(r+c)% 5];
+    sprClean(ctx,cr,sx+8,sy+13,16,16);
+   }else if(id==="sanctuaire_vestibule"&&c % 4===2){
+    fr(ctx,W.b,sx+8,sy+15,16,15);
+    fr(ctx,"rgba(255,222,126,.34)",sx+10,sy+17,12,11);
+   }
+   if(id==="sanctuaire_bosquet"||id==="sanctuaire_jardins"){
+    fr(ctx,W.hi,sx,sy+10,T,2);
+    fr(ctx,id==="sanctuaire_bosquet"?"rgba(116,228,248,.24)":"rgba(248,224,132,.24)",sx+3,sy+15,T-6,3);
+    if(h % 5===0)sprClean(ctx,(P.cool?MUSH_B:MUSH_A)[h&3],sx+4+(h % 10),sy-2,16,16);
+   }
+   fr(ctx,"rgba(12,16,38,.20)",sx,sy+T-1,T,1);
+  }
+  if(!nW)fr(ctx,W.hi,sx,sy,T,2);
+  if(!wW){fr(ctx,W.rim,sx,sy,2,T);fr(ctx,W.hi,sx+2,sy,1,T);}
+  if(!eW){fr(ctx,W.rim,sx+T-2,sy,2,T);fr(ctx,W.b,sx+T-1,sy,1,T);}
+  return true;
+ }
+
+  /* 6. DÉCORS B3 — ARBRES, BUISSONS, FLEURS, OBÉLISQUES, PILIERS, STATUES, TOURS, CRISTAUX, BRASIERS, LANTERNES, BANNIÈRES, PANNEAUX, PROPS */
+ function drawTree(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),h=tileHash(r,c,701),kd=(it&&it.kind)||(P.cool?"azure":"golden");
+  const isBlue=kd==="azure"||kd==="blue";
+  const list=isBlue?(P.violet?T_PURP:(h % 4===0?T_WBLUE:T_BLUE)):(th==="sanctuaire_coeur"?T_PURP:T_GOLD);
+  const key=list[h % list.length];
+  const sw=Math.sin((t||0)*1.1+c*0.8+r*0.4)*0.7;
+  drawShadow(ctx,sx+16,sy+27,17,7,0.34);
+  drawGlow(ctx,sx+16,sy+2,26,isBlue?"128,220,255":"255,222,126",0.14+0.05*osc(t,1.6,h));
+  if(!sprClean(ctx,key,sx-8+sw*0.5,sy-34,48,62)){
+   fr(ctx,"#5c4a38",sx+12,sy+8,8,19);
+   el(ctx,isBlue?"#3b8eb8":"#c89e48",sx+16,sy-2,18,16);
+   el(ctx,isBlue?"#8ee4ff":"#ffe68a",sx+14,sy-6,11,9);
+  }
+  const tw=osc(t,2.2+(h % 3)*0.4,h&31);
+  if(tw>0.45){
+   const col=`rgba(${isBlue ? "196,246,255" : "255,244,178"},${((tw - 0.35) * 1.2).toFixed(2)})`;
+   star4(ctx,sx+6+(h % 20)+sw,sy-16+((h>>3)% 18),2.1,col);
+  }
+ }
+ function drawBush(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),h=tileHash(r,c,733),cool=P.cool||(it&&it.kind==="azure");
+  drawShadow(ctx,sx+16,sy+26,11,5,0.28);
+  const md=P.violet?"s8.pmush_md_0":cool?"s8.bmush_md_0":"s8.amush_md";
+  const sm=(P.violet?MUSH_P:cool?MUSH_B:MUSH_A)[h&3];
+  sprClean(ctx,md,sx+6,sy+1,18,28);
+  sprClean(ctx,sm,sx+14,sy+12,16,16);
+  if(osc(t,2.4,h)>0.5)fr(ctx,cool?"rgba(182,244,255,.8)":"rgba(255,238,162,.8)",sx+11+(h % 10),sy+9,2,2);
+ }
+ function drawFlower(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),h=tileHash(r,c,757);
+  const list=(it&&it.kind==="purple")||P.violet?FLW_P:FLW_B;
+  sprClean(ctx,list[h % list.length],sx+7,sy+9,18,18);
+  if(osc(t,2.8,h)>0.62)fr(ctx,P.cool?"rgba(208,248,255,.85)":"rgba(255,244,176,.85)",sx+14+(h % 5),sy+12,2,2);
+ }
+ function drawObelisk(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),p=osc(t,2.0,c*0.7+r),cool=P.cool&&!P.arena;
+  const base=cool?"#b8cae4":"#dfd1b6",lit=cool?"#eef6ff":"#fff7e2",sh=cool?"#55688c":"#8f7854";
+  const rune=cool?`rgba(148,228,255,${(0.55 + 0.4 * p).toFixed(2)})`:`rgba(255,222,126,${(0.55 + 0.4 * p).toFixed(2)})`;
+  drawShadow(ctx,sx+16,sy+27,13,6,0.36);
+  if(!sprClean(ctx,cool?"s8.plinth_v":"s8.plinth_r",sx+6,sy+16,20,14)){
+   fr(ctx,sh,sx+6,sy+22,20,6);fr(ctx,base,sx+7,sy+21,18,4);
+  }
+    // Fût d'obélisque biseauté + pyramidion lumineux
+  ctx.fillStyle=sh;
+  ctx.beginPath();ctx.moveTo(sx+10,sy+22);ctx.lineTo(sx+12,sy-10);ctx.lineTo(sx+20,sy-10);ctx.lineTo(sx+22,sy+22);ctx.closePath();ctx.fill();
+  ctx.fillStyle=base;
+  ctx.beginPath();ctx.moveTo(sx+11,sy+21);ctx.lineTo(sx+13,sy-9);ctx.lineTo(sx+19,sy-9);ctx.lineTo(sx+21,sy+21);ctx.closePath();ctx.fill();
+  fr(ctx,lit,sx+12,sy-8,2,28);
+  ctx.fillStyle=cool?"#7cc8f2":"#f2c864";
+  ctx.beginPath();ctx.moveTo(sx+12,sy-10);ctx.lineTo(sx+16,sy-20);ctx.lineTo(sx+20,sy-10);ctx.closePath();ctx.fill();
+  ctx.fillStyle=lit;
+  ctx.beginPath();ctx.moveTo(sx+13,sy-10);ctx.lineTo(sx+16,sy-19);ctx.lineTo(sx+16,sy-10);ctx.closePath();ctx.fill();
+    // Runes verticales pulsantes
+  fr(ctx,rune,sx+15,sy-4,2,5);
+  fr(ctx,rune,sx+15,sy+4,2,3);
+  fr(ctx,rune,sx+14,sy+10,4,2);
+  fr(ctx,rune,sx+15,sy+14,2,4);
+  drawGlow(ctx,sx+16,sy-14,20,cool?"148,224,255":"255,222,126",0.22+0.1*p);
+  if(p>0.72)star4(ctx,sx+16,sy-20,3.2,`rgba(255,252,232,${(0.65 * p).toFixed(2)})`);
+ }
+ function drawPillar(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),cool=P.cool||th==="sanctuaire_colonnes"||th==="sanctuaire_miroir";
+  const key=cool?"s8.d_pillar_v":"s8.d_pillar_w";
+  drawShadow(ctx,sx+16,sy+28,12,5,0.34);
+  if(!sprClean(ctx,key,sx+5,sy-28,22,58)){
+   if(!sprClean(ctx,cool?"s8.cpil_sl":"s8.cpil_wl",sx+6,sy-12,20,40)){
+    fr(ctx,cool?"#7a90b8":"#9c8562",sx+9,sy-18,14,46);
+    fr(ctx,cool?"#d6e6f8":"#f5ebd4",sx+10,sy-16,10,42);
+   }
+  }
+  const p=osc(t,1.5,c*0.9+r*0.5);
+  fr(ctx,`rgba(${cool ? "182,226,255" : "255,226,136"},${(0.24 + 0.14 * p).toFixed(2)})`,sx+10,sy-18,12,2);
+  fr(ctx,`rgba(${cool ? "182,226,255" : "255,226,136"},${(0.18 + 0.1 * p).toFixed(2)})`,sx+9,sy+22,14,2);
+ }
+ function drawStatue(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),kd=(it&&it.kind)||"celestial";
+  const cool=kd==="dreamer"||P.violet||th==="sanctuaire_miroir"||th==="sanctuaire_pont";
+  const p=osc(t,1.7,c*0.6+r);
+  drawShadow(ctx,sx+16,sy+28,13,5.5,0.36);
+  if(!sprClean(ctx,cool?"s8.d_ped_v":"s8.d_ped_w",sx+5,sy+8,22,22)){
+   fr(ctx,cool?"#5e74a0":"#9e855c",sx+6,sy+18,20,10);
+  }
+  if(!sprClean(ctx,cool?"s8.d_angel_v":"s8.d_angel_w",sx+4,sy-22,24,46)){
+   el(ctx,cool?"#c9dcfa":"#f2e8d2",sx+16,sy+2,8,12);
+   el(ctx,cool?"#edf5ff":"#fff8e8",sx+16,sy-10,5,5);
+  }
+    // Auréole céleste pulsante
+  ctx.strokeStyle=cool?`rgba(176,226,255,${(0.45 + 0.3 * p).toFixed(2)})`:`rgba(255,224,132,${(0.48 + 0.3 * p).toFixed(2)})`;
+  ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.ellipse(sx+16,sy-16,7.5,2.8,0,0,6.2832);ctx.stroke();
+  drawGlow(ctx,sx+16,sy-12,20,cool?"172,220,255":"255,228,142",0.16+0.08*p);
+ }
+ function drawTower(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),cool=P.cool&&!P.arena,p=osc(t,2.0,r+c);
+  const body=cool?"#8fa4c6":"#c8b392",hi=cool?"#e2efff":"#fff2d6",sh=cool?"#3e4f72":"#6c563a";
+  drawShadow(ctx,sx+16,sy+28,16,7,0.38);
+  fr(ctx,sh,sx+3,sy-22,26,50);
+  fr(ctx,body,sx+5,sy-20,22,46);
+  fr(ctx,hi,sx+6,sy-18,5,42);
+  fr(ctx,"#f0ca6e",sx+4,sy-22,24,3);
+  fr(ctx,"#f0ca6e",sx+4,sy+14,24,2);
+    // Créneaux + fenêtre lumineuse
+  for(let i=0;i<3;i++)fr(ctx,i===1?hi:body,sx+4+i*9,sy-28,6,7);
+  fr(ctx,sh,sx+12,sy-10,8,14);
+  fr(ctx,cool?`rgba(156,226,255,${(0.65 + 0.3 * p).toFixed(2)})`:`rgba(255,224,132,${(0.65 + 0.3 * p).toFixed(2)})`,sx+14,sy-8,4,10);
+  drawGlow(ctx,sx+16,sy-3,22,cool?"156,224,255":"255,224,132",0.2+0.08*p);
+ }
+ function drawCrystal(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),h=tileHash(r,c,787),p=osc(t,2.3+(h % 3)*0.3,h&31);
+  const bob=Math.sin((t||0)*2.5+h)*2.2;
+  const isV=P.violet,isG=!P.cool&&!isV;
+  const colA=isV?"#b08cff":isG?"#f2c85c":"#5cc8f2";
+  const colB=isV?"#e8dcff":isG?"#fff0b2":"#ccf4ff";
+  const orb=(isV?"s8.orb_vb_":isG?"s8.orb_ro_":"s8.orb_rb_")+(Math.floor((t||0)*4+(h&3))&3);
+  drawShadow(ctx,sx+16,sy+26,11,4.8,0.32);
+    // Pointes de cristal ancrées au sol
+  ctx.fillStyle=colA;
+  ctx.beginPath();ctx.moveTo(sx+8,sy+25);ctx.lineTo(sx+5,sy+14);ctx.lineTo(sx+13,sy+22);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(sx+24,sy+25);ctx.lineTo(sx+27,sy+15);ctx.lineTo(sx+19,sy+22);ctx.closePath();ctx.fill();
+  ctx.fillStyle=isV?"#7e5cd6":isG?"#c8962e":"#2e8ec2";
+  ctx.beginPath();ctx.moveTo(sx+11,sy+26);ctx.lineTo(sx+16,sy+5);ctx.lineTo(sx+21,sy+26);ctx.closePath();ctx.fill();
+  ctx.fillStyle=colB;
+  ctx.beginPath();ctx.moveTo(sx+13,sy+25);ctx.lineTo(sx+16,sy+6);ctx.lineTo(sx+16,sy+25);ctx.closePath();ctx.fill();
+    // Orbe astral flottant au sommet
+  sprClean(ctx,orb,sx+8,sy-6+bob,16,16);
+  drawGlow(ctx,sx+16,sy+12+bob*0.4,24,isV?"204,168,255":isG?"255,222,126":"136,226,255",0.24+0.1*p);
+  if(p>0.65)star4(ctx,sx+16,sy+2+bob,2.5,"rgba(255,255,255,.88)");
+ }
+ function drawBrazier(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),h=tileHash(r,c,811),f4=(Math.floor((t||0)*6+h)&3),f8=(Math.floor((t||0)*6+h)&7);
+  const cool=P.cool&&(th==="sanctuaire_bosquet"||th==="sanctuaire_miroir");
+  const useTall=h % 2===0&&!P.interior;
+  drawShadow(ctx,sx+16,sy+27,10.5,4.8,0.34);
+  if(useTall&&sprClean(ctx,(cool?"s8.cbraz_s_":"s8.cbraz_w_")+f8,sx+6,sy-10,20,38)){
+      // Halo flamme
+  }else{
+   const bz=P.violet?"s8.braz_vb_":cool?"s8.braz_vg_":"s8.braz_ro_";
+   const fl=P.violet?"s8.flm_vb_":cool?"s8.flm_vg_":"s8.flm_ro_";
+   if(!sprClean(ctx,bz+f4,sx+6,sy+7,20,20)){
+    fr(ctx,"#7a5e32",sx+12,sy+18,8,9);
+    el(ctx,"#d8b45c",sx+16,sy+16,9,4.5);
+   }
+   sprClean(ctx,fl+f4,sx+6,sy-4,20,20);
+  }
+  const rgb=P.violet?"198,164,255":cool?"148,224,255":"255,204,104";
+  drawGlow(ctx,sx+16,sy+6,26,rgb,0.24+0.08*osc(t,5.2,h));
+    // Braise montante
+  const ey=((t||0)*14+h)% 18;
+  fr(ctx,`rgba(${rgb},${(0.85 * (1 - ey / 18)).toFixed(2)})`,sx+15+Math.sin(t*4+h)*3,sy+4-ey,2,2);
+ }
+ function drawLantern(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),h=tileHash(r,c,829),f4=(Math.floor((t||0)*4+h)&3);
+  const cool=P.cool,post=cool?"#5f769e":"#8e7242",hi=cool?"#c8dff8":"#f5d88a";
+  const lk=(cool?(h&1?"s8.lantern_vs_":"s8.lantern_vt_"):(h&1?"s8.lantern_ws_":"s8.lantern_wt_"))+f4;
+  drawShadow(ctx,sx+16,sy+27,8.5,4,0.30);
+    // Poteau & potence dorée/argentée
+  fr(ctx,post,sx+14,sy+2,4,25);
+  fr(ctx,hi,sx+15,sy+3,1.5,22);
+  fr(ctx,post,sx+11,sy+2,11,2.5);
+  fr(ctx,hi,sx+10,sy+24,12,3);
+  if(!sprClean(ctx,lk,sx+8,sy+2,16,16)){
+   fr(ctx,cool?"#a8e6ff":"#ffe28a",sx+12,sy+5,8,9);
+  }
+  drawGlow(ctx,sx+16,sy+9,24,cool?"164,224,255":"255,222,132",0.22+0.06*osc(t,3.1,h));
+ }
+ function drawBanner(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),h=tileHash(r,c,853),cool=P.cool||(it&&it.kind==="azure");
+  const f=Math.floor((t||0)*2.4+h)% 5;
+  const sw=Math.sin((t||0)*2.2+c*0.9+r*0.5)*1.1;
+  const bk=(cool?(h&1?"s8.banner_sg_":"s8.banner_sr_"):(h&1?"s8.banner_wg_":"s8.banner_wr_"))+f;
+  drawShadow(ctx,sx+16,sy+28,10,4.2,0.28);
+    // Mât doré + embout sphérique
+  fr(ctx,cool?"#627aa6":"#8c6f3c",sx+15,sy-14,2.5,42);
+  fr(ctx,"#f5d67c",sx+7,sy-12,18,2.5);
+  el(ctx,"#ffe9a8",sx+16,sy-15,2.5,2.5);
+  if(!sprClean(ctx,bk,sx+6+sw*0.5,sy-11,20,36)){
+   fr(ctx,cool?"#3a6ea8":"#a83e54",sx+10+sw*0.4,sy-9,12,26);
+   fr(ctx,"#f5d67c",sx+14+sw*0.4,sy-4,4,14);
+  }
+    // Petit reflet animé de lanterne (fd_castle_animations) sur les grandes bannières solaires/royales
+  if((th==="sanctuaire_parvis"||th==="sanctuaire_vestibule"||th==="sanctuaire_coeur")&&(h % 2===0)){
+   sprClean(ctx,(cool?"s8.lantern_vt_":"s8.lantern_wt_")+(Math.floor((t||0)*4+h)&3),sx+11,sy-19,10,10);
+  }
+ }
+ function drawSign(ctx,sx,sy,r,c,th){
+  const P=prof(th),cool=P.cool;
+  drawShadow(ctx,sx+16,sy+27,9,4,0.30);
+    // Poteau & panneau 16×16 lisible sans texte parasite
+  fr(ctx,cool?"#4f6286":"#6c5234",sx+14,sy+14,4,13);
+  fr(ctx,cool?"#354463":"#4a3722",sx+6,sy+4,20,16);
+  fr(ctx,cool?"#c8d9f0":"#e8d6b4",sx+7,sy+5,18,14);
+  fr(ctx,"#f2ce72",sx+7,sy+5,18,1);
+  fr(ctx,"#f2ce72",sx+7,sy+18,18,1);
+    // Petits symboles directionnels gravés
+  fr(ctx,cool?"#4a6088":"#7a5e3c",sx+10,sy+9,12,1.5);
+  fr(ctx,cool?"#4a6088":"#7a5e3c",sx+10,sy+13,9,1.5);
+  fr(ctx,"#f2ce72",sx+20,sy+12,3,3);
+ }
+ function drawProp(ctx,sx,sy,r,c,t,it,th){
+  const P=prof(th),kd=(it&&it.kind)||"astral_urn",h=tileHash(r,c,881);
+  if(kd==="glow_mushroom"){
+   drawShadow(ctx,sx+16,sy+26,10,4.2,0.24);
+   const list=P.violet?MUSH_P:P.cool?MUSH_B:MUSH_A;
+   sprClean(ctx,list[h&3],sx+4,sy+9,16,16);
+   sprClean(ctx,list[(h+1)&3],sx+14,sy+11,16,16);
+   drawGlow(ctx,sx+16,sy+18,18,P.violet?"202,168,255":P.cool?"128,236,255":"255,228,142",0.20+0.08*osc(t,2.2,h));
+   return;
+  }
+  if(kd==="star_shard"){
+   const p=osc(t,2.6,h);
+   drawShadow(ctx,sx+16,sy+25,9,4,0.26);
+   ctx.fillStyle=P.cool?"#68c8f5":"#f2c862";
+   ctx.beginPath();ctx.moveTo(sx+10,sy+22);ctx.lineTo(sx+16,sy+10);ctx.lineTo(sx+22,sy+22);ctx.closePath();ctx.fill();
+   ctx.fillStyle="#fffdf0";
+   ctx.beginPath();ctx.moveTo(sx+13,sy+21);ctx.lineTo(sx+16,sy+11);ctx.lineTo(sx+16,sy+21);ctx.closePath();ctx.fill();
+   drawGlow(ctx,sx+16,sy+17,17,P.cool?"148,230,255":"255,228,136",0.20+0.1*p);
+   if(p>0.62)star4(ctx,sx+16,sy+10,2.2,"rgba(255,255,255,.9)");
+   return;
+  }
+  if(kd==="celestial_sundial"){
+   drawShadow(ctx,sx+16,sy+26,12,5.2,0.30);
+   el(ctx,P.cool?"#a8bedd":"#dfd0b4",sx+16,sy+22,11,5);
+   el(ctx,"#f4d274",sx+16,sy+16,9,5.5);
+   el(ctx,P.cool?"#2b4e7c":"#5e4a34",sx+16,sy+16,6.5,3.8);
+      // Aiguille solaire brillante
+   const ang=(t||0)*0.4+h;
+   ctx.strokeStyle="#fff4be";ctx.lineWidth=1.6;
+   ctx.beginPath();ctx.moveTo(sx+16,sy+16);ctx.lineTo(sx+16+Math.cos(ang)*5.5,sy+16+Math.sin(ang)*3.2);ctx.stroke();
+   fr(ctx,"#ffe99a",sx+15,sy+8,2,8);
+   return;
+  }
+    // astral_urn (défaut)
+  drawShadow(ctx,sx+16,sy+27,8.5,4,0.30);
+  fr(ctx,P.cool?"#5a729e":"#8c7042",sx+12,sy+23,8,4);
+  el(ctx,P.cool?"#b8cee8":"#e6d8be",sx+16,sy+16,7.5,8);
+  el(ctx,"#f2cf72",sx+16,sy+9,6,2.5);
+  el(ctx,P.cool?"#66beeb":"#5a9cd6",sx+16,sy+9,3.8,1.5);
+  if(osc(t,2.0,h)>0.58)fr(ctx,"rgba(218,242,255,.78)",sx+15,sy+4-((t*6+h)% 5),2,2);
+ }
+ function drawFence(ctx,sx,sy,r,c,idx,th){
+  const P=prof(th),fs=idx&&idx.fenceSet;
+  const n=fs&&fs[c+","+(r-1)],sv=fs&&fs[c+","+(r+1)],w=fs&&fs[(c-1)+","+r],e=fs&&fs[(c+1)+","+r];
+  const col=P.cool?"#c6d8f0":"#e8dac0",ed=P.cool?"#4f6690":"#8a7048";
+  drawShadow(ctx,sx+16,sy+24,12,4,0.22);
+  if(w){fr(ctx,ed,sx,sy+12,16,8);fr(ctx,col,sx,sy+13,16,5);}
+  if(e){fr(ctx,ed,sx+16,sy+12,16,8);fr(ctx,col,sx+16,sy+13,16,5);}
+  if(n){fr(ctx,ed,sx+12,sy,8,18);fr(ctx,col,sx+13,sy,6,17);}
+  if(sv){fr(ctx,ed,sx+12,sy+14,8,18);fr(ctx,col,sx+13,sy+14,6,18);}
+  fr(ctx,ed,sx+11,sy+9,10,15);
+  fr(ctx,col,sx+12,sy+10,8,12);
+  fr(ctx,"#f4d478",sx+12,sy+9,8,2);
+ }
+
+  /* Scatter organique discret hors keepOut (fleurs lumineuses, pétales, mini-champignons) */
+ function drawScatter(ctx,sx,sy,r,c,th,idx,t){
+  const P=prof(th);
+  if(P.interior||(idx&&idx.keepOut[c+","+r]))return;
+  const h=tileHash(r,c,919);
+  if(P.lush){
+   if(h % 17===0)sprClean(ctx,(P.cool?FLW_B:FLW_P)[h % 6],sx+6+(h % 6),sy+8+((h>>3)% 6),16,16);
+   else if(h % 29===0)sprClean(ctx,(P.cool?MUSH_B:MUSH_A)[h&3],sx+7,sy+10,16,16);
+   else if(h % 13===0)spr(ctx,P.cool?"s8.egb_leaf_t":"s8.eg_leaf_g",sx+6,sy+8,18,18);
+  }else if(th==="sanctuaire_parvis"||th==="sanctuaire_vestibule"||th==="sanctuaire_coeur"){
+   if(h % 47===0)spr(ctx,P.cool?"s8.crest_s_0":"s8.crest_w_0",sx+8,sy+8,16,16);
+   else if(h % 31===0)fr(ctx,`rgba(255,238,168,${(0.22 + 0.12 * osc(t, 1.9, h)).toFixed(2)})`,sx+10+(h % 10),sy+10+((h>>2)% 10),2,2);
+  }else if(P.violet||P.abyss){
+   if(h % 37===0)sprClean(ctx,FLW_P[h % 6],sx+8,sy+9,16,16);
+   else if(h % 23===0&&osc(t,2.2,h)>0.52)star4(ctx,sx+12+(h % 10),sy+12+((h>>3)% 10),1.8,"rgba(218,234,255,.55)");
+  }else if(h % 31===0){
+   sprClean(ctx,FLW_B[h % 6],sx+8,sy+10,16,16);
+  }
+ }
+
+ const DECAL_FN={
+  trees:a=>drawTree(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  bushes:a=>drawBush(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  flowers:a=>drawFlower(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  obelisks:a=>drawObelisk(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  pillars:a=>drawPillar(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  statues:a=>drawStatue(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  towers:a=>drawTower(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  crystals:a=>drawCrystal(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  braziers:a=>drawBrazier(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  lanterns:a=>drawLantern(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  banners:a=>drawBanner(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  signs:a=>drawSign(a.ctx,a.sx,a.sy,a.r,a.c,a.th),
+  props:a=>drawProp(a.ctx,a.sx,a.sy,a.r,a.c,a.t,a.it,a.th),
+  fences:a=>drawFence(a.ctx,a.sx,a.sy,a.r,a.c,a.idx,a.th)
+ };
+
+  /* 7. Relief socle (herbes célestes sans ovale dur, fontaine, autel unique Z11, passages) */
+ function drawGrass(ctx,sx,sy,r,c,t,th,ex){
+  const P=prof(th),pDx=(ex&&ex.pDx)||0,pDy=(ex&&ex.pDy)||0;
+  const dist=Math.hypot(pDx,pDy),mov=Boolean(ex&&ex.mov);
+  const push=Math.max(0,1-dist/1.15)*(mov?6.5:3.0);
+  const h=tileHash(r,c,647),wind=Math.sin((t||0)*1.9+c*0.7+r*0.5)*1.7;
+    // Touffes célestes bleues/dorées interactives (zéro ovale ni rectangle dur au sol !)
+  for(let i=0;i<6;i++){
+   const bx=sx+4+i*4.7+((h+i*7)% 3),by=sy+24+((i+h)&1)*3;
+   const sway=wind+(bx>=sx+16+pDx*16?1:-1)*push;
+   ctx.strokeStyle=i % 3===0?P.gCol:i % 3===1?P.gHi:P.gTip;
+   ctx.lineWidth=i===2||i===4?2.2:1.7;
+   ctx.beginPath();ctx.moveTo(bx,by);
+   ctx.quadraticCurveTo(bx+sway*0.45,by-5.5,bx+sway,by-10-(i % 3)*2.4);
+   ctx.stroke();
+  }
+  if(h % 2===0){
+   const tw=osc(t,2.6,h);
+   el(ctx,P.cool?`rgba(176,240,255,${(0.55 + 0.35 * tw).toFixed(2)})`:`rgba(255,238,158,${(0.55 + 0.35 * tw).toFixed(2)})`,sx+8+(h % 16)+wind*0.5,sy+14+((h>>2)% 7),1.6,1.6);
+  }
+  return true;
+ }
+ function drawTallGrassForeground(ctx,sx,sy,r,c,t,pDx,pDy,mov){
+  const P=prof(_theme),dist=Math.hypot(pDx||0,pDy||0);
+  const part=Math.max(0,1-dist/0.92)*(mov?7.0:3.2),wind=Math.sin((t||0)*2.2+c*0.8)*1.3;
+  ctx.globalAlpha=0.80;ctx.lineWidth=2;
+  for(let i=0;i<4;i++){
+   const bx=sx+6+i*6.5;
+   ctx.strokeStyle=i&1?P.gTip:P.gHi;
+   ctx.beginPath();ctx.moveTo(bx,sy+28);ctx.lineTo(bx+wind+(bx<sx+16?-1:1)*part,sy+19-(i&1)*3);ctx.stroke();
+  }
+    // Étincelles / pétales de lumière soulevés au passage du joueur
+  if(mov&&dist<0.78){
+   const a=Math.max(0,0.72-dist*0.75),ph=(t||0)*5.8+r+c;
+   for(let j=0;j<2;j++){
+    const px=sx+11+j*10+Math.sin(ph+j*2.1)*5;
+    const py=sy+20-((ph*3+j*7)% 14);
+    star4(ctx,px,py,2.0,`rgba(${P.cool ? "188,242,255" : "255,240,174"},${a.toFixed(2)})`);
+   }
+  }
+  ctx.globalAlpha=1;
+  return true;
+ }
+ function drawFountain(ctx,sx,sy,t){
+  const p=osc(t,2.2,0);
+  drawShadow(ctx,sx+16,sy+23,16,10,0.36);
+  el(ctx,"#d8cab0",sx+16,sy+18,15.5,10.5);
+  el(ctx,"#fff5dd",sx+16,sy+17,13.5,8.5);
+  el(ctx,"#2b5e96",sx+16,sy+17,11.2,7);
+  el(ctx,`rgba(164,228,255,${(0.48 + 0.22 * p).toFixed(2)})`,sx+16,sy+17,6.5+p*2.5,4+p);
+  fr(ctx,"#efe3c8",sx+14,sy+6,4,12);
+  el(ctx,"#ffdc78",sx+16,sy+6,3.2,2.2);
+  drawGlow(ctx,sx+16,sy+14,30,"164,224,255",0.22+0.08*p);
+  return true;
+ }
+ function drawBossAltar(ctx,sx,sy,t,ex){
+  const alive=!ex||ex.bossAlive!==false,p=osc(t,2.4,0.4),f=Math.floor((t||0)*4)&3;
+  drawShadow(ctx,sx+16,sy+20,19,13,0.42);
+  if(!spr(ctx,"s8.pad_r_"+f,sx-2,sy-2,T+4,T+4))el(ctx,"rgba(255,212,118,.28)",sx+16,sy+17,16,11);
+  ctx.strokeStyle=alive?`rgba(255,224,126,${(0.72 + 0.26 * p).toFixed(2)})`:"rgba(182,196,232,.4)";
+  ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(sx+16,sy+17,15,10.5,0,0,6.2832);ctx.stroke();
+  ctx.strokeStyle=alive?`rgba(176,220,255,${(0.55 + 0.25 * p).toFixed(2)})`:"rgba(150,164,200,.3)";
+  ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(sx+16,sy+17,8,5.5,0,0,6.2832);ctx.stroke();
+  if(alive){
+   sprClean(ctx,"s8.d_altar_w_0",sx,sy-14,32,32);
+   sprClean(ctx,"s8.orb_ro_"+f,sx+8,sy-10,16,16);
+   drawGlow(ctx,sx+16,sy+10,52,"255,216,120",0.30+0.12*p);
+  }
+  return true;
+ }
+ function drawPassageMarker(ctx,sx,sy,r,c,t,s,ex){
+  const p=osc(t,3,r*0.7+c*0.9),psg=ex&&ex.psgInfo,kd=(psg&&psg.kind)||(ex&&ex.pKind)||"";
+  const arr=Boolean(psg&&psg.id&&(psg.id.endsWith("_1")||!/_\d+$/.test(psg.id)));
+  const col=kd==="solar_gate"||kd==="boss_gate"?"255,218,116":(kd==="vault_entry"||kd==="astral_vault")?"168,204,255":(kd==="door_in"||kd==="door_exit")?"255,232,148":"212,234,255";
+  el(ctx,`rgba(${col},${((arr ? 0.3 + 0.18 * p : 0.14) * 0.62).toFixed(2)})`,sx+16,sy+16,12.5,8.5);
+  if(arr){
+   const sz=(s&&s.mapSize)||38,oy=Math.sin((t||0)*3.8)*1.5;
+   ctx.strokeStyle=`rgba(255,248,224,${(0.68 + 0.3 * p).toFixed(2)})`;
+   ctx.lineWidth=2;ctx.beginPath();
+   if(r<=2){ctx.moveTo(sx+10,sy+19+oy);ctx.lineTo(sx+16,sy+12+oy);ctx.lineTo(sx+22,sy+19+oy);}
+   else if(c<=2){ctx.moveTo(sx+19+oy,sy+10);ctx.lineTo(sx+12+oy,sy+16);ctx.lineTo(sx+19+oy,sy+22);}
+   else if(c>=sz-3){ctx.moveTo(sx+13-oy,sy+10);ctx.lineTo(sx+20-oy,sy+16);ctx.lineTo(sx+13-oy,sy+22);}
+   else{ctx.moveTo(sx+10,sy+13-oy);ctx.lineTo(sx+16,sy+20-oy);ctx.lineTo(sx+22,sy+13-oy);}
+   ctx.stroke();
+  }
+  return true;
+ }
+
+  /* 8. Décal complet + hook C1/C2 + ambiance stellaire graduée (0 effet extérieur en Z10) */
+ function drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th){
+  const s=rc&&rc.session,t=(rc&&rc.t)||0,lm=s&&s.landmarks,idx=getLmIndex(s,th),sb=WE.SANCTUAIRE_BUILDINGS;
+  if(tile===T_CAMP){
+   drawShadow(ctx,sx+16,sy+21,17,10.5,0.32);
+   el(ctx,"rgba(232,216,184,.58)",sx+16,sy+20,14.5,9.5);
+   ctx.save();ctx.strokeStyle="rgba(255,222,126,.70)";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+   ctx.beginPath();ctx.ellipse(sx+16,sy+20,14.5,9.5,0,0,6.2832);ctx.stroke();ctx.restore();
+   el(ctx,"#d8cab0",sx+4,sy+22,3.2,2.2);el(ctx,"#d8cab0",sx+28,sy+22,3.2,2.2);
+   drawGlow(ctx,sx+16,sy+18,30,"255,212,118",0.18+0.06*osc(t,3.8,c));
+  }
+  if(lm&&lm.centralAltar&&lm.centralAltar.x===c&&lm.centralAltar.y===r){
+   if(!spr(ctx,"s8.pad_v_"+(Math.floor(t*3)&3),sx-2,sy-2,T+4,T+4))el(ctx,"rgba(182,224,255,.32)",sx+16,sy+16,15,10);
+   drawGlow(ctx,sx+16,sy+16,36,"182,226,255",0.24+0.08*osc(t,2,0));
+  }
+  if(lm&&Array.isArray(lm.vaultEntries)){
+   for(let i=0;i<lm.vaultEntries.length;i++){
+    if(lm.vaultEntries[i]&&lm.vaultEntries[i].x===c&&lm.vaultEntries[i].y===r)drawGlow(ctx,sx+16,sy+16,28,"172,202,255",0.22+0.08*osc(t,2.4,i));
+   }
+  }
+    // Repères provisoires Z1 / Z10 tant que C1/C2 (WE.SANCTUAIRE_BUILDINGS) n'est pas chargé
+  if(!sb&&th==="sanctuaire_colonnes"&&lm&&lm.observatoryBuilding){
+   const b=lm.observatoryBuilding;
+   if(r===b.doorY-1&&c===Math.round((b.doorX0+b.doorX1)*0.5))drawGlow(ctx,sx+16,sy+16,34,"255,222,126",0.20+0.06*osc(t,2,0));
+  }
+  if(!sb&&th==="sanctuaire_observatoire"&&lm){
+   const sp=lm.astralSphere;
+   if(sp&&sp.x===c&&sp.y===r){
+    drawShadow(ctx,sx+32,sy+42,22,10,0.34);
+    sprClean(ctx,"s8.ether_orb_"+(Math.floor(t*2.5)&3),sx+8,sy-6,48,48);
+    drawGlow(ctx,sx+32,sy+18,56,"196,224,255",0.26+0.08*osc(t,1.8,0));
+   }
+   if(Array.isArray(lm.bookshelves))for(let i=0;i<lm.bookshelves.length;i++){
+    const bs=lm.bookshelves[i];
+    if(bs.y0===r&&c>=bs.x0&&c<=bs.x1)sprClean(ctx,"s8.obs_shelf_w",sx,sy-6,32,28);
+   }
+   if(Array.isArray(lm.tables))for(let i=0;i<lm.tables.length;i++){
+    const tb=lm.tables[i];
+    if(tb.x0===c&&tb.y0===r)sprClean(ctx,tb.style==="lectern"?"s8.d_lectern_w":"s8.obs_tbl_gold",sx,sy-4,32,32);
+   }
+  }
+  const list=idx&&idx.byKey[c+","+r];
+  if(list){
+   for(let i=0;i<list.length;i++){
+    const fn=DECAL_FN[list[i].type];
+    if(fn)fn({ctx,sx,sy,r,c,t,it:list[i].item,idx,th});
+   }
+  }else if(tile===T_FLOOR){
+   drawScatter(ctx,sx,sy,r,c,th,idx,t);
+  }
+  if(sb&&sb.drawGroundDecal)sb.drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th);
+ }
+
+ function drawAtmosphere(rc,th){
+  if(!rc||!rc.ctx)return;
+  const ctx=rc.ctx,w=rc.viewW||rc.VIEW_W||448,h=rc.viewH||rc.VIEW_H||352;
+  const cx=rc.camX||0,cy=rc.camY||0,t=rc.t||0,P=prof(th),s=rc.session,lm=s&&s.landmarks;
+  const idx=getLmIndex(s,th);
+  ctx.save();
+  fr(ctx,P.tint,0,0,w,h);
+
+    // Z10 intérieur : STRICTEMENT 0 effet extérieur (ni rayons, ni ciel, ni poussières d'étoiles dehors)
+  if(!P.interior){
+   const p=osc(t,1.1,0);
+   drawGlow(ctx,w*0.5,h*0.08,w*0.50,P.cool?"168,220,255":"255,226,150",0.07+0.03*p);
+   drawGlow(ctx,w*0.18,h*0.85,w*0.36,P.violet?"176,156,255":"148,202,255",0.05+0.02*p);
+
+      // Rayons lumineux célestes obliques gradués par zone
+   if(P.rayA>0){
+    for(let bi=0;bi<3;bi++){
+     const rx=((bi*180+Math.sin(t*0.25+bi*2.1)*24)-cx*0.14)%(w+160);
+     const x0=((rx+w+160)%(w+160))-80,rw=42+bi*14;
+     const ba=P.rayA*(0.68+0.32*osc(t,0.85+bi*0.2,bi*1.4));
+     const g=ctx.createLinearGradient(x0,0,x0+68,h*0.88);
+     g.addColorStop(0,`rgba(${P.rayRgb},${ba.toFixed(3)})`);
+     g.addColorStop(1,`rgba(${P.rayRgb},0)`);
+     ctx.fillStyle=g;
+     ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0+rw,0);ctx.lineTo(x0+rw+84,h);ctx.lineTo(x0+64,h);ctx.closePath();ctx.fill();
+    }
+   }
+
+      // Aura radieuse céleste en Z11 (Cœur d'Éther)
+   if(th==="sanctuaire_coeur"){
+    drawGlow(ctx,w*0.5,h*0.24,w*0.46,"255,212,120",0.10+0.05*osc(t,1.4,0));
+    const al=lm&&(lm.bossAltar||lm.altarSpot);
+    if(al&&Number.isFinite(al.x)){
+     const ax=al.x*T+16-cx,ay=al.y*T+10-cy;
+     if(ax>-120&&ax<w+120&&ay>-120&&ay<h+120){
+      ctx.strokeStyle=`rgba(255,228,142,${(0.18 + 0.12 * osc(t, 2.0, 0)).toFixed(2)})`;
+      ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.ellipse(ax,ay,48+Math.sin(t*1.6)*4,30+Math.sin(t*1.6)*2,0,0,6.2832);ctx.stroke();
+     }
+    }
+   }
+
+      // Scintillements stellaires spéciaux Z4 (Voûtes), Z6 (Bassin), Z8 (Pont)
+   if(th==="sanctuaire_voutes"||th==="sanctuaire_miroir"||th==="sanctuaire_pont"){
+    const scN=th==="sanctuaire_pont"?9:7;
+    for(let si=0;si<scN;si++){
+     const sd=(si*9301+49297)>>>0,tw=osc(t,1.6+(si % 3)*0.5,sd&31);
+     if(tw<0.55)continue;
+     const sxp=(((sd % w)-cx*0.35)% w+w)% w,syp=((((sd>>>8)% h)-cy*0.35)% h+h)% h;
+     star4(ctx,sxp,syp,2.5+(tw-0.55)*4.5,`rgba(${si & 1 ? "214,238,255" : "255,238,176"},${((tw - 0.5) * 1.25).toFixed(2)})`);
+    }
+   }
   }
 
-  /* 5. Murs célestes, terrasses, voûtes & intérieur Z10 (0 fallback gris) */
-  function drawSanctuaireWall(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,s){
-    const id=resTh(th,s),P=prof(id),W=WP[P.wall]||WP.marble_gold,h=tileHash(r,c,521);
-    if(id==="sanctuaire_observatoire"){
-      if(!spr(ctx,!sW?"s8.obs_wall_bb":!nW?"s8.obs_wall_bt":"s8.obs_wall_bm",sx,sy,T,T)){fr(ctx,W.top,sx,sy,T,T);if(!sW){fr(ctx,W.f,sx,sy+12,T,20);fr(ctx,W.b,sx,sy+29,T,3);}}
-      if(!sW){fr(ctx,W.trim,sx,sy+11,T,2);if(c%4===1&&c>=4&&c<=17)sprClean(ctx,"s8.obs_win_1",sx+4,sy+2,24,26);}
-      if(!nW)fr(ctx,W.hi,sx,sy,T,2);if(!wW)fr(ctx,W.rim,sx,sy,2,T);if(!eW)fr(ctx,W.rim,sx+T-2,sy,2,T);
-      return true;
-    }
-    const tk=!sW?(P.wall==="terrace_blue"?"s8.ledge_v_0":P.wall==="terrace_gold"?"s8.ledge_r_0":null):null;
-    fr(ctx,W.top,sx,sy,T,T);if(h%3===0)fr(ctx,W.glow,sx+2,sy+2,T-4,3);
-    if(sW){fr(ctx,"rgba(255,255,255,.06)",sx+(h&7),sy+6,12,6);fr(ctx,"rgba(18,22,48,.10)",sx,sy+T-2,T,2);}
-    else{
-      if(tk&&spr(ctx,tk,sx,sy,T,14))fr(ctx,W.f,sx,sy+14,T,18);
-      else{fr(ctx,W.hi,sx,sy,T,3);fr(ctx,W.trim,sx,sy+11,T,3);fr(ctx,W.f,sx,sy+14,T,11);fr(ctx,W.f2,sx,sy+25,T,5);fr(ctx,W.b,sx,sy+30,T,2);}
-      fr(ctx,W.rim,sx+(c&1?15:7),sy+14,1,16);fr(ctx,W.rim,sx+(c&1?29:23),sy+14,1,16);
-      if((id==="sanctuaire_voutes"||id==="sanctuaire_vestibule")&&c%4===2){fr(ctx,W.b,sx+8,sy+15,16,15);fr(ctx,id==="sanctuaire_voutes"?"rgba(154,186,255,.32)":"rgba(255,222,126,.34)",sx+10,sy+17,12,11);}
-      if(id==="sanctuaire_bosquet"||id==="sanctuaire_jardins"){fr(ctx,W.hi,sx,sy+10,T,2);fr(ctx,id==="sanctuaire_bosquet"?"rgba(116,228,248,.22)":"rgba(248,224,132,.22)",sx+3,sy+15,T-6,3);}
-      fr(ctx,"rgba(12,16,38,.20)",sx,sy+T-1,T,1);
-    }
-    if(!nW)fr(ctx,W.hi,sx,sy,T,2);if(!wW){fr(ctx,W.rim,sx,sy,2,T);fr(ctx,W.hi,sx+2,sy,1,T);}if(!eW){fr(ctx,W.rim,sx+T-2,sy,2,T);fr(ctx,W.b,sx+T-1,sy,1,T);}
-    return true;
+    // Halos dynamiques de toutes les sources lumineuses (brasiers, lanternes, cristaux, obélisques, statues, autel, fontaine)
+  if(idx&&idx.lights.length){
+   for(let i=0;i<idx.lights.length;i++){
+    const L=idx.lights[i],lx=L.x*T+16-cx,ly=L.y*T+12-cy;
+    if(lx<-L.rad*1.5||lx>w+L.rad*1.5||ly<-L.rad*1.5||ly>h+L.rad*1.5)continue;
+    drawGlow(ctx,lx,ly,L.rad,L.rgb,L.a*(0.78+0.22*osc(t,L.spd,L.ph)));
+   }
   }
 
-  /* 6. Relief socle (herbes, fontaine, autel unique Z11, passages) */
-  function drawGrass(ctx,sx,sy,r,c,t,th,ex){
-    const P=prof(th),pDx=(ex&&ex.pDx)||0,pDy=(ex&&ex.pDy)||0,push=Math.max(0,1-Math.hypot(pDx,pDy)/1.15)*(ex&&ex.mov?6:2.8),h=tileHash(r,c,647),wind=Math.sin((t||0)*1.9+c*.7+r*.5)*1.6;
-    for(let i=0;i<5;i++){const bx=sx+5+i*5.5+((h+i*7)%3),by=sy+23+((i+h)&1)*3,sw=wind+(bx>=sx+16+pDx*16?1:-1)*push;ctx.strokeStyle=i&1?P.gCol:P.gHi;ctx.lineWidth=i===2?2.4:1.9;ctx.beginPath();ctx.moveTo(bx,by);ctx.quadraticCurveTo(bx+sw*.45,by-5,bx+sw,by-9-(i%3)*2.2);ctx.stroke();}
-    if(!(h&1))el(ctx,th==="sanctuaire_bosquet"||th==="sanctuaire_voutes"?"rgba(176,238,255,.78)":"rgba(255,236,158,.78)",sx+9+(h%14)+wind*.5,sy+15+((h>>2)%6),1.8,1.8);
-    return true;
-  }
-  function drawTallGrassForeground(ctx,sx,sy,r,c,t,pDx,pDy,mov){
-    const P=prof(_theme),part=Math.max(0,1-Math.hypot(pDx||0,pDy||0)/.92)*(mov?6.5:3),wind=Math.sin((t||0)*2.2+c*.8)*1.2;
-    ctx.globalAlpha=.78;ctx.lineWidth=2;
-    for(let i=0;i<4;i++){const bx=sx+6+i*6.5;ctx.strokeStyle=i&1?P.gHi:P.gCol;ctx.beginPath();ctx.moveTo(bx,sy+28);ctx.lineTo(bx+wind+(bx<sx+16?-1:1)*part,sy+19-(i&1)*3);ctx.stroke();}
-    ctx.globalAlpha=1;return true;
-  }
-  function drawFountain(ctx,sx,sy,t){
-    const p=osc(t,2.2,0);drawShadow(ctx,sx+16,sy+23,16,10,.36);
-    el(ctx,"#d8cab0",sx+16,sy+18,15.5,10.5);el(ctx,"#fff5dd",sx+16,sy+17,13.5,8.5);el(ctx,"#2b5e96",sx+16,sy+17,11.2,7);
-    el(ctx,`rgba(164,228,255,${(.48+.22*p).toFixed(2)})`,sx+16,sy+17,6.5+p*2.5,4+p);fr(ctx,"#efe3c8",sx+14,sy+6,4,12);el(ctx,"#ffdc78",sx+16,sy+6,3.2,2.2);
-    drawGlow(ctx,sx+16,sy+14,30,"164,224,255",.22+.08*p);return true;
-  }
-  function drawBossAltar(ctx,sx,sy,t,ex){
-    const alive=!ex||ex.bossAlive!==false,p=osc(t,2.4,.4),f=Math.floor((t||0)*4)&3;drawShadow(ctx,sx+16,sy+20,19,13,.42);
-    if(!spr(ctx,"s8.pad_r_"+f,sx-2,sy-2,T+4,T+4))el(ctx,"rgba(255,212,118,.28)",sx+16,sy+17,16,11);
-    ctx.strokeStyle=alive?`rgba(255,224,126,${(.72+.26*p).toFixed(2)})`:"rgba(182,196,232,.4)";ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(sx+16,sy+17,15,10.5,0,0,6.2832);ctx.stroke();
-    ctx.strokeStyle=alive?`rgba(176,220,255,${(.55+.25*p).toFixed(2)})`:"rgba(150,164,200,.3)";ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(sx+16,sy+17,8,5.5,0,0,6.2832);ctx.stroke();
-    if(alive){sprClean(ctx,"s8.d_altar_w_0",sx,sy-14,32,32);sprClean(ctx,"s8.orb_ro_"+f,sx+8,sy-10,16,16);drawGlow(ctx,sx+16,sy+10,46,"255,216,120",.28+.1*p);}
-    return true;
-  }
-  function drawPassageMarker(ctx,sx,sy,r,c,t,s,ex){
-    const p=osc(t,3,r*.7+c*.9),psg=ex&&ex.psgInfo,kd=(psg&&psg.kind)||(ex&&ex.pKind)||"",arr=Boolean(psg&&psg.id&&(psg.id.endsWith("_1")||!/_\d+$/.test(psg.id)));
-    const col=kd==="solar_gate"||kd==="boss_gate"?"255,218,116":(kd==="vault_entry"||kd==="astral_vault")?"168,204,255":(kd==="door_in"||kd==="door_exit")?"255,232,148":"212,234,255";
-    el(ctx,`rgba(${col},${((arr?.3+.18*p:.14)*.62).toFixed(2)})`,sx+16,sy+16,12.5,8.5);
-    if(arr){
-      const sz=(s&&s.mapSize)||38,oy=Math.sin((t||0)*3.8)*1.5;ctx.strokeStyle=`rgba(255,248,224,${(.68+.3*p).toFixed(2)})`;ctx.lineWidth=2;ctx.beginPath();
-      if(r<=2){ctx.moveTo(sx+10,sy+19+oy);ctx.lineTo(sx+16,sy+12+oy);ctx.lineTo(sx+22,sy+19+oy);}
-      else if(c<=2){ctx.moveTo(sx+19+oy,sy+10);ctx.lineTo(sx+12+oy,sy+16);ctx.lineTo(sx+19+oy,sy+22);}
-      else if(c>=sz-3){ctx.moveTo(sx+13-oy,sy+10);ctx.lineTo(sx+20-oy,sy+16);ctx.lineTo(sx+13-oy,sy+22);}
-      else{ctx.moveTo(sx+10,sy+13-oy);ctx.lineTo(sx+16,sy+20-oy);ctx.lineTo(sx+22,sy+13-oy);}
-      ctx.stroke();
-    }
-    return true;
+    // Poussières d'étoiles dérivantes (0 en Z10 intérieur)
+  for(let i=0;i<P.motes;i++){
+   const sd=(i*1597334677)>>>0,tw=osc(t,1.2+(i % 5)*0.32,sd&63);
+   if(tw<0.28)continue;
+   const x=(((sd % w)+t*(i&1?3.2:-2.4)-cx*0.25)% w+w)% w;
+   const y=((((sd>>>10)% h)+t*(-4.5-(i % 3)*1.8)-cy*0.25)% h+h)% h;
+   const col=`rgba(${P.mRgb},${Math.min(0.76, (tw - 0.28) * 0.88).toFixed(2)})`;
+   if(i % 7===0&&tw>0.72)star4(ctx,x,y,2.3,col);
+   else{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),i % 4===0?2.4:1.5,i % 4===0?2.4:1.5);}
   }
 
-  /* 7. Décal socle + atmosphère céleste + hook C1/C2 */
-  function drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th){
-    const s=rc&&rc.session,t=(rc&&rc.t)||0,lm=s&&s.landmarks,sb=WE.SANCTUAIRE_BUILDINGS;
-    if(tile===T_CAMP){drawShadow(ctx,sx+16,sy+21,16,10,.3);el(ctx,"rgba(232,216,184,.58)",sx+16,sy+20,14,9);ctx.save();ctx.strokeStyle="rgba(255,222,126,.65)";ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.ellipse(sx+16,sy+20,14,9.5,0,0,6.2832);ctx.stroke();ctx.restore();drawGlow(ctx,sx+16,sy+18,28,"255,212,118",.18+.06*osc(t,3.8,c));}
-    if(lm&&lm.centralAltar&&lm.centralAltar.x===c&&lm.centralAltar.y===r){if(!spr(ctx,"s8.pad_v_"+(Math.floor(t*3)&3),sx-2,sy-2,T+4,T+4))el(ctx,"rgba(182,224,255,.32)",sx+16,sy+16,15,10);drawGlow(ctx,sx+16,sy+16,30,"182,226,255",.22+.08*osc(t,2,0));}
-    if(lm&&Array.isArray(lm.vaultEntries))for(let i=0;i<lm.vaultEntries.length;i++)if(lm.vaultEntries[i]&&lm.vaultEntries[i].x===c&&lm.vaultEntries[i].y===r)drawGlow(ctx,sx+16,sy+16,26,"172,202,255",.22+.08*osc(t,2.4,i));
-    if(!sb&&th==="sanctuaire_colonnes"&&lm&&lm.observatoryBuilding){const b=lm.observatoryBuilding;if(r===b.doorY-1&&c===Math.round((b.doorX0+b.doorX1)*.5))drawGlow(ctx,sx+16,sy+16,32,"255,222,126",.18+.06*osc(t,2,0));}
-    if(sb&&sb.drawGroundDecal)sb.drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th);
-  }
-  function drawAtmosphere(rc,th){
-    if(!rc||!rc.ctx)return;
-    const ctx=rc.ctx,w=rc.viewW||rc.VIEW_W||448,h=rc.viewH||rc.VIEW_H||352,cx=rc.camX||0,cy=rc.camY||0,t=rc.t||0,P=prof(th),s=rc.session,lm=s&&s.landmarks;
-    ctx.save();fr(ctx,P.tint,0,0,w,h);
-    if(!P.interior){const p=osc(t,1.1,0);drawGlow(ctx,w*.5,h*.08,w*.48,"255,226,150",.06+.03*p);drawGlow(ctx,w*.18,h*.85,w*.36,"148,202,255",.05+.02*p);if(th==="sanctuaire_coeur")drawGlow(ctx,w*.5,h*.25,w*.42,"255,204,112",.08+.04*p);}
-    if(lm&&lm.fountain&&Number.isFinite(lm.fountain.x)){const lx=lm.fountain.x*T+16-cx,ly=lm.fountain.y*T+14-cy;if(lx>-80&&lx<w+80&&ly>-80&&ly<h+80)drawGlow(ctx,lx,ly,46,"164,224,255",.14+.05*osc(t,2,0));}
-    const al=lm&&(lm.bossAltar||lm.altarSpot);if(al&&Number.isFinite(al.x)){const lx=al.x*T+16-cx,ly=al.y*T+14-cy;if(lx>-110&&lx<w+110&&ly>-110&&ly<h+110)drawGlow(ctx,lx,ly,76,"255,214,118",.18+.08*osc(t,2.2,.5));}
-    for(let i=0;i<P.motes;i++){const sd=(i*1597334677)>>>0,tw=osc(t,1.2+(i%5)*.32,sd&63);if(tw<.28)continue;const x=(((sd%w)+t*(i&1?3.2:-2.4)-cx*.25)%w+w)%w,y=((((sd>>>10)%h)+t*(-4.5-(i%3)*1.8)-cy*.25)%h+h)%h;ctx.fillStyle=`rgba(${P.mRgb},${Math.min(.72,(tw-.28)*.85).toFixed(2)})`;ctx.fillRect(Math.round(x),Math.round(y),i%4===0?2.5:1.5,i%4===0?2.5:1.5);}
-    const sb=WE.SANCTUAIRE_BUILDINGS;if(sb&&sb.drawAtmosphere)sb.drawAtmosphere(rc,th);ctx.restore();
-  }
+  const sb=WE.SANCTUAIRE_BUILDINGS;
+  if(sb&&sb.drawAtmosphere)sb.drawAtmosphere(rc,th);
+  ctx.restore();
+ }
 
-  /* 8. Enregistrement des 12 zones + proxy sanctuaire + exports */
-  function mkRenderer(id){
-    return{
-      id,skipWallCastShadow:true,ensureLoaded,
-      drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc){
-        const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS;setCtx(th,s);
-        if(sb&&sb.drawGroundTile&&sb.drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc,th))return true;
-        if(tile===T_HAZARD){drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s);return true;}
-        if(tile===T_BRIDGE){drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s);return true;}
-        drawSanctuaireFloor(ctx,sx,sy,r,c,th,s,t);
-        if(tile===T_GRASS){fr(ctx,th==="sanctuaire_bosquet"?"rgba(44,126,148,.34)":th==="sanctuaire_jardins"?"rgba(104,158,76,.34)":"rgba(76,138,162,.28)",sx+4,sy+14,24,12);fr(ctx,"rgba(196,240,255,.16)",sx+8,sy+15,7,5);}
-        else if(isPathTile(tile))drawSanctuairePath(ctx,sx,sy,r,c,nb,th,s,t);
-        return true;
-      },
-      drawGroundDecal(ctx,sx,sy,r,c,tile,rc){const s=rc&&rc.session,th=resTh(id,s);setCtx(th,s);drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th);},
-      drawReliefTile(ctx,sx,sy,r,c,tile,rc,ex){
-        const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS;setCtx(th,s);
-        if(sb&&sb.drawReliefTile&&sb.drawReliefTile(ctx,sx,sy,r,c,tile,rc,th,ex))return true;
-        return tile===T_GRASS?drawGrass(ctx,sx,sy,r,c,t,th,ex):tile===T_FOUNTAIN?drawFountain(ctx,sx,sy,t):tile===T_ALTAR?drawBossAltar(ctx,sx,sy,t,ex):tile===T_PASSAGE?drawPassageMarker(ctx,sx,sy,r,c,t,s,ex):false;
-      },
-      drawTallGrassForeground,
-      drawWallTile(ctx,sx,sy,r,c,t,nW,sW,wW,eW){const th=resTh(id,_sess);setCtx(th,_sess);return drawSanctuaireWall(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess);},
-      drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW){const sb=WE.SANCTUAIRE_BUILDINGS;if(sb&&sb.drawWallCanopy)sb.drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW,_theme,_sess);return true;},
-      drawAtmosphere(rc){drawAtmosphere(rc,resTh(id,rc&&rc.session));}
-    };
-  }
-  ZONE_IDS.forEach(id=>{WE.BIOME_RENDERERS[id]=mkRenderer(id);});
-  const R={id:"sanctuaire",skipWallCastShadow:true,zones:ZONE_IDS,ensureLoaded,resolve:s=>WE.BIOME_RENDERERS[resTh(null,s)]||WE.BIOME_RENDERERS.sanctuaire_parvis};
-  ["drawGroundTile","drawGroundDecal","drawReliefTile","drawTallGrassForeground","drawWallTile","drawWallCanopy","drawAtmosphere"].forEach(m=>{
-    R[m]=function(){
-      const s=m==="drawGroundTile"?arguments[7]&&arguments[7].session:m==="drawGroundDecal"||m==="drawReliefTile"?arguments[6]&&arguments[6].session:m==="drawAtmosphere"?arguments[0]&&arguments[0].session:_sess;
-      const fn=R.resolve(s)[m];return fn?fn.apply(null,arguments):false;
-    };
-  });
-  WE.BIOME_RENDERERS.sanctuaire=R;
-  WE._sanctuaireRenderHelpers={
-    VERSION:"V8.0-v78d",ZONE_PROFILES,ZONE_IDS,ensureLoaded,ready,spr,sprClean,tileHash,drawGlow,drawShadow,
-    getCell,isWall,isWater,isPath,isWalk,osc,drawSanctuaireFloor,drawSanctuairePath,drawSanctuaireWater,drawSanctuaireBridge,drawSanctuaireWall,drawPassageMarker
+  /* 9. Enregistrement des 12 zones + proxy sanctuaire + exports */
+ function mkRenderer(id){
+  return{
+   id,skipWallCastShadow:true,ensureLoaded,
+   drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc){
+    const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS;
+    setCtx(th,s);
+    if(sb&&sb.drawGroundTile&&sb.drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc,th))return true;
+    if(tile===T_HAZARD){drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s);return true;}
+    if(tile===T_BRIDGE){drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s);return true;}
+    drawSanctuaireFloor(ctx,sx,sy,r,c,th,s,t);
+        // Zéro ovale/rectangle plat sous T_GRASS (leçon Ruines) : les touffes vivantes sont dessinées dans drawGrass
+    if(tile!==T_GRASS&&isPathTile(tile))drawSanctuairePath(ctx,sx,sy,r,c,nb,th,s,t);
+    return true;
+   },
+   drawGroundDecal(ctx,sx,sy,r,c,tile,rc){
+    const s=rc&&rc.session,th=resTh(id,s);
+    setCtx(th,s);
+    drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th);
+   },
+   drawReliefTile(ctx,sx,sy,r,c,tile,rc,ex){
+    const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS;
+    setCtx(th,s);
+    if(sb&&sb.drawReliefTile&&sb.drawReliefTile(ctx,sx,sy,r,c,tile,rc,th,ex))return true;
+    return tile===T_GRASS?drawGrass(ctx,sx,sy,r,c,t,th,ex)
+     :tile===T_FOUNTAIN?drawFountain(ctx,sx,sy,t)
+     :tile===T_ALTAR?drawBossAltar(ctx,sx,sy,t,ex)
+     :tile===T_PASSAGE?drawPassageMarker(ctx,sx,sy,r,c,t,s,ex):false;
+   },
+   drawTallGrassForeground,
+   drawWallTile(ctx,sx,sy,r,c,t,nW,sW,wW,eW){
+    const th=resTh(id,_sess);setCtx(th,_sess);
+    return drawSanctuaireWall(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess);
+   },
+   drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW){
+    const sb=WE.SANCTUAIRE_BUILDINGS;
+    if(sb&&sb.drawWallCanopy)sb.drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW,_theme,_sess);
+    return true;
+   },
+   drawAtmosphere(rc){drawAtmosphere(rc,resTh(id,rc&&rc.session));}
   };
-  syncDims();
+ }
+ ZONE_IDS.forEach(id=>{WE.BIOME_RENDERERS[id]=mkRenderer(id);});
+ const R={
+  id:"sanctuaire",skipWallCastShadow:true,zones:ZONE_IDS,ensureLoaded,
+  resolve:s=>WE.BIOME_RENDERERS[resTh(null,s)]||WE.BIOME_RENDERERS.sanctuaire_parvis
+ };
+ ["drawGroundTile","drawGroundDecal","drawReliefTile","drawTallGrassForeground","drawWallTile","drawWallCanopy","drawAtmosphere"].forEach(m=>{
+  R[m]=function(){
+   const s=m==="drawGroundTile"?arguments[7]&&arguments[7].session
+    :m==="drawGroundDecal"||m==="drawReliefTile"?arguments[6]&&arguments[6].session
+    :m==="drawAtmosphere"?arguments[0]&&arguments[0].session:_sess;
+   const fn=R.resolve(s)[m];
+   return fn?fn.apply(null,arguments):false;
+  };
+ });
+ WE.BIOME_RENDERERS.sanctuaire=R;
+ WE._sanctuaireRenderHelpers={
+  VERSION:"V8.0-v78e",ZONE_PROFILES,ZONE_IDS,ensureLoaded,ready,spr,sprClean,tileHash,
+  drawGlow,drawShadow,getLmIndex,getCell,isWall,isWater,isPath,isWalk,osc,resTh,
+  drawSanctuaireFloor,drawSanctuairePath,drawSanctuaireWater,drawSanctuaireBridge,drawSanctuaireWall,
+  drawTree,drawBush,drawFlower,drawObelisk,drawPillar,drawStatue,drawTower,
+  drawCrystal,drawBrazier,drawLantern,drawBanner,drawSign,drawProp,drawFence,drawPassageMarker
+ };
+ syncDims();
 })();
