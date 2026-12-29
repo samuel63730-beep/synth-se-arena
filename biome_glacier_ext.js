@@ -38,9 +38,10 @@
     { id: "paliers_corniche", name: "Paliers de la Corniche", icon: "❄️", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 34, y1: 36 } }
   ];
   SUBZONES[7] = [
-    { id: "portail_pic", name: "Portail de Givre", icon: "👑", lvOffset: 4, bounds: { x0: 12, y0: 1, x1: 26, y1: 7 } },
-    { id: "cour_bastion", name: "Cour du Bastion", icon: "🏰", lvOffset: 4, bounds: { x0: 10, y0: 11, x1: 27, y1: 24 } },
-    { id: "douves_bastion", name: "Douves Gelées", icon: "🧊", lvOffset: 4, bounds: { x0: 2, y0: 2, x1: 35, y1: 36 } }
+    { id: "portail_pic", name: "Parvis du Grand Portail", icon: "👑", lvOffset: 4, bounds: { x0: 12, y0: 1, x1: 26, y1: 6 } },
+    { id: "cour_bastion", name: "Cour d'Honneur", icon: "🏰", lvOffset: 4, bounds: { x0: 11, y0: 12, x1: 27, y1: 26 } },
+    { id: "halte_garde", name: "Halte de la Garde", icon: "🔥", lvOffset: 4, bounds: { x0: 18, y0: 30, x1: 34, y1: 35 } },
+    { id: "douves_bastion", name: "Douves Gelées", icon: "🧊", lvOffset: 4, bounds: { x0: 1, y0: 1, x1: 36, y1: 36 } }
   ];
   SUBZONES[8] = [
     { id: "salle_cheminee", name: "Salle du Foyer", icon: "🔥", lvOffset: 1, bounds: { x0: 2, y0: 3, x1: 12, y1: 19 } },
@@ -487,114 +488,237 @@
     });
   }
 
-  /* === Z7 — BASTION DE GIVRE (38×38, forteresse + douves + Grand Portail) === */
+  /* === Z7 — BASTION DE GIVRE (38×38, v79x Grand Arc : douves, 4 ponts, 4 tours, Cour d'Honneur & Grand Portail) === */
   function buildZ7() {
     const N = SIZES[7], g = createGrid(N, T_WALL), prot = [];
-    // Terrain extérieur autour de la forteresse
-    fillRect(g, 3, 2, 34, 35, T_FLOOR);
-    fillRect(g, 11, 34, 17, 36, T_FLOOR); // arrivée S -> Z3
-    fillRect(g, 1, 17, 4, 21, T_FLOOR);   // arrivée O -> Z4 (grotte)
-    fillRect(g, 33, 17, 36, 21, T_FLOOR); // arrivée E -> Z6
-    fillRect(g, 14, 1, 24, 6, T_FLOOR);   // parvis Nord devant le Grand Portail
+    const fillGrass = (cx, cy, rx, ry) => {
+      for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(N - 2, Math.ceil(cy + ry)); y++) {
+        for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(N - 2, Math.ceil(cx + rx)); x++) {
+          if (g[y][x] === T_FLOOR && ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0) g[y][x] = T_GRASS;
+        }
+      }
+    };
+    const paintLandPath = (pts, w) => {
+      const r0 = -Math.floor((w - 1) / 2), r1 = r0 + w - 1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+        for (let s = 0; s <= steps; s++) {
+          const f = s / steps, cx = Math.round(x0 + (x1 - x0) * f), cy = Math.round(y0 + (y1 - y0) * f);
+          for (let dy = r0; dy <= r1; dy++) for (let dx = r0; dx <= r1; dx++) {
+            const nx = cx + dx, ny = cy + dy;
+            if (!inB(g, nx, ny, 1)) continue;
+            if (g[ny][nx] === T_FLOOR || g[ny][nx] === T_GRASS) g[ny][nx] = T_PATH;
+          }
+        }
+      }
+    };
 
-    // Douves gelées continues (largeur 3–4 cases sur les 4 côtés)
-    fillRect(g, 5, 7, 32, 29, T_HAZARD);
-    // Île intérieure de la citadelle (x=9..28, y=11..25)
-    fillRect(g, 9, 11, 28, 25, T_FLOOR);
+    // 1. Promenade extérieure continue & 4 débouchés stricts (falaises périphériques ≥ 3 cases)
+    fillRect(g, 3, 5, 34, 34, T_FLOOR);
+    fillRect(g, 13, 1, 25, 6, T_FLOOR);   // Parvis Nord -> Z9 Pic du Gardien Polaire
+    fillRect(g, 13, 34, 15, 36, T_FLOOR); // Arrivée Sud -> Z3 Crevasses Givrées
+    fillRect(g, 1, 16, 6, 22, T_FLOOR);   // Bouche de caverne Ouest -> Z4 Caverne des Cristaux
+    fillRect(g, 32, 16, 36, 22, T_FLOOR); // Approche Est -> Z6 Corniche des Aurores
 
-    // Remparts de glace (épaisseur 2 tuiles partout, 0 pointe)
-    fillRect(g, 9, 11, 28, 12, T_WALL);   // rempart Nord
-    fillRect(g, 9, 24, 28, 25, T_WALL);   // rempart Sud
-    fillRect(g, 9, 11, 10, 25, T_WALL);   // rempart Ouest
-    fillRect(g, 27, 11, 28, 25, T_WALL);  // rempart Est
-    // Tours d'angle monumentales (4×4)
-    fillRect(g, 9, 11, 12, 14, T_WALL);
-    fillRect(g, 25, 11, 28, 14, T_WALL);
-    fillRect(g, 9, 22, 12, 25, T_WALL);
-    fillRect(g, 25, 22, 28, 25, T_WALL);
+    // 2. Douves gelées continues (T_HAZARD) & île centrale de la citadelle (centrée sur 19, 19)
+    fillRect(g, 7, 7, 31, 30, T_HAZARD);
+    fillRect(g, 10, 11, 28, 27, T_FLOOR);
 
-    // Voie sacrée centrale : approche Sud → pont douves → cour → porte Nord → pont → Grand Portail
-    drawPath(g, [[14, 36], [14, 32], [28, 32], [28, 34]], 3, T_PATH, true);
-    drawPath(g, [[1, 19], [3, 19], [3, 32], [14, 32]], 2, T_PATH, true);
-    drawPath(g, [[36, 19], [34, 19], [34, 32], [19, 32]], 2, T_PATH, true);
-    drawPath(g, [[19, 32], [19, 1]], 3, T_PATH, true);
-    // Cour d'honneur pavée & axes Est-Ouest symétriques (centrés sur x=19)
-    fillRect(g, 13, 15, 25, 21, T_PATH);
-    fillRect(g, 15, 13, 23, 23, T_FLOOR);
-    fillRect(g, 18, 13, 20, 23, T_PATH);
-    fillRect(g, 13, 17, 25, 19, T_PATH);
-    // Parvis monumental devant le Grand Portail de Givre (3 cases centrées en x=18..20, y=1)
-    fillRect(g, 15, 2, 23, 6, T_PATH);
-    // Congères discrètes aux abords Sud
-    fillEllipse(g, 7, 33, 2.2, 1.6, T_GRASS);
-    fillEllipse(g, 33, 33, 2.0, 1.6, T_GRASS);
+    // 3. Remparts monumentaux (épaisseur 2), 4 tours d'angle (4×4) & 4 portes (largeur 3)
+    const stampFortress = () => {
+      fillRect(g, 10, 11, 28, 12, T_WALL); // Rempart Nord
+      fillRect(g, 10, 26, 28, 27, T_WALL); // Rempart Sud
+      fillRect(g, 10, 11, 11, 27, T_WALL); // Rempart Ouest
+      fillRect(g, 27, 11, 28, 27, T_WALL); // Rempart Est
+      // Tours d'angle monumentales 4×4
+      fillRect(g, 10, 11, 13, 14, T_WALL); // NO
+      fillRect(g, 25, 11, 28, 14, T_WALL); // NE
+      fillRect(g, 10, 24, 13, 27, T_WALL); // SO
+      fillRect(g, 25, 24, 28, 27, T_WALL); // SE
+      // 4 Portes de la citadelle (3 cases)
+      fillRect(g, 18, 11, 20, 12, T_PATH); // Porte Nord
+      fillRect(g, 18, 26, 20, 27, T_PATH); // Porte Sud
+      fillRect(g, 10, 18, 11, 20, T_PATH); // Porte Ouest
+      fillRect(g, 27, 18, 28, 20, T_PATH); // Porte Est
+    };
+    stampFortress();
 
-    // Protéger les remparts, les ponts, les entrées et le parvis du lissage
-    protectRect(prot, 9, 11, 28, 25);
-    protectRect(prot, 15, 1, 23, 7);
-    protectRect(prot, 11, 33, 17, 37);
-    protectRect(prot, 1, 16, 4, 22);
-    protectRect(prot, 33, 16, 36, 22);
-    protectRect(prot, 18, 7, 20, 11);
-    protectRect(prot, 18, 25, 20, 32);
+    // 4. Quatre ponts fortifiés sur les douves gelées
+    const stampBridges = () => {
+      fillRect(g, 18, 7, 20, 10, T_BRIDGE);   // Pont Nord
+      fillRect(g, 18, 28, 20, 30, T_BRIDGE);  // Pont Sud
+      fillRect(g, 7, 18, 9, 20, T_BRIDGE);    // Pont Ouest
+      fillRect(g, 29, 18, 31, 20, T_BRIDGE);  // Pont Est
+    };
+    stampBridges();
+
+    // 5. Congères de rencontre (uniquement sur l'anneau extérieur, hors axes principaux)
+    fillGrass(5, 32, 1.8, 1.4);
+    fillGrass(4, 11, 1.4, 2.0);
+    fillGrass(33, 11, 1.2, 2.0);
+    fillGrass(30, 33, 2.0, 1.2);
+
+    // 6. Voies pavées, Cour d'Honneur, Halte de la Garde & Parvis du Grand Portail
+    paintLandPath([[14, 36], [14, 32], [19, 32], [19, 31]], 3);
+    paintLandPath([[19, 32], [33, 32], [33, 19]], 2);
+    paintLandPath([[14, 32], [5, 32], [5, 19]], 2);
+    paintLandPath([[1, 19], [6, 19]], 3);
+    paintLandPath([[36, 19], [32, 19]], 3);
+    // Cour d'Honneur dallée & axes cardinaux symétriques
+    fillRect(g, 14, 15, 24, 23, T_PATH);
+    fillRect(g, 18, 11, 20, 27, T_PATH);
+    fillRect(g, 10, 18, 28, 20, T_PATH);
+    // Parvis monumental du Grand Portail & Parvis de la Halte de la Garde
+    fillRect(g, 14, 2, 24, 6, T_PATH);
+    fillRect(g, 18, 1, 20, 6, T_PATH);
+    fillRect(g, 22, 31, 26, 33, T_PATH);
+
+    // 7. Protection des remparts, ponts, parvis, ouvertures & falaises extérieures
+    protectRect(prot, 10, 11, 28, 27);
+    protectRect(prot, 18, 7, 20, 10);
+    protectRect(prot, 18, 28, 20, 30);
+    protectRect(prot, 7, 18, 9, 20);
+    protectRect(prot, 29, 18, 31, 20);
+    protectRect(prot, 13, 1, 25, 6);
+    protectRect(prot, 13, 34, 15, 37);
+    protectRect(prot, 1, 16, 6, 22);
+    protectRect(prot, 32, 16, 36, 22);
+    protectRect(prot, 0, 0, 12, 4);
+    protectRect(prot, 26, 0, 37, 4);
+    protectRect(prot, 0, 5, 2, 15);
+    protectRect(prot, 0, 23, 2, 37);
+    protectRect(prot, 35, 5, 37, 15);
+    protectRect(prot, 35, 23, 37, 37);
+    protectRect(prot, 3, 35, 12, 37);
+    protectRect(prot, 16, 35, 34, 37);
     cleanCliffContours(g, prot);
     sealBorder(g);
 
+    // Garantir thinHaz === 0 et thinWall === 0 strictement sur toute la grille
+    for (let pass = 0; pass < 3; pass++) {
+      for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+        if (g[y][x] === T_HAZARD) {
+          const nH = g[y - 1][x] === T_HAZARD || g[y - 1][x] === T_BRIDGE;
+          const sH = g[y + 1][x] === T_HAZARD || g[y + 1][x] === T_BRIDGE;
+          const wH = g[y][x - 1] === T_HAZARD || g[y][x - 1] === T_BRIDGE;
+          const eH = g[y][x + 1] === T_HAZARD || g[y][x + 1] === T_BRIDGE;
+          if ((!nH && !sH) || (!wH && !eH)) g[y][x] = T_FLOOR;
+        } else if (g[y][x] === T_WALL) {
+          const nW = g[y - 1][x] === T_WALL, sW = g[y + 1][x] === T_WALL;
+          const wW = g[y][x - 1] === T_WALL, eW = g[y][x + 1] === T_WALL;
+          if ((!nW && !sW) || (!wW && !eW)) g[y][x] = T_FLOOR;
+        }
+      }
+    }
+    // Réaffirmer la géométrie critique du Bastion après nettoyage
+    stampFortress();
+    stampBridges();
+    fillRect(g, 18, 11, 20, 27, T_PATH);
+    fillRect(g, 10, 18, 28, 20, T_PATH);
+    fillRect(g, 14, 2, 24, 6, T_PATH);
+    fillRect(g, 18, 1, 20, 6, T_PATH);
+    fillRect(g, 22, 31, 26, 33, T_PATH);
+
+    // 8. Passages bidirectionnels stricts (coordonnées partagées Z3 / Z4 / Z6 / Z9)
     const passages = [];
     ensurePassage(g, passages, { id: "g_z7_to_z3", axis: "x", x: Z7_S_TO_Z3.x, y: Z7_S_TO_Z3.y, approachDy: -1, target: 3, dir: "prev", kind: "stair_down", label: "🏔️ Crevasses Givrées", destX: Z3_N_TO_Z7.x, destY: Z3_N_TO_Z7.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "g_z7_to_z4", axis: "y", x: Z7_W_TO_Z4.x, y: Z7_W_TO_Z4.y, approachDx: 1, target: 4, dir: "prev", kind: "cave_entry", label: "💎 Caverne des Cristaux", destX: Z4_N_TO_Z7.x, destY: Z4_N_TO_Z7.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "g_z7_to_z6", axis: "y", x: Z7_E_TO_Z6.x, y: Z7_E_TO_Z6.y, approachDx: -1, target: 6, dir: "prev", kind: "stair_down", label: "🌌 Corniche des Aurores", destX: Z6_W_TO_Z7.x + 2, destY: Z6_W_TO_Z7.y, destDir: "right" });
     ensurePassage(g, passages, { id: "g_z7_to_z9", axis: "x", x: Z7_N_TO_Z9.x, y: Z7_N_TO_Z9.y, approachDy: 1, width: 3, target: 9, dir: "next", kind: "boss_gate", label: "👑 Pic du Gardien Polaire", destX: Z9_S_TO_Z7.x, destY: Z9_S_TO_Z7.y - 2, destDir: "up" });
 
+    // 9. Coffres, POIs & Halte de la Garde
     const chests = [], pois = [];
-    placeChest(chests, 13, 15);
-    placeChest(chests, 25, 15, { rare: true });
-    placeChest(chests, 32, 32);
-    placePoi(pois, 14, 21, "stele");
-    placePoi(pois, 24, 21, "shrine");
+    placeChest(chests, 14, 15);
+    placeChest(chests, 24, 15, { rare: true });
+    placeChest(chests, 33, 32);
+    placePoi(pois, 15, 22, "stele");
+    placePoi(pois, 23, 22, "shrine");
 
-    return makeResult(7, g, 14, 33, {
+    return makeResult(7, g, 14, 34, {
+      campSpot: { x: 24, y: 32 },
       chestSpots: chests, poiSpots: pois, passages,
       patrolCount: 3, levelShift: 4, sectorProgress: 0.86, allowForgeShard: true,
       landmarks: {
         cliffHeights: [
-          { x0: 9, y0: 11, x1: 12, y1: 14, h: 4 }, { x0: 25, y0: 11, x1: 28, y1: 14, h: 4 },
-          { x0: 9, y0: 22, x1: 12, y1: 25, h: 4 }, { x0: 25, y0: 22, x1: 28, y1: 25, h: 4 },
-          { x0: 13, y0: 11, x1: 17, y1: 12, h: 3 }, { x0: 21, y0: 11, x1: 24, y1: 12, h: 3 },
-          { x0: 13, y0: 24, x1: 17, y1: 25, h: 3 }, { x0: 21, y0: 24, x1: 24, y1: 25, h: 3 },
-          { x0: 9, y0: 15, x1: 10, y1: 21, h: 3 }, { x0: 27, y0: 15, x1: 28, y1: 21, h: 3 },
-          { x0: 0, y0: 0, x1: 14, y1: 3, h: 4 }, { x0: 24, y0: 0, x1: 37, y1: 3, h: 4 }
+          { x0: 10, y0: 11, x1: 13, y1: 14, h: 4 }, { x0: 25, y0: 11, x1: 28, y1: 14, h: 4 },
+          { x0: 10, y0: 24, x1: 13, y1: 27, h: 4 }, { x0: 25, y0: 24, x1: 28, y1: 27, h: 4 },
+          { x0: 14, y0: 11, x1: 17, y1: 12, h: 3 }, { x0: 21, y0: 11, x1: 24, y1: 12, h: 3 },
+          { x0: 14, y0: 26, x1: 17, y1: 27, h: 3 }, { x0: 21, y0: 26, x1: 24, y1: 27, h: 3 },
+          { x0: 10, y0: 15, x1: 11, y1: 17, h: 3 }, { x0: 10, y0: 21, x1: 11, y1: 23, h: 3 },
+          { x0: 27, y0: 15, x1: 28, y1: 17, h: 3 }, { x0: 27, y0: 21, x1: 28, y1: 23, h: 3 },
+          { x0: 0, y0: 0, x1: 12, y1: 4, h: 4 }, { x0: 26, y0: 0, x1: 37, y1: 4, h: 4 },
+          { x0: 0, y0: 5, x1: 2, y1: 15, h: 3 }, { x0: 0, y0: 23, x1: 2, y1: 37, h: 3 },
+          { x0: 35, y0: 5, x1: 37, y1: 15, h: 3 }, { x0: 35, y0: 23, x1: 37, y1: 37, h: 3 }
         ],
         caveEntries: [{ x: 1, y: 19, dir: "W", style: "ice" }],
-        citadelGate: { x0: 18, x1: 20, y: 1, parvisX0: 15, parvisY0: 2, parvisX1: 23, parvisY1: 6, style: "frost_monumental" },
-        ramparts: { x0: 9, y0: 11, x1: 28, y1: 25, gateNorthX0: 18, gateNorthX1: 20, gateSouthX0: 18, gateSouthX1: 20 },
-        moat: { x0: 5, y0: 7, x1: 32, y1: 29, innerX0: 9, innerY0: 11, innerX1: 28, innerY1: 25 },
-        bridges: [
-          { x0: 18, y0: 26, x1: 20, y1: 29, orient: "v", style: "ice_stone" },
-          { x0: 18, y0: 7, x1: 20, y1: 10, orient: "v", style: "ice_stone" }
+        citadelGate: { x0: 18, x1: 20, y: 1, parvisX0: 14, parvisY0: 2, parvisX1: 24, parvisY1: 6, style: "frost_monumental" },
+        ramparts: {
+          x0: 10, y0: 11, x1: 28, y1: 27,
+          gateNorthX0: 18, gateNorthX1: 20,
+          gateSouthX0: 18, gateSouthX1: 20,
+          gateWestY0: 18, gateWestY1: 20,
+          gateEastY0: 18, gateEastY1: 20
+        },
+        bastionTowers: [
+          { x0: 10, y0: 11, x1: 13, y1: 14, id: "nw" },
+          { x0: 25, y0: 11, x1: 28, y1: 14, id: "ne" },
+          { x0: 10, y0: 24, x1: 13, y1: 27, id: "sw" },
+          { x0: 25, y0: 24, x1: 28, y1: 27, id: "se" }
         ],
+        bastionCrest: { x: 19, y: 19 },
+        courtyard: { x0: 12, y0: 13, x1: 26, y1: 25 },
+        moat: { x0: 7, y0: 7, x1: 31, y1: 30, innerX0: 10, innerY0: 11, innerX1: 28, innerY1: 27 },
+        bridges: [
+          { x0: 18, y0: 28, x1: 20, y1: 30, orient: "v", style: "bastion_bridge" },
+          { x0: 18, y0: 7, x1: 20, y1: 10, orient: "v", style: "bastion_bridge" },
+          { x0: 7, y0: 18, x1: 9, y1: 20, orient: "h", style: "bastion_bridge" },
+          { x0: 29, y0: 18, x1: 31, y1: 20, orient: "h", style: "bastion_bridge" }
+        ],
+        guardCamp: { hearthX: 24, hearthY: 32, x0: 22, y0: 31, x1: 26, y1: 33 },
         braziers: [
           { x: 16, y: 2 }, { x: 22, y: 2 }, { x: 16, y: 6 }, { x: 22, y: 6 },
-          { x: 17, y: 13 }, { x: 21, y: 13 }, { x: 17, y: 23 }, { x: 21, y: 23 },
-          { x: 17, y: 30 }, { x: 21, y: 30 }
+          { x: 17, y: 13 }, { x: 21, y: 13 }, { x: 17, y: 25 }, { x: 21, y: 25 },
+          { x: 17, y: 31 }, { x: 21, y: 31 }
         ],
         pillars: [
           { x: 15, y: 16, kind: "ice_pillar" }, { x: 23, y: 16, kind: "ice_pillar" },
           { x: 15, y: 20, kind: "ice_pillar" }, { x: 23, y: 20, kind: "ice_pillar" }
         ],
-        crystals: [
-          { x: 14, y: 3 }, { x: 24, y: 3 }, { x: 12, y: 15 }, { x: 25, y: 15 },
-          { x: 12, y: 21 }, { x: 25, y: 21 }, { x: 3, y: 15 }, { x: 34, y: 15 }
-        ],
         lanterns: [
-          { x: 16, y: 30 }, { x: 22, y: 30 }, { x: 16, y: 6 }, { x: 22, y: 6 },
-          { x: 12, y: 34 }, { x: 26, y: 34 }, { x: 16, y: 18 }, { x: 22, y: 18 }
+          { x: 12, y: 34 }, { x: 16, y: 34 },
+          { x: 6, y: 17 }, { x: 6, y: 21 },
+          { x: 32, y: 17 }, { x: 32, y: 21 },
+          { x: 12, y: 17 }, { x: 12, y: 21 },
+          { x: 26, y: 17 }, { x: 26, y: 21 }
         ],
-        props: [
-          { x: 13, y: 22, kind: "banner_ice" }, { x: 24, y: 22, kind: "banner_ice" },
-          { x: 15, y: 5, kind: "banner_ice" }, { x: 23, y: 5, kind: "banner_ice" }
+        crystals: [
+          { x: 13, y: 2 }, { x: 25, y: 2 }, { x: 13, y: 6 }, { x: 25, y: 6 },
+          { x: 4, y: 6 }, { x: 34, y: 6 }, { x: 4, y: 26 }, { x: 34, y: 26 }
         ],
-        signs: [{ x: 22, y: 31, text: "S : Crevasses · O : Caverne · E : Corniche · N : Grand Portail" }]
+        signs: [
+          { x: 16, y: 32, text: "S : Crevasses · N : Bastion & Grand Portail · E : Halte de la Garde" },
+          { x: 17, y: 23, text: "O : Caverne des Cristaux · E : Corniche des Aurores · N : Pic du Gardien Polaire" }
+        ],
+        bastionProps: [
+          { x: 15, y: 4, kind: "frost_statue" },
+          { x: 23, y: 4, kind: "frost_statue" },
+          { x: 16, y: 17, kind: "frost_statue" },
+          { x: 22, y: 17, kind: "frost_statue" },
+          { x: 17, y: 4, kind: "royal_banner" },
+          { x: 21, y: 4, kind: "royal_banner" },
+          { x: 13, y: 16, kind: "royal_banner" },
+          { x: 25, y: 16, kind: "royal_banner" },
+          { x: 13, y: 22, kind: "royal_banner" },
+          { x: 25, y: 22, kind: "royal_banner" },
+          { x: 14, y: 3, kind: "frost_obelisk" },
+          { x: 24, y: 3, kind: "frost_obelisk" },
+          { x: 15, y: 31, kind: "frost_obelisk" },
+          { x: 28, y: 31, kind: "frost_obelisk" },
+          { x: 26, y: 31, kind: "guard_tent" },
+          { x: 22, y: 33, kind: "shield_stand" },
+          { x: 26, y: 33, kind: "shield_stand" }
+        ]
       }
     });
   }

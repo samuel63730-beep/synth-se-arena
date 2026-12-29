@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79w Grand Arc, Étape 8/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79x Grand Arc, Étape 9/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -60,8 +60,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Crête panoramique en trois paliers sous les aurores boréales : pavillon et foyer du Bivouac, Grand Belvédère sur le Gouffre Boréal et liaisons claires vers la Pinède (SE) et le Bastion (O)",
       hint: "Grimpez les paliers vers le Grand Belvédère des Aurores, réchauffez-vous au Bivouac puis filez à l'Ouest vers le Bastion de Givre." },
     { id: "glacier_citadelle", name: "Bastion de Givre", role: "overworld", kind: "forteresse", icon: "🏰", hasBoss: false, isAnnex: false,
-      sub: "Forteresse cernée de douves gelées au carrefour des Crevasses (S), de la Caverne (O) et de la Corniche (E)",
-      hint: "Franchissez les douves gelées et le portail Nord pour affronter le Gardien Polaire." },
+      sub: "Forteresse monumentale cernée de douves gelées : quatre ponts fortifiés, tours d'angle et remparts crénelés, Cour d'Honneur à la Rosace Polaire, halte de la garde et Grand Portail vers le Pic du Gardien Polaire",
+      hint: "Franchissez l'un des quatre ponts sur les douves gelées, reposez-vous à la halte Sud-Est si besoin, puis traversez la Cour d'Honneur vers le Grand Portail Nord." },
     { id: "glacier_chalet", name: "Refuge Boréal", role: "annex", kind: "interieur", icon: "🔥", hasBoss: false, isAnnex: true,
       sub: "Intérieur chaleureux du Grand Chalet : grande cheminée, cuisine et garde-manger, table de banquet, cabinet des cartes polaires, dortoir et trois habitants du Refuge",
       hint: "Rencontrez Freya, Torvald et Halvar avant de regagner le parvis du Hameau Boréal au Sud." },
