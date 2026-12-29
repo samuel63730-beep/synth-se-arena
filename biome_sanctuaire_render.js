@@ -1013,7 +1013,8 @@
    },
    drawTallGrassForeground,
    drawWallTile(ctx,sx,sy,r,c,t,nW,sW,wW,eW){
-    const th=resTh(id,_sess);setCtx(th,_sess);
+    const th=resTh(id,_sess),sb=WE.SANCTUAIRE_BUILDINGS;setCtx(th,_sess);
+    if(sb&&sb.drawWallTile&&sb.drawWallTile(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess))return true;
     return drawSanctuaireWall(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess);
    },
    drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW){
