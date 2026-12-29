@@ -7,7 +7,7 @@
   const RH = WE._sanctuaireRenderHelpers;
   if (!RH) return;
 
-  const T = WE.TILE_PX || 32, T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32, T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
   const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1, T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4, T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5, T_ALTAR = WE.T_ALTAR !== undefined ? WE.T_ALTAR : 7;
   const { spr, sprClean, ready, drawGlow, drawShadow, osc } = RH;
@@ -625,23 +625,36 @@
   function drawObsGround(ctx, sx, sy, r, c, tile, rc, s) {
     if (tile === T_WALL || tile === T_HAZARD) return false;
     const lm = s && s.landmarks, sp = lm && lm.astralSphere;
-    const near = sp && Math.abs(c - sp.x - 0.5) < 3.4 && Math.abs(r - sp.y - 0.5) < 3.4;
-    // Parquet céleste chaud + dalles ardoise/or soignées autour de la sphère astrale
+    const near = sp && Math.hypot(c - (sp.x + 0.5), r - (sp.y + 0.5)) < 3.5;
     if (near) {
+      // Cercle de marbre céleste ardoise-indigo autour de la sphère astrale
       const alt = (c + r) & 1;
-      if (!spr(ctx, alt ? "s8.obs_chk_b" : "s8.obs_chk_d", sx, sy, T, T)) fr(ctx, alt ? "#324570" : "#253459", sx, sy, T, T);
-      fr(ctx, "rgba(255,224,148,0.06)", sx, sy, T, T);
-      const dx = c - (sp.x + 0.5), dy = r - (sp.y + 0.5), dist = Math.hypot(dx, dy);
-      if (dist > 2.35 && dist < 3.05) fr(ctx, "rgba(232,196,104,0.22)", sx, sy, T, T);
+      fr(ctx, alt ? "#2d3f6b" : "#24345b", sx, sy, T, T);
+      fr(ctx, "rgba(182,216,255,0.08)", sx, sy, T, 1);
+      fr(ctx, "rgba(12,18,40,0.18)", sx, sy + T - 1, T, 1);
+      const dist = Math.hypot(c - (sp.x + 0.5), r - (sp.y + 0.5));
+      if (dist > 2.4 && dist < 3.05) fr(ctx, "rgba(232,196,104,0.22)", sx, sy, T, T);
     } else if (r <= 5 || c <= 3 || c >= 18) {
-      if (!spr(ctx, "s8.obs_gold_" + ((c + r * 3) % 3), sx, sy, T, T)) fr(ctx, "#9c8256", sx, sy, T, T);
-      fr(ctx, "rgba(26,34,62,0.16)", sx, sy, T, T);
+      // Bordure périphérique noyer-or élégante (zéro brique vert olive)
+      const alt = (c + r) & 1;
+      fr(ctx, alt ? "#5d4a3a" : "#544233", sx, sy, T, T);
+      fr(ctx, "rgba(240,210,136,0.10)", sx, sy, T, 1);
+      fr(ctx, "rgba(24,16,12,0.16)", sx, sy + T - 1, T, 1);
+      if (r === 5 && c >= 4 && c <= 17) fr(ctx, "rgba(232,196,104,0.42)", sx, sy + T - 2, T, 2);
+      if (c === 3 && r >= 5 && r <= 19) fr(ctx, "rgba(232,196,104,0.36)", sx + T - 2, sy, 2, T);
+      if (c === 18 && r >= 5 && r <= 19) fr(ctx, "rgba(232,196,104,0.36)", sx, sy, 2, T);
     } else {
-      if (!spr(ctx, "s8.obs_wood_" + ((c * 2 + r) % 3), sx, sy, T, T)) fr(ctx, "#7a5e42", sx, sy, T, T);
-      fr(ctx, "rgba(255,226,162,0.05)", sx, sy, T, 1);
-      fr(ctx, "rgba(24,16,10,0.14)", sx, sy + T - 1, T, 1);
+      // Parquet chêne-noyer chaleureux & lisse (zéro fente noire)
+      const pAlt = ((r + (c >> 1)) & 1) === 0;
+      fr(ctx, pAlt ? "#826142" : "#77583b", sx, sy, T, T);
+      fr(ctx, "rgba(255,228,168,0.08)", sx, sy + 1, T, 2);
+      fr(ctx, "rgba(38,24,12,0.16)", sx, sy + 15, T, 1);
+      fr(ctx, "rgba(38,24,12,0.18)", sx, sy + T - 1, T, 1);
+      const jx = (r & 1) ? 16 : 0;
+      fr(ctx, "rgba(38,24,12,0.12)", sx + jx, sy, 1, 16);
+      fr(ctx, "rgba(38,24,12,0.12)", sx + ((jx + 16) & 31), sy + 16, 1, 16);
     }
-    // Tapis azur-or UNI avec liseré doré continu (fusion de lm.carpets, ZÉRO point répété par tuile)
+    // Tapis azur-or UNI avec liseré doré continu (fusion de lm.carpets)
     if (lm && (inBoxList(lm.carpets, c, r) || (r === 20 && (c === 10 || c === 11)))) {
       const has = (x, y) => inBoxList(lm.carpets, x, y) || (y === 20 && (x === 10 || x === 11));
       const n = has(c, r - 1), sv = has(c, r + 1), w = has(c - 1, r), e = has(c + 1, r);
@@ -847,39 +860,49 @@
   function drawCoeurGround(ctx, sx, sy, r, c, tile, t) {
     if (tile === T_WALL || tile === T_HAZARD || tile === T_BRIDGE) return false;
     const dx = c - 15.0, dy = r - 13.0, dist = Math.hypot(dx, dy);
-    const ring1 = dist < 4.5, ring2 = dist > 7.4 && dist < 8.9, onAxis = c >= 14 && c <= 16 && r >= 13;
-    const gold = ring1 || ring2 || tile === T_ALTAR || (onAxis && tile === T_PATH);
-    if (!spr(ctx, gold ? "s8.cloud_p_c" : "s8.marble_r_c", sx, sy, T, T)) fr(ctx, gold ? "#efe2c2" : "#564878", sx, sy, T, T);
-    // Voile soyeux céleste & anneaux dorés lisses (zéro points répétés!)
-    if (gold) {
-      fr(ctx, onAxis && !ring1 ? "rgba(240,204,108,0.22)" : "rgba(255,232,162,0.16)", sx, sy, T, T);
+    const ring1 = dist < 4.3, ring2 = dist > 7.2 && dist < 8.6, onAxis = c >= 14 && c <= 16 && r >= 13;
+    const gold = ring2 || tile === T_ALTAR || (onAxis && tile === T_PATH);
+    if (ring1) {
+      // Dais intérieur indigo royal lisse autour de l'autel solaire
+      const alt = (c + r) & 1;
+      fr(ctx, alt ? "#342e6a" : "#2d2860", sx, sy, T, T);
+      fr(ctx, "rgba(255,222,126,0.08)", sx, sy, T, 1);
+      if (dist > 3.2) fr(ctx, `rgba(240,204,108,${(0.14 + 0.06 * osc(t, 1.8, dist)).toFixed(2)})`, sx, sy, T, T);
+    } else if (gold) {
+      // Allée solaire & anneau doré extérieur en marbre crème-or lisse
+      fr(ctx, (onAxis && !ring2) ? "#e8d6a8" : "#d8c494", sx, sy, T, T);
+      fr(ctx, "rgba(255,248,218,0.22)", sx, sy, T, 1);
+      fr(ctx, "rgba(128,96,42,0.18)", sx, sy + T - 1, T, 1);
       if (onAxis && r >= 17 && c === 14) fr(ctx, "#e8c468", sx, sy, 3, T);
       if (onAxis && r >= 17 && c === 16) fr(ctx, "#e8c468", sx + T - 3, sy, 3, T);
-      if (onAxis && r >= 17 && c === 15) fr(ctx, "rgba(255,242,190,0.28)", sx + 12, sy, 8, T);
+      if (onAxis && r >= 17 && c === 15) fr(ctx, "rgba(255,248,210,0.34)", sx + 12, sy, 8, T);
     } else {
-      fr(ctx, "rgba(38,52,110,0.22)", sx, sy, T, T);
-    }
-    if (Math.abs(dist - 4.5) < 0.45 || Math.abs(dist - 8.2) < 0.40) {
-      fr(ctx, `rgba(255,222,126,${(0.24 + 0.10 * osc(t, 1.9, dist)).toFixed(2)})`, sx, sy, T, T);
+      // Sol cosmique indigo-améthyste profond (zéro rayures horizontales)
+      const alt = ((r + c) & 1) === 0;
+      fr(ctx, alt ? "#2c285e" : "#242050", sx, sy, T, T);
+      fr(ctx, "rgba(176,192,255,0.08)", sx, sy, T, 1);
+      fr(ctx, "rgba(12,10,32,0.20)", sx, sy + T - 1, T, 1);
+      fr(ctx, "rgba(12,10,32,0.14)", sx + ((r & 1) ? 16 : 0), sy, 1, T);
+      if (((r * 13 + c * 7) % 11) === 0) {
+        star4(ctx, sx + 16, sy + 16, 1.5 + osc(t, 1.7, r + c) * 0.9, "rgba(255,232,162,0.45)");
+      }
     }
     return true;
   }
 
   function drawCoeurAltar(ctx, sx, sy, t, alive) {
-    const p = osc(t, 2.2, 0.2), f = Math.floor((t || 0) * 4) & 3;
-    drawShadow(ctx, sx + 16, sy + 20, 22, 13, 0.44);
-    el(ctx, "#d8cfb8", sx + 16, sy + 18, 17, 11);
-    el(ctx, alive ? "#e8c468" : "#8ea4c8", sx + 16, sy + 17, 15, 9.5);
-    el(ctx, alive ? "#fff0b5" : "#dce6f8", sx + 16, sy + 16, 11, 7);
-    if (!sprClean(ctx, "s8.pad_r_" + f, sx, sy, T, T)) el(ctx, alive ? "rgba(255,216,118,0.45)" : "rgba(156,192,238,0.3)", sx + 16, sy + 16, 10, 6);
+    const p = osc(t, 2.2, 0.2);
+    // Dais runique solaire centré exactement sous solar_eye (zéro ombre noire parasite ni dalle opaque derrière)
+    el(ctx, alive ? "rgba(255,212,112,0.26)" : "rgba(148,200,255,0.22)", sx + 16, sy + 16, 28 + p * 3, 18 + p * 2);
+    el(ctx, "#3c325e", sx + 16, sy + 18, 22, 13);
+    el(ctx, alive ? "#e8c468" : "#8ea4c8", sx + 16, sy + 17, 20, 11.5);
+    el(ctx, alive ? "#fff2c0" : "#dce6f8", sx + 16, sy + 16, 15, 8.5);
+    el(ctx, alive ? "#344e92" : "#2e466e", sx + 16, sy + 16, 11, 6.2);
     if (alive) {
-      sprClean(ctx, "s8.d_altar_w_0", sx, sy - 14, T, T);
-      el(ctx, "#ffcf68", sx + 16, sy - 1, 6, 6);
-      el(ctx, "#fffbe0", sx + 16, sy - 1, 3, 3);
-      drawGlow(ctx, sx + 16, sy + 4, 48 + p * 8, "255,218,120", 0.30 + 0.12 * p);
+      drawGlow(ctx, sx + 16, sy + 12, 42 + p * 6, "255,218,120", 0.26 + 0.10 * p);
     } else {
-      el(ctx, "#a8d8ff", sx + 16, sy + 12, 5, 3.5);
-      drawGlow(ctx, sx + 16, sy + 12, 28, "148,208,255", 0.22 + 0.06 * p);
+      el(ctx, "#a8d8ff", sx + 16, sy + 16, 5, 3.5);
+      drawGlow(ctx, sx + 16, sy + 14, 26, "148,208,255", 0.22 + 0.06 * p);
     }
     return true;
   }

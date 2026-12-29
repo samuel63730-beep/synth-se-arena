@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v78g` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v78h` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,7 +38,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v78g — Biome 8 Sanctuaire C2 : `biome_sanctuaire_buildings.js` `57,9 Ko`, audit `12/12` OK ✅)
+## 4. État actuel (V8.0-v78h — Biome 8 Sanctuaire V1 : inspection visuelle `Z0..Z11` & corrections ✅ — 8/8 Biomes complets !)
 
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Sanctuaire Dojo, **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
@@ -46,10 +46,10 @@
 - **Biome 5 Volcan Cendré (`v75aq→v75az`) ✅ :** `9` zones `Z0..Z8` (BFS `9/9`, Boss `magma_brute`), `biome_volcan_render.js` (`73,9 Ko`), Grande Forge-Bastion Z1.
 - **Biome 6 Glacier (`v76a→v76h`, vérifié `Z0..Z9`) ✅ :** `10` zones (BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`), V1 `v76h` validée (`0` erreur console/404).
 - **Biome 7 Ruines (`v77a→v77h`, 100 % clos & vérifié `Z0..Z10`) ✅ :** `biome_ruines.js` (`46,7 Ko`) + `biome_ruines_ext.js` (`30,9 Ko`, `11` zones, BFS `11/11`, `17` liaisons, Boss `steel_brute`), `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`), `biome_ruines_render.js` (`68,3 Ko`), `biome_ruines_buildings.js` (`58,3 Ko`), V1 `v77h` validée.
-- **Biome 8 Sanctuaire Astral (`v78a→v78g` : `A1`+`A2`+`B1`+`B2`+`B3`+`C1`+`C2` ✅) :** `biome_sanctuaire.js` (`41,9 Ko`) + `biome_sanctuaire_ext.js` (`32,9 Ko`, `12` zones, BFS `12/12`, `19` liaisons, Boss `solar_eye`) + `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` clés `s8.*`) + `biome_sanctuaire_render.js` (`57,6 Ko`) + `biome_sanctuaire_buildings.js` (`57,9 Ko` : `Z1` Observatoire ext., arches `Z1/Z3/Z4/Z6`, `Z9` Portail Solaire, `Z10` intérieur *Oracle Aeliana* + *Gardien Lyros* + sphère `2×2` + tapis uni + cartes continues, `Z11` Cœur d'Éther autel solaire contre-rotatif + `8` piliers/`4` obélisques, audit `12/12` OK).
+- **Biome 8 Sanctuaire Astral (`v78a→v78h`, 100 % clos & vérifié visuellement `Z0..Z11` ✅) :** `biome_sanctuaire.js` (`41,9 Ko`) + `biome_sanctuaire_ext.js` (`32,9 Ko`, `12` zones, BFS `12/12`, `19` liaisons, Boss `solar_eye`) + `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` clés `s8.*`) + `biome_sanctuaire_render.js` (`61,0 Ko`) + `biome_sanctuaire_buildings.js` (`59,1 Ko`). V1 `v78h` validée (`0` erreur console/404, `T=32` corrigé, sphère astrale Z10 & autel solaire Z11 recentrés, ombres de nuages désactivées, sols veloutés, éther indigo/violet animé, arbres raccordés, piliers/brasiers ancrés). **Les 8 Biomes sont désormais complets (Biomes 6 Glacier, 7 Ruines & 8 Sanctuaire vérifiés visuellement !).**
 - **Passes corrections antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
 - **Prochaine étape :**
-  1. **`v78h` (Biome 8 Sanctuaire — `V1`) :** Inspection visuelle `Z0..Z11` + corrections finales éventuelles avant clôture du 8e biome.
+  1. **Passe de correction finale biome par biome (dont Marais) + suppression de `_tilesets_ref/`**.
 
 ---
 
@@ -79,4 +79,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_render.js` (`73,9 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `data_core.js` (`71,0 Ko`), `world_render.js` (`70,9 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `biome_ruines_render.js` (`68,3 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `app_adventure_team.js` (`77,8 Ko`), `biome_prairie_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `village.js` (`74,8 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_render.js` (`73,9 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `world_render.js` (`71,0 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `biome_ruines_render.js` (`68,3 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_glacier_render.js` (`67,0 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).

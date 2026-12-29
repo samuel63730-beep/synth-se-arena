@@ -954,11 +954,14 @@
         });
       } else if (k === 6) {
         const be = it.ref, bx = it.a, by = it.b;
-        drawGroundShadow(bx, by, 15.5, 5.8, 29, 0.52);
-        ctx.save();
-        ctx.strokeStyle = isTower ? "#f59e0b" : "#f43f5e"; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.ellipse(bx + HALF_TILE, by + 29, 17.5, 6.8, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
+        const isSolarCore = !isTower && session.themeHint === "sanctuaire_coeur";
+        if (!isSolarCore) {
+          drawGroundShadow(bx, by, 15.5, 5.8, 29, 0.52);
+          ctx.save();
+          ctx.strokeStyle = isTower ? "#f59e0b" : "#f43f5e"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.ellipse(bx + HALF_TILE, by + 29, 17.5, 6.8, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
         const bossL = Array.isArray(be.group) && be.group.length > 0 ? be.group[0] : null;
         const evo = bossL && bossL.evoStage != null ? bossL.evoStage : computeBossEvoStage(session.zone, bossL ? bossL.level : undefined);
         drawMonsterTileSprite(be.leadSpecies, bx, by, Boolean(bossL && bossL.shiny), evo, 1.44, t, be.dir === "left", { shadow: false });
