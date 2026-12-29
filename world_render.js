@@ -569,13 +569,17 @@
             drawTallGrassTileBiome(ctx, sx, sy, r, c, biomeId, isTower, t, nG, sG, wG, eG, pDx, pDy, mov);
           }
         } else if (tile === T_CAMP) {
-          drawGroundShadow(sx, sy, 11.5, 4.5, 25, 0.42);
           const canExtract = typeof window._WE.isExtractionAllowed === "function" ? Boolean(window._WE.isExtractionAllowed()) : true;
-          drawCampTile(ctx, sx, sy, isTower, canExtract, t);
+          if (!(biomeRenderer && biomeRenderer.drawReliefTile && biomeRenderer.drawReliefTile(ctx, sx, sy, r, c, tile, rc, { canExtract, isTower }))) {
+            drawGroundShadow(sx, sy, 11.5, 4.5, 25, 0.42);
+            drawCampTile(ctx, sx, sy, isTower, canExtract, t);
+          }
         } else if (tile === T_ALTAR) {
           if (isTower) {
             const unlocked = !session.bossEntity || Boolean(session.bossEntity.defeated);
-            drawTowerStairsTile(ctx, sx, sy, unlocked, t);
+            if (!(biomeRenderer && biomeRenderer.drawReliefTile && biomeRenderer.drawReliefTile(ctx, sx, sy, r, c, tile, rc, { unlocked, isTower }))) {
+              drawTowerStairsTile(ctx, sx, sy, unlocked, t);
+            }
           } else {
             drawGroundShadow(sx, sy, 13, 4.8, 27, 0.44);
             const bossAlive = Boolean(session.bossEntity && !session.bossEntity.defeated);
@@ -584,10 +588,12 @@
             }
           }
         } else if (tile === T_FOUNTAIN) {
-          drawGroundShadow(sx, sy, 12.5, 4.8, 26, 0.42);
           const fObj = findByTile(session.fountains, c, r);
           const used = Boolean(fObj && fObj.used);
-          drawFountainTile(ctx, sx, sy, used, t);
+          if (!(biomeRenderer && biomeRenderer.drawReliefTile && biomeRenderer.drawReliefTile(ctx, sx, sy, r, c, tile, rc, { fountain: fObj, used, isTower }))) {
+            drawGroundShadow(sx, sy, 12.5, 4.8, 26, 0.42);
+            drawFountainTile(ctx, sx, sy, used, t);
+          }
         } else if (tile === T_PASSAGE) {
           const psgInfo = findByTile(session.passages, c, r);
           const pKind = psgInfo ? psgInfo.kind : "passage";
@@ -1135,7 +1141,7 @@
     rc.biomeId = biomeId; rc.atlasBiome = atlasBiome; rc.pal = pal; rc.bankStyle = bankStyle;
     rc.floorShift = floorShift; rc.p = p; rc.f = f; rc.leader = leader;
     rc.pMoving = pMoving; rc.pWalkPhase = pWalkPhase; rc.fMoving = fMoving; rc.t = t; rc.dt = dt;
-    rc.biomeRenderer = (!isTower && session.themeHint && window._WE && window._WE.BIOME_RENDERERS) ? (window._WE.BIOME_RENDERERS[session.themeHint] || null) : null;
+    rc.biomeRenderer = (session.themeHint && window._WE && window._WE.BIOME_RENDERERS) ? (window._WE.BIOME_RENDERERS[session.themeHint] || null) : null;
     if (rc.biomeRenderer && rc.biomeRenderer.ensureLoaded) rc.biomeRenderer.ensureLoaded(session);
     if (MR && MR.renderPipeline) MR.renderPipeline(ctx, EXPLORE_PIPELINE_LAYERS, rc);
     else if (ME && ME.Renderer && ME.Renderer.renderPipeline) ME.Renderer.renderPipeline(ctx, EXPLORE_PIPELINE_LAYERS, rc);
@@ -1199,8 +1205,18 @@
     if (!isTower && session.minibossEntity && !session.minibossEntity.defeated) {
       drawFloatingBadge("⚔️ Miniboss", session.minibossEntity.x, session.minibossEntity.y, camX, camY, "#fb923c", "#fed7aa");
     }
+    if (isTower && Array.isArray(session.fountains) && session.player) {
+      for (const f of session.fountains) {
+        if (!f || f.used) continue;
+        if (Math.hypot(session.player.x - f.x, session.player.y - f.y) <= 4) {
+          if (f.kind === "mana") drawFloatingBadge("💧 Source", f.x, f.y, camX, camY, "#60a5fa", "#dbeafe");
+          else if (f.kind === "blessing") drawFloatingBadge("✨ Autel", f.x, f.y, camX, camY, "#fbbf24", "#fef3c7");
+          else drawFloatingBadge("⛲ Fontaine", f.x, f.y, camX, camY, "#38bdf8", "#e0f2fe");
+        }
+      }
+    }
     const hasBossLabel = (isTower || Boolean(session.hasBoss)) && Boolean(session.bossEntity && !session.bossEntity.defeated && session.bossX >= 0 && session.bossY >= 0);
-    if (hasBossLabel) drawFloatingBadge(isTower ? "👑 Gardien" : "👑 Boss", session.bossX, session.bossY, camX, camY, "#fb7185", "#fecdd3");
+    if (hasBossLabel) drawFloatingBadge(isTower ? (session.isBossFloor ? "👑 Boss" : "👑 Gardien") : "👑 Boss", session.bossX, session.bossY, camX, camY, "#fb7185", "#fecdd3");
     else if (isTower && session.bossEntity && session.bossX >= 0 && session.bossY >= 0) drawFloatingBadge("🪜 Escalier", session.bossX, session.bossY, camX, camY, "#facc15", "#fef08a");
   }
 
@@ -1334,12 +1350,12 @@
       }
     }
 
-    // Fontaines astrales non utilisées en Tour (cyan doux)
+    // Fontaines, Sources de Mana et Autels d'Éveil non utilisés en Tour
     if (Array.isArray(session.fountains)) {
       for (const f of session.fountains) {
         if (!f.used) {
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillRect(ox + f.x * scale, oy + f.y * scale, 2.5, 2.5);
+          ctx.fillStyle = f.kind === "blessing" ? "#e879f9" : (f.kind === "mana" ? "#60a5fa" : "#38bdf8");
+          ctx.fillRect(ox + f.x * scale, oy + f.y * scale, 2.6, 2.6);
         }
       }
     }

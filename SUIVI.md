@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79n` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79o` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -19,9 +19,9 @@
 
 ---
 
-## 2. Architecture active (75 fichiers JS + index/css + 2 docs)
+## 2. Architecture active (77 fichiers JS + index/css + 2 docs)
 
-- **Chargement (`index.html`, `10,3 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `75` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier*`, `biome_ruines*`, `biome_sanctuaire*`, `world_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `biome_sanctuaire_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_volcan_castle`→`biome_volcan_boss`→`biome_volcan_forge`→`biome_glacier_*`→`biome_ruines_*`→`biome_sanctuaire_*`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*` incl. `village_hub_render`/`village_hub`, `pause_menu`, `app_*`).
+- **Chargement (`index.html`, `10,3 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `77` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier*`, `biome_ruines*`, `biome_sanctuaire*`, `world_gen`, `tower_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `biome_sanctuaire_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_volcan_castle`→`biome_volcan_boss`→`biome_volcan_forge`→`biome_glacier_*`→`biome_ruines_*`→`biome_sanctuaire_*`→`tower_render`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*` incl. `village_hub_render`/`village_hub`, `pause_menu`, `app_*`).
 - **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `VOLCAN_CASTLE` / `VOLCAN_BOSS` / `VOLCAN_FORGE` / `GLACIER_BUILDINGS` / `RUINES_BUILDINGS` / `SANCTUAIRE_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `window.VillageHub` ↔ `VillageHubRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `VolcanAtlas` (`v78o`) + `GlacierAtlas` (`584` `g6.*`) + `RuinesAtlas` (`824` `r7.*`) + `SanctuaireAtlas` (`840` `s8.*`), `returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
 
 ---
@@ -37,8 +37,9 @@
 
 ---
 
-## 4. État actuel (V8.0-v79n — Intérieur Grande Forge Z8 refondu ✅)
+## 4. État actuel (V8.0-v79o — Tour d'Éveil V8.0 refondue ✅)
 
+- **Tour d'Éveil V8.0 (`v79o`, `tower_gen.js` + `tower_render.js`) ✅ :** Grille `30×30` (5–7 salles variées chanfreinées/piliers, couloirs 2 cases + boucles tactiques, ponts sur gouffres animés), **5 paliers cycliques ×5** (*Vestibule d'Azur*, *Galerie des Runes*, *Cloître Doré*, *Crypte de Basalte*, *Sanctuaire Céleste*). Fontaines garanties paliers ×5, Sources de Mana (`+45% PM`), Autels d'Éveil (bonus coffre), Coffres Royaux (`+35%` sur ×5), correctif `group` Évo/Shiny, `world_gen.js` allégé (`59 Ko`). Audit BFS `50/50` étages OK, `0` clé d'atlas manquante.
 - **Carrefour des Horizons (`v79j`, `village_hub.js` + `village_hub_render.js`) ✅ :** Grille `28×29` (`298/298` BFS, `8/8` accès). Esplanade octogonale, Rose des Vents gravée, débordements organiques, dalles de passage, reliefs séparateurs naturels, `8` entrées fondues, particules, Arche Nord, Relais, Étal, Panneau, Belvédère Sud, `4` PNJ, verrous centrés.
 - **Grotte du Dojo (`v79h`, `village_sanctuary.js` + `village_render.js` + `village.js`) ✅ :** Entrée Nord rocheuse (lueur cyan), caverne `22×20` (`2` bassins, `114` cases BFS `0` isolée), sortie Sud fluide.
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Dojo, **Prairie** (`7`, BFS `7/7`), **Forêt** (`7`, BFS `7/7`).
@@ -80,4 +81,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `village_hub_render.js` (`78,4 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`77,2 Ko`), `biome_volcan_render.js` (`76,7 Ko`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `biome_ruines_render.js` (`71,5 Ko`), `world_render.js` (`71,0 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `world_gen.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `world_interactions.js` (`67,7 Ko`), `biome_volcan.js` (`67,5 Ko`), `village_render.js` (`66,4 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `village_hub_render.js` (`78,4 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`77,2 Ko`), `biome_volcan_render.js` (`76,7 Ko`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `world_render.js` (`72,2 Ko`), `biome_ruines_render.js` (`71,5 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `world_interactions.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `biome_volcan.js` (`67,5 Ko`), `village_render.js` (`66,4 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).

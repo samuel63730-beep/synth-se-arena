@@ -405,7 +405,7 @@ const WorldExplore = (() => {
       leaderUid,
       leaderArchetype,
       towerChest,
-      zone: { id: "tower", name: `Tour d'Éveil — Étage ${floor}` },
+      zone: { id: "tower", name: mapData.zoneName || `Tour d'Éveil — Étage ${floor}` },
       sectorTransitionGuard: 0,
       postBattleGrace: 0,
       ...mapData,
@@ -458,7 +458,7 @@ const WorldExplore = (() => {
 
     renderView();
     syncExploreMusic();
-    showToast(`🗼 Étage ${floor} généré — Trouvez l'Escalier Astral !`);
+    showToast(`🗼 Étage ${floor}${mapData.stratumTitle ? ` · ${mapData.stratumTitle}` : ""}${mapData.isBossFloor ? " ★ Palier Boss" : ""} — Trouvez l'Escalier Astral !`);
   }
 
   function clearHeldInputs() {
@@ -1318,7 +1318,7 @@ const WorldExplore = (() => {
     const headerHtml = isTower ? `
       <div id="world-explore-header" class="${fs ? "hidden " : ""}rpg-panel-gold px-2.5 py-2 mb-2 flex items-center justify-between gap-2 shrink-0 border-indigo-400/70">
         <div>
-          <div class="text-xs font-black text-cyan-300">🗼 Tour d'Éveil — Étage ${session.floor}</div>
+          <div class="text-xs font-black text-cyan-300">🗼 ${session.zone && session.zone.name ? session.zone.name : `Tour d'Éveil — Étage ${session.floor}`}</div>
           <div id="world-loot-hud" class="text-[10px] font-bold text-slate-200">${fs ? "" : `📦 Coffre Temp. : <span class="text-amber-300">🪙 ${session.towerChest.gold}</span> • <span class="text-cyan-300">💠 ${session.towerChest.shards}</span>`}</div>
         </div>
         <div class="flex items-center gap-1.5">

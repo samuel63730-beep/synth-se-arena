@@ -357,22 +357,64 @@
       }
     }
 
-    // 2b. Check Astral Fountain (Tower single-use per floor: restores 35% HP & MP)
+    // 2b. Check Astral Fountain / Mana Source / Blessing Altar (Tower single-use per floor)
     if (WE_CORE.session.mode === "tower" && WE_CORE.session.fountains) {
       const fountain = WE_CORE.session.fountains.find(f => !f.used && f.x === x && f.y === y);
       if (fountain) {
         fountain.used = true;
         clearPlayerPath();
         playSFX("heal");
-        for (const m of state.party) {
-          if (m.hp > 0) {
-            const st = computeStats(m);
-            m.hp = Math.min(st.maxHp, m.hp + Math.floor(st.maxHp * 0.35));
-            m.mp = Math.min(st.maxMp, m.mp + Math.floor(st.maxMp * 0.35));
+        if (fountain.kind === "mana") {
+          for (const m of state.party) {
+            if (m.hp > 0) {
+              const st = computeStats(m);
+              m.mp = Math.min(st.maxMp, m.mp + Math.floor(st.maxMp * 0.45));
+            }
           }
+          if (typeof spawnExploreBurst === "function") spawnExploreBurst(x, y, "#60a5fa");
+          saveGame();
+          showToast("💧 Source de Mana Astrale : +45% PM restaurés pour l'équipe !");
+        } else if (fountain.kind === "blessing") {
+          const rw = fountain.reward || { type: "shards", amount: 1, label: "💠 +1 Éclat d'Éveil" };
+          const jewelBonusPct = typeof getTalentValue === "function" ? getTalentValue("tower_jewels") : 0;
+          const jewelMult = 1 + jewelBonusPct / 100;
+          let label = rw.label || "Bénédiction Astrale";
+          if (rw.type === "jewels" && rw.jewels) {
+            const scaled = {};
+            const parts = [];
+            for (const [k, v] of Object.entries(rw.jewels)) {
+              const qty = jewelBonusPct > 0 ? Math.max(1, Math.round(v * jewelMult)) : v;
+              scaled[k] = qty;
+              const meta = resolveLootMeta(k, rw.label);
+              parts.push(`${meta.icon} +${qty} ${meta.name}`);
+            }
+            if (typeof addJewelsToTowerChest === "function") addJewelsToTowerChest(WE_CORE.session.towerChest, scaled);
+            if (parts.length > 0) label = parts.join(" • ");
+          } else if (rw.type === "shards") {
+            const amt = jewelBonusPct > 0 ? Math.max(1, Math.round((rw.amount || 1) * jewelMult)) : (rw.amount || 1);
+            WE_CORE.session.towerChest.shards += amt;
+            label = `💠 +${amt} Éclats d'Éveil`;
+          } else {
+            const amt = jewelBonusPct > 0 ? Math.max(1, Math.round((rw.amount || 20) * jewelMult)) : (rw.amount || 20);
+            WE_CORE.session.towerChest.gold += amt;
+            label = `🪙 +${amt} Or Astral`;
+          }
+          if (typeof spawnExploreBurst === "function") spawnExploreBurst(x, y, "#fbbf24");
+          updateHudStrip();
+          saveGame();
+          showToast(`✨ Autel d'Éveil : ${label} ajouté au coffre temporaire !`);
+        } else {
+          for (const m of state.party) {
+            if (m.hp > 0) {
+              const st = computeStats(m);
+              m.hp = Math.min(st.maxHp, m.hp + Math.floor(st.maxHp * 0.35));
+              m.mp = Math.min(st.maxMp, m.mp + Math.floor(st.maxMp * 0.35));
+            }
+          }
+          if (typeof spawnExploreBurst === "function") spawnExploreBurst(x, y, "#38bdf8");
+          saveGame();
+          showToast("⛲ Fontaine Astrale : +35% PV et PM restaurés pour l'équipe !");
         }
-        saveGame();
-        showToast("⛲ Fontaine Astrale : +35% PV et PM restaurés pour l'équipe !");
       }
     }
 
