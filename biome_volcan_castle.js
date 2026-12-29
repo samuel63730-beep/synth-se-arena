@@ -582,6 +582,17 @@
           if (c === Math.floor((rm.x0 + rm.x1) / 2)) sprClean(ctx, rm.y0 < 15 ? "v5.rc_ban_r2" : "v5.rc_ban_k1", sx + 8, sy + 4, 16, 22);
           fr(ctx, "rgba(28,12,8,0.28)", sx, sy + T - 4, T, 4);
         }
+        if (rm.y0 === 10 && (r === rm.y0 || r === rm.y1)) {
+          if (c === rm.x1) {
+            fr(ctx, "#231511", sx + T - 3, sy, 3, T);
+            fr(ctx, "#9c785c", sx + T - 5, sy, 2, T);
+            if (r === 10) fr(ctx, "#c8964e", sx + T - 5, sy + T - 3, 4, 2);
+          } else if (c === rm.x0) {
+            fr(ctx, "#231511", sx, sy, 3, T);
+            fr(ctx, "#9c785c", sx + 3, sy, 2, T);
+            if (r === 10) fr(ctx, "#c8964e", sx + 1, sy + T - 3, 4, 2);
+          }
+        }
       } else {
         const isW = c < 19;
         if (!spr(ctx, isW ? "v5.cw_ramp_l" : "v5.cw_ramp_r", sx, sy, T, T)) fr(ctx, "#8c6b53", sx, sy, T, T);
@@ -1014,7 +1025,7 @@
 
   /* 8. EXPORT PUBLIC BRANCHÉ SUR biome_volcan_buildings.js */
   WE.VOLCAN_CASTLE = {
-    VERSION: "V8.0-v78p",
+    VERSION: "V8.0-v79k",
     isCastleFootprint,
     drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme) {
       const s = rc && rc.session; void nb;

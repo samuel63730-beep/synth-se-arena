@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79j` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79k` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -45,7 +45,7 @@
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Grotte du Dojo (`v79h` ✅), **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, `Z9` *Lac Souterrain*, Relais `Z7`.
-- **Biome 5 Volcan Cendré (`v75aq→v75az`, `v78j→v78p`) ✅ :** **`10` zones `Z0..Z9`** (BFS `10/10`, Boss `magma_brute`), `biome_volcan_render.js` (`75,7 Ko`), `biome_volcan_buildings.js` (`73,1 Ko`), `biome_volcan_castle.js`. **`v78o`/`v78p`** : `Z5` *Citadelle d'Obsidienne* + `Z9` *Salle du Château* + arches alignées `T=32` ✅.
+- **Biome 5 Volcan Cendré (`v75aq→v75az`, `v78j→v78p`, `v79k`) ✅ :** **`10` zones `Z0..Z9`** (BFS `10/10`, Boss `magma_brute`), `biome_volcan_render.js` (`75,7 Ko`), `biome_volcan_buildings.js` (`73,1 Ko`), `biome_volcan_castle.js`. **`v78o`/`v78p`** : `Z5` *Citadelle d'Obsidienne* + `Z9` *Salle du Château* + arches alignées `T=32` ✅. **`v79k`** : `Z5` bastion NE détaché à l'identique du bastion NO (`31..34`) + arche Nord derrière le donjon retirée (pont Nord conservé).
 - **Biome 6 Glacier (`v76a→v76h`, vérifié `Z0..Z9`) ✅ :** `10` zones (BFS `10/10`, Boss `snow_hare`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `biome_glacier_buildings.js` (`57,9 Ko`).
 - **Biome 7 Ruines (`v77a→v77h`, 100 % clos `Z0..Z10`) ✅ :** `biome_ruines.js` (`46,7 Ko`) + `biome_ruines_ext.js` (`30,9 Ko`, `11` zones, BFS `11/11`, Boss `steel_brute`), `biome_ruines_atlas.js` (`12,5 Ko`, `824` clés `r7.*`), `biome_ruines_render.js` (`71,5 Ko`), `biome_ruines_buildings.js` (`58,3 Ko`).
 - **Biome 8 Sanctuaire Astral (`v78a→v78h`, `v79b→v79f` ✅) :** `biome_sanctuaire.js` (`51,3 Ko`) + `biome_sanctuaire_ext.js` (`24,3 Ko`, `12` zones, BFS `12/12`, Boss `solar_eye`) + `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` clés `s8.*`) + `biome_sanctuaire_render.js` (`76,3 Ko`) + `biome_sanctuaire_buildings.js` (`61,8 Ko`). **`v79d`** : bleu nuit & or. **`v79f`** : vide refondu — mer de nuages parallaxe 3 couches sans raccord, `6` îlots lointains, rebords rocheux continus & cascades lumineuses (`2–5`/zone ext., `0` en Z10), vérifié visuellement (`0` erreur).

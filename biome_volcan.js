@@ -849,7 +849,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 10, 10, 28, 28, T_FLOOR);
     // Bastions d'angle extérieurs (NO / NE)
     fillRect(g, 3, 3, 6, 6, T_WALL);
-    fillRect(g, 32, 3, 35, 6, T_WALL);
+    fillRect(g, 31, 3, 34, 6, T_WALL);
     // 4 Tours rondes d'angle (3×3 chacune)
     const towers = [
       { id: "nw", x0: 10, y0: 10, x1: 12, y1: 12 },
@@ -943,7 +943,6 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       towers,
       ramparts,
       gates: [
-        { x: 19, y: 10, dir: "N" },
         { x: 19, y: 27, dir: "S" },
         { x: 10, y: 19, dir: "W" },
         { x: 28, y: 19, dir: "E" }
@@ -960,7 +959,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         cliffHeights: [
           { x0: 0,  y0: 0,  x1: 37, y1: 6,  h: 4 },
           { x0: 2,  y0: 2,  x1: 7,  y1: 7,  h: 3 },
-          { x0: 31, y0: 2,  x1: 36, y1: 7,  h: 3 }
+          { x0: 30, y0: 2,  x1: 35, y1: 7,  h: 3 }
         ],
         castleFortress,
         citadelGate: { x: 19, y: 1 },
