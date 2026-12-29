@@ -1,7 +1,7 @@
 /* ============================================================================
    BIOME 5 — L'ASCENSION DU VOLCAN CENDRÉ : RENDU COMPLET (v75au — Croûte & Braises)
    9 zones Z0..Z8 via clés pixel-vérifiées v5.* (window.VolcanAtlas).
-   - Ponts auto-orientés (bois, mine, pierre sombre) sans bordure parasite
+   - Ponts auto-orientés ignifugés (basalte, fer forgé, pierre sombre) sans bordure parasite
    - Escaliers 2/3 cases sans double bordure centrale
    - Falaises 4×5 lissées (2 cases, bords fins, murs grotte Z2, remparts Z5/Z7)
    - Tous les décors réellement dessinés (rails auto-connectés, dalles runiques,
@@ -64,15 +64,15 @@
   };
 
   const ZONE_PROFILES = {
-    volcan_piemont:   { floor: F_OCHRE,  alt: F_WARM,   path: F_ASH,    lava: "magma", wall: "cliff_ochre",  fc:"#a0644a", pc:"#8f6b5f", wc:"#5e382a", bridge:"wood",  tint:"rgba(255,140,60,0.04)",  embers:14, ash:10 },
-    volcan_forgerons: { floor: F_OCHRE,  alt: F_BASALT, path: F_APLAT,  lava: "magma", wall: "cliff_ochre",  fc:"#8c5d49", pc:"#7e746a", wc:"#543428", bridge:"wood",  tint:"rgba(255,130,45,0.05)",  embers:16, ash:8  },
-    volcan_galeries:  { floor: F_CDARK,  alt: F_CMID,   path: F_CMID,   lava: "blava", wall: "cave",         fc:"#574436", pc:"#6e5744", wc:"#2d221c", bridge:"mine",  tint:"rgba(28,14,16,0.13)",    embers:10, ash:4  },
-    volcan_faille:    { floor: F_BASALT, alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_basalt", fc:"#5d4343", pc:"#8b7c74", wc:"#38292b", bridge:"wood",  tint:"rgba(240,95,30,0.06)",   embers:22, ash:12 },
-    volcan_fumeurs:   { floor: F_ASH,    alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_ash",    fc:"#8f6666", pc:"#998f86", wc:"#5c3e3e", bridge:"wood",  tint:"rgba(210,130,110,0.06)", embers:14, ash:24 },
-    volcan_citadelle: { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "dlava", wall: "dungeon",      fc:"#59483b", pc:"#4c3a32", wc:"#2e2422", bridge:"stone", tint:"rgba(60,24,20,0.07)",    embers:18, ash:8  },
-    volcan_crete:     { floor: F_BASALT, alt: F_BTOP,   path: F_ASH,    lava: "blava", wall: "cliff_basalt", fc:"#584040", pc:"#8a6c64", wc:"#342527", bridge:"stone", tint:"rgba(255,95,28,0.08)",   embers:28, ash:16 },
-    volcan_cratere:   { floor: F_DFLR2,  alt: F_BASALT, path: F_DFLOOR, lava: "dlava", wall: "dungeon",      fc:"#4e3b35", pc:"#6e5a4c", wc:"#291e1e", bridge:"stone", tint:"rgba(255,80,20,0.09)",   embers:32, ash:10 },
-    volcan_forge:     { floor: F_FSTONE, alt: F_FWOOD,  path: F_FWOOD,  lava: "dlava", wall: "forge",        fc:"#4b4c5e", pc:"#8f6a44", wc:"#26232d", bridge:"wood",  tint:"rgba(255,130,45,0.05)",  embers:6,  ash:0  }
+    volcan_piemont:   { floor: F_OCHRE,  alt: F_WARM,   path: F_ASH,    lava: "magma", wall: "cliff_ochre",  fc:"#a0644a", pc:"#8f6b5f", wc:"#5e382a", bridge:"basalt", tint:"rgba(255,140,60,0.04)",  embers:14, ash:10 },
+    volcan_forgerons: { floor: F_OCHRE,  alt: F_BASALT, path: F_APLAT,  lava: "magma", wall: "cliff_ochre",  fc:"#8c5d49", pc:"#7e746a", wc:"#543428", bridge:"iron",   tint:"rgba(255,130,45,0.05)",  embers:16, ash:8  },
+    volcan_galeries:  { floor: F_CDARK,  alt: F_CMID,   path: F_CMID,   lava: "blava", wall: "cave",         fc:"#574436", pc:"#6e5744", wc:"#2d221c", bridge:"iron",   tint:"rgba(28,14,16,0.13)",    embers:10, ash:4  },
+    volcan_faille:    { floor: F_BASALT, alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_basalt", fc:"#5d4343", pc:"#8b7c74", wc:"#38292b", bridge:"basalt", tint:"rgba(240,95,30,0.06)",   embers:22, ash:12 },
+    volcan_fumeurs:   { floor: F_ASH,    alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_ash",    fc:"#8f6666", pc:"#998f86", wc:"#5c3e3e", bridge:"iron",   tint:"rgba(210,130,110,0.06)", embers:14, ash:24 },
+    volcan_citadelle: { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "dlava", wall: "dungeon",      fc:"#59483b", pc:"#4c3a32", wc:"#2e2422", bridge:"stone",  tint:"rgba(60,24,20,0.07)",    embers:18, ash:8  },
+    volcan_crete:     { floor: F_BASALT, alt: F_BTOP,   path: F_ASH,    lava: "blava", wall: "cliff_basalt", fc:"#584040", pc:"#8a6c64", wc:"#342527", bridge:"stone",  tint:"rgba(255,95,28,0.08)",   embers:28, ash:16 },
+    volcan_cratere:   { floor: F_DFLR2,  alt: F_BASALT, path: F_DFLOOR, lava: "dlava", wall: "dungeon",      fc:"#4e3b35", pc:"#6e5a4c", wc:"#291e1e", bridge:"stone",  tint:"rgba(255,80,20,0.09)",   embers:32, ash:10 },
+    volcan_forge:     { floor: F_FSTONE, alt: F_FWOOD,  path: F_FWOOD,  lava: "dlava", wall: "forge",        fc:"#4b4c5e", pc:"#8f6a44", wc:"#26232d", bridge:"iron",   tint:"rgba(255,130,45,0.05)",  embers:6,  ash:0  }
   };
   const ZONE_IDS = Object.keys(ZONE_PROFILES);
 
@@ -397,20 +397,21 @@
       if (!spr(ctx, F_DFLOOR[(r + c) % F_DFLOOR.length], sx, sy, T, T)) {
         ctx.fillStyle = "#5c4d45"; ctx.fillRect(sx, sy, T, T);
       }
-      // Jointures dalles discrètes
       ctx.fillStyle = "rgba(24, 18, 20, 0.25)";
       ctx.fillRect(sx, sy + 15, T, 1);
       ctx.fillRect(sx + 15, sy, 1, T);
-      // Parapets crénelés UNIQUEMENT le long de la lave (jamais à l'entrée/sortie !)
+      // Parapets crénelés + reflet chaud côté lave (jamais à l'entrée/sortie !)
       const drawParaH = (y, top) => {
         ctx.fillStyle = "#261e20"; ctx.fillRect(sx, y, T, 5);
         ctx.fillStyle = "#6e5f56"; ctx.fillRect(sx, top ? y + 1 : y, T, 2);
         ctx.fillStyle = "#918075"; ctx.fillRect(sx + 2, top ? y + 1 : y, 10, 1); ctx.fillRect(sx + 20, top ? y + 1 : y, 10, 1);
+        ctx.fillStyle = "rgba(255, 110, 30, 0.24)"; ctx.fillRect(sx, top ? y : y + 4, T, 1);
       };
       const drawParaV = (x, left) => {
         ctx.fillStyle = "#261e20"; ctx.fillRect(x, sy, 5, T);
         ctx.fillStyle = "#6e5f56"; ctx.fillRect(left ? x + 1 : x, sy, 2, T);
         ctx.fillStyle = "#918075"; ctx.fillRect(left ? x + 1 : x, sy + 2, 1, 10); ctx.fillRect(left ? x + 1 : x, sy + 20, 1, 10);
+        ctx.fillStyle = "rgba(255, 110, 30, 0.24)"; ctx.fillRect(left ? x : x + 4, sy, 1, T);
       };
       if (nHaz) drawParaH(sy, true);
       if (sHaz) drawParaH(sy + T - 5, false);
@@ -419,72 +420,141 @@
       return;
     }
 
-    if (prof.bridge === "mine") {
-      let key;
-      if (horiz) {
-        const col = !wBr ? "l" : (!eBr ? "r" : "c");
-        key = (!sBr && !nBr) ? `v5.mbridge_h${col}` : (!sBr ? `v5.mbridge_hb${col}` : `v5.mbridge_h${col}`);
-      } else {
-        const col = !wBr ? "0" : (!eBr ? "2" : "1");
-        key = !sBr ? `v5.mbridge_b${col}` : `v5.mbridge_t${col}`;
-      }
-      if (spr(ctx, key, sx, sy, T, T)) {
-        if (horiz && nHaz) { ctx.fillStyle = "#3f2616"; ctx.fillRect(sx, sy, T, 3); }
-        if (horiz && sHaz) { ctx.fillStyle = "#3f2616"; ctx.fillRect(sx, sy + T - 3, T, 3); }
-        if (!horiz && wHaz) { ctx.fillStyle = "#3f2616"; ctx.fillRect(sx, sy, 3, T); }
-        if (!horiz && eHaz) { ctx.fillStyle = "#3f2616"; ctx.fillRect(sx + T - 3, sy, 3, T); }
-        return;
-      }
-    }
+    if (prof.bridge === "basalt") {
+      // Pont de basalte & pierre volcanique (Z0 Piémont, Z3 Faille du Magma)
+      ctx.fillStyle = "#2d2428"; ctx.fillRect(sx, sy, T, T);
+      spr(ctx, F_FSTONE[(r + c) % F_FSTONE.length], sx, sy, T, T);
+      ctx.fillStyle = "rgba(26, 20, 24, 0.30)"; ctx.fillRect(sx, sy, T, T);
 
-    // Pont en bois (Z0, Z1, Z3, Z4)
-    if (!horiz) {
-      const col = !wBr ? "l" : (!eBr ? "r" : "c");
-      if (!spr(ctx, `v5.wood_bridge_${col}`, sx, sy, T, T)) {
-        ctx.fillStyle = "#8a5c38"; ctx.fillRect(sx, sy, T, T);
-      }
-      if (wHaz) {
-        ctx.fillStyle = "#3f2412"; ctx.fillRect(sx, sy, 4, T);
-        ctx.fillStyle = "#a87344"; ctx.fillRect(sx + 1, sy, 2, T);
-        if (!nBr || !sBr) { ctx.fillStyle = "#5c361c"; ctx.fillRect(sx, !nBr ? sy : sy + T - 5, 5, 5); }
-      }
-      if (eHaz) {
-        ctx.fillStyle = "#3f2412"; ctx.fillRect(sx + T - 4, sy, 4, T);
-        ctx.fillStyle = "#a87344"; ctx.fillRect(sx + T - 3, sy, 2, T);
-        if (!nBr || !sBr) { ctx.fillStyle = "#5c361c"; ctx.fillRect(sx + T - 5, !nBr ? sy : sy + T - 5, 5, 5); }
+      const drawClamp = (cx, cy) => {
+        ctx.fillStyle = "#1d2026"; ctx.fillRect(cx, cy, 4, 3);
+        ctx.fillStyle = "#6c7485"; ctx.fillRect(cx + 1, cy + 1, 2, 1);
+      };
+      if (!horiz) {
+        // Assises horizontales de lourdes dalles basaltiques
+        [0, 11, 21].forEach((oy, i) => {
+          const h = i === 1 ? 10 : 11;
+          ctx.fillStyle = ((r + i) & 1) ? "rgba(75, 62, 66, 0.45)" : "rgba(56, 45, 49, 0.45)";
+          ctx.fillRect(sx + 1, sy + oy + 1, T - 2, h - 2);
+          ctx.fillStyle = "#615257"; ctx.fillRect(sx + 1, sy + oy + 1, T - 2, 1);
+          ctx.fillStyle = "#1a1316"; ctx.fillRect(sx, sy + oy, T, 1);
+          const jx = ((r + i) & 1) ? 11 : 21;
+          ctx.fillRect(sx + jx, sy + oy, 1, h);
+          drawClamp(sx + jx - 1, sy + oy + (h > 8 ? 3 : 2));
+        });
+        // Bordures de basalte massif côté lave + reflet magma + bornes d'ancrage
+        const drawWallV = (x, left) => {
+          ctx.fillStyle = "#191316"; ctx.fillRect(x, sy, 5, T);
+          ctx.fillStyle = "#4b3e42"; ctx.fillRect(left ? x + 1 : x, sy, 3, T);
+          ctx.fillStyle = "#75656b";
+          ctx.fillRect(left ? x + 1 : x + 1, sy + 2, 2, 11);
+          ctx.fillRect(left ? x + 1 : x + 1, sy + 18, 2, 11);
+          ctx.fillStyle = "rgba(255, 118, 36, 0.30)";
+          ctx.fillRect(left ? x : x + 4, sy, 1, T);
+        };
+        if (wHaz) drawWallV(sx, true);
+        if (eHaz) drawWallV(sx + T - 5, false);
+        const bollard = (x, y) => {
+          ctx.fillStyle = "#191316"; ctx.fillRect(x, y, 6, 6);
+          ctx.fillStyle = "#5c4d52"; ctx.fillRect(x + 1, y + 1, 4, 4);
+          ctx.fillStyle = "#8a787e"; ctx.fillRect(x + 1, y + 1, 4, 1);
+        };
+        if (!nBr && wHaz) bollard(sx, sy);
+        if (!sBr && wHaz) bollard(sx, sy + T - 6);
+        if (!nBr && eHaz) bollard(sx + T - 6, sy);
+        if (!sBr && eHaz) bollard(sx + T - 6, sy + T - 6);
+      } else {
+        // Assises verticales de lourdes dalles basaltiques
+        [0, 11, 21].forEach((ox, i) => {
+          const w = i === 1 ? 10 : 11;
+          ctx.fillStyle = ((c + i) & 1) ? "rgba(75, 62, 66, 0.45)" : "rgba(56, 45, 49, 0.45)";
+          ctx.fillRect(sx + ox + 1, sy + 1, w - 2, T - 2);
+          ctx.fillStyle = "#615257"; ctx.fillRect(sx + ox + 1, sy + 1, 1, T - 2);
+          ctx.fillStyle = "#1a1316"; ctx.fillRect(sx + ox, sy, 1, T);
+          const jy = ((c + i) & 1) ? 11 : 21;
+          ctx.fillRect(sx + ox, sy + jy, w, 1);
+          drawClamp(sx + ox + 2, sy + jy - 1);
+        });
+        const drawWallH = (y, top) => {
+          ctx.fillStyle = "#191316"; ctx.fillRect(sx, y, T, 5);
+          ctx.fillStyle = "#4b3e42"; ctx.fillRect(sx, top ? y + 1 : y, T, 3);
+          ctx.fillStyle = "#75656b";
+          ctx.fillRect(sx + 2, top ? y + 1 : y + 1, 11, 2);
+          ctx.fillRect(sx + 18, top ? y + 1 : y + 1, 11, 2);
+          ctx.fillStyle = "rgba(255, 118, 36, 0.30)";
+          ctx.fillRect(sx, top ? y : y + 4, T, 1);
+        };
+        if (nHaz) drawWallH(sy, true);
+        if (sHaz) drawWallH(sy + T - 5, false);
+        const bollard = (x, y) => {
+          ctx.fillStyle = "#191316"; ctx.fillRect(x, y, 6, 6);
+          ctx.fillStyle = "#5c4d52"; ctx.fillRect(x + 1, y + 1, 4, 4);
+          ctx.fillStyle = "#8a787e"; ctx.fillRect(x + 1, y + 1, 4, 1);
+        };
+        if (!wBr && nHaz) bollard(sx, sy);
+        if (!eBr && nHaz) bollard(sx + T - 6, sy);
+        if (!wBr && sHaz) bollard(sx, sy + T - 6);
+        if (!eBr && sHaz) bollard(sx + T - 6, sy + T - 6);
       }
       return;
     }
-    // Pont horizontal en bois : planches verticales nettes + garde-corps Nord/Sud + poteaux d'angle
-    ctx.fillStyle = "#6e4729";
-    ctx.fillRect(sx, sy, T, T);
+
+    // Passerelle en fer forgé & acier riveté (Z1 Forgerons, Z2 Galeries, Z4 Pont Suspendu, Z8 Forge)
+    ctx.fillStyle = "#20232b"; ctx.fillRect(sx, sy, T, T);
+    const drawPost = (x, y) => {
+      ctx.fillStyle = "#13151b"; ctx.fillRect(x, y, 6, 6);
+      ctx.fillStyle = "#4e5666"; ctx.fillRect(x + 1, y + 1, 4, 4);
+      ctx.fillStyle = "#f97316"; ctx.fillRect(x + 2, y + 2, 2, 2);
+      ctx.fillStyle = "#fde047"; ctx.fillRect(x + 2, y + 2, 1, 1);
+    };
+    if (!horiz) {
+      for (let py = 0; py < T; py += 8) {
+        // Fin reflet de lave filtrant sous la grille d'acier
+        ctx.fillStyle = "rgba(255, 120, 35, 0.22)";
+        ctx.fillRect(sx + 4, sy + py, T - 8, 1);
+        ctx.fillStyle = ((py / 8 + r) & 1) ? "#3a404d" : "#313642";
+        ctx.fillRect(sx + 1, sy + py + 1, T - 2, 6);
+        ctx.fillStyle = "#5f6778"; ctx.fillRect(sx + 1, sy + py + 1, T - 2, 1);
+        ctx.fillStyle = "#14161c";
+        ctx.fillRect(sx + 6, sy + py + 3, 2, 2);
+        ctx.fillRect(sx + T - 8, sy + py + 3, 2, 2);
+      }
+      const drawRailV = (x, left) => {
+        ctx.fillStyle = "#13151b"; ctx.fillRect(x, sy, 5, T);
+        ctx.fillStyle = "#4e5666"; ctx.fillRect(left ? x + 1 : x, sy, 3, T);
+        ctx.fillStyle = "#8892a6"; ctx.fillRect(left ? x + 2 : x + 1, sy, 1, T);
+        ctx.fillStyle = "rgba(255, 115, 30, 0.26)"; ctx.fillRect(left ? x : x + 4, sy, 1, T);
+      };
+      if (wHaz) drawRailV(sx, true);
+      if (eHaz) drawRailV(sx + T - 5, false);
+      if (!nBr && wHaz) drawPost(sx, sy);
+      if (!sBr && wHaz) drawPost(sx, sy + T - 6);
+      if (!nBr && eHaz) drawPost(sx + T - 6, sy);
+      if (!sBr && eHaz) drawPost(sx + T - 6, sy + T - 6);
+      return;
+    }
     for (let px = 0; px < T; px += 8) {
-      ctx.fillStyle = ((px / 8 + c) & 1) ? "#9c6b42" : "#8b5e38";
-      ctx.fillRect(sx + px + 1, sy + 2, 6, T - 4);
-      ctx.fillStyle = "#b58254";
-      ctx.fillRect(sx + px + 1, sy + 3, 2, T - 6);
-      ctx.fillStyle = "#3b2313";
-      ctx.fillRect(sx + px + 2, sy + 6, 2, 2);
-      ctx.fillRect(sx + px + 2, sy + T - 8, 2, 2);
+      ctx.fillStyle = "rgba(255, 120, 35, 0.22)";
+      ctx.fillRect(sx + px, sy + 4, 1, T - 8);
+      ctx.fillStyle = ((px / 8 + c) & 1) ? "#3a404d" : "#313642";
+      ctx.fillRect(sx + px + 1, sy + 1, 6, T - 2);
+      ctx.fillStyle = "#5f6778"; ctx.fillRect(sx + px + 1, sy + 1, 1, T - 2);
+      ctx.fillStyle = "#14161c";
+      ctx.fillRect(sx + px + 3, sy + 6, 2, 2);
+      ctx.fillRect(sx + px + 3, sy + T - 8, 2, 2);
     }
-    if (nHaz) {
-      ctx.fillStyle = "#3f2412"; ctx.fillRect(sx, sy, T, 4);
-      ctx.fillStyle = "#b07b4a"; ctx.fillRect(sx, sy + 1, T, 2);
-    }
-    if (sHaz) {
-      ctx.fillStyle = "#3f2412"; ctx.fillRect(sx, sy + T - 4, T, 4);
-      ctx.fillStyle = "#8a5a34"; ctx.fillRect(sx, sy + T - 3, T, 2);
-    }
-    if (!wBr && (nHaz || sHaz)) {
-      ctx.fillStyle = "#4d2c16";
-      if (nHaz) ctx.fillRect(sx, sy, 5, 6);
-      if (sHaz) ctx.fillRect(sx, sy + T - 6, 5, 6);
-    }
-    if (!eBr && (nHaz || sHaz)) {
-      ctx.fillStyle = "#4d2c16";
-      if (nHaz) ctx.fillRect(sx + T - 5, sy, 5, 6);
-      if (sHaz) ctx.fillRect(sx + T - 5, sy + T - 6, 5, 6);
-    }
+    const drawRailH = (y, top) => {
+      ctx.fillStyle = "#13151b"; ctx.fillRect(sx, y, T, 5);
+      ctx.fillStyle = "#4e5666"; ctx.fillRect(sx, top ? y + 1 : y, T, 3);
+      ctx.fillStyle = "#8892a6"; ctx.fillRect(sx, top ? y + 2 : y + 1, T, 1);
+      ctx.fillStyle = "rgba(255, 115, 30, 0.26)"; ctx.fillRect(sx, top ? y : y + 4, T, 1);
+    };
+    if (nHaz) drawRailH(sy, true);
+    if (sHaz) drawRailH(sy + T - 5, false);
+    if (!wBr && nHaz) drawPost(sx, sy);
+    if (!eBr && nHaz) drawPost(sx + T - 6, sy);
+    if (!wBr && sHaz) drawPost(sx, sy + T - 6);
+    if (!eBr && sHaz) drawPost(sx + T - 6, sy + T - 6);
   }
 
   /* 5. DÉCORS POSÉS SUR LES MURS (cônes sur crêtes, arches de mine, bannières) */
