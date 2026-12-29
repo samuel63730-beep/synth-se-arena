@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79h` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79i` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,10 +38,10 @@
 
 ---
 
-## 4. État actuel (V8.0-v79h — Grotte du Dojo organique & accès refondus ✅)
+## 4. État actuel (V8.0-v79i — Carrefour des Horizons refondu & embelli ✅)
 
-- **Grotte du Dojo (`v79h`, `village_sanctuary.js` + `village_render.js` + `village.js`) ✅ :** Entrée Nord du Village sculptée en massif rocheux naturel (mousse, 2 plans de profondeur, lueur cyan, étiquette dégagée du bandeau `Village Central`, clic direct sur l'ouverture) ; caverne intérieure organique `22×20` (`ROW_SPANS`, parois arrondies, `2` bassins bioluminescents continus sans raccord, `114` cases BFS `0` isolée, `0` doublon) ; sortie Sud fluide vers la lumière du jour (chevron `▼`, étiquette en bas, tap direct pour sortir, `0` erreur JS, vérifié visuellement).
-- **Carrefour des Horizons (`v79g`, `village_hub.js` + `village_hub_render.js`) ✅ :** Hub 100 % terrestre en étoile au Sud du Village (remplace le Port) : Arche Nord, Relais des Voyageurs, Étal, **Panneau des Routes** (carte des 8 régions), **grande place octogonale pavée & Rose des Vents à 8 branches**, **4 poteaux directionnels**, **Belvédère Sud** (table d'orientation panoramique, sphère lumineuse, falaise sur vallée brumeuse, Longue-vue), **4 PNJ voyageurs**, bocage verdoyant, papillons/oiseaux, **8 routes thématiques rayonnantes** (Prairie, Forêt, Marais, Désert, Volcan, Glacier, Ruines, Sanctuaire — sans mer ni bateaux ni phare), verrous à chaînes & cadenas toujours visibles, BFS `8/8` (`306` cases, `0` erreur JS, vérifié visuellement).
+- **Carrefour des Horizons (`v79i`, `village_hub.js` + `village_hub_render.js`) ✅ :** Grille symétrique `28×29` (remplace `v79g`, `0` chevauchement, `298/298` cases BFS `0` isolée, `8/8` accès droits courts de `5` cases). Esplanade octogonale pavée, **Rose des Vents centrée + 8 rayons colorés & seuils en pierre**, coins d'enclaves adoucis, particules locales d'ambiance par biome, sol ocre du Désert préchargé (`fd_desert_ground`), décors nettoyés sans placeholder, bancs & étiquettes dégagés, Arche Nord, Relais, Étal, Panneau des Routes, Belvédère panoramique Sud, `4` PNJ, verrous à chaînes centrés, vérifié visuellement (`0` erreur JS).
+- **Grotte du Dojo (`v79h`, `village_sanctuary.js` + `village_render.js` + `village.js`) ✅ :** Entrée Nord en massif rocheux naturel (mousse, 2 plans, lueur cyan, clic direct) ; caverne `22×20` (`ROW_SPANS`, `2` bassins bioluminescents, `114` cases BFS `0` isolée) ; sortie Sud fluide (`▼`, vérifié visuellement).
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Grotte du Dojo (`v79h` ✅), **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, `Z9` *Lac Souterrain*, Relais `Z7`.

@@ -1,8 +1,8 @@
 /* ============================================================================
-   CARREFOUR DES HORIZONS — CONTRÔLEUR DE LA ZONE HUB DES 8 BIOMES (V8.0-v79g)
-   Grande place ronde en étoile 100 % sur la terre ferme reliant les 8 biomes
-   via 8 routes thématiques rayonnantes, 4 PNJ voyageurs, Panneau des Routes,
-   Longue-vue du Belvédère et ambiance chromatique d'approche.
+   CARREFOUR DES HORIZONS — CONTRÔLEUR DE LA ZONE HUB DES 8 BIOMES (V8.0-v79i)
+   Grande esplanade octogonale 100 % sur terre ferme reliant les 8 biomes via
+   8 accès droits, courts et sans chevauchement, 4 PNJ voyageurs, Panneau des
+   Routes, Longue-vue du Belvédère et ambiance chromatique locale.
    ============================================================================ */
 window.VillageHub = (() => {
   "use strict";
@@ -17,13 +17,13 @@ window.VillageHub = (() => {
   const PLAYER_RADIUS = MC.PLAYER_RADIUS || 0.30;
   const CORNER_SLIDE = MC.CORNER_SLIDE_ASSIST != null ? MC.CORNER_SLIDE_ASSIST : 0.36;
 
-  const W = 32, H = 30;
-  const ENTRY_SPAWN = { x: 15, y: 2, dir: "down" };
-  const EXIT_TILES = [[15, 1], [16, 1]];
-  const NORTH_ARCH_TILES = [[15, 0], [16, 0]];
-  const BELVEDERE_MONUMENT_TILES = [[15, 25], [16, 25]];
-  const PLAZA_CENTER = { x: 15.5, y: 14.5 };
-  const PLAZA_RADIUS = 5.2;
+  const W = 28, H = 29;
+  const ENTRY_SPAWN = { x: 13, y: 2, dir: "down" };
+  const EXIT_TILES = [[13, 1], [14, 1]];
+  const NORTH_ARCH_TILES = [[13, 0], [14, 0]];
+  const BELVEDERE_MONUMENT_TILES = [[13, 25], [14, 25]];
+  const PLAZA_CENTER = { x: 13.5, y: 14.5 };
+  const PLAZA_RADIUS = 6.6;
 
   const HUB_NPCS = [
     {
@@ -31,7 +31,7 @@ window.VillageHub = (() => {
       name: "Guide Balthazar",
       role: "Gardien du Carrefour",
       icon: "🧭",
-      x: 13, y: 5, dir: "right",
+      x: 11, y: 5, dir: "right",
       tunic: "#1e3a8a", trim: "#fde047", skin: "#e0ac69", hair: "#cbd5e1", hat: "helm"
     },
     {
@@ -39,7 +39,7 @@ window.VillageHub = (() => {
       name: "Colporteur Téo",
       role: "Approvisionneur",
       icon: "🎒",
-      x: 18, y: 5, dir: "left",
+      x: 16, y: 5, dir: "left",
       tunic: "#0f766e", trim: "#fde68a", skin: "#e0ac69", hair: "#78350f", hat: "bandana"
     },
     {
@@ -47,7 +47,7 @@ window.VillageHub = (() => {
       name: "Cartographe Éléna",
       role: "Archiviste des Chemins",
       icon: "📜",
-      x: 18, y: 11, dir: "left",
+      x: 17, y: 12, dir: "left",
       tunic: "#4338ca", trim: "#facc15", skin: "#f1c27d", hair: "#451a03", hat: "beret"
     },
     {
@@ -55,97 +55,97 @@ window.VillageHub = (() => {
       name: "Guetteur Solan",
       role: "Veilleur du Belvédère",
       icon: "🔭",
-      x: 17, y: 23, dir: "left",
+      x: 15, y: 23, dir: "left",
       tunic: "#991b1b", trim: "#fde047", skin: "#e0ac69", hair: "#94a3b8", hat: "helm"
     }
   ];
   const CAPTAIN_NPC = HUB_NPCS[0];
 
-  const ROUTE_BOARD = { id: "route_board", name: "Panneau des Routes", icon: "🗺️", x: 18, y: 3 };
-  const SPYGLASS = { id: "spyglass", name: "Longue-vue du Belvédère", icon: "🔭", x: 14, y: 24 };
+  const ROUTE_BOARD = { id: "route_board", name: "Panneau des Routes", icon: "🗺️", x: 16, y: 3 };
+  const SPYGLASS = { id: "spyglass", name: "Longue-vue du Belvédère", icon: "🔭", x: 12, y: 24 };
   const HUB_PROPS = [ROUTE_BOARD, SPYGLASS];
 
   const LANTERNS = [
-    [14, 9, "right"], [17, 9, "left"],
-    [11, 12, "right"], [11, 15, "right"],
-    [20, 12, "left"], [20, 15, "left"],
-    [14, 19, "right"], [17, 19, "left"]
+    [11, 8, "right"], [16, 8, "left"],
+    [7, 12, "right"], [7, 17, "right"],
+    [20, 12, "left"], [20, 17, "left"],
+    [11, 21, "right"], [16, 21, "left"]
   ];
 
-  const SIGNPOSTS = [[13, 10], [18, 10], [13, 19], [18, 19]];
+  const SIGNPOSTS = [[11, 11], [16, 11], [11, 18], [16, 18]];
 
-  // 8 routes thématiques rayonnantes autour de la place centrale (3 Ouest, 3 Est, 2 Sud)
+  // 8 accès thématiques droits, courts (5 cases) et sans aucun chevauchement
   const ROADS = [
     {
       id: "prairie", shortName: "Prairie", icon: "🌿", dir: "west", side: "west",
-      enclave: { x0: 2, x1: 9, y0: 4, y1: 9 },
-      roadRects: [{ x0: 2, x1: 11, y0: 6, y1: 7 }, { x0: 10, x1: 12, y0: 8, y1: 10 }],
-      triggers: [[2, 6], [2, 7]], gateRect: { x0: 0, x1: 1, y0: 6, y1: 7 },
-      returnSpawn: { x: 5, y: 6, dir: "right" }, atmCenter: { x: 6, y: 6.5 },
-      frameTop: [[3, 5], [5, 5], [8, 5]], frameBot: [[3, 8], [5, 8], [8, 8]],
+      enclave: { x0: 2, x1: 6, y0: 8, y1: 11 },
+      roadRects: [{ x0: 2, x1: 6, y0: 9, y1: 10 }],
+      triggers: [[2, 9], [2, 10]], gateRect: { x0: 0, x1: 1, y0: 9, y1: 10 },
+      returnSpawn: { x: 5, y: 9, dir: "right" }, atmCenter: { x: 4, y: 9.5 },
+      frameTop: [[2, 8], [4, 8], [6, 8]], frameBot: [[2, 11], [4, 11], [6, 11]],
       atm: { tintRgb: "134,239,172", tintMax: 0.13, vigRgb: "20,83,45", vigMax: 0.28, accent: "#4ade80", particle: "breeze" }
     },
     {
       id: "foret", shortName: "Forêt", icon: "🌲", dir: "east", side: "east",
-      enclave: { x0: 22, x1: 29, y0: 4, y1: 9 },
-      roadRects: [{ x0: 20, x1: 29, y0: 6, y1: 7 }, { x0: 19, x1: 21, y0: 8, y1: 10 }],
-      triggers: [[29, 6], [29, 7]], gateRect: { x0: 30, x1: 31, y0: 6, y1: 7 },
-      returnSpawn: { x: 26, y: 6, dir: "left" }, atmCenter: { x: 25, y: 6.5 },
-      frameTop: [[28, 5], [26, 5], [23, 5]], frameBot: [[28, 8], [26, 8], [23, 8]],
+      enclave: { x0: 21, x1: 25, y0: 8, y1: 11 },
+      roadRects: [{ x0: 21, x1: 25, y0: 9, y1: 10 }],
+      triggers: [[25, 9], [25, 10]], gateRect: { x0: 26, x1: 27, y0: 9, y1: 10 },
+      returnSpawn: { x: 22, y: 9, dir: "left" }, atmCenter: { x: 23, y: 9.5 },
+      frameTop: [[25, 8], [23, 8], [21, 8]], frameBot: [[25, 11], [23, 11], [21, 11]],
       atm: { tintRgb: "16,185,129", tintMax: 0.15, vigRgb: "6,78,59", vigMax: 0.34, accent: "#10b981", particle: "fireflies" }
     },
     {
       id: "marais", shortName: "Marais", icon: "🐸", dir: "west", side: "west",
-      enclave: { x0: 2, x1: 9, y0: 11, y1: 16 },
-      roadRects: [{ x0: 2, x1: 11, y0: 13, y1: 14 }],
-      triggers: [[2, 13], [2, 14]], gateRect: { x0: 0, x1: 1, y0: 13, y1: 14 },
-      returnSpawn: { x: 5, y: 13, dir: "right" }, atmCenter: { x: 6, y: 13.5 },
-      frameTop: [[3, 12], [5, 12], [8, 12]], frameBot: [[3, 15], [5, 15], [8, 15]],
+      enclave: { x0: 2, x1: 6, y0: 13, y1: 16 },
+      roadRects: [{ x0: 2, x1: 6, y0: 14, y1: 15 }],
+      triggers: [[2, 14], [2, 15]], gateRect: { x0: 0, x1: 1, y0: 14, y1: 15 },
+      returnSpawn: { x: 5, y: 14, dir: "right" }, atmCenter: { x: 4, y: 14.5 },
+      frameTop: [[2, 13], [4, 13], [6, 13]], frameBot: [[2, 16], [4, 16], [6, 16]],
       atm: { tintRgb: "101,163,13", tintMax: 0.18, vigRgb: "54,83,20", vigMax: 0.38, accent: "#84cc16", particle: "spores" }
     },
     {
       id: "desert", shortName: "Désert", icon: "🏜️", dir: "east", side: "east",
-      enclave: { x0: 22, x1: 29, y0: 11, y1: 16 },
-      roadRects: [{ x0: 20, x1: 29, y0: 13, y1: 14 }],
-      triggers: [[29, 13], [29, 14]], gateRect: { x0: 30, x1: 31, y0: 13, y1: 14 },
-      returnSpawn: { x: 26, y: 13, dir: "left" }, atmCenter: { x: 25, y: 13.5 },
-      frameTop: [[28, 12], [26, 12], [23, 12]], frameBot: [[28, 15], [26, 15], [23, 15]],
+      enclave: { x0: 21, x1: 25, y0: 13, y1: 16 },
+      roadRects: [{ x0: 21, x1: 25, y0: 14, y1: 15 }],
+      triggers: [[25, 14], [25, 15]], gateRect: { x0: 26, x1: 27, y0: 14, y1: 15 },
+      returnSpawn: { x: 22, y: 14, dir: "left" }, atmCenter: { x: 23, y: 14.5 },
+      frameTop: [[25, 13], [23, 13], [21, 13]], frameBot: [[25, 16], [23, 16], [21, 16]],
       atm: { tintRgb: "245,158,11", tintMax: 0.18, vigRgb: "120,53,15", vigMax: 0.34, accent: "#f59e0b", particle: "sand" }
     },
     {
       id: "volcan", shortName: "Volcan", icon: "🌋", dir: "west", side: "west",
-      enclave: { x0: 2, x1: 8, y0: 18, y1: 22 },
-      roadRects: [{ x0: 2, x1: 11, y0: 20, y1: 21 }, { x0: 10, x1: 12, y0: 18, y1: 19 }],
-      triggers: [[2, 20], [2, 21]], gateRect: { x0: 0, x1: 1, y0: 20, y1: 21 },
-      returnSpawn: { x: 5, y: 20, dir: "right" }, atmCenter: { x: 5.5, y: 20.5 },
-      frameTop: [[3, 19], [5, 19], [7, 19]], frameBot: [[3, 22], [5, 22], [7, 22]],
+      enclave: { x0: 2, x1: 6, y0: 18, y1: 21 },
+      roadRects: [{ x0: 2, x1: 6, y0: 19, y1: 20 }],
+      triggers: [[2, 19], [2, 20]], gateRect: { x0: 0, x1: 1, y0: 19, y1: 20 },
+      returnSpawn: { x: 5, y: 19, dir: "right" }, atmCenter: { x: 4, y: 19.5 },
+      frameTop: [[2, 18], [4, 18], [6, 18]], frameBot: [[2, 21], [4, 21], [6, 21]],
       atm: { tintRgb: "220,38,38", tintMax: 0.24, vigRgb: "127,29,29", vigMax: 0.44, accent: "#fb923c", particle: "embers" }
     },
     {
       id: "glacier", shortName: "Glacier", icon: "❄️", dir: "east", side: "east",
-      enclave: { x0: 23, x1: 29, y0: 18, y1: 22 },
-      roadRects: [{ x0: 20, x1: 29, y0: 20, y1: 21 }, { x0: 19, x1: 21, y0: 18, y1: 19 }],
-      triggers: [[29, 20], [29, 21]], gateRect: { x0: 30, x1: 31, y0: 20, y1: 21 },
-      returnSpawn: { x: 26, y: 20, dir: "left" }, atmCenter: { x: 25.5, y: 20.5 },
-      frameTop: [[28, 19], [26, 19], [24, 19]], frameBot: [[28, 22], [26, 22], [24, 22]],
+      enclave: { x0: 21, x1: 25, y0: 18, y1: 21 },
+      roadRects: [{ x0: 21, x1: 25, y0: 19, y1: 20 }],
+      triggers: [[25, 19], [25, 20]], gateRect: { x0: 26, x1: 27, y0: 19, y1: 20 },
+      returnSpawn: { x: 22, y: 19, dir: "left" }, atmCenter: { x: 23, y: 19.5 },
+      frameTop: [[25, 18], [23, 18], [21, 18]], frameBot: [[25, 21], [23, 21], [21, 21]],
       atm: { tintRgb: "56,189,248", tintMax: 0.20, vigRgb: "12,74,110", vigMax: 0.36, accent: "#38bdf8", particle: "snow" }
     },
     {
       id: "ruines", shortName: "Ruines", icon: "🏛️", dir: "south", side: "south",
-      enclave: { x0: 8, x1: 13, y0: 23, y1: 27 },
-      roadRects: [{ x0: 10, x1: 11, y0: 19, y1: 27 }],
-      triggers: [[10, 27], [11, 27]], gateRect: { x0: 10, x1: 11, y0: 28, y1: 29 },
-      returnSpawn: { x: 10, y: 24, dir: "up" }, atmCenter: { x: 10.5, y: 25 },
-      frameTop: [[9, 24], [9, 26], [9, 27]], frameBot: [[12, 24], [12, 26], [12, 27]],
+      enclave: { x0: 7, x1: 10, y0: 22, y1: 26 },
+      roadRects: [{ x0: 8, x1: 9, y0: 22, y1: 26 }],
+      triggers: [[8, 26], [9, 26]], gateRect: { x0: 8, x1: 9, y0: 27, y1: 28 },
+      returnSpawn: { x: 8, y: 24, dir: "up" }, atmCenter: { x: 8.5, y: 24.5 },
+      frameTop: [[7, 22], [7, 24], [7, 26]], frameBot: [[10, 22], [10, 24], [10, 26]],
       atm: { tintRgb: "168,85,247", tintMax: 0.20, vigRgb: "59,7,100", vigMax: 0.40, accent: "#c084fc", particle: "runes" }
     },
     {
       id: "sanctuaire", shortName: "Sanctuaire", icon: "✨", dir: "south", side: "south",
-      enclave: { x0: 18, x1: 23, y0: 23, y1: 27 },
-      roadRects: [{ x0: 20, x1: 21, y0: 19, y1: 27 }],
-      triggers: [[20, 27], [21, 27]], gateRect: { x0: 20, x1: 21, y0: 28, y1: 29 },
-      returnSpawn: { x: 20, y: 24, dir: "up" }, atmCenter: { x: 20.5, y: 25 },
-      frameTop: [[19, 24], [19, 26], [19, 27]], frameBot: [[22, 24], [22, 26], [22, 27]],
+      enclave: { x0: 17, x1: 20, y0: 22, y1: 26 },
+      roadRects: [{ x0: 18, x1: 19, y0: 22, y1: 26 }],
+      triggers: [[18, 26], [19, 26]], gateRect: { x0: 18, x1: 19, y0: 27, y1: 28 },
+      returnSpawn: { x: 18, y: 24, dir: "up" }, atmCenter: { x: 18.5, y: 24.5 },
+      frameTop: [[17, 22], [17, 24], [17, 26]], frameBot: [[20, 22], [20, 24], [20, 26]],
       atm: { tintRgb: "250,204,21", tintMax: 0.18, vigRgb: "113,63,18", vigMax: 0.32, accent: "#facc15", particle: "stars" }
     }
   ];
@@ -188,16 +188,17 @@ window.VillageHub = (() => {
     return Boolean(r && x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1);
   }
   function isPlazaTile(x, y) {
-    return Math.hypot(x - PLAZA_CENTER.x, y - PLAZA_CENTER.y) <= PLAZA_RADIUS;
+    if (x < 7 || x > 20 || y < 8 || y > 21) return false;
+    return !((x === 7 || x === 20) && (y === 8 || y === 21));
   }
   function isNorthAvenueTile(x, y) {
-    return x >= 14 && x <= 17 && y >= 1 && y <= 10;
+    return x >= 12 && x <= 15 && y >= 1 && y <= 7;
   }
   function isNorthYardTile(x, y) {
-    return y >= 2 && y <= 5 && x >= 10 && x <= 21;
+    return x >= 9 && x <= 18 && y >= 2 && y <= 5;
   }
   function isBelvedereTile(x, y) {
-    return x >= 14 && x <= 17 && y >= 19 && y <= 24;
+    return x >= 12 && x <= 15 && y >= 22 && y <= 24;
   }
   function getRoadAtEnclave(x, y) {
     for (const r of ROADS) {
@@ -232,7 +233,7 @@ window.VillageHub = (() => {
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) blocked[y][x] = true;
     }
-    // Grande place ronde, allée Nord, parvis du Relais, Belvédère Sud
+    // Grande esplanade octogonale, allée Nord, parvis du Relais, Belvédère Sud
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         if (isPlazaTile(x, y) || isNorthAvenueTile(x, y) || isNorthYardTile(x, y) || isBelvedereTile(x, y)) {
@@ -240,7 +241,7 @@ window.VillageHub = (() => {
         }
       }
     }
-    // 8 routes rayonnantes marchables
+    // 8 accès droits marchables
     for (const r of ROADS) {
       for (const rect of r.roadRects) {
         for (let y = rect.y0; y <= rect.y1; y++) {
@@ -249,15 +250,15 @@ window.VillageHub = (() => {
       }
     }
     // Braseros de l'Arche Nord
-    blocked[1][14] = true; blocked[1][17] = true;
+    blocked[1][12] = true; blocked[1][15] = true;
     // Nord-Ouest : Relais des Voyageurs, tonneaux & caisses
-    [[10,2],[11,2],[12,2],[10,3],[11,3],[12,3],[13,2],[10,4]].forEach(([bx, by]) => { blocked[by][bx] = true; });
+    [[9,2],[10,2],[11,2],[9,3],[10,3],[11,3],[12,2],[9,4]].forEach(([bx, by]) => { blocked[by][bx] = true; });
     // Nord-Est : Halte & étal de provisions, arbre fleuri
-    [[19,2],[20,2],[21,2],[21,3]].forEach(([bx, by]) => { blocked[by][bx] = true; });
-    // Bancs & table de cartes
-    [[11,5],[20,5],[19,11],[14,22],[17,21]].forEach(([bx, by]) => { blocked[by][bx] = true; });
+    [[17,2],[18,2],[18,3]].forEach(([bx, by]) => { blocked[by][bx] = true; });
+    // Bancs & table de cartographie
+    [[9,5],[18,5],[9,8],[18,8],[18,12],[12,22]].forEach(([bx, by]) => { blocked[by][bx] = true; });
     // Belvédère Sud : brasero & monument panoramique
-    blocked[24][17] = true;
+    blocked[24][15] = true;
     BELVEDERE_MONUMENT_TILES.forEach(([bx, by]) => { blocked[by][bx] = true; });
 
     // Lanternes, poteaux directionnels, Arche Nord, PNJ & objets interactifs
@@ -267,21 +268,21 @@ window.VillageHub = (() => {
     HUB_NPCS.forEach(n => { blocked[n.y][n.x] = true; });
     HUB_PROPS.forEach(p => { blocked[p.y][p.x] = true; });
 
-    // Décors d'encadrement thématiques sur les flancs des 8 routes
+    // Décors d'encadrement thématiques sur les flancs des 8 accès
     for (const r of ROADS) {
       r.frameTop.forEach(([bx, by]) => { blocked[by][bx] = true; });
       r.frameBot.forEach(([bx, by]) => { blocked[by][bx] = true; });
     }
 
-    // Passe de sécurité : spawn, sortie Nord, axe central, cœur de place et 8 routes toujours libres
+    // Passe de sécurité : spawn, sortie Nord, axe central, cœur de place et 8 accès toujours libres
     blocked[ENTRY_SPAWN.y][ENTRY_SPAWN.x] = false;
     EXIT_TILES.forEach(([ex, ey]) => { blocked[ey][ex] = false; });
     for (let y = 1; y <= 24; y++) {
-      blocked[y][15] = false;
-      blocked[y][16] = false;
+      blocked[y][13] = false;
+      blocked[y][14] = false;
     }
     for (let y = 12; y <= 17; y++) {
-      for (let x = 13; x <= 18; x++) blocked[y][x] = false;
+      for (let x = 12; x <= 15; x++) blocked[y][x] = false;
     }
     for (const r of ROADS) {
       for (const rect of r.roadRects) {
@@ -334,7 +335,7 @@ window.VillageHub = (() => {
     let bestW = 0;
     for (const r of ROADS) {
       const dist = Math.hypot(px - r.atmCenter.x, py - r.atmCenter.y);
-      const t = Math.max(0, Math.min(1, (6.5 - dist) / (6.5 - 2.0)));
+      const t = Math.max(0, Math.min(1, (5.0 - dist) / (5.0 - 1.5)));
       const w = t * t * (3 - 2 * t);
       if (w > bestW) { bestW = w; bestRoad = r; }
     }
@@ -373,11 +374,7 @@ window.VillageHub = (() => {
   }
 
   function findNearbyDock(px, py) {
-    const laneRoad = getRoadAtLane(px, py);
-    if (laneRoad && laneRoad.triggers.some(([tx, ty]) => Math.abs(px - tx) + Math.abs(py - ty) <= 4)) {
-      return laneRoad;
-    }
-    return getRoadAtEnclave(px, py);
+    return getRoadAtLane(px, py) || getRoadAtEnclave(px, py);
   }
 
   function bfs(sx, sy, tx, ty) {
@@ -660,6 +657,7 @@ window.VillageHub = (() => {
       }
       if (typeof ta.loadFdrSheet === "function") {
         ta.loadFdrSheet("fd_desert").then(r => { if (r && r.ok) inv(); });
+        ta.loadFdrSheet("fd_desert_ground").then(r => { if (r && r.ok) inv(); });
         ta.loadFdrSheet("fd_desert_houses").then(r => { if (r && r.ok) inv(); });
         ta.loadFdrSheet("fdr_dungeon").then(r => { if (r && r.ok) inv(); });
         ta.loadFdrSheet("fdr_caves").then(r => { if (r && r.ok) inv(); });
