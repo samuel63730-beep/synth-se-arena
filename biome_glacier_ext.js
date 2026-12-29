@@ -25,10 +25,11 @@
 
   /* --- AFFINAGE DES SOUS-ZONES Z5..Z9 (alignées sur les nouveaux reliefs) --- */
   SUBZONES[5] = [
-    { id: "abri_blizzard", name: "Abri du Blizzard", icon: "⛺", lvOffset: 3, bounds: { x0: 21, y0: 24, x1: 34, y1: 34 } },
-    { id: "lac_gele", name: "Lac Gelé", icon: "🧊", lvOffset: 3, bounds: { x0: 11, y0: 13, x1: 28, y1: 25 } },
-    { id: "nord_pinede", name: "Clairière des Sapins", icon: "🌲", lvOffset: 3, bounds: { x0: 4, y0: 1, x1: 34, y1: 12 } },
-    { id: "lisiere_pinede", name: "Lisière Enneigée", icon: "❄️", lvOffset: 2, bounds: { x0: 1, y0: 13, x1: 36, y1: 36 } }
+    { id: "abri_blizzard", name: "Abri du Blizzard", icon: "⛺", lvOffset: 3, bounds: { x0: 22, y0: 24, x1: 35, y1: 35 } },
+    { id: "lac_gele", name: "Grand Lac Gelé", icon: "🧊", lvOffset: 3, bounds: { x0: 12, y0: 13, x1: 29, y1: 24 } },
+    { id: "clairiere_sapin", name: "Clairière du Grand Sapin", icon: "🌲", lvOffset: 3, bounds: { x0: 20, y0: 4, x1: 35, y1: 13 } },
+    { id: "nord_pinede", name: "Sentier des Aurores", icon: "❄️", lvOffset: 3, bounds: { x0: 4, y0: 1, x1: 19, y1: 13 } },
+    { id: "lisiere_pinede", name: "Pinède du Blizzard", icon: "🌲", lvOffset: 2, bounds: { x0: 1, y0: 1, x1: 36, y1: 36 } }
   ];
   SUBZONES[6] = [
     { id: "crete_aurores", name: "Crête des Aurores", icon: "🌌", lvOffset: 4, bounds: { x0: 2, y0: 1, x1: 35, y1: 12 } },
@@ -50,118 +51,212 @@
     { id: "arene_gardien", name: "Autel du Gardien", icon: "👑", lvOffset: 5, bounds: { x0: 4, y0: 4, x1: 27, y1: 22 } }
   ];
 
-  /* === Z5 — PINÈDE DU BLIZZARD (38×38, overworld) === */
+  /* === Z5 — PINÈDE DU BLIZZARD (38×38, v79v Grand Arc) === */
   function buildZ5() {
     const N = SIZES[5], g = createGrid(N, T_WALL), prot = [];
-    // Grande clairière forestière asymétrique (marge falaise ≥ 2 tuiles aux bords)
-    fillRect(g, 3, 4, 34, 34, T_FLOOR);
-    fillRect(g, 1, 17, 6, 23, T_FLOOR);       // débouché Ouest -> Z3
-    fillRect(g, 7, 33, 13, 36, T_FLOOR);      // débouché SO -> Z2
-    fillRect(g, 11, 1, 17, 6, T_FLOOR);       // débouché N -> Z6
-    fillRect(g, 25, 1, 31, 6, T_FLOOR);       // débouché NE -> Z7
+    const fillGrass = (cx, cy, rx, ry) => {
+      for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(N - 2, Math.ceil(cy + ry)); y++) {
+        for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(N - 2, Math.ceil(cx + rx)); x++) {
+          if (g[y][x] === T_FLOOR && ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0) g[y][x] = T_GRASS;
+        }
+      }
+    };
+    const paintLandPath = (pts, w) => {
+      const r0 = -Math.floor((w - 1) / 2), r1 = r0 + w - 1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+        for (let s = 0; s <= steps; s++) {
+          const f = s / steps, cx = Math.round(x0 + (x1 - x0) * f), cy = Math.round(y0 + (y1 - y0) * f);
+          for (let dy = r0; dy <= r1; dy++) for (let dx = r0; dx <= r1; dx++) {
+            const nx = cx + dx, ny = cy + dy;
+            if (!inB(g, nx, ny, 1)) continue;
+            if (g[ny][nx] === T_FLOOR || g[ny][nx] === T_GRASS) g[ny][nx] = T_PATH;
+          }
+        }
+      }
+    };
 
-    // Éperons rocheux massifs (≥ 3×3) séparant les approches
-    fillRect(g, 18, 2, 24, 6, T_WALL);
-    fillRect(g, 2, 4, 6, 7, T_WALL);
-    fillRect(g, 32, 4, 35, 8, T_WALL);
-    fillRect(g, 2, 29, 6, 35, T_WALL);
-    fillRect(g, 33, 31, 35, 35, T_WALL);
+    // 1. Grande clairière forestière centrale + 3 débouchés de liaison stricts
+    fillRect(g, 5, 5, 33, 33, T_FLOOR);
+    fillRect(g, 8, 32, 12, 36, T_FLOOR);  // débouché Sud -> Z1 Hameau Boréal
+    fillRect(g, 1, 17, 6, 23, T_FLOOR);   // débouché Ouest -> Z3 Crevasses Givrées
+    fillRect(g, 12, 1, 16, 6, T_FLOOR);   // débouché Nord -> Z6 Corniche des Aurores
 
-    // Grand lac gelé central (y=14..24, coupé en deux bassins ≥ 4 cases par le pont central)
+    // 2. Massifs boisés denses (≥ 3 cases) & Abri du Blizzard solide (26..29, 25..27)
+    fillRect(g, 1, 5, 4, 15, T_WALL);     // rideau boisé NO
+    fillRect(g, 1, 24, 6, 31, T_WALL);    // rideau boisé SO
+    fillRect(g, 14, 32, 19, 36, T_WALL);  // bosquet Sud-Central (seuil Hameau)
+    fillRect(g, 18, 5, 22, 8, T_WALL);    // bosquet Nord-Central (sépare Sentier & Grand Sapin)
+    fillRect(g, 34, 5, 36, 36, T_WALL);   // rideau boisé Est
+    fillRect(g, 33, 5, 36, 7, T_WALL);    // arrondi coin NE
+    fillRect(g, 33, 33, 36, 36, T_WALL);  // arrondi coin SE
+    fillRect(g, 26, 25, 29, 27, T_WALL);  // Abri du Blizzard (4×3)
+
+    // 3. Grand Lac Gelé organique (garde-fou strict : y <= 24, x <= 27)
     fillEllipse(g, 20, 19, 6.8, 5.4, T_HAZARD);
+    fillEllipse(g, 22.5, 15.5, 3.0, 2.2, T_HAZARD);
+    fillEllipse(g, 17.5, 22.0, 3.0, 2.2, T_HAZARD);
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      if (g[y][x] === T_HAZARD && (y > 24 || x > 27)) g[y][x] = T_FLOOR;
+    }
 
-    // Clairières de congères (herbes hautes enneigées pour rencontres)
-    fillEllipse(g, 7, 11, 2.8, 2.2, T_GRASS);
-    fillEllipse(g, 15, 29, 3.0, 2.2, T_GRASS);
-    fillEllipse(g, 31, 14, 2.6, 2.2, T_GRASS);
-    fillEllipse(g, 22, 9, 2.6, 1.9, T_GRASS);
-    fillEllipse(g, 7, 25, 2.4, 1.9, T_GRASS);
+    // 4. Grand Pont de Rondins Enneigé traversant le lac (x=13..27, y=18..20)
+    for (let y = 18; y <= 20; y++) {
+      for (let x = 13; x <= 27; x++) {
+        if (g[y][x] === T_HAZARD) g[y][x] = T_BRIDGE;
+      }
+    }
+    // Sécuriser les 4 berges adjacentes au pont (aucun pixel d'eau orphelin)
+    for (const [bx, by] of [[13, 17], [14, 17], [26, 17], [27, 17], [13, 21], [14, 21], [26, 21], [27, 21]]) {
+      if (g[by][bx] === T_HAZARD) g[by][bx] = T_FLOOR;
+    }
 
-    // Réseau de sentiers & ponts en bois contournant / traversant le lac gelé
-    drawPath(g, [[10, 36], [10, 20], [1, 20]], 3, T_PATH, true);
-    drawPath(g, [[10, 20], [10, 10], [14, 10], [14, 1]], 3, T_PATH, true);
-    // Pont central Ouest→Est sur le lac gelé
-    drawPath(g, [[10, 19], [29, 19]], 3, T_PATH, true);
-    // Sentier Sud contournant le lac jusqu'à l'abri du blizzard et la branche NE
-    drawPath(g, [[10, 28], [26, 28], [29, 26], [29, 19], [29, 10], [28, 1]], 3, T_PATH, true);
-    // Sentier secondaire Nord reliant les deux sorties
-    drawPath(g, [[14, 10], [28, 10]], 2, T_PATH, true);
-    // Esplanade de l'abri du blizzard
-    fillRect(g, 23, 26, 28, 30, T_PATH);
+    // 5. Congères de rencontre (uniquement sur T_FLOOR, hors axes principaux)
+    fillGrass(7, 11, 2.2, 1.8);
+    fillGrass(7, 25, 1.8, 1.6);
+    fillGrass(15, 27, 2.4, 1.6);
+    fillGrass(25, 8, 2.4, 1.6);
+    fillGrass(32, 14, 1.6, 2.0);
 
-    protectRect(prot, 7, 33, 13, 37);
+    // 6. Réseau de sentiers lisibles sur terre uniquement
+    paintLandPath([[10, 36], [10, 20]], 3);                     // Axe Sud -> Carrefour
+    paintLandPath([[10, 20], [1, 20]], 3);                      // Axe Ouest -> Crevasses
+    paintLandPath([[10, 20], [10, 10], [14, 10], [14, 1]], 3);  // Axe Nord -> Corniche
+    paintLandPath([[10, 19], [13, 19]], 3);                     // Approche Ouest du Grand Pont
+    paintLandPath([[27, 19], [30, 19]], 3);                     // Approche Est du Grand Pont
+    paintLandPath([[30, 19], [30, 29], [27, 29], [23, 29], [10, 29]], 2); // Boucle Est -> Abri -> Sud
+    paintLandPath([[30, 19], [30, 11], [28, 10], [14, 10]], 2); // Boucle Est -> Grand Sapin -> Nord
+    paintLandPath([[29, 10], [31, 8]], 2);                      // Accès clairière coffre NE
+    // Parvis dégagé devant l'Abri du Blizzard
+    for (let y = 28; y <= 30; y++) for (let x = 25; x <= 30; x++) {
+      if (g[y][x] === T_FLOOR || g[y][x] === T_GRASS) g[y][x] = T_PATH;
+    }
+
+    // 7. Protection des ouvertures, falaises Nord, Abri et parvis
+    protectRect(prot, 8, 32, 12, 37);
     protectRect(prot, 1, 17, 6, 23);
-    protectRect(prot, 11, 1, 17, 6);
-    protectRect(prot, 25, 1, 31, 6);
-    protectRect(prot, 18, 2, 24, 6);
-    protectRect(prot, 23, 26, 28, 30);
+    protectRect(prot, 12, 1, 16, 6);
+    protectRect(prot, 0, 0, 11, 4);
+    protectRect(prot, 17, 0, 37, 4);
+    protectRect(prot, 0, 32, 6, 37);
+    protectRect(prot, 26, 25, 29, 27);
+    protectRect(prot, 24, 28, 31, 31);
     cleanCliffContours(g, prot);
     sealBorder(g);
-    // Supprimer les 4 pointes d'eau de 1 case aux extrémités du pont central (thinHaz = 0 strict)
-    g[17][14] = T_FLOOR; g[17][26] = T_FLOOR; g[21][14] = T_FLOOR; g[21][26] = T_FLOOR;
 
+    // Garantir thinHaz === 0 et thinWall === 0 strictement sur toute la grille
+    for (let pass = 0; pass < 3; pass++) {
+      for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+        if (g[y][x] === T_HAZARD) {
+          const nH = g[y - 1][x] === T_HAZARD || g[y - 1][x] === T_BRIDGE;
+          const sH = g[y + 1][x] === T_HAZARD || g[y + 1][x] === T_BRIDGE;
+          const wH = g[y][x - 1] === T_HAZARD || g[y][x - 1] === T_BRIDGE;
+          const eH = g[y][x + 1] === T_HAZARD || g[y][x + 1] === T_BRIDGE;
+          if ((!nH && !sH) || (!wH && !eH)) g[y][x] = T_FLOOR;
+        } else if (g[y][x] === T_WALL) {
+          const nW = g[y - 1][x] === T_WALL, sW = g[y + 1][x] === T_WALL;
+          const wW = g[y][x - 1] === T_WALL, eW = g[y][x + 1] === T_WALL;
+          if ((!nW && !sW) || (!wW && !eW)) g[y][x] = T_FLOOR;
+        }
+      }
+    }
+    fillRect(g, 26, 25, 29, 27, T_WALL);
+    for (let y = 28; y <= 30; y++) for (let x = 25; x <= 30; x++) g[y][x] = T_PATH;
+
+    // 8. Passages stricts (coordonnées partagées Z1 / Z3 / Z6)
     const passages = [];
     ensurePassage(g, passages, { id: "g_z5_to_z1", axis: "x", x: Z5_S_TO_Z1.x, y: Z5_S_TO_Z1.y, approachDy: -1, target: 1, dir: "prev", kind: "stair_down", label: "🏘️ Hameau Boréal", destX: Z1_N_TO_Z5.x, destY: Z1_N_TO_Z5.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "g_z5_to_z3", axis: "y", x: Z5_W_TO_Z3.x, y: Z5_W_TO_Z3.y, approachDx: 1, target: 3, dir: "prev", kind: "path", label: "🏔️ Crevasses Givrées", destX: Z3_E_TO_Z5.x - 2, destY: Z3_E_TO_Z5.y, destDir: "left" });
     ensurePassage(g, passages, { id: "g_z5_to_z6", axis: "x", x: Z5_N_TO_Z6.x, y: Z5_N_TO_Z6.y, approachDy: 1, target: 6, dir: "next", kind: "path", label: "🌌 Corniche des Aurores", destX: Z6_S_TO_Z5.x, destY: Z6_S_TO_Z5.y - 2, destDir: "up" });
 
+    // 9. Coffres, POIs & décors vérifiés hors obstacles
     const chests = [], pois = [];
-    placeChest(chests, 6, 9);
-    placeChest(chests, 32, 29);
-    placeChest(chests, 32, 12);
-    placePoi(pois, 18, 11, "stele");
-    placePoi(pois, 24, 25, "shrine");
+    placeChest(chests, 6, 8);
+    placeChest(chests, 31, 7, { rare: true });
+    placeChest(chests, 32, 31);
+    placePoi(pois, 18, 12, "stele");
+    placePoi(pois, 23, 27, "shrine");
 
     const trees = [
-      // Rideau Ouest & Sud-Ouest
-      { x: 4, y: 12, kind: "pine_snow" }, { x: 4, y: 15, kind: "pine_snow" }, { x: 4, y: 24, kind: "pine_snow" },
-      { x: 4, y: 27, kind: "pine_snow" }, { x: 7, y: 31, kind: "pine_snow" }, { x: 13, y: 32, kind: "pine_snow" },
-      { x: 16, y: 32, kind: "pine_snow" }, { x: 19, y: 32, kind: "pine_snow" }, { x: 22, y: 32, kind: "pine_snow" },
-      // Rideau Nord
-      { x: 8, y: 6, kind: "pine_snow" }, { x: 10, y: 6, kind: "pine_snow" }, { x: 18, y: 8, kind: "pine_snow" },
-      { x: 24, y: 8, kind: "pine_snow" }, { x: 31, y: 8, kind: "pine_snow" }, { x: 33, y: 10, kind: "pine_snow" },
-      // Sous-bois central & rives Est du lac
-      { x: 12, y: 13, kind: "pine_snow" }, { x: 14, y: 25, kind: "pine_snow" }, { x: 19, y: 26, kind: "pine_snow" },
-      { x: 26, y: 12, kind: "pine_snow" }, { x: 32, y: 16, kind: "pine_snow" }, { x: 33, y: 20, kind: "pine_snow" },
-      { x: 32, y: 23, kind: "pine_snow" }, { x: 32, y: 26, kind: "pine_snow" }, { x: 30, y: 32, kind: "pine_snow" },
-      { x: 27, y: 32, kind: "pine_snow" }, { x: 7, y: 14, kind: "pine_snow" }, { x: 7, y: 23, kind: "pine_snow" },
-      { x: 8, y: 27, kind: "pine_snow" }, { x: 12, y: 22, kind: "pine_snow" }, { x: 25, y: 23, kind: "pine_snow" },
-      { x: 33, y: 24, kind: "pine_snow" }, { x: 5, y: 9, kind: "pine_snow" }
+      // Lisière Ouest & Nord-Ouest
+      { x: 5, y: 12, kind: "pine_snow" }, { x: 5, y: 15, kind: "pine_sm" }, { x: 8, y: 6, kind: "pine_snow" },
+      { x: 10, y: 6, kind: "pine_sm" }, { x: 5, y: 6, kind: "tree_bare" }, { x: 7, y: 15, kind: "bush" },
+      // Lisière Sud-Ouest & seuil Sud
+      { x: 7, y: 27, kind: "pine_snow" }, { x: 7, y: 31, kind: "pine_sm" }, { x: 13, y: 31, kind: "pine_snow" },
+      { x: 16, y: 31, kind: "pine_snow" }, { x: 20, y: 32, kind: "pine_snow" }, { x: 22, y: 32, kind: "pine_sm" },
+      { x: 24, y: 33, kind: "pine_snow" }, { x: 27, y: 33, kind: "pine_snow" }, { x: 30, y: 33, kind: "pine_sm" },
+      // Clairière du Grand Sapin (Nord-Est)
+      { x: 23, y: 5, kind: "pine_snow" }, { x: 26, y: 5, kind: "pine_sm" }, { x: 32, y: 6, kind: "pine_snow" },
+      { x: 23, y: 11, kind: "bush" }, { x: 32, y: 10, kind: "pine_snow" },
+      // Rive Est & abords de l'Abri du Blizzard
+      { x: 33, y: 12, kind: "pine_snow" }, { x: 33, y: 17, kind: "pine_sm" }, { x: 33, y: 21, kind: "pine_snow" },
+      { x: 33, y: 24, kind: "pine_snow" }, { x: 32, y: 26, kind: "pine_sm" }, { x: 33, y: 29, kind: "tree_bare" },
+      // Sentinelles autour du Grand Lac Gelé
+      { x: 12, y: 13, kind: "pine_snow" }, { x: 13, y: 24, kind: "pine_sm" }, { x: 19, y: 26, kind: "pine_snow" },
+      { x: 27, y: 12, kind: "pine_snow" }, { x: 28, y: 23, kind: "bush" }
     ];
 
     return makeResult(5, g, 10, 33, {
-      campSpot: { x: 26, y: 28 }, chestSpots: chests, poiSpots: pois,
+      campSpot: { x: 27, y: 29 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 4, levelShift: 3, sectorProgress: 0.58, allowForgeShard: false,
       landmarks: {
         cliffHeights: [
-          { x0: 0, y0: 0, x1: 10, y1: 3, h: 3 }, { x0: 18, y0: 0, x1: 24, y1: 6, h: 3 },
-          { x0: 32, y0: 0, x1: 37, y1: 8, h: 3 }, { x0: 0, y0: 29, x1: 6, y1: 37, h: 2 },
-          { x0: 33, y0: 31, x1: 37, y1: 37, h: 2 }
+          { x0: 0, y0: 0, x1: 11, y1: 4, h: 3 },
+          { x0: 17, y0: 0, x1: 37, y1: 4, h: 3 },
+          { x0: 0, y0: 32, x1: 6, y1: 37, h: 2 }
         ],
+        shelterBuilding: {
+          x0: 26, y0: 25, x1: 29, y1: 27,
+          parvisX0: 24, parvisY0: 28, parvisX1: 31, parvisY1: 31,
+          hearthX: 27, hearthY: 29
+        },
         frozenLake: { cx: 20, cy: 19, rx: 6.8, ry: 5.4 },
         bridges: [
-          { x0: 13, y0: 18, x1: 27, y1: 20, orient: "h", style: "wood" }
+          { x0: 13, y0: 18, x1: 27, y1: 20, orient: "h", style: "pinede_bridge" }
+        ],
+        stairs: [
+          { x0: 9, y0: 34, x1: 11, y1: 35, style: "snow" }
         ],
         trees,
         boulders: [
-          { x: 15, y: 13, kind: "ice_rock_a" }, { x: 25, y: 13, kind: "ice_rock_b" },
-          { x: 13, y: 26, kind: "ice_rock_b" }, { x: 33, y: 17, kind: "ice_rock_a" }
+          { x: 15, y: 12, kind: "ice_rock_a" }, { x: 25, y: 12, kind: "ice_rock_b" },
+          { x: 12, y: 26, kind: "ice_rock_b" }, { x: 32, y: 18, kind: "ice_rock_a" },
+          { x: 17, y: 8, kind: "ice_rock_a" }, { x: 21, y: 26, kind: "ice_rock_b" }
         ],
-        crystals: [{ x: 12, y: 5 }, { x: 16, y: 5 }, { x: 26, y: 5 }, { x: 30, y: 5 }],
+        crystals: [
+          { x: 12, y: 5 }, { x: 16, y: 5 }, { x: 24, y: 6 }, { x: 32, y: 9 }
+        ],
         lanterns: [
           { x: 12, y: 17 }, { x: 12, y: 21 }, { x: 28, y: 17 }, { x: 28, y: 21 },
-          { x: 24, y: 27 }, { x: 28, y: 27 }, { x: 12, y: 8 }, { x: 26, y: 8 }, { x: 8, y: 34 }
+          { x: 25, y: 28 }, { x: 30, y: 28 },
+          { x: 8, y: 33 }, { x: 12, y: 33 },
+          { x: 4, y: 18 }, { x: 4, y: 22 },
+          { x: 12, y: 7 }, { x: 16, y: 7 }
         ],
         fences: [
-          { x: 23, y: 26 }, { x: 24, y: 26 }, { x: 27, y: 26 }, { x: 28, y: 26 },
-          { x: 23, y: 30 }, { x: 24, y: 30 }, { x: 27, y: 30 }, { x: 28, y: 30 }
+          { x: 25, y: 31 }, { x: 26, y: 31 }, { x: 29, y: 31 }, { x: 30, y: 31 }
         ],
         props: [
-          { x: 25, y: 27, kind: "tent_snow" }, { x: 27, y: 29, kind: "firewood" },
-          { x: 24, y: 29, kind: "crate_snow" }, { x: 28, y: 28, kind: "barrel_ice" },
-          { x: 11, y: 31, kind: "snowman" }
+          { x: 25, y: 27, kind: "firewood" }, { x: 31, y: 27, kind: "crate_snow" },
+          { x: 30, y: 26, kind: "barrel_ice" }, { x: 12, y: 32, kind: "snowman" },
+          { x: 24, y: 11, kind: "stump" }, { x: 13, y: 27, kind: "stump" }
         ],
-        signs: [{ x: 12, y: 21, text: "S : Hameau · O : Crevasses · N : Corniche" }]
+        signs: [{ x: 12, y: 22, text: "S : Hameau Boréal · O : Crevasses · N : Corniche · E : Lac & Abri" }],
+        pinedeProps: [
+          { x: 28, y: 7, kind: "giant_pine" },
+          { x: 25, y: 29, kind: "wood_chop" },
+          { x: 30, y: 27, kind: "skis_rack" },
+          { x: 24, y: 30, kind: "snow_sled" },
+          { x: 12, y: 31, kind: "trail_cairn" },
+          { x: 6, y: 18, kind: "trail_cairn" },
+          { x: 12, y: 9, kind: "trail_cairn" },
+          { x: 29, y: 15, kind: "trail_cairn" },
+          { x: 14, y: 15, kind: "frozen_reed" },
+          { x: 25, y: 13, kind: "frozen_reed" },
+          { x: 15, y: 24, kind: "frozen_reed" },
+          { x: 24, y: 24, kind: "frozen_reed" }
+        ]
       }
     });
   }

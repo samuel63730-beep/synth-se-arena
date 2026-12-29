@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79u Grand Arc, Étape 6/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79v Grand Arc, Étape 7/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -54,8 +54,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Grotte marine souterraine lumineuse : galerie de la marée, lagon des géodes, nef du Grand Monolithe de Cristal, cascades souterraines et liaisons vers le Débarcadère (S), les Crevasses (E) et le Bastion (N)",
       hint: "Explorez le lagon des géodes à l'Ouest, traversez la Nef des Cristaux ou remontez au Nord vers le Bastion de Givre." },
     { id: "glacier_foret", name: "Pinède du Blizzard", role: "overworld", kind: "foret", icon: "🌲", hasBoss: false, isAnnex: false,
-      sub: "Conifères chargés de neige et lac gelé entre le Hameau (S), les Crevasses (O) et la Corniche (N)",
-      hint: "Progressez vers la Corniche des Aurores (N) ou bifurquez vers les Crevasses (O)." },
+      sub: "Forêt dense de sapins enneigés, grand lac gelé traversé par un pont de rondins, Abri du Blizzard chaleureux et Clairière du Grand Sapin entre le Hameau (S), les Crevasses (O) et la Corniche (N)",
+      hint: "Traversez le pont du Grand Lac Gelé vers l'Abri du Blizzard (SE) et la Clairière du Grand Sapin (NE), ou suivez les sentiers vers les Crevasses (O) et la Corniche (N)." },
     { id: "glacier_corniche", name: "Corniche des Aurores", role: "overworld", kind: "crete", icon: "🌌", hasBoss: false, isAnnex: false,
       sub: "Crête panoramique balayée par les aurores boréales, reliant la Pinède (SE) à l'approche Est du Bastion (O)",
       hint: "Reposez-vous au bivouac des Aurores puis avancez vers l'Ouest (Bastion de Givre)." },
