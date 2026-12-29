@@ -18,7 +18,7 @@
   const T_HAZARD  = WE.T_HAZARD  !== undefined ? WE.T_HAZARD  : 4;
   const T_BRIDGE  = WE.T_BRIDGE  !== undefined ? WE.T_BRIDGE  : 5;
   const T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
-  const T = WE.TILE_PX || 32;
+  const T = 32;
   const { spr, sprClean, ready, drawGlow, drawShadow, osc, getCell, tileHash, drawVolcanLava } = VH;
 
   const CW_FLOOR = ["v5.rc_fw_0", "v5.rc_fw_1", "v5.rc_fw_2", "v5.rc_fw_3", "v5.rc_fw_4"];
@@ -31,10 +31,12 @@
   const fr = (ctx, col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   const getBrazF = t => Math.floor((t || 0) * 7.5) & 7;
   const isWallAt = (s, r, c) => getCell(s, r, c) === T_WALL;
+  const isSolidOuterWall = (s, r, c) => isWallAt(s, r, c) && !(VH.isBorderExitOpening && VH.isBorderExitOpening(s, r, c));
 
   let _towerCache = null;
   let _keepCache = null;
   let _throneCache = null;
+  let _gateArchCache = null;
 
   /* 1. DÉTECTION D'EMPREINTE CHÂTEAU (Z5) */
   function findTower(cf, r, c) {
@@ -308,6 +310,100 @@
     return cv;
   }
 
+  function getGateArchCanvas() {
+    if (typeof document === "undefined") return null;
+    const rdy = (ready("v5.cw_ramp_t") && ready("v5.cw_wall_f0")) ? 1 : 0;
+    if (_gateArchCache && _gateArchCache.rdy === rdy) return _gateArchCache.canvas;
+    const w = 112, h = 64;
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const o = cv.getContext("2d"); if (!o) return null; o.imageSmoothingEnabled = false;
+
+    // 1. Bande inférieure (y=32..64) : maçonnerie de linteau & piédroits avec voûte 100 % transparente
+    const lc = document.createElement("canvas");
+    lc.width = w; lc.height = 32;
+    const lo = lc.getContext("2d"); lo.imageSmoothingEnabled = false;
+    for (let rx = 0; rx < w; rx += 32) {
+      const k = CW_WALLF[Math.floor(rx / 32) % CW_WALLF.length];
+      if (!spr(lo, k, rx, 0, Math.min(32, w - rx), 32)) fr(lo, "#6d4e3a", rx, 0, Math.min(32, w - rx), 32);
+    }
+    fr(lo, "rgba(28,12,8,0.28)", 0, 0, w, 4);
+    // Évidement propre de la voûte (ellipse centrée sur x=56, y=34, rx=38, ry=24 -> sommet y=10 -> y_cv=42)
+    lo.save();
+    lo.globalCompositeOperation = "destination-out";
+    lo.beginPath();
+    lo.ellipse(56, 34, 38, 24, 0, Math.PI, 0);
+    lo.lineTo(94, 32); lo.lineTo(18, 32); lo.closePath();
+    lo.fill();
+    lo.restore();
+    o.drawImage(lc, 0, 32);
+
+    // 2. Piédroits latéraux en pierre brune fusionnant dans les courtines adjacentes
+    [6, 94].forEach((px, idx) => {
+      fr(o, "#231511", px, 32, 12, 32);
+      fr(o, idx === 0 ? "#5a3e2e" : "#4a3225", px + 2, 32, 8, 32);
+      fr(o, "#9c785c", idx === 0 ? px + 8 : px + 2, 32, 2, 32);
+      fr(o, "#c8964e", px + 1, 60, 10, 2);
+    });
+
+    // 3. Bandeau de claveaux taillés autour de l'arc + clef de voûte en bronze doré
+    o.save();
+    o.strokeStyle = "#261612";
+    o.lineWidth = 7;
+    o.beginPath();
+    o.ellipse(56, 66, 38, 24, 0, Math.PI, 0);
+    o.stroke();
+    o.strokeStyle = "#9c785c";
+    o.lineWidth = 4;
+    o.beginPath();
+    o.ellipse(56, 66, 38, 24, 0, Math.PI, 0);
+    o.stroke();
+    o.strokeStyle = "#c9a582";
+    o.lineWidth = 1.5;
+    o.beginPath();
+    o.ellipse(56, 66, 39.2, 25.2, 0, Math.PI + 0.12, -0.12);
+    o.stroke();
+    // Joints de claveaux radiaux discrets
+    o.strokeStyle = "rgba(38,22,18,0.68)";
+    o.lineWidth = 1.2;
+    for (let i = 1; i <= 7; i++) {
+      const a = Math.PI + (Math.PI * i) / 8;
+      const x1 = 56 + Math.cos(a) * 34.5, y1 = 66 + Math.sin(a) * 20.5;
+      const x2 = 56 + Math.cos(a) * 41.5, y2 = 66 + Math.sin(a) * 27.5;
+      o.beginPath(); o.moveTo(x1, y1); o.lineTo(x2, y2); o.stroke();
+    }
+    o.restore();
+
+    // 6 petites pointes de herse relevée suspendues sous le haut de l'arc (sans aucun fond noir)
+    for (let i = 0; i < 6; i++) {
+      const gx = 32 + i * 9;
+      const dx = (gx + 1.5 - 56) / 38;
+      const arcY = 66 - Math.sqrt(Math.max(0, 1 - dx * dx)) * 24;
+      const tipH = (i === 2 || i === 3) ? 5 : 4;
+      fr(o, "#231512", gx, Math.round(arcY), 3, tipH);
+      fr(o, "#6e584a", gx + 1, Math.round(arcY), 1, tipH - 1);
+    }
+
+    // 4. Bande supérieure (y=0..32) : parapet crénelé aligné exactement aux courtines adjacentes
+    if (!spr(o, "v5.cw_ramp_t", 0, 0, 8, 32)) fr(o, "#9e7a5a", 0, 0, 8, 32);
+    for (let rx = 8; rx < 104; rx += 32) {
+      if (!spr(o, "v5.cw_ramp_t", rx, 0, 32, 32)) fr(o, "#9e7a5a", rx, 0, 32, 32);
+    }
+    if (!spr(o, "v5.cw_ramp_t", 104, 0, 8, 32)) fr(o, "#9e7a5a", 104, 0, 8, 32);
+    fr(o, "rgba(255,214,160,0.08)", 0, 0, w, 4);
+    // Entablement bronze & clef de voûte dorée centrée
+    fr(o, "#2b1913", 0, 30, w, 3);
+    fr(o, "#c8964e", 0, 30, w, 2);
+    fr(o, "#f0ce82", 12, 30, w - 24, 1);
+    fr(o, "#261612", 50, 33, 12, 10);
+    fr(o, "#c8964e", 51, 34, 10, 8);
+    fr(o, "#f0ce82", 53, 35, 6, 3);
+    fr(o, "#9c6d32", 53, 39, 6, 2);
+
+    _gateArchCache = { rdy, canvas: cv };
+    return cv;
+  }
+
   /* 4. PNJ DU CHÂTEAU (Z9) : COMMANDANT KAELEN & ÉRUDITE BRASA */
   function drawCastleNpc(ctx, sx, sy, npc, t) {
     if (!npc) return;
@@ -495,21 +591,118 @@
       return true;
     }
 
-    // 4. Murs extérieurs & bastions d'angle NO/NE en pierre brune harmonisée
+    // 4. Murs extérieurs & bastions d'angle NO/NE en pierre brune crénelée harmonisée
     const h = tileHash(r, c, 409);
-    const sFloor = !sW;
-    const nFloor = !nW;
-    if (sFloor) {
+    const nS = isSolidOuterWall(session, r - 1, c);
+    const sS = isSolidOuterWall(session, r + 1, c);
+    const wS = isSolidOuterWall(session, r, c - 1);
+    const eS = isSolidOuterWall(session, r, c + 1);
+    const s2S = isSolidOuterWall(session, r + 2, c);
+    const s3S = isSolidOuterWall(session, r + 3, c);
+    const TINT_RAMP = "rgba(60,36,22,0.28)";
+    const TINT_SIDE = "rgba(68,40,24,0.34)";
+    const TINT_BACK = "rgba(44,24,16,0.42)";
+
+    // Coins extérieurs 2x2 de la carte : raccords exacts pierre brune sans répétition
+    if ((c <= 1 || c >= 36) && (r <= 1 || r >= 36)) {
+      let ck = null;
+      if (r === 0 && c === 0) ck = "v5.cw_ramp_tl";
+      else if (r === 0 && c === 1) ck = "v5.cw_ramp_t";
+      else if (r === 1 && c === 0) ck = "v5.cw_ramp_l";
+      else if (r === 0 && c === 37) ck = "v5.cw_ramp_tr";
+      else if (r === 0 && c === 36) ck = "v5.cw_ramp_t";
+      else if (r === 1 && c === 37) ck = "v5.cw_ramp_r";
+      else if (r === 36 && c === 0) ck = "v5.cw_ramp_l";
+      else if (r === 37 && c === 0) ck = "v5.cw_ramp_bl";
+      else if (r === 37 && c === 1) ck = "v5.cw_ramp_b";
+      else if (r === 36 && c === 37) ck = "v5.cw_ramp_r";
+      else if (r === 37 && c === 37) ck = "v5.cw_ramp_br";
+      else if (r === 37 && c === 36) ck = "v5.cw_ramp_b";
+      if (ck) {
+        if (!spr(ctx, ck, sx, sy, T, T)) fr(ctx, "#6d4e3a", sx, sy, T, T);
+        fr(ctx, TINT_RAMP, sx, sy, T, T);
+      } else {
+        if (!spr(ctx, CW_WALLF[h % 3], sx, sy, T, T)) fr(ctx, "#5a4031", sx, sy, T, T);
+        fr(ctx, "rgba(38,22,16,0.28)", sx, sy, T, T);
+        if (r === 1) fr(ctx, "rgba(28,12,8,0.28)", sx, sy + T - 4, T, 4);
+      }
+      if (c === 1 && !eS) fr(ctx, "#3a251b", sx + T - 3, sy, 3, T);
+      if (c === 36 && !wS) fr(ctx, "#3a251b", sx, sy, 3, T);
+      return true;
+    }
+
+    // Façade Sud (au-dessus d'un sol ou d'une ouverture de passage Ouest, sur c=0 et c=1)
+    if (!sS) {
       if (!spr(ctx, CW_WALLB[h % 3], sx, sy, T, T)) fr(ctx, "#5a4031", sx, sy, T, T);
-      if ((h % 4) === 0 && r <= 6) drawWarmWindow(ctx, sx + 9, sy + 4, 14, 20, t, c * 0.6);
-      fr(ctx, "rgba(28,12,8,0.24)", sx, sy + T - 3, T, 3);
-    } else if (!isWallAt(session, r + 2, c)) {
+      if (r <= 6 && c >= 2 && c <= 35 && (h % 4) === 0) drawWarmWindow(ctx, sx + 9, sy + 4, 14, 20, t, c * 0.6);
+      fr(ctx, "rgba(28,12,8,0.28)", sx, sy + T - 4, T, 4);
+      if (!eS) fr(ctx, "#2a1812", sx + T - 2, sy, 2, T);
+      if (!wS) fr(ctx, "#2a1812", sx, sy, 2, T);
+      return true;
+    }
+    if (!s2S) {
       if (!spr(ctx, CW_WALLF[h % 3], sx, sy, T, T)) fr(ctx, "#6e4e3a", sx, sy, T, T);
-      if ((h % 5) === 0) sprClean(ctx, "v5.rc_ban_r2", sx + 8, sy + 6, 16, 20);
-    } else if (nFloor) {
-      if (!spr(ctx, "v5.cw_ramp_t", sx, sy, T, T)) fr(ctx, "#9e7a5a", sx, sy, T, T);
+      if ((r <= 5 && c >= 2 && c <= 35 && (h % 5) === 0) || (c === 1 && r > 6)) {
+        sprClean(ctx, "v5.rc_ban_r2", sx + 8, sy + 6, 16, 20);
+      }
+      if (r === 0) {
+        fr(ctx, "#3b261d", sx, sy, T, 5);
+        fr(ctx, "#8c6b53", sx + 2, sy + 1, 10, 3);
+        fr(ctx, "#8c6b53", sx + 18, sy + 1, 10, 3);
+      }
+      if (!eS) fr(ctx, "#2a1812", sx + T - 2, sy, 2, T);
+      if (!wS) fr(ctx, "#2a1812", sx, sy, 2, T);
+      return true;
+    }
+    if (!s3S) {
+      const kb = (!wS && c > 0) ? "v5.cw_ramp_bl" : (!eS ? "v5.cw_ramp_br" : "v5.cw_ramp_b");
+      if (!spr(ctx, kb, sx, sy, T, T)) fr(ctx, "#7e5e46", sx, sy, T, T);
+      fr(ctx, TINT_RAMP, sx, sy, T, T);
+      return true;
+    }
+
+    // Bord Nord d'un mur (bastions NO/NE, mur Sud, et reprise sous les passages Ouest)
+    if (!nS) {
+      const kt = (!wS && c > 0) ? "v5.cw_ramp_tl" : (!eS ? "v5.cw_ramp_tr" : "v5.cw_ramp_t");
+      if (!spr(ctx, kt, sx, sy, T, T)) fr(ctx, "#9e7a5a", sx, sy, T, T);
+      fr(ctx, TINT_RAMP, sx, sy, T, T);
+      fr(ctx, "rgba(28,12,8,0.22)", sx, sy, T, 2);
+      if (!eS) fr(ctx, "#3a251b", sx + T - 2, sy, 2, T);
+      if (!wS) fr(ctx, "#3a251b", sx, sy, 2, T);
+      return true;
+    }
+
+    // Mur Ouest face intérieure (créneaux orientés Est)
+    if (!eS) {
+      if (!spr(ctx, "v5.cw_ramp_r", sx, sy, T, T)) fr(ctx, "#8c6b53", sx, sy, T, T);
+      fr(ctx, TINT_SIDE, sx, sy, T, T);
+      fr(ctx, "#3a251b", sx + T - 3, sy, 3, T);
+      if ((r % 2) === 0) fr(ctx, "#9c785c", sx + T - 5, sy + 6, 2, 14);
+      return true;
+    }
+
+    // Mur Est face intérieure (créneaux orientés Ouest)
+    if (!wS) {
+      if (!spr(ctx, "v5.cw_ramp_l", sx, sy, T, T)) fr(ctx, "#8c6b53", sx, sy, T, T);
+      fr(ctx, TINT_SIDE, sx, sy, T, T);
+      fr(ctx, "#3a251b", sx, sy, 3, T);
+      if ((r % 2) === 0) fr(ctx, "#9c785c", sx + 3, sy + 6, 2, 14);
+      return true;
+    }
+
+    // Rangée/colonne arrière du rempart extérieur ou cœur de bastion
+    if (c === 0) {
+      if (!spr(ctx, "v5.cw_ramp_l", sx, sy, T, T)) fr(ctx, "#6d4e3a", sx, sy, T, T);
+      fr(ctx, TINT_BACK, sx, sy, T, T);
+    } else if (c === 37) {
+      if (!spr(ctx, "v5.cw_ramp_r", sx, sy, T, T)) fr(ctx, "#6d4e3a", sx, sy, T, T);
+      fr(ctx, TINT_BACK, sx, sy, T, T);
+    } else if (r === 37) {
+      if (!spr(ctx, "v5.cw_ramp_b", sx, sy, T, T)) fr(ctx, "#6d4e3a", sx, sy, T, T);
+      fr(ctx, TINT_BACK, sx, sy, T, T);
     } else {
-      if (!spr(ctx, (r + c) & 1 ? "v5.cw_roof_c" : "v5.cw_ramp_c", sx, sy, T, T)) fr(ctx, "#7a5b44", sx, sy, T, T);
+      if (!spr(ctx, CW_WALLF[h % 3], sx, sy, T, T)) fr(ctx, "#6d4e3a", sx, sy, T, T);
+      fr(ctx, "rgba(42,24,16,0.30)", sx, sy, T, T);
     }
     return true;
   }
@@ -517,15 +710,18 @@
   function drawZ5Decal(ctx, sx, sy, r, c, t, session) {
     const cf = session && session.landmarks && session.landmarks.castleFortress;
     if (!cf || !cf.gates) return;
-    // Herses levées encadrant les portes Nord & Sud
+    // Ombre douce projetée au sol sous les arches voûtées Nord & Sud
     for (let i = 0; i < cf.gates.length; i++) {
       const gt = cf.gates[i];
       if ((gt.dir === "N" || gt.dir === "S") && gt.x === c && gt.y === r) {
-        sprClean(ctx, "v5.rc_grate_o", sx - 32, sy - 6, 96, 48);
-        drawWarmBrazier(ctx, sx - 28, sy + 20, t, i * 1.1);
-        drawWarmBrazier(ctx, sx + 28, sy + 20, t, i * 1.1 + 0.5);
+        const sg = ctx.createLinearGradient(sx, sy + 24, sx, sy + 60);
+        sg.addColorStop(0, "rgba(18,8,6,0.24)");
+        sg.addColorStop(1, "rgba(18,8,6,0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(Math.round(sx - 32), Math.round(sy + 24), 96, 36);
       }
     }
+    void t;
   }
 
   /* 6. RENDU Z9 — SALLE DU CHÂTEAU D'OBSIDIENNE (INTÉRIEUR VISITABLE) */
@@ -765,6 +961,24 @@
     const lm = s.landmarks || {};
     if (theme === "volcan_citadelle" && lm.castleFortress) {
       const cf = lm.castleFortress;
+      // Arches voûtées crénelées dessinées au-dessus du joueur (passage dessous réel)
+      if (cf.gates) {
+        const archCv = getGateArchCanvas();
+        if (archCv) {
+          ctx.imageSmoothingEnabled = false;
+          for (let i = 0; i < cf.gates.length; i++) {
+            const gt = cf.gates[i];
+            if (gt.dir === "N" || gt.dir === "S") {
+              const ax = Math.round((gt.x - 1) * T - 8 - camX);
+              const ay = Math.round(gt.y * T - camY);
+              ctx.drawImage(archCv, ax, ay);
+              const gp = osc(t, 3.6, i * 1.4);
+              drawGlow(ctx, ax + 12, ay + 48, 22, "255,158,56", 0.14 + 0.05 * gp);
+              drawGlow(ctx, ax + 100, ay + 48, 22, "255,158,56", 0.14 + 0.05 * gp);
+            }
+          }
+        }
+      }
       for (let i = 0; i < cf.towers.length; i++) {
         const tw = cf.towers[i];
         drawGlow(ctx, (tw.x0 + 1.5) * T - camX, (tw.y0 + 0.1) * T - camY, 54, "255,148,48", 0.24 + 0.08 * osc(t, 4.4, i * 1.1));
@@ -800,7 +1014,7 @@
 
   /* 8. EXPORT PUBLIC BRANCHÉ SUR biome_volcan_buildings.js */
   WE.VOLCAN_CASTLE = {
-    VERSION: "V8.0-v78o",
+    VERSION: "V8.0-v78p",
     isCastleFootprint,
     drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme) {
       const s = rc && rc.session; void nb;

@@ -592,8 +592,8 @@
       if (vb && vb.drawNpcAt) vb.drawNpcAt(ctx, sx, sy, r, c, t, session);
       return true;
     }
-    if (vb && vb.drawWallTile && vb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
     if (session && isBorderExitOpening(session, r, c)) return true;
+    if (vb && vb.drawWallTile && vb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
     if (session) {
       nW = isCliffWall(session, r - 1, c);
       sW = isCliffWall(session, r + 1, c);
@@ -1462,8 +1462,10 @@
         if (tile === T_WALL && !isSD) {
           const exitOpen = isBorderExitOpening(session, r, c);
           if (exitOpen) {
-            drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
-            if (!prof.wild) drawVolcanPath(ctx, sx, sy, r, c, null, theme, session);
+            if (!(theme === "volcan_citadelle" && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawGroundTile && WE.VOLCAN_CASTLE.drawGroundTile(ctx, sx, sy, r, c, T_PASSAGE, nb, rc, theme))) {
+              drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
+              if (!prof.wild) drawVolcanPath(ctx, sx, sy, r, c, null, theme, session);
+            }
             drawExitEdgeFade(ctx, sx, sy, exitOpen.dir);
             return true;
           }
@@ -1543,7 +1545,7 @@
     VERSION: "V8.0-v78l", ZONE_PROFILES, ZONE_IDS,
     T_BRIDGE, T_HAZARD, F_DFLOOR, F_DFLR2, F_BASALT, F_CDARK, CRUST_SLABS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow, getProf, analyzeBridgeAxis,
-    getCell, isWall, isSolidDecor, isCliffWall, isLava, isPath, isWalk, getLavaF, getBrazF, osc, getCliffColInfo,
+    getCell, isWall, isSolidDecor, isCliffWall, isBorderExitOpening, isLava, isPath, isWalk, getLavaF, getBrazF, osc, getCliffColInfo,
     drawVolcanFloor, drawVolcanPath, drawVolcanLava, drawVolcanBridge, drawVolcanWall, drawPassageMarker
   };
 
