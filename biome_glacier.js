@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79x Grand Arc, Étape 9/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79y Grand Arc, Étape 10/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -66,8 +66,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Intérieur chaleureux du Grand Chalet : grande cheminée, cuisine et garde-manger, table de banquet, cabinet des cartes polaires, dortoir et trois habitants du Refuge",
       hint: "Rencontrez Freya, Torvald et Halvar avant de regagner le parvis du Hameau Boréal au Sud." },
     { id: "glacier_sanctuaire", name: "Pic du Gardien Polaire", role: "boss", kind: "sanctuaire", icon: "👑", hasBoss: true, isAnnex: false,
-      sub: "Arène circulaire ceinte de pics de glace où veille le Gardien Polaire Snow_Hare",
-      hint: "Avancez vers l'autel givré et défiez le Seigneur de l'Archipel Glacé." }
+      sub: "Arène circulaire grandiose suspendue au-dessus de l'abîme boréal, ceinte de pics glacés et du Monolithe Couronne sous les aurores, avec chaussée sacrée à tapis royal et grand autel runique de snow_hare",
+      hint: "Franchissez le Portail Sud et la Chaussée Sacrée jusqu'au grand autel runique pour défier le Gardien Polaire." }
   ];
 
   const SUBZONES = [
@@ -104,8 +104,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "portail_pic", name: "Portail du Pic", icon: "👑", lvOffset: 4, bounds: { x0: 10, y0: 1, x1: 28, y1: 8 } } ],
     [ { id: "salle_cheminee", name: "Salle de la Cheminée", icon: "🔥", lvOffset: 1, bounds: { x0: 2, y0: 2, x1: 12, y1: 19 } },
       { id: "dortoir_refuge", name: "Quartiers du Refuge", icon: "🛏️", lvOffset: 1, bounds: { x0: 13, y0: 2, x1: 19, y1: 19 } } ],
-    [ { id: "chaussee_polaire", name: "Chaussée Polaire", icon: "❄️", lvOffset: 4, bounds: { x0: 11, y0: 20, x1: 20, y1: 30 } },
-      { id: "arene_gardien", name: "Autel du Gardien", icon: "👑", lvOffset: 5, bounds: { x0: 6, y0: 5, x1: 25, y1: 21 } } ]
+    [ { id: "parvis_pic", name: "Chaussée Sacrée", icon: "❄️", lvOffset: 4, bounds: { x0: 11, y0: 21, x1: 19, y1: 30 } },
+      { id: "couronne_givre", name: "Couronne de Givre", icon: "🌌", lvOffset: 4, bounds: { x0: 6, y0: 6, x1: 24, y1: 21 } },
+      { id: "arene_gardien", name: "Autel du Gardien", icon: "👑", lvOffset: 5, bounds: { x0: 11, y0: 9, x1: 19, y1: 17 } } ]
   ];
 
   /* --- UTILITAIRES PARTAGÉS --- */

@@ -430,7 +430,7 @@
         if (ex >= -70 && ey >= -70 && ex <= W + 70 && ey <= H + 70) drawGlow(ctx, ex, ey, 46, "103,232,249", 0.14 + 0.06 * osc(t, 2.8, i * 1.4));
       }
     }
-    if (lm.citadelGate) {
+    if (lm.citadelGate && theme !== "glacier_sanctuaire") {
       const cg = lm.citadelGate, gx = ((cg.x0 + cg.x1 + 1) * 0.5) * T - camX, gy = (cg.y + 0.3) * T - camY;
       if (gx > -110 && gy > -110 && gx < W + 110 && gy < H + 110) {
         const p = osc(t, 2.2, 0.4), by = (cg.y >= 20 ? cg.y + 1.4 : cg.y - 0.4) * T - camY;
@@ -450,125 +450,24 @@
 
   /* 6. Z8 — INTÉRIEUR REFUGE BORÉAL : délégué à biome_glacier_refuge.js (WE.GLACIER_REFUGE, v79s) */
 
-  /* 7. Z9 — PIC DU GARDIEN POLAIRE : AUTEL RUNIQUE & COLONNES DE CRISTAL */
-  const _z9C = typeof WeakMap === "function" ? new WeakMap() : null;
-  function getZ9Idx(s) {
-    const lm = s && s.landmarks; if (!lm) return null;
-    if (_z9C && _z9C.has(lm)) return _z9C.get(lm);
-    const pil = Object.create(null), brz = Object.create(null), cry = Object.create(null);
-    (lm.pillars || []).forEach(p => { pil[p.x + "," + p.y] = p; });
-    (lm.braziers || []).forEach(b => { brz[b.x + "," + b.y] = b; });
-    (lm.crystals || []).forEach(c => { cry[c.x + "," + c.y] = c; });
-    const out = { pil, brz, cry }; if (_z9C) _z9C.set(lm, out); return out;
-  }
+  /* 7. Z9 — PIC DU GARDIEN POLAIRE : délégué à biome_glacier_pic.js (WE.GLACIER_PIC, v79y) */
 
-  function drawSanctuaryGround(ctx, sx, sy, r, c, tile, rc, s) {
-    const ba = s && s.landmarks && s.landmarks.bossAltar; if (!ba || tile === T_WALL) return false;
-    const f = (col, x, y, w, h) => fr(ctx, col, sx + x, sy + y, w, h), d = Math.hypot(c - ba.x, r - ba.y);
-    if (tile === T_ALTAR || d <= 3.6) {
-      if (!spr(ctx, tile === T_ALTAR ? "g6.f_ice_0" : "g6.f_snow_0", sx, sy, T, T)) f("#8dbfe6", 0, 0, T, T);
-      f(tile === T_ALTAR ? "rgba(186,232,255,0.45)" : "rgba(186,230,253,0.22)", 0, 0, T, T);
-      f("rgba(30,68,108,0.10)", 0, T - 1, T, 1); f("rgba(30,68,108,0.10)", T - 1, 0, 1, T);
-      if (d >= 2.8 && d <= 3.55) f("rgba(234,179,8,0.18)", 2, 2, T - 4, T - 4);
-      return true;
-    }
-    if (c >= 14 && c <= 16 && r >= 17 && r <= 22) {
-      if (!spr(ctx, "g6.f_ice_0", sx, sy, T, T)) f("#9bc9eb", 0, 0, T, T);
-      f("rgba(230,246,255,0.26)", 0, 0, T, T); f("rgba(24,52,84,0.08)", 0, 15, T, 1);
-      if (c === 14) { f("#1f3e60", 0, 0, 3, T); f("#eab308", 4, 0, 2, T); }
-      if (c === 16) { f("#1f3e60", T - 3, 0, 3, T); f("#eab308", T - 6, 0, 2, T); }
-      return true;
-    }
-    void rc; return false;
-  }
-
-  function drawSanctuaryAltarRelief(ctx, sx, sy, r, c, t, s, extra) {
-    const ba = s && s.landmarks && s.landmarks.bossAltar; if (!ba) return false;
-    if (c !== ba.x || r !== ba.y) { fr(ctx, "rgba(186,238,255,0.14)", sx, sy, T, T); return true; }
-    const alive = !extra || extra.bossAlive !== false;
-    const cx = sx + 16, cy = sy + 16, p = osc(t, 2.6, 0.4), rot = (t || 0) * (alive ? 0.24 : 0.06);
-    const ell = (col, lw, rx, ry) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke(); };
-    ctx.save();
-    drawGlow(ctx, cx, cy, 118, alive ? "56,189,248" : "148,184,214", alive ? 0.20 + 0.08 * p : 0.10);
-    ctx.fillStyle = alive ? "rgba(14,116,144,0.45)" : "rgba(51,65,85,0.35)"; ctx.strokeStyle = alive ? "#e0f2fe" : "#94a3b8"; ctx.lineWidth = 2;
-    ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; ctx[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * 34, cy + Math.sin(a) * 28); }
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ell(alive ? `rgba(103,232,249,${(0.68 + 0.28 * p).toFixed(2)})` : "rgba(148,184,214,0.42)", 2.6, 94, 76);
-    ell(alive ? "rgba(224,242,254,0.52)" : "rgba(148,184,214,0.28)", 1.2, 86, 69);
-    for (let i = 0; i < 12; i++) {
-      const a = rot + i * (Math.PI / 6);
-      ctx.save(); ctx.translate(cx + Math.cos(a) * 90, cy + Math.sin(a) * 72.5); ctx.rotate(a + Math.PI / 2);
-      ctx.strokeStyle = alive ? "#cffafe" : "#94a3b8"; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(0, -4.5); ctx.lineTo(0, 4.5); ctx.moveTo(-2.9, -1.6); ctx.lineTo(2.9, 0.7); ctx.moveTo(0, -3.1); ctx.lineTo(2.5, -0.7); ctx.stroke(); ctx.restore();
-    }
-    ell(alive ? `rgba(253,224,71,${(0.62 + 0.30 * p).toFixed(2)})` : "rgba(148,163,184,0.35)", 2, 60, 48);
-    ctx.strokeStyle = alive ? "rgba(125,211,252,0.55)" : "rgba(148,163,184,0.22)"; ctx.lineWidth = 1.2;
-    for (let i = 0; i < 8; i++) { const a = -rot * 0.7 + i * (Math.PI / 4); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 20, cy + Math.sin(a) * 16); ctx.lineTo(cx + Math.cos(a) * 58, cy + Math.sin(a) * 46); ctx.stroke(); }
-    if (alive) {
-      for (let i = 0; i < 4; i++) {
-        const a = rot * 1.6 + i * (Math.PI / 2), ox = cx + Math.cos(a) * 76, oy = cy + Math.sin(a) * 61;
-        ctx.fillStyle = i & 1 ? "#fef08a" : "#e0f2fe"; ctx.beginPath();
-        ctx.moveTo(ox, oy - 5); ctx.lineTo(ox + 3.5, oy); ctx.lineTo(ox, oy + 5); ctx.lineTo(ox - 3.5, oy); ctx.closePath(); ctx.fill();
-      }
-      drawGlow(ctx, cx, cy - 2, 46, "186,242,255", 0.24 + 0.12 * p);
-    }
-    ctx.restore(); return true;
-  }
-
-  function drawSanctuaryDecals(ctx, sx, sy, r, c, tile, rc, s) {
-    const idx = getZ9Idx(s); if (!idx) return false;
-    const key = c + "," + r, t = (rc && rc.t) || 0, p = osc(t, 2.8, r * 0.5 + c * 0.7);
-    const f = (col, x, y, w, h) => fr(ctx, col, sx + x, sy + y, w, h);
-    if (idx.pil[key]) {
-      const bob = Math.sin(t * 2.6 + c) * 2;
-      drawShadow(ctx, sx + 16, sy + 29, 15, 6, 0.38);
-      f("#162d47", 3, 20, 26, 10); f("#4f84ad", 5, 21, 22, 6); f("#eab308", 4, 19, 24, 2); f("#dbeafe", 6, 21, 20, 2);
-      f("#1b3a59", 6, -22, 20, 42); f("#4f9ad1", 8, -22, 16, 40); f("#bae6fd", 9, -22, 6, 39); f("#f0f9ff", 11, -22, 2, 37);
-      f("#eab308", 6, -6, 20, 3); f("#fef08a", 8, -6, 16, 1); f(`rgba(103,232,249,${(0.65 + 0.30 * p).toFixed(2)})`, 14, 2, 4, 8);
-      f("#1d3d5e", 3, -26, 26, 6); f("#bae6fd", 4, -25, 24, 3); f("#eab308", 3, -21, 26, 2);
-      ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.moveTo(sx + 16, sy - 38 + bob); ctx.lineTo(sx + 21, sy - 31 + bob); ctx.lineTo(sx + 16, sy - 26 + bob); ctx.lineTo(sx + 11, sy - 31 + bob); ctx.closePath(); ctx.fill();
-      drawGlow(ctx, sx + 16, sy - 31 + bob, 16, "125,211,252", 0.24 + 0.1 * p);
-    } else if (idx.brz[key]) {
-      drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.36);
-      f("#1e324a", 6, 18, 20, 10); f("#668aa8", 8, 19, 16, 6); f("#eab308", 6, 17, 20, 2);
-      sprClean(ctx, "g6.brazier_" + (Math.floor(t * 8 + c + r) & 7), sx + 4, sy - 14, 24, 38);
-      drawGlow(ctx, sx + 16, sy + 4, 28, "255,180,72", 0.26 + 0.10 * p);
-    } else if (idx.cry[key]) {
-      const cf = Math.floor(t * 4.5 + c) & 3;
-      drawGlow(ctx, sx + 16, sy + 6, 26, "103,232,249", 0.22 + 0.10 * p);
-      sprClean(ctx, "g6.cry_tall_" + cf, sx - 2, sy - 18, 22, 44); sprClean(ctx, "g6.ore_gold_" + cf, sx + 14, sy - 6, 18, 32);
-    }
-    void tile; return false;
-  }
-
-  function drawSanctuaryAtmosphere(rc) {
-    const ba = rc.session && rc.session.landmarks && rc.session.landmarks.bossAltar; if (!ba) return;
-    const ctx = rc.ctx, t = rc.t || 0, p = osc(t, 2.1, 0.3), ax = (ba.x + 0.5) * T - (rc.camX || 0), ay = (ba.y + 0.5) * T - (rc.camY || 0);
-    drawGlow(ctx, ax, ay, 164 + p * 18, "45,212,191", 0.11 + 0.05 * p);
-    drawGlow(ctx, ax, ay - 24, 118, "129,140,248", 0.08 + 0.04 * osc(t, 1.7, 1.8));
-    for (let i = 0; i < 8; i++) {
-      const c = (t * 0.36 + i * 0.125) % 1;
-      fr(ctx, `rgba(${i & 1 ? "254,240,138" : "165,243,252"},${((1 - c) * 0.85).toFixed(2)})`, Math.round(ax + Math.cos(i * 0.8 + c * 3) * (42 + (i % 3) * 20)), Math.round(ay + 24 - c * 72), 2, 2);
-    }
-  }
-
-  EXT.drawGroundTile = (ctx, sx, sy, r, c, tile, nb, rc, th) => { const s = rc && rc.session; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawGroundTile(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_sanctuaire" ? drawSanctuaryGround(ctx, sx, sy, r, c, tile, rc, s) : false; };
-  EXT.drawGroundDecal = (ctx, sx, sy, r, c, tile, rc, th) => { const s = rc && rc.session; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_sanctuaire" ? drawSanctuaryDecals(ctx, sx, sy, r, c, tile, rc, s) : false; };
-  EXT.drawWallTile = (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) => th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : false;
-  EXT.drawWallCanopy = (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) => th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : false;
-  EXT.drawReliefTile = (ctx, sx, sy, r, c, tile, rc, th, extra) => { const s = rc && rc.session, t = (rc && rc.t) || 0; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, s, extra)) : th === "glacier_sanctuaire" && tile === T_ALTAR ? drawSanctuaryAltarRelief(ctx, sx, sy, r, c, t, s, extra) : false; };
-  EXT.drawAtmosphere = (rc, th) => { if (th === "glacier_chalet") { if (WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawAtmosphere) WE.GLACIER_REFUGE.drawAtmosphere(rc); } else if (th === "glacier_caverne") { if (WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawAtmosphere) WE.GLACIER_CAVERNE.drawAtmosphere(rc); } else if (th === "glacier_crevasses") { if (WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawAtmosphere) WE.GLACIER_CREVASSES.drawAtmosphere(rc); } else if (th === "glacier_foret") { if (WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawAtmosphere) WE.GLACIER_PINEDE.drawAtmosphere(rc); } else if (th === "glacier_corniche") { if (WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawAtmosphere) WE.GLACIER_CORNICHE.drawAtmosphere(rc); } else if (th === "glacier_citadelle") { if (WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawAtmosphere) WE.GLACIER_BASTION.drawAtmosphere(rc); } else if (th === "glacier_sanctuaire") drawSanctuaryAtmosphere(rc); };
+  EXT.drawGroundTile = (ctx, sx, sy, r, c, tile, nb, rc, th) => { const s = rc && rc.session; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawGroundTile(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : th === "glacier_sanctuaire" ? Boolean(WE.GLACIER_PIC && WE.GLACIER_PIC.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s)) : false; };
+  EXT.drawGroundDecal = (ctx, sx, sy, r, c, tile, rc, th) => { const s = rc && rc.session; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_sanctuaire" ? Boolean(WE.GLACIER_PIC && WE.GLACIER_PIC.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : false; };
+  EXT.drawWallTile = (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) => th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_sanctuaire" ? Boolean(WE.GLACIER_PIC && WE.GLACIER_PIC.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : false;
+  EXT.drawWallCanopy = (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) => th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_crevasses" ? Boolean(WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_foret" ? Boolean(WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_corniche" ? Boolean(WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_citadelle" ? Boolean(WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : th === "glacier_sanctuaire" ? Boolean(WE.GLACIER_PIC && WE.GLACIER_PIC.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : false;
+  EXT.drawReliefTile = (ctx, sx, sy, r, c, tile, rc, th, extra) => { const s = rc && rc.session; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_caverne" ? Boolean(WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, s, extra)) : th === "glacier_sanctuaire" ? Boolean(WE.GLACIER_PIC && WE.GLACIER_PIC.drawReliefTile(ctx, sx, sy, r, c, tile, rc, s, extra)) : false; };
+  EXT.drawAtmosphere = (rc, th) => { if (th === "glacier_chalet") { if (WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawAtmosphere) WE.GLACIER_REFUGE.drawAtmosphere(rc); } else if (th === "glacier_caverne") { if (WE.GLACIER_CAVERNE && WE.GLACIER_CAVERNE.drawAtmosphere) WE.GLACIER_CAVERNE.drawAtmosphere(rc); } else if (th === "glacier_crevasses") { if (WE.GLACIER_CREVASSES && WE.GLACIER_CREVASSES.drawAtmosphere) WE.GLACIER_CREVASSES.drawAtmosphere(rc); } else if (th === "glacier_foret") { if (WE.GLACIER_PINEDE && WE.GLACIER_PINEDE.drawAtmosphere) WE.GLACIER_PINEDE.drawAtmosphere(rc); } else if (th === "glacier_corniche") { if (WE.GLACIER_CORNICHE && WE.GLACIER_CORNICHE.drawAtmosphere) WE.GLACIER_CORNICHE.drawAtmosphere(rc); } else if (th === "glacier_citadelle") { if (WE.GLACIER_BASTION && WE.GLACIER_BASTION.drawAtmosphere) WE.GLACIER_BASTION.drawAtmosphere(rc); } else if (th === "glacier_sanctuaire") { if (WE.GLACIER_PIC && WE.GLACIER_PIC.drawAtmosphere) WE.GLACIER_PIC.drawAtmosphere(rc); } };
 
 
-  /* 8. EXPORTS COMPLETS (C1 + C2 + Refuge v79s + Caverne v79t + Crevasses v79u + Pinède v79v + Corniche v79w + Bastion v79x) */
+  /* 8. EXPORTS COMPLETS (C1 + C2 + Refuge v79s + Caverne v79t + Crevasses v79u + Pinède v79v + Corniche v79w + Bastion v79x + Pic v79y) */
   WE._glacierBldgHelpers = {
-    VERSION: "V8.0-v79x", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
+    VERSION: "V8.0-v79y", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
     drawChaletWall, drawChaletDoorRelief, getChaletCanvas,
-    drawCaveArchWall, drawCavePassage, drawCitadelGateWall, drawCitadelGatePassage,
-    drawSanctuaryGround, drawSanctuaryAltarRelief, drawSanctuaryDecals
+    drawCaveArchWall, drawCavePassage, drawCitadelGateWall, drawCitadelGatePassage
   };
   WE.GLACIER_BUILDINGS = {
-    VERSION: "V8.0-v79x",
+    VERSION: "V8.0-v79y",
     drawGroundTile: (ctx, sx, sy, r, c, tile, nb, rc, th) => Boolean(EXT.drawGroundTile && EXT.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)),
     drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
       const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;

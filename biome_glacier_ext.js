@@ -813,47 +813,59 @@
     });
   }
 
-  /* === Z9 — PIC DU GARDIEN POLAIRE (32×32, Arène Boss snow_hare) === */
+  /* === Z9 — PIC DU GARDIEN POLAIRE (32×32, v79y Grand Arc 10/10, Boss snow_hare) === */
   function buildZ9() {
-    const N = SIZES[9], g = createGrid(N, T_WALL), prot = [];
-    // Gouffre / eau glaciale entourant l'arène (bande ≥ 4 cases partout)
-    fillRect(g, 1, 1, N - 2, N - 2, T_HAZARD);
+    const N = SIZES[9], g = createGrid(N, T_HAZARD);
 
-    // Pics de cristal épais aux quatre coins (≥ 4×4, 0 pointe)
-    fillRect(g, 1, 1, 4, 4, T_WALL);
-    fillRect(g, N - 5, 1, N - 2, 4, T_WALL);
-    fillRect(g, 1, N - 5, 4, N - 2, T_WALL);
-    fillRect(g, N - 5, N - 5, N - 2, N - 2, T_WALL);
+    // 1. Pics glacés périphériques (tous ≥ 3 tuiles d'épaisseur, ≥ 2 tuiles d'abîme de l'arène)
+    // Monolithe Couronne Nord + contreforts
+    fillRect(g, 13, 1, 17, 3, T_WALL);
+    fillRect(g, 10, 1, 12, 2, T_WALL);
+    fillRect(g, 18, 1, 20, 2, T_WALL);
+    // 4 Massifs d'angle
+    fillRect(g, 1, 1, 5, 5, T_WALL);
+    fillRect(g, 25, 1, 30, 5, T_WALL);
+    fillRect(g, 1, 24, 6, 30, T_WALL);
+    fillRect(g, 24, 24, 30, 30, T_WALL);
+    // 2 Éperons latéraux
+    fillRect(g, 1, 11, 3, 17, T_WALL);
+    fillRect(g, 27, 11, 30, 17, T_WALL);
 
-    // Arène circulaire majestueuse centrée sur (15.5, 14)
-    fillEllipse(g, 15.5, 14, 10.2, 8.6, T_FLOOR);
-    // Chaussée sacrée Sud → Nord (largeur 3 alignée sur Z9_S_TO_Z7)
-    fillRect(g, 14, 21, 16, 30, T_BRIDGE);
-    fillRect(g, 14, 21, 16, 23, T_PATH);
+    // 2. Arène circulaire grandiose centrée sur (15, 14)
+    fillEllipse(g, 15, 14, 9.8, 8.2, T_FLOOR);
+
+    // 3. Chaussée sacrée & Parvis Sud
+    fillRect(g, 13, 29, 17, 30, T_PATH);
+    fillRect(g, 14, 23, 16, 28, T_BRIDGE);
+    fillRect(g, 13, 21, 17, 22, T_PATH);
     fillRect(g, 14, 17, 16, 21, T_PATH);
-    // Aire dallée et autel runique givré centrés sur le Boss (15, 13)
-    fillEllipse(g, 15, 13, 4.2, 3.6, T_PATH);
+
+    // 4. Grand Dais runique & allées cérémonielles
+    fillEllipse(g, 15, 13, 4.4, 3.8, T_PATH);
+    fillRect(g, 8, 13, 11, 14, T_PATH);
+    fillRect(g, 19, 13, 22, 14, T_PATH);
+    fillRect(g, 14, 7, 16, 9, T_PATH);
     g[13][15] = T_ALTAR;
 
-    protectRect(prot, 1, 1, 4, 4);
-    protectRect(prot, N - 5, 1, N - 2, 4);
-    protectRect(prot, 1, N - 5, 4, N - 2);
-    protectRect(prot, N - 5, N - 5, N - 2, N - 2);
-    protectRect(prot, 13, 21, 17, 31);
-    cleanCliffContours(g, prot);
     sealBorder(g);
 
-    // Garantir la propreté du pont Sud et de l'autel après lissage
-    for (let y = 23; y <= 29; y++) for (let x = 14; x <= 16; x++) g[y][x] = T_BRIDGE;
-    for (let y = 21; y <= 22; y++) for (let x = 14; x <= 16; x++) g[y][x] = T_PATH;
-
+    // 5. Passage bidirectionnel strict vers Z7 (coordonnées partagées)
     const passages = [];
-    ensurePassage(g, passages, { id: "g_z9_to_z7", axis: "x", x: Z9_S_TO_Z7.x, y: Z9_S_TO_Z7.y, approachDy: -1, width: 3, target: 7, dir: "prev", kind: "boss_gate", label: "🏰 Bastion de Givre", destX: Z7_N_TO_Z9.x, destY: Z7_N_TO_Z9.y + 2, destDir: "down" });
+    ensurePassage(g, passages, {
+      id: "g_z9_to_z7", axis: "x", x: Z9_S_TO_Z7.x, y: Z9_S_TO_Z7.y,
+      approachDy: -1, width: 3, target: 7, dir: "prev", kind: "boss_gate",
+      label: "🏰 Bastion de Givre", destX: Z7_N_TO_Z9.x, destY: Z7_N_TO_Z9.y + 2, destDir: "down"
+    });
+    // Réaffirmer le Parvis et la Chaussée Sacrée après ensurePassage
+    for (let x = 14; x <= 16; x++) g[29][x] = T_PATH;
+    for (let y = 23; y <= 28; y++) for (let x = 14; x <= 16; x++) g[y][x] = T_BRIDGE;
 
+    // 6. Coffres & POIs
     const chests = [], pois = [];
     placeChest(chests, 8, 14);
-    placeChest(chests, 23, 14);
-    placePoi(pois, 11, 18, "stele");
+    placeChest(chests, 22, 14, { rare: true });
+    placePoi(pois, 11, 19, "stele");
+    placePoi(pois, 19, 19, "shrine");
 
     return makeResult(9, g, 15, 27, {
       hasBoss: true, bossX: 15, bossY: 13,
@@ -861,28 +873,45 @@
       patrolCount: 0, levelShift: 5, sectorProgress: 1.0, allowForgeShard: true,
       landmarks: {
         cliffHeights: [
-          { x0: 0, y0: 0, x1: 4, y1: 4, h: 4 }, { x0: 27, y0: 0, x1: 31, y1: 4, h: 4 },
-          { x0: 0, y0: 27, x1: 4, y1: 31, h: 3 }, { x0: 27, y0: 27, x1: 31, y1: 31, h: 3 }
+          { x0: 13, y0: 0, x1: 17, y1: 3, h: 4 },
+          { x0: 10, y0: 0, x1: 12, y1: 2, h: 4 }, { x0: 18, y0: 0, x1: 20, y1: 2, h: 4 },
+          { x0: 0, y0: 0, x1: 5, y1: 5, h: 4 }, { x0: 25, y0: 0, x1: 31, y1: 5, h: 4 },
+          { x0: 0, y0: 11, x1: 3, y1: 17, h: 3 }, { x0: 27, y0: 11, x1: 31, y1: 17, h: 3 },
+          { x0: 0, y0: 24, x1: 6, y1: 31, h: 3 }, { x0: 24, y0: 24, x1: 31, y1: 31, h: 3 }
         ],
-        bossAltar: { x: 15, y: 13, radius: 3, style: "runic_frost", bossId: "snow_hare" },
+        peakCrown: { x0: 13, y0: 0, x1: 17, y1: 3 },
+        arena: { cx: 15, cy: 14, rx: 9.8, ry: 8.2 },
+        parvis: { x0: 13, y0: 29, x1: 17, y1: 30 },
+        bossAltar: { x: 15, y: 13, radius: 4, style: "runic_frost", bossId: "snow_hare" },
         altarSpot: { x: 15, y: 13 },
-        bridges: [{ x0: 14, y0: 23, x1: 16, y1: 29, orient: "v", style: "ice_stone" }],
-        pillars: [
-          { x: 10, y: 9, kind: "ice_pillar" }, { x: 21, y: 9, kind: "ice_pillar" },
-          { x: 7, y: 13, kind: "ice_pillar" }, { x: 24, y: 13, kind: "ice_pillar" },
-          { x: 9, y: 18, kind: "ice_pillar" }, { x: 22, y: 18, kind: "ice_pillar" },
-          { x: 12, y: 20, kind: "ice_pillar" }, { x: 19, y: 20, kind: "ice_pillar" }
-        ],
-        braziers: [
-          { x: 13, y: 21 }, { x: 17, y: 21 },
-          { x: 12, y: 16 }, { x: 19, y: 16 },
-          { x: 12, y: 10 }, { x: 19, y: 10 }
+        bridges: [{ x0: 14, y0: 23, x1: 16, y1: 28, orient: "v", style: "sacred_causeway" }],
+        citadelGate: { x0: 14, x1: 16, y: 30, style: "frost_monumental" },
+        signs: [
+          { x: 13, y: 29, text: "S : Bastion de Givre · N : Chaussée Sacrée & Autel du Gardien Polaire" }
         ],
         crystals: [
-          { x: 15, y: 7 }, { x: 7, y: 16 }, { x: 24, y: 16 }
+          { x: 11, y: 2 }, { x: 19, y: 2 },
+          { x: 4, y: 4 }, { x: 26, y: 4 },
+          { x: 2, y: 14 }, { x: 28, y: 14 },
+          { x: 5, y: 25 }, { x: 25, y: 25 }
         ],
-        lanterns: [],
-        citadelGate: { x0: 14, x1: 16, y: 30, style: "frost_monumental" }
+        peakProps: [
+          { x: 11, y: 8, kind: "runic_pillar" }, { x: 19, y: 8, kind: "runic_pillar" },
+          { x: 8, y: 10, kind: "runic_pillar" }, { x: 22, y: 10, kind: "runic_pillar" },
+          { x: 8, y: 17, kind: "runic_pillar" }, { x: 22, y: 17, kind: "runic_pillar" },
+          { x: 12, y: 21, kind: "runic_pillar" }, { x: 18, y: 21, kind: "runic_pillar" },
+          { x: 13, y: 30, kind: "aurora_brazier" }, { x: 17, y: 30, kind: "aurora_brazier" },
+          { x: 13, y: 22, kind: "aurora_brazier" }, { x: 17, y: 22, kind: "aurora_brazier" },
+          { x: 12, y: 16, kind: "aurora_brazier" }, { x: 18, y: 16, kind: "aurora_brazier" },
+          { x: 12, y: 10, kind: "aurora_brazier" }, { x: 18, y: 10, kind: "aurora_brazier" },
+          { x: 13, y: 7, kind: "aurora_brazier" }, { x: 17, y: 7, kind: "aurora_brazier" },
+          { x: 13, y: 20, kind: "guardian_statue" }, { x: 17, y: 20, kind: "guardian_statue" },
+          { x: 9, y: 12, kind: "guardian_statue" }, { x: 21, y: 12, kind: "guardian_statue" },
+          { x: 10, y: 9, kind: "aurora_banner" }, { x: 20, y: 9, kind: "aurora_banner" },
+          { x: 10, y: 19, kind: "aurora_banner" }, { x: 20, y: 19, kind: "aurora_banner" },
+          { x: 15, y: 7, kind: "crystal_obelisk" },
+          { x: 7, y: 14, kind: "crystal_obelisk" }, { x: 23, y: 14, kind: "crystal_obelisk" }
+        ]
       }
     });
   }
