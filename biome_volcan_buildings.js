@@ -790,7 +790,7 @@
     const lm = session && session.landmarks;
     if (!lm) return false;
     drawVolcanFloor(ctx, sx, sy, r, c, "volcan_forge", session);
-    if (tile === T_WALL) return true;
+    if (tile === T_WALL && !(VH.isSolidDecor && VH.isSolidDecor(session, r, c))) return true;
     // Reflet de chaleur orangée devant le double haut-fourneau (lien visuel avec la façade)
     if (r === 6 && c >= 6 && c <= 9) {
       ctx.fillStyle = "rgba(249, 115, 22, 0.16)";
@@ -855,9 +855,8 @@
     const room = (session && session.landmarks && session.landmarks.room) || { x0: 2, y0: 3, x1: 19, y1: 19 };
     const isInterior = c >= room.x0 && c <= room.x1 && r >= room.y0 && r <= room.y1;
 
-    // Mobilier à empreinte solide (dessiné par-dessus le sol propre de la salle)
+    // Mobilier à empreinte solide (sol déjà peint en passe 1 par drawZ8GroundTile)
     if (isInterior && !(c === splitX && r <= 7)) {
-      drawVolcanFloor(ctx, sx, sy, r, c, "volcan_forge", session);
       drawZ8FurnAnchor(ctx, sx, sy, r, c, session);
       void t;
       return true;
@@ -1279,14 +1278,23 @@
       // Arches de mine et portails posés sur tuiles sol/passage
       drawMineEntriesAt(ctx, sx, sy, r, c, session);
       drawCitadelGateAt(ctx, sx, sy, r, c, session);
-      // Dessin des PNJ vivants (Z8 Grande Forge, Z1 Parvis)
-      if (lm && lm.npcSpots) {
+      // Dessin des PNJ vivants (secours uniquement si non géré en passe Y-sorted solide)
+      if (lm && lm.npcSpots && !(VH.isSolidDecor && VH.isSolidDecor(session, r, c))) {
         for (let i = 0; i < lm.npcSpots.length; i++) {
           const np = lm.npcSpots[i];
           if (np.x === c && np.y === r) drawVolcanNpc(ctx, sx, sy, np, t);
         }
       }
       void tile; void theme;
+      return false;
+    },
+    drawNpcAt(ctx, sx, sy, r, c, t, session) {
+      const lm = session && session.landmarks;
+      if (!lm || !lm.npcSpots) return false;
+      for (let i = 0; i < lm.npcSpots.length; i++) {
+        const np = lm.npcSpots[i];
+        if (np.x === c && np.y === r) { drawVolcanNpc(ctx, sx, sy, np, t); return true; }
+      }
       return false;
     },
     drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {

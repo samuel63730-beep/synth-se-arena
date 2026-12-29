@@ -262,6 +262,30 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     if (findPath(g, sx, sy, tx, ty)) return;
     carveBand(g, sx, sy, tx, ty, 2, T_PATH, true);
   }
+  const SOLID_DECOR_KEYS = [
+    "volcanoCones", "boulders", "braziers", "steles", "fences",
+    "props", "signs", "minecarts", "lanterns", "crystals",
+    "pillars", "torches", "banners", "tatteredBanners", "orbs", "npcSpots"
+  ];
+  function applySolidDecors(g, landmarks, protectedSet) {
+    const floorMap = Object.create(null);
+    landmarks.solidDecorFloor = floorMap;
+    for (let k = 0; k < SOLID_DECOR_KEYS.length; k++) {
+      const arr = landmarks[SOLID_DECOR_KEYS[k]];
+      if (!Array.isArray(arr)) continue;
+      for (let i = 0; i < arr.length; i++) {
+        const it = arr[i];
+        if (!it || !Number.isFinite(it.x) || !Number.isFinite(it.y)) continue;
+        if (!inB(g, it.x, it.y, 1)) continue;
+        const key = it.x + "," + it.y;
+        if (protectedSet.has(key)) continue;
+        const cur = g[it.y][it.x];
+        if (cur === T_WALL || cur === T_HAZARD) continue;
+        floorMap[key] = cur;
+        g[it.y][it.x] = T_WALL;
+      }
+    }
+  }
   function makeResult(idx, g, startX, startY, opts) {
     const a = VOLCAN_AREAS[idx];
     const chestSpots = opts.chestSpots || [];
@@ -280,6 +304,17 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     pruneIsolatedWalkablePockets(g, startX, startY);
     // Garantir qu'aucun passage ne se trouve sur un bord muré
     for (const p of passages) g[p.y][p.x] = T_PASSAGE;
+    const protectedSet = new Set();
+    protectedSet.add(startX + "," + startY);
+    for (const p of passages) protectedSet.add(p.x + "," + p.y);
+    for (const c of chestSpots) protectedSet.add(c.x + "," + c.y);
+    for (const po of poiSpots) protectedSet.add(po.x + "," + po.y);
+    if (opts.campSpot) protectedSet.add(opts.campSpot.x + "," + opts.campSpot.y);
+    if (opts.minibossSpot) protectedSet.add(opts.minibossSpot.x + "," + opts.minibossSpot.y);
+    if (opts.guardianChestSpot) protectedSet.add(opts.guardianChestSpot.x + "," + opts.guardianChestSpot.y);
+    if (opts.hasBoss && opts.bossX >= 0) protectedSet.add(opts.bossX + "," + opts.bossY);
+    const landmarks = opts.landmarks || {};
+    applySolidDecors(g, landmarks, protectedSet);
     return {
       mapSize: g.length, grid: g, startX, startY,
       bossX: opts.hasBoss ? opts.bossX : -1, bossY: opts.hasBoss ? opts.bossY : -1,
@@ -301,7 +336,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       levelShift: opts.levelShift || 0,
       sectorProgress: opts.sectorProgress || 0,
       allowForgeShard: Boolean(opts.allowForgeShard),
-      landmarks: opts.landmarks || {}
+      landmarks
     };
   }
 
@@ -380,7 +415,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 25, y: 33, kind: "boulder_a" }, { x: 16, y: 24, kind: "boulder_b" },
           { x: 31, y: 29, kind: "boulder_c" }
         ],
-        braziers: [{ x: 17, y: 3 }, { x: 23, y: 3 }, { x: 18, y: 6 }, { x: 22, y: 6 }, { x: 19, y: 34 }, { x: 21, y: 34 }],
+        braziers: [{ x: 17, y: 3 }, { x: 23, y: 3 }, { x: 18, y: 6 }, { x: 22, y: 6 }, { x: 18, y: 34 }, { x: 22, y: 34 }],
         steles: [{ x: 12, y: 24, kind: "stele_a" }, { x: 24, y: 24, kind: "stele_b" }],
         fences: [
           { x: 11, y: 31 }, { x: 12, y: 31 }, { x: 13, y: 31 }, { x: 14, y: 31 }, { x: 15, y: 31 },
@@ -1008,7 +1043,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 4, 12, 17, 13, T_PATH);
     // Empreintes solides des équipements (alignées avec interiorProps)
     const solids = [
-      [3,3,4,4],[5,3,10,5],[11,3,12,4], // vitrines, bac charbon/trempe & doubles hauts-fourneaux
+      [3,3,4,4],[5,3,5,4],[6,3,9,5],[10,3,10,4],[11,3,12,4], // vitrines, bacs charbon/trempe & doubles hauts-fourneaux
       [4,8,5,8],[7,8,8,8],[11,8,11,8],  // enclumes & petit fourneau
       [3,15,6,15],[15,15,17,16],        // râtelier, caisses & table de cartes
       [14,3,15,3],[17,4,18,5],[17,7,18,8],[15,10,16,10] // étagères, couchettes & table repos

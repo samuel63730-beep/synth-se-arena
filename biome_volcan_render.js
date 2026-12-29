@@ -181,10 +181,20 @@
     return g[r][c];
   }
   const isWall = (s, r, c) => getCell(s, r, c) === T_WALL;
+  const getSolidDecorFloor = (s, r, c) => {
+    const m = s && s.landmarks && s.landmarks.solidDecorFloor;
+    return m ? m[c + "," + r] : undefined;
+  };
+  const isSolidDecor = (s, r, c) => getSolidDecorFloor(s, r, c) !== undefined;
+  const isCliffWall = (s, r, c) => isWall(s, r, c) && !isSolidDecor(s, r, c);
+  const getFloorTile = (s, r, c) => {
+    const o = getSolidDecorFloor(s, r, c);
+    return o !== undefined ? o : getCell(s, r, c);
+  };
   const isLava = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE; };
-  const isPath = (s, r, c) => isPathTile(getCell(s, r, c));
+  const isPath = (s, r, c) => isPathTile(getFloorTile(s, r, c));
   const isWalk = (s, r, c) => { const t = getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
-  const isCrust = (s, r, c) => getCell(s, r, c) === T_GRASS;
+  const isCrust = (s, r, c) => getFloorTile(s, r, c) === T_GRASS;
 
   /* 1. SOLS 100 % OPAQUES (0 trou, 0 trait vertical) */
   function drawVolcanFloor(ctx, sx, sy, r, c, theme, session) {
@@ -197,7 +207,7 @@
         ctx.fillStyle = c >= splitX ? "#7a583b" : "#4e5062";
         ctx.fillRect(sx, sy, T, T);
       }
-      if (session && isWall(session, r - 1, c)) {
+      if (session && isCliffWall(session, r - 1, c)) {
         ctx.fillStyle = "rgba(12, 8, 14, 0.24)";
         ctx.fillRect(sx, sy, T, 5);
       }
@@ -210,7 +220,7 @@
       ctx.fillRect(sx, sy, T, T);
     }
     // Ombre douce au pied des falaises Nord (proportionnelle à la hauteur 1..4, rentrée sous les biseaux 45°)
-    if (session && isWall(session, r - 1, c)) {
+    if (session && isCliffWall(session, r - 1, c)) {
       const above = getCliffColInfo(session, r - 1, c, theme);
       if (above && above.faceH > 0 && above.layer !== "plat") {
         const fh = above.faceH;
@@ -633,13 +643,13 @@
   }
 
   function getCliffColInfo(session, r, c, theme) {
-    if (!session || !session.grid || !isWall(session, r, c)) return null;
+    if (!session || !session.grid || !isCliffWall(session, r, c)) return null;
     if (theme === "volcan_forgerons" && isForgeFootprint(session, r, c)) return null;
     const N = session.grid.length;
     let distS = 0, distN = 0;
-    while (distS < 8 && (r + distS + 1) < N && isWall(session, r + distS + 1, c) &&
+    while (distS < 8 && (r + distS + 1) < N && isCliffWall(session, r + distS + 1, c) &&
            !(theme === "volcan_forgerons" && isForgeFootprint(session, r + distS + 1, c))) distS++;
-    while (distN < 8 && (r - distN - 1) >= 0 && isWall(session, r - distN - 1, c) &&
+    while (distN < 8 && (r - distN - 1) >= 0 && isCliffWall(session, r - distN - 1, c) &&
            !(theme === "volcan_forgerons" && isForgeFootprint(session, r - distN - 1, c))) distN++;
     const rFoot = r + distS;
     const rTop = r - distN;
@@ -674,11 +684,11 @@
   function isCliffBevelFoot(session, r, c, info, side, theme) {
     if (!session || !info || info.layer !== "base" || info.faceH < 2) return false;
     if (side === "l") {
-      if (isWall(session, r, c - 1) || !isWall(session, r, c + 1) || !isWall(session, r - 1, c) || isWall(session, r - 1, c - 1)) return false;
+      if (isCliffWall(session, r, c - 1) || !isCliffWall(session, r, c + 1) || !isCliffWall(session, r - 1, c) || isCliffWall(session, r - 1, c - 1)) return false;
       const infoE = getCliffColInfo(session, r, c + 1, theme);
       return Boolean(infoE && infoE.rFoot === info.rFoot);
     }
-    if (isWall(session, r, c + 1) || !isWall(session, r, c - 1) || !isWall(session, r - 1, c) || isWall(session, r - 1, c + 1)) return false;
+    if (isCliffWall(session, r, c + 1) || !isCliffWall(session, r, c - 1) || !isCliffWall(session, r - 1, c) || isCliffWall(session, r - 1, c + 1)) return false;
     const infoW = getCliffColInfo(session, r, c - 1, theme);
     return Boolean(infoW && infoW.rFoot === info.rFoot);
   }
@@ -697,7 +707,18 @@
 
   function drawVolcanWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {
     const vb = WE.VOLCAN_BUILDINGS;
+    if (session && isSolidDecor(session, r, c)) {
+      drawStandingDecor(ctx, sx, sy, r, c, T_WALL, { session, t }, theme);
+      if (vb && vb.drawNpcAt) vb.drawNpcAt(ctx, sx, sy, r, c, t, session);
+      return true;
+    }
     if (vb && vb.drawWallTile && vb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
+    if (session) {
+      nW = isCliffWall(session, r - 1, c);
+      sW = isCliffWall(session, r + 1, c);
+      wW = isCliffWall(session, r, c - 1);
+      eW = isCliffWall(session, r, c + 1);
+    }
     const prof = getProf(theme);
     const h = tileHash(r, c, 409);
     const info = getCliffColInfo(session, r, c, theme);
@@ -785,10 +806,10 @@
     const isAsh = (cp === "cliff_ash");
     const rockList = isAsh ? ROCKS_ASH : ROCKS;
     const boulderList = isAsh ? BOULDERS_ASH : BOULDERS;
-    const nwW = !session || isWall(session, r - 1, c - 1);
-    const neW = !session || isWall(session, r - 1, c + 1);
-    const swW = !session || isWall(session, r + 1, c - 1);
-    const seW = !session || isWall(session, r + 1, c + 1);
+    const nwW = !session || isCliffWall(session, r - 1, c - 1);
+    const neW = !session || isCliffWall(session, r - 1, c + 1);
+    const swW = !session || isCliffWall(session, r + 1, c - 1);
+    const seW = !session || isCliffWall(session, r + 1, c + 1);
     const isEdge = !nW || !sW || !wW || !eW;
     if (isEdge) drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
 
@@ -1452,9 +1473,8 @@
     }
     // 4. Rails de mine auto-connectés
     if (lm && lm.mineRails) drawRailAt(ctx, sx, sy, r, c, lm.mineRails, tile);
-    // 5. Décors debout (REELLEMENT rendus ici car world_render.js appelle drawGroundDecal sur chaque tuile)
-    drawStandingDecor(ctx, sx, sy, r, c, tile, rc, theme);
-    // 6. Hook bâtiments (arches de mine, PNJ forge, etc.)
+    // 5. Décors debout désormais rendus en passe Y-sorted (drawVolcanWall) pour tri Y + collisions
+    // 6. Hook bâtiments (arches de mine, PNJ secours, etc.)
     const vb = WE.VOLCAN_BUILDINGS;
     if (vb && vb.drawGroundDecal) vb.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, theme);
   }
@@ -1547,14 +1567,24 @@
         const theme = resolveTheme(themeId, session);
         setContext(theme, session);
         const t = (rc && rc.t) || 0;
+        const isSD = tile === T_WALL && isSolidDecor(session, r, c);
+        const effTile = isSD ? getFloorTile(session, r, c) : tile;
         const vb = WE.VOLCAN_BUILDINGS;
-        if (vb && vb.drawGroundTile && vb.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme)) return true;
-        if (tile === T_HAZARD) { drawVolcanLava(ctx, sx, sy, r, c, t, nb, theme, session); return true; }
-        if (tile === T_BRIDGE) { drawVolcanBridge(ctx, sx, sy, r, c, t, nb, theme, session); return true; }
-        if (tile === T_GRASS)  { drawVolcanBasaltCrustBase(ctx, sx, sy, r, c, theme, session); return true; }
-        drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
-        if (tile === T_PATH || tile === T_PASSAGE || tile === T_CAMP || tile === T_ALTAR || tile === T_FOUNTAIN) {
-          drawVolcanPath(ctx, sx, sy, r, c, nb, theme, session);
+        const handled = vb && vb.drawGroundTile && vb.drawGroundTile(ctx, sx, sy, r, c, effTile, nb, rc, theme);
+        if (!handled) {
+          if (effTile === T_HAZARD) drawVolcanLava(ctx, sx, sy, r, c, t, nb, theme, session);
+          else if (effTile === T_BRIDGE) drawVolcanBridge(ctx, sx, sy, r, c, t, nb, theme, session);
+          else if (effTile === T_GRASS) drawVolcanBasaltCrustBase(ctx, sx, sy, r, c, theme, session);
+          else {
+            drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
+            if (effTile === T_PATH || effTile === T_PASSAGE || effTile === T_CAMP || effTile === T_ALTAR || effTile === T_FOUNTAIN) {
+              drawVolcanPath(ctx, sx, sy, r, c, nb, theme, session);
+            }
+          }
+        }
+        if (isSD) {
+          const lm = session && session.landmarks;
+          if (lm && lm.mineRails) drawRailAt(ctx, sx, sy, r, c, lm.mineRails, effTile);
         }
         return true;
       },
@@ -1606,9 +1636,9 @@
   };
 
   WE._volcanRenderHelpers = {
-    VERSION: "V8.0-v75aw", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v78k", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
-    getCell, isWall, isLava, isPath, isWalk, getLavaF, getBrazF, osc, getCliffColInfo,
+    getCell, isWall, isSolidDecor, isCliffWall, isLava, isPath, isWalk, getLavaF, getBrazF, osc, getCliffColInfo,
     drawVolcanFloor, drawVolcanPath, drawVolcanLava, drawVolcanBridge, drawVolcanWall, drawPassageMarker
   };
 
