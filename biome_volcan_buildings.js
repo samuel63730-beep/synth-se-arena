@@ -973,6 +973,34 @@
         ctx.restore();
         return true;
       }
+      if (m.dir === "S") {
+        if (r === m.y + 1 && (c === m.x - 2 || c === m.x + 2)) {
+          if (!spr(ctx, "v5.cliff_basalt_b" + (c & 1), sx, sy, T, T)) { ctx.fillStyle = "#3c2b29"; ctx.fillRect(sx, sy, T, T); }
+          sprClean(ctx, "v5.boulder_b", sx + (c < m.x ? 4 : -4), sy + 2, 28, 28);
+          return true;
+        }
+        if (r === m.y + 2 && c >= m.x - 1 && c <= m.x + 1) {
+          if (!spr(ctx, "v5.cliff_basalt_m" + (c & 1), sx, sy, T, T)) { ctx.fillStyle = "#2c2020"; ctx.fillRect(sx, sy, T, T); }
+          if (c === m.x - 1) {
+            ctx.fillStyle = "#0d080b"; ctx.fillRect(sx + 10, sy, 22, T);
+            ctx.fillStyle = "#26150c"; ctx.fillRect(sx + 8, sy, 6, T);
+            ctx.fillStyle = "#5c3720"; ctx.fillRect(sx + 9, sy, 4, T);
+          } else if (c === m.x) {
+            const tg = ctx.createLinearGradient(sx, sy, sx, sy + T);
+            tg.addColorStop(0, "#120b0f"); tg.addColorStop(1, "#050305");
+            ctx.fillStyle = tg; ctx.fillRect(sx, sy, T, T);
+            ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, 18); ctx.clip();
+            sprClean(ctx, "v5.rail_v", sx, sy, T, T);
+            ctx.fillStyle = "rgba(8,5,9,0.62)"; ctx.fillRect(sx, sy, T, 18);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = "#0d080b"; ctx.fillRect(sx, sy, 22, T);
+            ctx.fillStyle = "#26150c"; ctx.fillRect(sx + 19, sy, 6, T);
+            ctx.fillStyle = "#5c3720"; ctx.fillRect(sx + 20, sy, 4, T);
+          }
+          return true;
+        }
+      }
     }
     return false;
   }
@@ -989,6 +1017,7 @@
       ctx.beginPath();
       if (dir === "E") { ctx.moveTo(cx - 3 + o, cy - 5); ctx.lineTo(cx + 3 + o, cy); ctx.lineTo(cx - 3 + o, cy + 5); }
       else if (dir === "W") { ctx.moveTo(cx + 3 - o, cy - 5); ctx.lineTo(cx - 3 - o, cy); ctx.lineTo(cx + 3 - o, cy + 5); }
+      else if (dir === "S") { ctx.moveTo(cx - 5, cy - 3 + o); ctx.lineTo(cx, cy + 3 + o); ctx.lineTo(cx + 5, cy - 3 + o); }
       else { ctx.moveTo(cx - 5, cy + 3 + o); ctx.lineTo(cx, cy - 3 + o); ctx.lineTo(cx + 5, cy + 3 + o); }
       ctx.stroke(); ctx.restore();
     };
@@ -1048,6 +1077,18 @@
         }
         return true;
       }
+      if (m.dir === "S" && r === m.y + 1 && c >= m.x - 1 && c <= m.x + 1) {
+        const g = ctx.createLinearGradient(sx, sy, sx, sy + T);
+        g.addColorStop(0, "rgba(10,6,10,0)");
+        g.addColorStop(1, "rgba(10,6,10,0.65)");
+        ctx.fillStyle = g;
+        ctx.fillRect(sx, sy, T, T);
+        if (c === m.x) {
+          drawGlow(ctx, sx + 16, sy + 14, 20, "251,146,60", 0.16 + 0.08 * p);
+          drawChev(sx + 16, sy + 18, "S");
+        }
+        return true;
+      }
     }
     return false;
   }
@@ -1058,7 +1099,11 @@
     for (let i = 0; i < me.length; i++) {
       const m = me[i];
       if (m.dir === "S" && m.x === c && m.y === r) {
-        sprClean(ctx, "v5.mine_arch", sx - 32, sy - 12, 96, 68);
+        sprClean(ctx, "v5.boulder_a", sx - 38, sy + 24, 28, 24);
+        sprClean(ctx, "v5.boulder_b", sx + 42, sy + 24, 28, 24);
+        sprClean(ctx, "v5.mine_arch", sx - 32, sy - 6, 96, 68);
+        ctx.fillStyle = "#241e2e"; ctx.fillRect(sx + 14, sy + 22, 4, 5);
+        ctx.fillStyle = "#fde047"; ctx.fillRect(sx + 15, sy + 23, 2, 3);
         return true;
       }
     }
@@ -1067,10 +1112,59 @@
 
   function drawCitadelGateAt(ctx, sx, sy, r, c, session) {
     const cg = session && session.landmarks && session.landmarks.citadelGate;
-    if (!cg || cg.x !== c || cg.y !== r) return false;
+    if (!cg || cg.style === "boss_skull" || cg.x !== c || cg.y !== r) return false;
     const key = (session.areaId === "volcan_citadelle") ? "v5.rc_grate_o" : "v5.dgate_open";
     sprClean(ctx, key, sx - 32, sy - 8, 96, 64);
     return true;
+  }
+
+  function drawBossLairGateWall(ctx, sx, sy, r, c, t, session) {
+    const cg = session && session.landmarks && session.landmarks.citadelGate;
+    if (!cg || cg.style !== "boss_skull") return false;
+    if (r === cg.y - 1 && c >= cg.x - 1 && c <= cg.x + 1) {
+      if (!spr(ctx, "v5.cliff_basalt_l" + (c & 1), sx, sy, T, T)) { ctx.fillStyle = "#4f3b3c"; ctx.fillRect(sx, sy, T, T); }
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+      sprClean(ctx, "v5.cave_skull", sx - (c - (cg.x - 1)) * T, sy, T * 3, T * 2);
+      ctx.restore();
+      if (c === cg.x) {
+        const p = osc(t, 3.2, 0.7);
+        ctx.fillStyle = `rgba(255,90,24,${(0.75 + 0.25 * p).toFixed(2)})`;
+        ctx.fillRect(sx + 9, sy + 15, 5, 4);
+        ctx.fillRect(sx + 19, sy + 15, 5, 4);
+        ctx.fillStyle = `rgba(254,240,138,${(0.65 + 0.30 * p).toFixed(2)})`;
+        ctx.fillRect(sx + 10, sy + 16, 3, 2);
+        ctx.fillRect(sx + 20, sy + 16, 3, 2);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function drawBossLairGatePassage(ctx, sx, sy, r, c, t, session) {
+    const cg = session && session.landmarks && session.landmarks.citadelGate;
+    if (!cg || cg.style !== "boss_skull") return false;
+    if (r === cg.y && c >= cg.x - 1 && c <= cg.x + 1) {
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+      sprClean(ctx, "v5.cave_skull", sx - (c - (cg.x - 1)) * T, sy - T, T * 3, T * 2);
+      ctx.restore();
+      if (c === cg.x) {
+        const p = osc(t, 3.0, 0.4);
+        drawGlow(ctx, sx + 16, sy + 18, 28, "255,72,24", 0.24 + 0.10 * p);
+        ctx.fillStyle = `rgba(255,112,32,${(0.32 + 0.16 * p).toFixed(2)})`;
+        ctx.fillRect(sx + 4, sy + 27, 24, 3);
+        const oy = Math.sin((t || 0) * 4.2) * 1.4;
+        ctx.save();
+        ctx.strokeStyle = `rgba(254,240,138,${(0.78 + 0.22 * p).toFixed(2)})`;
+        ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(sx + 10, sy + 21 + oy);
+        ctx.lineTo(sx + 16, sy + 15 + oy);
+        ctx.lineTo(sx + 22, sy + 21 + oy);
+        ctx.stroke(); ctx.restore();
+      }
+      return true;
+    }
+    return false;
   }
 
   /* 5. AUTEL DU BOSS Z7 (DOUBLE CERCLE RUNIQUE & 4 GLYPHES) */
@@ -1174,6 +1268,7 @@
     if (theme === "volcan_crete") {
       const cx = 19.5 * T - camX, cy = 19.5 * T - camY;
       drawGlow(ctx, cx, cy, 340, "255,95,28", 0.14 + 0.05 * osc(t, 2.2, 0));
+      drawGlow(ctx, 19.5 * T - camX, 1.4 * T - camY, 72, "255,75,24", 0.20 + 0.08 * osc(t, 3.0, 2));
     }
 
     if (theme === "volcan_cratere") {
@@ -1607,6 +1702,7 @@
     drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session) {
       if (drawCaveEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
       if (drawMineEntriesWall(ctx, sx, sy, r, c, theme, session)) return true;
+      if (drawBossLairGateWall(ctx, sx, sy, r, c, t, session)) return true;
       if ((theme === "volcan_citadelle" || theme === "volcan_chateau") && WE.VOLCAN_CASTLE && WE.VOLCAN_CASTLE.drawWallTile && WE.VOLCAN_CASTLE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, theme, session)) return true;
       if (theme === "volcan_forge") return drawZ8Wall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, session);
       if (theme === "volcan_forgerons") return drawForgeExtWall(ctx, sx, sy, r, c, t, theme, session);
@@ -1648,6 +1744,7 @@
       }
       if (tile === T_PASSAGE && drawCaveEntriesPassage(ctx, sx, sy, r, c, t, theme, session)) return true;
       if (tile === T_PASSAGE && drawMineEntriesPassage(ctx, sx, sy, r, c, t, session)) return true;
+      if (tile === T_PASSAGE && drawBossLairGatePassage(ctx, sx, sy, r, c, t, session)) return true;
       if (theme === "volcan_cratere" && tile === T_ALTAR) return drawZ7Altar(ctx, sx, sy, r, c, t, session);
       return false;
     },

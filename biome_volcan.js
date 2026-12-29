@@ -950,6 +950,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       keep
     };
 
+    const mineRails = [];
+    addRails(mineRails, [[31, 36], [31, 33]]);
+
     return makeResult(5, g, 4, 26, {
       campSpot: { x: 4, y: 31 },
       chestSpots: [{ x: 12, y: 15 }, { x: 26, y: 15 }, { x: 34, y: 10 }],
@@ -964,6 +967,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         castleFortress,
         citadelGate: { x: 19, y: 1 },
         mineEntries: [{ x: 31, y: 35, dir: "S" }],
+        mineRails,
+        lanterns: [{ x: 29, y: 35, kind: "lantern_l" }],
         runeTiles: [
           { x: 17, y: 23 }, { x: 21, y: 23 }, { x: 19, y: 22 }, { x: 19, y: 25 }
         ],
@@ -979,7 +984,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         props: [
           { x: 5, y: 30, kind: "crate", w: 22, h: 22 },
-          { x: 3, y: 32, kind: "logs", w: 24, h: 22 }
+          { x: 3, y: 32, kind: "logs", w: 24, h: 22 },
+          { x: 33, y: 35, kind: "crate", w: 22, h: 22 }
         ]
       }
     });
@@ -1044,7 +1050,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 0,  y0: 28, x1: 6,  y1: 37, h: 1 },
           { x0: 31, y0: 28, x1: 37, y1: 37, h: 1 }
         ],
-        citadelGate: { x: 19, y: 1 },
+        citadelGate: { x: 19, y: 1, style: "boss_skull" },
         volcanoCones: [
           { x: 10, y: 27, kind: "vent_dark" },    { x: 28, y: 27, kind: "vent_dark" },
           { x: 9,  y: 12, kind: "lavapot_dark" }, { x: 29, y: 12, kind: "lavapot_dark" },

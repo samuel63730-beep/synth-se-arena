@@ -614,7 +614,7 @@
         if (!nW) {
           drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
           if (!spr(ctx, "v5.cwall_t" + hcol, sx, sy, T, T)) { ctx.fillStyle = prof.wc; ctx.fillRect(sx, sy, T, T); }
-        } else if (!spr(ctx, "v5.cwall_c", sx, sy, T, T)) {
+        } else if (!spr(ctx, "v5.cwall_" + col, sx, sy, T, T)) {
           ctx.fillStyle = prof.wc; ctx.fillRect(sx, sy, T, T);
         }
         drawWallDecor(ctx, sx, sy, r, c, t, theme, session);
@@ -1101,42 +1101,36 @@
 
   function drawHorizMinecart(ctx, sx, sy, t, idx) {
     const x = Math.round(sx), y = Math.round(sy);
-    // Ombre douce sous le châssis, calée sur les rails
-    ctx.fillStyle = "rgba(12,6,10,0.40)";
-    ctx.fillRect(x + 3, y + 24, 26, 4);
-    // Roues fer cerclées posées sur les rails (y+21..27)
+    ctx.fillStyle = "rgba(10,5,8,0.46)";
+    ctx.fillRect(x + 2, y + 20, 28, 6);
     for (const wx of [x + 6, x + 20]) {
-      ctx.fillStyle = "#241e2e"; ctx.fillRect(wx, y + 21, 6, 6);
-      ctx.fillStyle = "#7b728c"; ctx.fillRect(wx + 1, y + 22, 4, 4);
-      ctx.fillStyle = "#b8b0c8"; ctx.fillRect(wx + 2, y + 23, 2, 2);
+      ctx.fillStyle = "#1a131e"; ctx.fillRect(wx, y + 17, 6, 6);
+      ctx.fillStyle = "#7e7690"; ctx.fillRect(wx + 1, y + 18, 4, 4);
+      ctx.fillStyle = "#cfc8de"; ctx.fillRect(wx + 2, y + 19, 2, 2);
     }
-    // Minerai sombre & petites braises qui luisent
-    ctx.fillStyle = "#2a2026";
-    ctx.fillRect(x + 5, y + 4, 22, 6);
-    ctx.fillRect(x + 8, y + 2, 16, 4);
+    ctx.fillStyle = "#1c141d"; ctx.fillRect(x + 1, y + 15, 30, 4);
+    ctx.fillStyle = "#3d3548"; ctx.fillRect(x + 2, y + 16, 28, 2);
+    ctx.fillStyle = "#2b2333"; ctx.fillRect(x, y + 15, 2, 3); ctx.fillRect(x + 30, y + 15, 2, 3);
+    // Ore heap rising above upper rail
+    ctx.fillStyle = "#1e161d"; ctx.fillRect(x + 4, y - 2, 24, 5); ctx.fillRect(x + 8, y - 4, 16, 3);
+    ctx.fillStyle = "#352830"; ctx.fillRect(x + 6, y - 1, 20, 3); ctx.fillRect(x + 10, y - 3, 12, 2);
+    ctx.fillStyle = "#54424c"; ctx.fillRect(x + 11, y - 3, 4, 1); ctx.fillRect(x + 18, y - 1, 4, 1);
     const p = osc(t, 3.6, idx * 1.7);
-    ctx.fillStyle = `rgba(249,115,22,${(0.68 + 0.28 * p).toFixed(2)})`;
-    ctx.fillRect(x + 10, y + 4, 3, 2);
-    ctx.fillRect(x + 17, y + 3, 3, 2);
-    ctx.fillStyle = `rgba(254,240,138,${(0.55 + 0.35 * p).toFixed(2)})`;
-    ctx.fillRect(x + 14, y + 5, 2, 2);
-    // Caisse métallique gris-violet assortie aux rails fdr_caves + renforts bois
-    ctx.fillStyle = "#282232"; ctx.fillRect(x + 2, y + 7, 28, 16);
-    ctx.fillStyle = "#5a5368"; ctx.fillRect(x + 3, y + 9, 26, 12);
-    ctx.fillStyle = "#363042"; ctx.fillRect(x + 3, y + 18, 26, 3);
-    ctx.fillStyle = "#8c84a0"; ctx.fillRect(x + 2, y + 7, 28, 3);
-    ctx.fillStyle = "#6e4427";
-    ctx.fillRect(x + 3, y + 10, 4, 10);
-    ctx.fillRect(x + 14, y + 10, 4, 10);
-    ctx.fillRect(x + 25, y + 10, 4, 10);
-    ctx.fillStyle = "#9a653c";
-    ctx.fillRect(x + 4, y + 10, 1, 9);
-    ctx.fillRect(x + 15, y + 10, 1, 9);
-    ctx.fillRect(x + 26, y + 10, 1, 9);
-    // Tampons/crochets latéraux
-    ctx.fillStyle = "#3b3448";
-    ctx.fillRect(x + 1, y + 19, 2, 3);
-    ctx.fillRect(x + 29, y + 19, 2, 3);
+    ctx.fillStyle = `rgba(249,115,22,${(0.70 + 0.28 * p).toFixed(2)})`;
+    ctx.fillRect(x + 9, y - 1, 3, 2); ctx.fillRect(x + 19, y - 2, 3, 2);
+    ctx.fillStyle = `rgba(254,240,138,${(0.58 + 0.36 * p).toFixed(2)})`;
+    ctx.fillRect(x + 14, y - 1, 2, 2);
+    // Tall 3/4 warm-oak & forged-iron body fully occluding upper rail
+    ctx.fillStyle = "#1c141d"; ctx.fillRect(x + 2, y + 2, 28, 15);
+    ctx.fillStyle = "#6e4226"; ctx.fillRect(x + 4, y + 4, 24, 11);
+    ctx.fillStyle = "#8c5733"; ctx.fillRect(x + 4, y + 4, 24, 2);
+    ctx.fillStyle = "#4a2b18"; ctx.fillRect(x + 4, y + 9, 24, 1); ctx.fillRect(x + 4, y + 13, 24, 2);
+    for (const bx of [x + 4, x + 14, x + 25]) {
+      ctx.fillStyle = "#261e2e"; ctx.fillRect(bx, y + 4, 3, 11);
+      ctx.fillStyle = "#685f7a"; ctx.fillRect(bx + 1, y + 4, 1, 10);
+    }
+    ctx.fillStyle = "#1c141d"; ctx.fillRect(x + 1, y + 1, 30, 3);
+    ctx.fillStyle = "#b2a6c4"; ctx.fillRect(x + 2, y + 2, 28, 1);
   }
 
   function isCartHoriz(m, rails) {
@@ -1165,8 +1159,16 @@
         if (m.x === c && m.y === r) {
           if (isCartHoriz(m, lm.mineRails)) drawHorizMinecart(ctx, sx, sy, t, i);
           else {
-            drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.36);
-            sprClean(ctx, "v5.minecart", sx + 1, sy - 2, 30, 30);
+            const x = Math.round(sx), y = Math.round(sy);
+            drawShadow(ctx, x + 16, y + 25, 11, 3.8, 0.38);
+            sprClean(ctx, "v5.minecart", x, y - 4, 32, 32);
+            const p = osc(t, 3.6, i * 1.7);
+            ctx.fillStyle = "#1e161d"; ctx.fillRect(x + 7, y + 4, 18, 4); ctx.fillRect(x + 10, y + 2, 12, 3);
+            ctx.fillStyle = "#352830"; ctx.fillRect(x + 9, y + 4, 14, 3);
+            ctx.fillStyle = `rgba(249,115,22,${(0.70 + 0.28 * p).toFixed(2)})`;
+            ctx.fillRect(x + 11, y + 4, 3, 2);
+            ctx.fillStyle = `rgba(254,240,138,${(0.58 + 0.36 * p).toFixed(2)})`;
+            ctx.fillRect(x + 18, y + 4, 2, 2);
           }
         }
       }

@@ -181,7 +181,6 @@
       "cwall_bl":[0,18],"cwall_b":[1,18],"cwall_br":[2,18],
       "cwall_fl":[0,19],"cwall_f":[1,19],"cwall_fr":[2,19],
       "cwall_foot_l":[0,20],"cwall_foot_c":[1,20],"cwall_foot_r":[2,20],
-      "minecart":[26,15],
       "rail_tl":[27,13],"rail_h":[28,13],"rail_tr":[29,13],"rail_end_e":[30,13],"rail_end_w":[31,13],
       "rail_v":[27,14],"rail_vr":[29,14],"rail_end_n":[30,14],"rail_end_s":[31,14],
       "rail_bl":[27,15],"rail_hb":[28,15],"rail_br":[29,15],"rail_x":[30,15],
@@ -193,6 +192,7 @@
       "crack_plate_0":[6,28],"crack_plate_1":[7,28],"crack_plate_2":[5,29],"crack_plate_3":[7,29]
     });
     addPx(fc, {
+      "minecart":  [416, 237, 16, 16],
       "mine_arch": [400, 128, 48, 38],
       "mine_open": [448, 160, 48, 32],
       "mine_door": [448, 128, 48, 32],

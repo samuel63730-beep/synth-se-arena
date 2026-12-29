@@ -494,7 +494,23 @@
       return true;
     }
     if (inIsland || tile === T_PATH || tile === T_PASSAGE) {
+      if (r === 36 && c >= 30 && c <= 32) {
+        if (!spr(ctx, "v5.cave_dark_" + ((r + c) % 3), sx, sy, T, T)) fr(ctx, "#3a2c24", sx, sy, T, T);
+        if (c === 30) fr(ctx, "rgba(10,6,10,0.45)", sx, sy, 6, T);
+        if (c === 32) fr(ctx, "rgba(10,6,10,0.45)", sx + T - 6, sy, 6, T);
+        return true;
+      }
       drawWarmFlagstone(ctx, sx, sy, r, c, tile === T_PATH || tile === T_PASSAGE || inIsland);
+      if (r === 35 && c >= 30 && c <= 32) {
+        const g = ctx.createLinearGradient(sx, sy + 14, sx, sy + T);
+        g.addColorStop(0, "rgba(58,44,36,0)");
+        g.addColorStop(1, "rgba(44,32,26,0.78)");
+        ctx.fillStyle = g;
+        ctx.fillRect(sx, sy + 14, T, T - 14);
+        fr(ctx, "#3a2c24", sx + 4 + (c % 2) * 3, sy + 19, 4, 2);
+        fr(ctx, "#523f34", sx + 18 - (c % 2) * 4, sy + 23, 5, 2);
+        fr(ctx, "#3a2c24", sx + 11, sy + 26, 3, 2);
+      }
       // Bordure de pierre sombre sur le rebord des douves de lave
       if (getCell(session, r - 1, c) === T_HAZARD) { fr(ctx, "#4a3225", sx, sy, T, 3); fr(ctx, "rgba(255,132,38,0.22)", sx, sy, T, 1); }
       if (getCell(session, r + 1, c) === T_HAZARD) { fr(ctx, "#4a3225", sx, sy + T - 3, T, 3); fr(ctx, "rgba(255,132,38,0.22)", sx, sy + T - 1, T, 1); }
