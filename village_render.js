@@ -495,14 +495,38 @@ window.Village2DRender = (() => {
 
   function drawNorthGateMat() {
     const ng = B().northGate;
-    if (!ng || !ng.triggerTiles || !ng.triggerTiles.length) return;
-    const xs = ng.triggerTiles.map(t => t[0]), ny = ng.triggerTiles[0][1];
-    const rx = Math.min(...xs) * TILE, ry = ny * TILE;
-    const rw = (Math.max(...xs) - Math.min(...xs) + 1) * TILE;
-    // Seuil de pierre gravée au pied de la bouche de grotte
-    fr(rx + 4, ry + 2, rw - 8, 3, "rgba(56,189,248,.22)");
-    fr(rx + 6, ry + 5, rw - 12, TILE - 10, "rgba(148,163,184,.24)");
-    fr(rx + 8, ry + TILE - 4, rw - 16, 2, "rgba(72,63,59,.35)");
+    if (!ng || !ng.passageTiles || !ng.passageTiles.length) return;
+    const g = B().ctx;
+    const pxs = ng.passageTiles.map(t => t[0]), py = ng.passageTiles[0][1];
+    const rx = Math.min(...pxs) * TILE, ry = py * TILE;
+    const rw = (Math.max(...pxs) - Math.min(...pxs) + 1) * TILE;
+    const cx = Math.round(rx + rw * 0.5);
+    const isNear = Boolean(B().nearbyNorthGate);
+
+    // Seuil ancien en pierres usées (y=2) avec fondu sombre doux vers la bouche (y=1)
+    g.save();
+    const fadeG = g.createLinearGradient(0, ry - TILE * 0.15, 0, ry + TILE * 0.92);
+    fadeG.addColorStop(0, "rgba(7,14,28,0.62)");
+    fadeG.addColorStop(0.45, "rgba(18,30,48,0.28)");
+    fadeG.addColorStop(1, "rgba(18,30,48,0)");
+    g.fillStyle = fadeG;
+    g.fillRect(rx - 2, ry - 4, rw + 4, TILE);
+    // Dalles d'entrée arrondies intégrées au pavage
+    g.fillStyle = "rgba(148,163,184,0.26)";
+    [[rx + 8, ry + 7, 18, 9], [rx + 30, ry + 6, 22, 10], [rx + 12, ry + 19, 20, 8], [rx + 36, ry + 18, 16, 8]].forEach(([sx, sy, sw, sh]) => {
+      g.beginPath(); g.roundRect(sx, sy, sw, sh, 3); g.fill();
+    });
+    g.fillStyle = "rgba(56,189,248," + (isNear ? "0.26" : "0.14") + ")";
+    g.fillRect(rx + 6, ry + 2, rw - 12, 2);
+    // Discret chevron directionnel animé sur le seuil
+    const bob = Math.sin((B().anim || 0) / 220) * 1.8;
+    const ay = ry + 19 + bob;
+    g.font = "900 13px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "rgba(8,14,26,0.72)";
+    g.fillText("▲", cx + 0.8, ay + 1);
+    g.fillStyle = isNear ? "#fde047" : "#7dd3fc";
+    g.fillText("▲", cx, ay);
+    g.restore();
   }
 
   function drawNorthGatePill() {
@@ -510,145 +534,194 @@ window.Village2DRender = (() => {
     if (!ng || !ng.triggerTiles || !ng.triggerTiles.length) return;
     const xs = ng.triggerTiles.map(t => t[0]);
     const cx = Math.round(((Math.min(...xs) + Math.max(...xs) + 1) * 0.5) * TILE);
-    const pillW = 110, pillH = 14, py = 2 * TILE - 10 + Math.round(Math.sin(B().anim / 260) * 0.8);
+    const pillW = 112, pillH = 14, py = 9 + Math.round(Math.sin(B().anim / 280) * 0.5);
     const g = B().ctx;
     g.save();
-    traceRoundedPill(g, Math.round(cx - pillW * 0.5), py, pillW, pillH, 6);
-    g.fillStyle = "rgba(14,22,36,.92)";
+    traceRoundedPill(g, Math.round(cx - pillW * 0.5), py, pillW, pillH, 7);
+    g.fillStyle = "rgba(12,20,34,0.88)";
     g.fill();
-    g.strokeStyle = "#7dd3fc";
+    g.strokeStyle = B().nearbyNorthGate ? "#fde047" : "#7dd3fc";
     g.lineWidth = 1.1;
     g.stroke();
-    g.fillStyle = "#e0f2fe"; g.font = "800 9px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = B().nearbyNorthGate ? "#fef9c3" : "#e0f2fe";
+    g.font = "800 9px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText("▲ GROTTE DU DOJO ▲", cx, py + pillH * 0.5 + 0.5);
     g.restore();
   }
 
-  function drawNorthGateArch() {
+  function traceCaveMoundPath(g, x0, x1, baseY) {
+    // Silhouette rocheuse organique bombée (sans angles droits ni bords plats)
+    g.beginPath();
+    g.moveTo(x0, baseY - 2);
+    g.quadraticCurveTo(x0 - 3, baseY - 28, x0 + 16, baseY - 39);
+    g.quadraticCurveTo(x0 + 38, baseY - 54, x0 + 66, baseY - 60);
+    g.quadraticCurveTo((x0 + x1) * 0.5, baseY - 66, x1 - 66, baseY - 60);
+    g.quadraticCurveTo(x1 - 38, baseY - 54, x1 - 16, baseY - 39);
+    g.quadraticCurveTo(x1 + 3, baseY - 28, x1, baseY - 2);
+    g.quadraticCurveTo(x1 - 24, baseY + 3, x1 - 56, baseY + 1);
+    g.lineTo(x0 + 56, baseY + 1);
+    g.quadraticCurveTo(x0 + 24, baseY + 3, x0, baseY - 2);
+    g.closePath();
+  }
+
+  function drawNorthCaveBack() {
     const ng = B().northGate;
     if (!ng || !ng.archTiles || !ng.archTiles.length) return;
     const g = B().ctx, ta = TA();
     const xs = ng.archTiles.map(t => t[0]);
     const cx = Math.round(((Math.min(...xs) + Math.max(...xs) + 1) * 0.5) * TILE);
-    const baseY = 2 * TILE; // Bas de la paroi rocheuse (y=0..1)
+    const x0 = 13 * TILE + 2, x1 = 19 * TILE - 2, baseY = 2 * TILE;
     const hasCave = Boolean(ta && ta.has("g6.cwall_f"));
-    const pulse = 0.22 + 0.12 * Math.sin((B().anim || 0) / 380);
+    const pulse = 0.24 + 0.10 * Math.sin((B().anim || 0) / 360);
 
-    // Ombre portée douce au pied de la falaise rocheuse
-    fr(13 * TILE + 2, baseY, 64 - 2, 7, "rgba(15,23,42,.34)");
-    fr(17 * TILE, baseY, 64 - 2, 7, "rgba(15,23,42,.34)");
-    fr(15 * TILE, baseY, 64, 5, "rgba(10,18,34,.28)");
-
-    // 1. Crête rocheuse supérieure (y=0, x=13..18)
-    for (let x = 13; x <= 18; x++) {
-      const px = x * TILE;
-      fr(px, 0, TILE, TILE, "#1c2b3a");
-      if (hasCave) {
-        const kTop = x === 13 ? "g6.cwall_bl" : (x === 18 ? "g6.cwall_br" : "g6.cwall_b");
-        drawAtlas(g, kTop, px, 0, TILE, TILE);
-      } else {
-        fr(px, 0, TILE, TILE, "#475569");
-        fr(px, 4, TILE, TILE - 4, "#334155");
-      }
-      fr(px, 0, TILE, TILE, "rgba(36,58,66,0.24)");
-      // Touffes d'herbe/mousse sur le rebord pour marier la roche à la forêt
-      fr(px + 2, 0, TILE - 4, 5, "#3f6f46");
-      fr(px + (x % 2 ? 4 : 8), 3, 12, 4, "#5d8e4e");
-      fr(px + (x % 2 ? 18 : 2), 2, 8, 3, "#7eb046");
-      fr(px, 0, TILE, 2, "#264c31");
-    }
-
-    // 2. Parois rocheuses verticales latérales (y=1, x=13..14 et x=17..18)
-    [[13, "g6.cwall_fl"], [14, "g6.cwall_f"], [17, "g6.cwall_f"], [18, "g6.cwall_fr"]].forEach(([x, key]) => {
-      const px = x * TILE, py = TILE;
-      fr(px, py, TILE, TILE, "#162230");
-      if (hasCave) {
-        drawAtlas(g, key, px, py, TILE, TILE);
-      } else {
-        fr(px, py, TILE, TILE, "#334155");
-        fr(px + 2, py + 4, 12, 10, "#475569");
-        fr(px + 16, py + 14, 14, 12, "#475569");
-      }
-      fr(px, py, TILE, TILE, "rgba(30,48,66,0.28)");
-      // Vignes et mousse tombant du sommet
-      fr(px + (x % 2 ? 4 : 14), py, 6, 8, "rgba(63,111,70,0.72)");
-      fr(px + (x % 2 ? 6 : 16), py + 6, 3, 5, "rgba(93,142,78,0.60)");
-      // Liseré sombre au pied de la paroi
-      fr(px, py + TILE - 4, TILE, 4, "rgba(10,18,32,0.52)");
-    });
-    // Lisière ombragée sur les bords extérieurs (jonction arbres x=12 & x=19)
-    fr(13 * TILE, 0, 3, 2 * TILE, "rgba(15,30,28,0.38)");
-    fr(19 * TILE - 3, 0, 3, 2 * TILE, "rgba(15,30,28,0.38)");
-
-    // 3. Petits rochers aux pieds de la falaise (x=13 et x=18)
-    if (hasCave) {
-      if (ta.has("g6.crock_0")) drawAtlas(g, "g6.crock_0", 13 * TILE + 4, baseY - 14, 22, 20);
-      if (ta.has("g6.crock_1")) drawAtlas(g, "g6.crock_1", 18 * TILE + 6, baseY - 13, 22, 19);
-    } else {
-      fr(13 * TILE + 6, baseY - 10, 16, 12, "#475569");
-      fr(18 * TILE + 10, baseY - 10, 16, 12, "#475569");
-    }
-
-    // 4. Bouche de grotte sombre centrale (x=15..16, y=0..1) + lueur mystique cyan
-    const openX = 15 * TILE - 2, openW = 2 * TILE + 4;
-    fr(openX, 14, openW, baseY - 14, "#162230");
+    // Ombre portée elliptique douce au pied du massif rocheux
     g.save();
-    g.fillStyle = "#07101f";
-    g.beginPath();
-    g.moveTo(openX + 6, baseY);
-    g.lineTo(openX + 6, 34);
-    g.arc(cx, 34, openW * 0.5 - 6, Math.PI, 0, false);
-    g.lineTo(openX + openW - 6, baseY);
-    g.closePath();
-    g.fill();
-    // Voûte intérieure profonde
-    g.fillStyle = "#0f1f3a";
-    g.beginPath();
-    g.arc(cx, 40, openW * 0.5 - 12, Math.PI, 0, false);
-    g.lineTo(openX + openW - 12, baseY - 2);
-    g.lineTo(openX + 12, baseY - 2);
-    g.closePath();
-    g.fill();
-    g.fillStyle = "#040812";
-    g.fillRect(cx - 18, 30, 36, baseY - 30);
-    // Lueur cyan mystique émanant doucement de la grotte
-    const grad = g.createRadialGradient(cx, 48, 3, cx, 48, 30);
-    grad.addColorStop(0, `rgba(125,211,252,${(pulse + 0.10).toFixed(2)})`);
-    grad.addColorStop(0.55, `rgba(56,189,248,${(pulse * 0.55).toFixed(2)})`);
-    grad.addColorStop(1, "rgba(56,189,248,0)");
-    g.fillStyle = grad;
-    g.beginPath(); g.arc(cx, 48, 30, 0, Math.PI * 2); g.fill();
-    // Mini stalactites suspendues sous l'arête de la grotte
-    g.fillStyle = "#475569";
-    [[cx - 16, 18, 6, 9], [cx - 5, 15, 5, 8], [cx + 8, 16, 6, 10], [cx + 18, 20, 4, 7]].forEach(([sx, sy, sw, sh]) => {
-      g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + sw, sy); g.lineTo(sx + sw * 0.5, sy + sh); g.closePath(); g.fill();
-    });
+    g.fillStyle = "rgba(12,22,32,0.34)";
+    g.beginPath(); g.ellipse(cx - 56, baseY + 1, 38, 8, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(cx + 56, baseY + 1, 38, 8, 0, 0, Math.PI * 2); g.fill();
+
+    // 1. Massif rocheux naturel découpé en silhouette organique
+    traceCaveMoundPath(g, x0, x1, baseY);
+    g.save();
+    g.clip();
+    const rockGrad = g.createLinearGradient(0, 0, 0, baseY);
+    rockGrad.addColorStop(0, "#4a6178");
+    rockGrad.addColorStop(0.45, "#33475c");
+    rockGrad.addColorStop(1, "#1e2e40");
+    g.fillStyle = rockGrad;
+    g.fillRect(x0 - 6, -4, x1 - x0 + 12, baseY + 10);
+
+    if (hasCave) {
+      g.globalAlpha = 0.52;
+      drawAtlas(g, "g6.cwall_f", 13 * TILE, TILE, TILE, TILE);
+      drawAtlas(g, "g6.cwall_f", 14 * TILE, TILE, TILE, TILE);
+      drawAtlas(g, "g6.cwall_f", 17 * TILE, TILE, TILE, TILE);
+      drawAtlas(g, "g6.cwall_f", 18 * TILE, TILE, TILE, TILE);
+      drawAtlas(g, "g6.cwall_b", 14 * TILE, 0, TILE, TILE);
+      drawAtlas(g, "g6.cwall_b", 15 * TILE, 0, TILE, TILE);
+      drawAtlas(g, "g6.cwall_b", 16 * TILE, 0, TILE, TILE);
+      drawAtlas(g, "g6.cwall_b", 17 * TILE, 0, TILE, TILE);
+      g.globalAlpha = 1;
+    }
+
+    // Facettes rocheuses courbes et ombres de volume pour casser toute régularité
+    g.fillStyle = "rgba(15,24,38,0.34)";
+    g.beginPath(); g.ellipse(x0 + 26, baseY - 12, 24, 18, -0.3, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x1 - 26, baseY - 12, 24, 18, 0.3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(148,184,218,0.16)";
+    g.beginPath(); g.ellipse(cx - 46, 22, 26, 9, -0.25, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(cx + 46, 22, 26, 9, 0.25, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(8,14,24,0.44)";
+    g.fillRect(x0 - 4, baseY - 5, x1 - x0 + 8, 8);
     g.restore();
 
-    // Encadrement rocheux d'arche de grotte (fdr_caves) + harmonisation teinte ardoise
-    if (hasCave && ta.has("g6.carch_open")) {
-      drawAtlas(g, "g6.carch_open", cx - 34, 14, 68, 50);
-      fr(cx - 34, 14, 68, 50, "rgba(18,34,54,0.34)");
-      // Ré-éclaire légèrement le centre sombre et la lueur cyan de l'entrée
-      g.save();
-      const innerGlow = g.createRadialGradient(cx, 48, 2, cx, 48, 24);
-      innerGlow.addColorStop(0, `rgba(125,211,252,${(pulse * 0.85).toFixed(2)})`);
-      innerGlow.addColorStop(1, "rgba(56,189,248,0)");
-      g.fillStyle = innerGlow;
-      g.beginPath(); g.arc(cx, 48, 24, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }
+    // Contour minéral fin et doux
+    traceCaveMoundPath(g, x0, x1, baseY);
+    g.strokeStyle = "#162230"; g.lineWidth = 1.6; g.stroke();
 
-    // 5. Portique ancien en pierre par-dessus la bouche de grotte
-    B().drawShadow(g, cx - 28, baseY - 2, 10, 4, 0.30);
-    B().drawShadow(g, cx + 28, baseY - 2, 10, 4, 0.30);
-    if (ta && ta.has("village.arch_north")) {
-      drawAtlas(g, "village.arch_north", cx - 42, baseY - 56, 84, 56);
-    } else {
-      fr(cx - 38, baseY - 46, 12, 46, "#64748b");
-      fr(cx + 26, baseY - 46, 12, 46, "#64748b");
-      fr(cx - 42, baseY - 52, 84, 12, "#94a3b8");
-    }
+    // Touffes de mousse/herbe ondulantes le long de la crête pour fondre la roche dans la forêt
+    const mossPts = [
+      [x0 + 18, 28, 12, 6], [x0 + 34, 18, 15, 7], [x0 + 54, 10, 17, 7],
+      [cx - 18, 4, 20, 7], [cx + 12, 4, 20, 7],
+      [x1 - 54, 10, 17, 7], [x1 - 34, 18, 15, 7], [x1 - 18, 28, 12, 6]
+    ];
+    mossPts.forEach(([mx, my, rx, ry], idx) => {
+      g.fillStyle = idx % 2 === 0 ? "#3f6f46" : "#568a4c";
+      g.beginPath(); g.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#7cb050";
+      g.beginPath(); g.ellipse(mx, my - 2, rx * 0.62, ry * 0.45, 0, 0, Math.PI * 2); g.fill();
+    });
+
+    // 2. Bouche de grotte profonde en arc naturel (3 strates de profondeur)
+    const archR = 30;
+    // Strate externe : bord rocheux sombre chanfreiné
+    g.fillStyle = "#1b2a3c";
+    g.beginPath();
+    g.moveTo(cx - archR - 5, baseY + 1);
+    g.lineTo(cx - archR - 5, 44);
+    g.arc(cx, 44, archR + 5, Math.PI, 0, false);
+    g.lineTo(cx + archR + 5, baseY + 1);
+    g.closePath(); g.fill();
+    // Strate intermédiaire : paroi intérieure ardoise
+    g.fillStyle = "#0e1a2d";
+    g.beginPath();
+    g.moveTo(cx - archR, baseY + 1);
+    g.lineTo(cx - archR, 45);
+    g.arc(cx, 45, archR, Math.PI, 0, false);
+    g.lineTo(cx + archR, baseY + 1);
+    g.closePath(); g.fill();
+    // Fond profond de la caverne
+    g.fillStyle = "#050b16";
+    g.beginPath();
+    g.moveTo(cx - archR + 6, baseY + 1);
+    g.lineTo(cx - archR + 6, 47);
+    g.arc(cx, 47, archR - 6, Math.PI, 0, false);
+    g.lineTo(cx + archR - 6, baseY + 1);
+    g.closePath(); g.fill();
+
+    // Sol intérieur qui prolonge naturellement le pavage vers le noir
+    const floorG = g.createLinearGradient(0, 42, 0, baseY + 2);
+    floorG.addColorStop(0, "rgba(7,14,28,0)");
+    floorG.addColorStop(0.55, "rgba(32,48,70,0.45)");
+    floorG.addColorStop(1, "rgba(74,90,112,0.58)");
+    g.fillStyle = floorG;
+    g.fillRect(cx - archR + 7, 42, (archR - 7) * 2, baseY - 40);
+
+    // Lueur mystique cyan douce filtrant depuis le cœur de la grotte
+    const glow = g.createRadialGradient(cx, 50, 3, cx, 50, 32);
+    glow.addColorStop(0, `rgba(125,211,252,${(pulse + 0.12).toFixed(2)})`);
+    glow.addColorStop(0.55, `rgba(56,189,248,${(pulse * 0.45).toFixed(2)})`);
+    glow.addColorStop(1, "rgba(56,189,248,0)");
+    g.fillStyle = glow;
+    g.beginPath(); g.arc(cx, 50, 32, 0, Math.PI * 2); g.fill();
+
+    // 3. Pierres naturelles & lierre aux épaulements (sans rectangle translucide)
+    if (hasCave && ta.has("g6.crock_0")) drawAtlas(g, "g6.crock_0", 13 * TILE + 6, baseY - 17, 24, 21);
+    if (hasCave && ta.has("g6.crock_1")) drawAtlas(g, "g6.crock_1", 18 * TILE + 2, baseY - 16, 24, 20);
+    g.fillStyle = "rgba(63,111,70,0.78)";
+    [[14 * TILE + 6, 30, 5, 11], [14 * TILE + 12, 34, 4, 8], [17 * TILE + 14, 30, 5, 12], [17 * TILE + 20, 35, 4, 7]].forEach(([vx, vy, vw, vh]) => {
+      g.beginPath(); g.roundRect(vx, vy, vw, vh, 2); g.fill();
+    });
+    g.restore();
+  }
+
+  function drawNorthCaveOverhang() {
+    const ng = B().northGate;
+    if (!ng || !ng.archTiles || !ng.archTiles.length) return;
+    const g = B().ctx;
+    const xs = ng.archTiles.map(t => t[0]);
+    const cx = Math.round(((Math.min(...xs) + Math.max(...xs) + 1) * 0.5) * TILE);
+    const archR = 30;
+    const pulse = 0.55 + 0.30 * Math.sin((B().anim || 0) / 360);
+
+    // Voûte rocheuse supérieure au premier plan : le héros passe véritablement SOUS l'arche
+    g.save();
+    g.fillStyle = "#2b3e52";
+    g.beginPath();
+    g.arc(cx, 44, archR + 7, Math.PI * 1.03, -0.03, false);
+    g.arc(cx, 44, archR - 2, -0.03, Math.PI * 1.03, true);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "#162230"; g.lineWidth = 1.2; g.stroke();
+    // Arête supérieure éclairée de l'arche
+    g.strokeStyle = "rgba(186,216,245,0.28)"; g.lineWidth = 1.8;
+    g.beginPath(); g.arc(cx, 44, archR + 5, Math.PI * 1.18, -0.18, false); g.stroke();
+
+    // Stalactites naturelles sous l'arête de la voûte
+    g.fillStyle = "#475569";
+    [[cx - 19, 21, 5, 8], [cx - 8, 17, 5, 9], [cx + 4, 17, 6, 8], [cx + 15, 21, 5, 7]].forEach(([sx, sy, sw, sh]) => {
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + sw, sy); g.lineTo(sx + sw * 0.5, sy + sh); g.closePath(); g.fill();
+    });
+
+    // Pierre-clé runique cyan discrètement gravée au sommet de l'arche
+    g.fillStyle = "#33475c";
+    g.beginPath(); g.roundRect(cx - 6, 9, 12, 12, 3); g.fill();
+    g.strokeStyle = "#162230"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = `rgba(125,211,252,${pulse.toFixed(2)})`;
+    g.beginPath();
+    g.moveTo(cx, 11.5); g.lineTo(cx + 3.2, 15); g.lineTo(cx, 18.5); g.lineTo(cx - 3.2, 15);
+    g.closePath(); g.fill();
+    g.restore();
   }
 
   function drawNorthStele(sx, sy) {
@@ -1133,7 +1206,7 @@ window.Village2DRender = (() => {
       ...(B().benchSpecs || []).map(bn => ({ y: (bn.y + 1) * TILE - 4, draw: () => drawBench(bn) })),
       ...(B().hedgeSpecs || []).map(hg => ({ y: (hg.y + 1) * TILE - 3, draw: () => drawHedge(hg) })),
       ...B().lanternCoords.map(l => ({ y: l.py + 4, draw: () => drawLantern(l) })),
-      ...(B().northGate ? [{ y: 2 * TILE - 2, draw: drawNorthGateArch }] : []),
+      ...(B().northGate ? [{ y: 1.05 * TILE, draw: drawNorthCaveBack }, { y: 2.15 * TILE, draw: drawNorthCaveOverhang }] : []),
       ...((B().northGate && B().northGate.steles) || []).map(([sx, sy]) => ({ y: (sy + 1) * TILE - 2, draw: () => drawNorthStele(sx, sy) })),
       ...((B().northGate && B().northGate.braziers) || []).map(([bx, by]) => ({ y: (by + 1) * TILE - 2, draw: () => drawNorthBrazier(bx, by) })),
       ...((B().exitGate && B().exitGate.signposts) || []).map(([sx, sy]) => ({ y: (sy + 1) * TILE + 2, draw: () => drawExitGateSignpost(sx, sy) })),
@@ -1213,7 +1286,7 @@ window.Village2DRender = (() => {
     const isFs = Boolean(MR && typeof MR.isRpgFullscreenMode === "function" && MR.isRpgFullscreenMode());
     const plateTitle = isFs ? "🏘️ Village Central" : `🏘️ Village Central · QG Nv.${stCache.globalTier}/3`;
     if (MR && typeof MR.drawZoneHeaderPlate === "function") {
-      MR.drawZoneHeaderPlate(B().ctx, plateTitle, { viewW: vw, maxWidth: 246, accent: "#f59e0b", noDigits: isFs });
+      MR.drawZoneHeaderPlate(B().ctx, plateTitle, { viewW: vw, maxWidth: isFs ? 142 : 246, accent: "#f59e0b", noDigits: isFs });
     }
   }
 

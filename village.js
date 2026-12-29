@@ -1080,6 +1080,7 @@ const Village2D = (() => {
     get tileCache() { return tileCache; }, set tileCache(v) { tileCache = v; },
     get nearbyBuilding() { return nearbyBuilding; },
     get nearbyExitGate() { return nearbyExitGate; },
+    get nearbyNorthGate() { return nearbyNorthGate; },
     player, companionVis, follower, buildings, npcs, map, camera,
     questBoard, exitGate, northGate, westGate, fountainSpec, wellSpec, waterLilies, lanternCoords, benchSpecs, hedgeSpecs, flowerbedSpecs, decorTreeSet, decorTreeMap, fenceSpecs, statusCache,
     drawAtlasSprite, drawShadow, ensureAmbientField, getBuildingTier,
@@ -1352,6 +1353,16 @@ const Village2D = (() => {
         pendingTalkNpcId = null;
         pendingOpenQuestBoard = false;
         moveTo(dts[0].x, dts[0].y);
+        return;
+      }
+    }
+
+    // Si le joueur touche la bouche de la Grotte du Dojo : marcher sur la case d'entrée
+    if (northGate && northGate.enabled && (northGate.archTiles || []).some(([ax, ay]) => ax === tx && ay === ty)) {
+      if (walkable(tx, 1)) {
+        pendingTalkNpcId = null;
+        pendingOpenQuestBoard = false;
+        moveTo(tx, 1);
         return;
       }
     }
@@ -1645,6 +1656,7 @@ const Village2D = (() => {
     const rx = Math.round(player.x), ry = Math.round(player.y), prox = getAdjacentOrStandingDoor(rx, ry);
     nearbyBuilding = prox ? prox.building : null; nearbyNpc = getAdjacentNpc(rx, ry);
     nearbyQuestBoard = getAdjacentQuestBoard(rx, ry); nearbyExitGate = isNearExitGate(rx, ry);
+    nearbyNorthGate = isNearNorthGate(rx, ry);
     invalidateCache(); updateActionButtonUI();
   }
 

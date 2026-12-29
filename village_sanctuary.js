@@ -1,9 +1,9 @@
 /* ============================================================================
-   GROTTE DU SANCTUAIRE DU DOJO (V8.0-v78i)
-   Caverne enchantée souterraine (MapEngine / MapRenderer) :
-   Bosquet magique éclairé par des failles hautes, Arène runique des Fondateurs,
-   Autel des Épreuves & Maître Kenji (9 Tournois) + Porte scellée des Archives
-   taillée dans la roche au Nord + Bouche lumineuse vers le Village au Sud.
+   GROTTE DU SANCTUAIRE DU DOJO (V8.0-v79h)
+   Caverne enchantée souterraine organique (MapEngine / MapRenderer) :
+   Parois rocheuses courbes, 2 bassins bioluminescents, bosquet magique,
+   Arène runique des Fondateurs, Autel des Épreuves & Maître Kenji (9 Tournois),
+   Porte scellée des Archives au Nord + Bouche lumineuse vers le Village au Sud.
    ============================================================================ */
 window.VillageSanctuary = (() => {
   "use strict";
@@ -17,70 +17,97 @@ window.VillageSanctuary = (() => {
   const PLAYER_RADIUS = MC.PLAYER_RADIUS || 0.30;
   const CORNER_SLIDE = MC.CORNER_SLIDE_ASSIST != null ? MC.CORNER_SLIDE_ASSIST : 0.36;
 
-  const W = 20, H = 18;
-  const ENTRY_SPAWN = { x: 9, y: 15, dir: "up" };
-  const EXIT_TILES = [[9, 16], [10, 16]];
-  const ARCH_SOUTH_TILES = [[9, 17], [10, 17]];
+  const W = 22, H = 20;
+  // Silhouette naturelle asymétrique de la caverne (null = roche pleine)
+  const ROW_SPANS = [
+    null, null,
+    [10, 11], // y=2  : niche de la Porte des Archives
+    [8, 13],  // y=3
+    [6, 15],  // y=4
+    [4, 17],  // y=5
+    [3, 18],  // y=6
+    [2, 18],  // y=7
+    [2, 19],  // y=8  : ventre principal (légère asymétrie Est)
+    [2, 19],  // y=9
+    [2, 18],  // y=10
+    [3, 18],  // y=11
+    [3, 17],  // y=12
+    [4, 16],  // y=13
+    [5, 15],  // y=14
+    [7, 14],  // y=15 : entonnoir naturel vers la sortie
+    [8, 13],  // y=16 : vestibule d'entrée
+    [9, 12],  // y=17 : goulot lumineux
+    [10, 11], // y=18 : seuil de sortie praticable
+    [10, 11]  // y=19 : bouche ouverte sur le Village (bloquée)
+  ];
+  // 2 petits bassins souterrains bioluminescents adossés aux parois Ouest et Est
+  const POOL_TILES = [
+    [2, 8], [3, 8], [2, 9], [3, 9], [2, 10],
+    [18, 8], [19, 8], [18, 9], [19, 9], [18, 10]
+  ];
+
+  const ENTRY_SPAWN = { x: 10, y: 16, dir: "up" };
+  const EXIT_TILES = [[10, 18], [11, 18]];
+  const EXIT_MOUTH_TILES = [[10, 19], [11, 19]];
   const ARCHIVES_GATE = {
     name: "Porte scellée des Archives",
-    tiles: [[9, 2], [10, 2]],
-    interactTiles: [[9, 3], [10, 3]]
+    tiles: [[10, 2], [11, 2]],
+    interactTiles: [[10, 3], [11, 3]]
   };
 
-  // Autel des Épreuves & Maître Kenji au cœur de l'Arène en ruines (sans bâtiment fermé)
+  // Autel des Épreuves & Maître Kenji au cœur de l'Arène en ruines (axe x=10..11)
   const ALTAR_SPEC = {
     name: "Autel des Épreuves",
-    tiles: [[9, 6], [10, 6]],
-    interactTiles: [[9, 7], [10, 7], [8, 7], [11, 7], [9, 8], [10, 8]]
+    tiles: [[10, 7], [11, 7]],
+    interactTiles: [[10, 8], [9, 8], [12, 8], [10, 9], [11, 9]]
   };
   const MASTER_NPC = {
     id: "npc_dojo",
     name: "Maître Kenji",
     role: "Dernier Héritier · Arène du Dojo",
     icon: "⚔️",
-    x: 10, y: 7, dir: "down",
+    x: 11, y: 8, dir: "down",
     tunic: "#7f1d1d", trim: "#fde047", skin: "#e0ac69", hair: "#1e293b", hat: "headband"
   };
 
   // Colonnes entières & brisées formant le cercle sacré de l'Arène en ruines
   const PILLARS_TALL = [
-    [5, 6], [14, 6], [5, 12], [14, 12],
-    [8, 4], [11, 4], [7, 14], [12, 14]
+    [6, 7], [15, 7], [6, 13], [15, 13],
+    [9, 5], [12, 5], [8, 15], [13, 15]
   ];
   const PILLARS_BROKEN = [
-    [4, 8], [15, 8], [4, 10], [15, 10],
-    [6, 5], [13, 5], [6, 13], [13, 13]
+    [5, 9], [16, 9], [5, 11], [16, 11],
+    [7, 6], [14, 6], [7, 14], [14, 14]
   ];
   // Braseros à flammes bleues éthérées (éclairage dynamique)
   const BRAZIERS = [
-    [8, 15], [11, 15], [7, 11], [12, 11],
-    [7, 7], [12, 7], [8, 3], [11, 3]
+    [9, 16], [12, 16], [8, 12], [13, 12],
+    [8, 8], [13, 8], [9, 3], [12, 3]
   ];
   // Cristaux mystiques & stèles runiques
-  const CRYSTALS = [[3, 6], [16, 6], [3, 12], [16, 12], [6, 3], [13, 3]];
-  const STELES = [[7, 15], [12, 15], [16, 9], [3, 9]];
-  // Bosquet enchanté intérieur conservé au cœur de la grotte (16 arbres magiques)
+  const CRYSTALS = [[3, 7], [17, 7], [4, 11], [17, 11], [7, 4], [14, 4]];
+  const STELES = [[3, 10], [17, 10], [7, 15], [14, 15]];
+  // Bosquet enchanté intérieur conservé le long des courbes de la grotte
   const TREES = [
-    [2, 2], [4, 2], [6, 2], [13, 2], [15, 2], [17, 2],
-    [2, 4], [17, 4], [2, 7], [17, 7], [2, 11], [17, 11],
-    [2, 14], [4, 15], [15, 15], [17, 14]
+    [4, 5], [17, 5], [3, 6], [18, 6],
+    [2, 7], [18, 7], [3, 11], [18, 11],
+    [4, 13], [16, 13], [5, 14], [15, 14]
   ];
-  // Rochers et stalagmites naturels adossés aux parois de la caverne
+  // Rochers et stalagmites naturels adossés aux parois arrondies
   const CAVE_ROCKS = [
-    [3, 2], [7, 2], [12, 2], [16, 2],
-    [2, 5], [17, 5], [2, 10], [17, 10],
-    [2, 15], [17, 15]
+    [8, 3], [13, 3], [6, 4], [15, 4],
+    [3, 12], [17, 12], [5, 13], [9, 17], [12, 17]
   ];
   const CAVE_STALAGMITES = [
-    [5, 2], [14, 2], [2, 8], [17, 8],
-    [2, 13], [17, 13], [3, 15], [16, 15]
+    [5, 5], [16, 5], [4, 6], [17, 6],
+    [4, 12], [16, 12], [6, 14], [8, 16], [13, 16]
   ];
 
   // Compatibilité ascendante avec les références externes éventuelles
   const DOJO_BUILDING = {
     id: "dojo", name: "Arène du Dojo", shortName: "Arène Dojo", icon: "⚔️",
-    x: 6, y: 6, w: 8, h: 7, color: "#0ea5e9", trim: "#fde047",
-    door: { x: 9, y: 8 }, doorTiles: [{ x: 9, y: 8 }, { x: 10, y: 8 }]
+    x: 7, y: 7, w: 8, h: 7, color: "#0ea5e9", trim: "#fde047",
+    door: { x: 10, y: 9 }, doorTiles: [{ x: 10, y: 9 }, { x: 11, y: 9 }]
   };
 
   let inside = false, host = null, animTime = 0, activeDialogue = null;
@@ -89,9 +116,9 @@ window.VillageSanctuary = (() => {
   let pendingTarget = null, tileCache = null, tileCacheState = -1;
   let ambientField = null, ambientW = 0, ambientH = 0, cameraReady = false;
 
-  // Codes tuiles : 0 = sol sombre ardoise, 1 = mousse enchantée, 2 = mur/bordure, 3 = allée dalles lunaires, 4 = dalle d'arène runique
-  const grid = Array.from({ length: H }, () => Array(W).fill(0));
-  const blocked = Array.from({ length: H }, () => Array(W).fill(false));
+  // Codes tuiles : 0 = sol sombre ardoise, 1 = mousse enchantée, 2 = paroi rocheuse, 3 = allée dalles lunaires, 4 = dalle d'arène runique, 5 = bassin bioluminescent
+  const grid = Array.from({ length: H }, () => Array(W).fill(2));
+  const blocked = Array.from({ length: H }, () => Array(W).fill(true));
 
   const mover = (ME && typeof ME.createMover === "function")
     ? ME.createMover({ x: ENTRY_SPAWN.x, y: ENTRY_SPAWN.y, dir: ENTRY_SPAWN.dir, speed: MOVE_SPEED, radius: PLAYER_RADIUS })
@@ -119,33 +146,38 @@ window.VillageSanctuary = (() => {
 
   function buildMap() {
     for (let y = 0; y < H; y++) {
+      const span = ROW_SPANS[y];
       for (let x = 0; x < W; x++) {
-        const edge = x < 2 || x >= W - 2 || y < 2 || y >= H - 2;
-        grid[y][x] = edge ? 2 : (((x * 13 + y * 7) % 5 === 0) ? 1 : 0);
-        blocked[y][x] = edge;
+        const insideCave = Boolean(span && x >= span[0] && x <= span[1]);
+        grid[y][x] = insideCave ? (((x * 13 + y * 7) % 5 === 0) ? 1 : 0) : 2;
+        blocked[y][x] = !insideCave;
       }
     }
-    // Parvis mystique moussu autour de l'arène
-    for (let y = 5; y <= 13; y++) {
-      for (let x = 4; x <= 15; x++) {
-        if (grid[y][x] !== 2) grid[y][x] = 0;
+    // Bassins souterrains bioluminescents adossés aux parois
+    POOL_TILES.forEach(([px, py]) => {
+      if (grid[py][px] !== 2) { grid[py][px] = 5; blocked[py][px] = true; }
+    });
+    // Parvis mystique sobre autour de l'arène
+    for (let y = 6; y <= 14; y++) {
+      for (let x = 5; x <= 16; x++) {
+        if (grid[y][x] !== 2 && grid[y][x] !== 5) grid[y][x] = 0;
       }
     }
-    // Allée centrale dallée (Portique Sud -> Arène -> Porte des Archives)
-    for (let y = 3; y <= 16; y++) for (let x = 9; x <= 10; x++) { grid[y][x] = 3; blocked[y][x] = false; }
+    // Allée centrale dallée (Bouche Sud -> Arène -> Porte des Archives)
+    for (let y = 3; y <= 18; y++) for (let x = 10; x <= 11; x++) { grid[y][x] = 3; blocked[y][x] = false; }
     // Parvis Nord devant les Archives
-    for (let y = 3; y <= 5; y++) for (let x = 8; x <= 11; x++) { grid[y][x] = 3; blocked[y][x] = false; }
-    // Contournement Est/Ouest de l'Autel pour circuler fluidement vers les Archives
-    for (let y = 5; y <= 13; y++) for (let x = 6; x <= 13; x++) { grid[y][x] = 3; blocked[y][x] = false; }
-    // Esplanade sacrée de l'Arène en ruines (octogone ouvert x=6..13, y=6..12)
-    for (let y = 6; y <= 12; y++) {
-      for (let x = 6; x <= 13; x++) {
-        const corner = (x === 6 || x === 13) && (y === 6 || y === 12);
+    for (let y = 3; y <= 5; y++) for (let x = 9; x <= 12; x++) { if (grid[y][x] !== 2) { grid[y][x] = 3; blocked[y][x] = false; } }
+    // Anneau de circulation autour de l'Autel
+    for (let y = 6; y <= 14; y++) for (let x = 7; x <= 14; x++) { if (grid[y][x] !== 2 && grid[y][x] !== 5) { grid[y][x] = 3; blocked[y][x] = false; } }
+    // Esplanade sacrée de l'Arène en ruines (octogone ouvert x=7..14, y=7..13)
+    for (let y = 7; y <= 13; y++) {
+      for (let x = 7; x <= 14; x++) {
+        const corner = (x === 7 || x === 14) && (y === 7 || y === 13);
         if (!corner) { grid[y][x] = 4; blocked[y][x] = false; }
       }
     }
-    // Allées latérales vers les ruines/stèles
-    for (let x = 5; x <= 14; x++) { grid[9][x] = 4; blocked[9][x] = false; }
+    // Traverses latérales vers les bassins/stèles
+    for (let x = 5; x <= 16; x++) { if (grid[10][x] !== 2 && grid[10][x] !== 5) { grid[10][x] = 4; blocked[10][x] = false; } }
 
     // Portes, Autel & Maître Kenji
     ALTAR_SPEC.tiles.forEach(([ax, ay]) => { grid[ay][ax] = 4; blocked[ay][ax] = true; });
@@ -153,12 +185,12 @@ window.VillageSanctuary = (() => {
     ARCHIVES_GATE.tiles.forEach(([ax, ay]) => { grid[ay][ax] = 3; blocked[ay][ax] = true; });
     ARCHIVES_GATE.interactTiles.forEach(([ix, iy]) => { grid[iy][ix] = 3; blocked[iy][ix] = false; });
     EXIT_TILES.forEach(([ex, ey]) => { grid[ey][ex] = 3; blocked[ey][ex] = false; });
-    ARCH_SOUTH_TILES.forEach(([ax, ay]) => { grid[ay][ax] = 3; blocked[ay][ax] = true; });
+    EXIT_MOUTH_TILES.forEach(([mx, my]) => { grid[my][mx] = 3; blocked[my][mx] = true; });
 
-    // Collisions décors mystiques et minéraux (hors allées et zones d'interaction)
-    TREES.forEach(([dx, dy]) => { if (grid[dy][dx] !== 3 && grid[dy][dx] !== 4) blocked[dy][dx] = true; });
-    CAVE_ROCKS.forEach(([dx, dy]) => { if (grid[dy][dx] < 3) blocked[dy][dx] = true; });
-    CAVE_STALAGMITES.forEach(([dx, dy]) => { if (grid[dy][dx] < 3) blocked[dy][dx] = true; });
+    // Collisions décors mystiques et minéraux (hors allées, bassins et zones d'interaction)
+    TREES.forEach(([dx, dy]) => { if (grid[dy][dx] < 2) blocked[dy][dx] = true; });
+    CAVE_ROCKS.forEach(([dx, dy]) => { if (grid[dy][dx] < 2) blocked[dy][dx] = true; });
+    CAVE_STALAGMITES.forEach(([dx, dy]) => { if (grid[dy][dx] < 2) blocked[dy][dx] = true; });
     PILLARS_TALL.forEach(([dx, dy]) => { blocked[dy][dx] = true; });
     PILLARS_BROKEN.forEach(([dx, dy]) => { blocked[dy][dx] = true; });
     BRAZIERS.forEach(([dx, dy]) => { blocked[dy][dx] = true; });
@@ -167,7 +199,7 @@ window.VillageSanctuary = (() => {
 
     // S'assurer que le spawn et les couloirs vitaux restent toujours libres
     blocked[ENTRY_SPAWN.y][ENTRY_SPAWN.x] = false;
-    [[9, 7], [8, 7], [11, 7], [9, 8], [10, 8], [9, 5], [10, 5], [8, 6], [11, 6]].forEach(([cx, cy]) => {
+    [[10, 8], [9, 8], [12, 8], [10, 9], [11, 9], [10, 6], [11, 6], [9, 7], [12, 7]].forEach(([cx, cy]) => {
       blocked[cy][cx] = false;
     });
   }
@@ -400,7 +432,7 @@ window.VillageSanctuary = (() => {
 
   function onDojoInteriorExit() {
     cooldownUntil = performance.now() + 900;
-    snapPose(9, 8, "down");
+    snapPose(10, 9, "down");
     if (typeof window.setMusicState === "function") window.setMusicState("sanctuaire");
     updateProximity(performance.now());
     updateActionButtons();
@@ -467,6 +499,17 @@ window.VillageSanctuary = (() => {
     return grid[y][x] === 2;
   }
 
+  function drawFloorBase(g, px, py, x, y, readyVillage) {
+    const useMoss = (x * 13 + y * 7) % 5 === 0 && (y < 6 || y > 14 || x < 5 || x > 16);
+    if (useMoss) {
+      if (!(readyVillage && drawAtlas(g, "village.sanc_moss", px, py, TILE, TILE))) {
+        g.fillStyle = "#173344"; g.fillRect(px, py, TILE, TILE);
+      }
+    } else if (!(readyVillage && drawAtlas(g, "village.sanc_floor", px, py, TILE, TILE))) {
+      g.fillStyle = "#182d46"; g.fillRect(px, py, TILE, TILE);
+    }
+  }
+
   function ensureTileCache() {
     const ta = getTA();
     const readyVillage = Boolean(ta && typeof ta.has === "function" && ta.has("village.sanc_floor"));
@@ -493,9 +536,50 @@ window.VillageSanctuary = (() => {
             g.fillStyle = (x + y) % 2 === 0 ? "#334155" : "#2c384b"; g.fillRect(px, py, TILE, TILE);
             g.strokeStyle = "rgba(15,23,42,0.40)"; g.strokeRect(px + 0.5, py + 0.5, TILE - 1, TILE - 1);
           }
+        } else if (t === 5) {
+          // Bassin souterrain bioluminescent avec rive rocheuse organique
+          drawFloorBase(g, px, py, x, y, readyVillage);
+          const nP = y > 0 && grid[y - 1][x] === 5, sP = y < H - 1 && grid[y + 1][x] === 5;
+          const wP = x > 0 && grid[y][x - 1] === 5, eP = x < W - 1 && grid[y][x + 1] === 5;
+          const padN = nP ? 0 : 4, padS = sP ? 0 : 4, padW = wP ? 0 : 4, padE = eP ? 0 : 4;
+          const rTL = (!nP && !wP) ? 10 : 0, rTR = (!nP && !eP) ? 10 : 0;
+          const rBR = (!sP && !eP) ? 10 : 0, rBL = (!sP && !wP) ? 10 : 0;
+          g.save();
+          // Rive sombre / pierre humide uniquement sur les bords externes
+          const bN = nP ? 0 : 2, bS = sP ? 0 : 2, bW = wP ? 0 : 2, bE = eP ? 0 : 2;
+          g.fillStyle = "rgba(8,20,38,0.72)";
+          g.beginPath();
+          g.roundRect(px + padW - bW, py + padN - bN, TILE - padW - padE + bW + bE, TILE - padN - padS + bN + bS, [rTL, rTR, rBR, rBL]);
+          g.fill();
+          // Eau profonde turquoise-indigo continue sur tout le bassin (zéro raccord de grille)
+          const wg = g.createLinearGradient(0, 8 * TILE, 0, 11 * TILE);
+          wg.addColorStop(0, "#0ea5e9");
+          wg.addColorStop(0.22, "#0c4a6e");
+          wg.addColorStop(1, "#082f49");
+          g.fillStyle = wg;
+          g.beginPath();
+          g.roundRect(px + padW, py + padN, TILE - padW - padE, TILE - padN - padS, [rTL, rTR, rBR, rBL]);
+          g.fill();
+          // Lueur bioluminescente douce uniquement sur les rives exposées
+          g.fillStyle = "rgba(125,211,252,0.42)";
+          if (!nP) g.fillRect(px + padW + rTL * 0.4, py + padN, TILE - padW - padE - (rTL + rTR) * 0.4, 2);
+          if (!sP) g.fillRect(px + padW + rBL * 0.4, py + TILE - padS - 2, TILE - padW - padE - (rBL + rBR) * 0.4, 2);
+          if (!wP) g.fillRect(px + padW, py + padN + rTL * 0.4, 2, TILE - padN - padS - (rTL + rBL) * 0.4);
+          if (!eP) g.fillRect(px + TILE - padE - 2, py + padN + rTR * 0.4, 2, TILE - padN - padS - (rTR + rBR) * 0.4);
+          g.restore();
         } else if (t === 2) {
           const nW = isCaveWall(x, y - 1), sW = isCaveWall(x, y + 1);
           const s2W = isCaveWall(x, y + 2), wW = isCaveWall(x - 1, y), eW = isCaveWall(x + 1, y);
+          const rTL = (!nW && !wW) ? 10 : 0, rTR = (!nW && !eW) ? 10 : 0;
+          const rBR = (!sW && !eW) ? 10 : 0, rBL = (!sW && !wW) ? 10 : 0;
+          const hasRound = rTL || rTR || rBR || rBL;
+          if (hasRound) drawFloorBase(g, px, py, x, y, readyVillage);
+          g.save();
+          if (hasRound) {
+            g.beginPath();
+            g.roundRect(px, py, TILE, TILE, [rTL, rTR, rBR, rBL]);
+            g.clip();
+          }
           const col = !wW ? "l" : !eW ? "r" : "";
           const key = !sW ? ("g6.cwall_f" + col) : !s2W ? ("g6.cwall_b" + col) : !nW ? ("g6.cwall_t" + col) : (col ? ("g6.cwall_" + col) : "g6.cwall_c");
           g.fillStyle = "#0b1222"; g.fillRect(px, py, TILE, TILE);
@@ -512,7 +596,6 @@ window.VillageSanctuary = (() => {
           g.fillRect(px, py, TILE, TILE);
 
           if (!sW) {
-            // Paroi rocheuse verticale exposée : pied assombri, veines, stalactites & éclats minéraux
             g.fillStyle = "rgba(6,12,24,0.68)"; g.fillRect(px, py + TILE - 4, TILE, 4);
             g.fillStyle = "rgba(148,184,224,0.16)"; g.fillRect(px, py, TILE, 2);
             if (hash % 3 === 0) {
@@ -521,7 +604,6 @@ window.VillageSanctuary = (() => {
               g.fillRect(px + 8 + (hash % 8), py + 12, 5, 2);
             }
             if (hash % 4 === 0) {
-              // Petite stalactite pixel-art accrochée à la paroi
               const sx = px + 5 + (hash % 14), sh = 8 + (hash % 5);
               g.fillStyle = "#475569";
               g.beginPath(); g.moveTo(sx, py); g.lineTo(sx + 6, py); g.lineTo(sx + 3, py + sh); g.closePath(); g.fill();
@@ -529,7 +611,6 @@ window.VillageSanctuary = (() => {
               g.beginPath(); g.moveTo(sx, py); g.lineTo(sx + 3, py); g.lineTo(sx + 3, py + sh - 1); g.closePath(); g.fill();
             }
             if (hash % 5 === 0) {
-              // Petit éclat de cristal cyan/indigo incrusté dans la roche
               const cxR = px + 6 + (hash % 18), cyR = py + 12 + (hash % 10);
               g.fillStyle = hash % 2 === 0 ? "rgba(125,211,252,0.72)" : "rgba(167,139,250,0.68)";
               g.fillRect(cxR, cyR, 3, 4);
@@ -537,13 +618,13 @@ window.VillageSanctuary = (() => {
               g.fillRect(cxR, cyR, 2, 2);
             }
           } else if (!s2W) {
-            // Rebord de plafond : corniche rocheuse éclairée en arête
             g.fillStyle = "rgba(116,154,198,0.34)"; g.fillRect(px, py + TILE - 3, TILE, 2);
             g.fillStyle = "rgba(5,10,20,0.52)"; g.fillRect(px, py, TILE, 5);
           }
           if (!nW) { g.fillStyle = "rgba(116,154,198,0.28)"; g.fillRect(px, py, TILE, 2); }
           if (!wW) { g.fillStyle = "rgba(125,211,252,0.22)"; g.fillRect(px, py, 2, TILE); }
           if (!eW) { g.fillStyle = "rgba(6,12,26,0.55)"; g.fillRect(px + TILE - 2, py, 2, TILE); }
+          g.restore();
         } else if (t === 1) {
           if (!(readyVillage && drawAtlas(g, "village.sanc_moss", px, py, TILE, TILE))) {
             g.fillStyle = "#173344"; g.fillRect(px, py, TILE, TILE);
@@ -553,34 +634,60 @@ window.VillageSanctuary = (() => {
             g.fillStyle = "#182d46"; g.fillRect(px, py, TILE, TILE);
           }
         }
-        // Ombres portées franches des parois de la grotte sur le sol adjacent
+        // Ombres portées & adoucissement des coins rentrants le long des parois
         if (t !== 2) {
-          if (y > 0 && grid[y - 1][x] === 2) {
-            g.fillStyle = "rgba(4,9,22,0.48)"; g.fillRect(px, py, TILE, 5);
-            g.fillStyle = "rgba(4,9,22,0.24)"; g.fillRect(px, py + 5, TILE, 3);
+          const nW = y > 0 && grid[y - 1][x] === 2, sW = y < H - 1 && grid[y + 1][x] === 2;
+          const wW = x > 0 && grid[y][x - 1] === 2, eW = x < W - 1 && grid[y][x + 1] === 2;
+          if (nW) {
+            g.fillStyle = "rgba(4,9,22,0.46)"; g.fillRect(px, py, TILE, 5);
+            g.fillStyle = "rgba(4,9,22,0.20)"; g.fillRect(px, py + 5, TILE, 3);
           }
-          if (y < H - 1 && grid[y + 1][x] === 2) {
-            g.fillStyle = "rgba(4,9,22,0.34)"; g.fillRect(px, py + TILE - 5, TILE, 5);
-          }
-          if (x > 0 && grid[y][x - 1] === 2) {
-            g.fillStyle = "rgba(4,9,22,0.42)"; g.fillRect(px, py, 6, TILE);
-          }
-          if (x < W - 1 && grid[y][x + 1] === 2) {
-            g.fillStyle = "rgba(4,9,22,0.42)"; g.fillRect(px + TILE - 6, py, 6, TILE);
-          }
+          if (sW) { g.fillStyle = "rgba(4,9,22,0.32)"; g.fillRect(px, py + TILE - 5, TILE, 5); }
+          if (wW) { g.fillStyle = "rgba(4,9,22,0.40)"; g.fillRect(px, py, 6, TILE); }
+          if (eW) { g.fillStyle = "rgba(4,9,22,0.40)"; g.fillRect(px + TILE - 6, py, 6, TILE); }
+          // Petites ombres courbes dans les coins rentrants pour une silhouette fluide
+          g.fillStyle = "rgba(10,18,36,0.48)";
+          if (nW && wW) { g.beginPath(); g.moveTo(px, py); g.lineTo(px + 10, py); g.quadraticCurveTo(px, py, px, py + 10); g.closePath(); g.fill(); }
+          if (nW && eW) { g.beginPath(); g.moveTo(px + TILE, py); g.lineTo(px + TILE - 10, py); g.quadraticCurveTo(px + TILE, py, px + TILE, py + 10); g.closePath(); g.fill(); }
+          if (sW && wW) { g.beginPath(); g.moveTo(px, py + TILE); g.lineTo(px + 10, py + TILE); g.quadraticCurveTo(px, py + TILE, px, py + TILE - 10); g.closePath(); g.fill(); }
+          if (sW && eW) { g.beginPath(); g.moveTo(px + TILE, py + TILE); g.lineTo(px + TILE - 10, py + TILE); g.quadraticCurveTo(px + TILE, py + TILE, px + TILE, py + TILE - 10); g.closePath(); g.fill(); }
         }
-        // Bordure de pierre subtile entre dalles (t>=3) et sol sombre (t<3)
-        if (t >= 3) {
-          if (y > 0 && grid[y - 1][x] < 3) { g.fillStyle = "rgba(148,163,184,0.38)"; g.fillRect(px, py, TILE, 2); }
-          if (y < H - 1 && grid[y + 1][x] < 3) { g.fillStyle = "rgba(15,23,42,0.55)"; g.fillRect(px, py + TILE - 2, TILE, 2); }
-          if (x > 0 && grid[y][x - 1] < 3) { g.fillStyle = "rgba(148,163,184,0.34)"; g.fillRect(px, py, 2, TILE); }
-          if (x < W - 1 && grid[y][x + 1] < 3) { g.fillStyle = "rgba(15,23,42,0.52)"; g.fillRect(px + TILE - 2, py, 2, TILE); }
+        // Bordure de pierre subtile entre dalles (t>=3 && t<5) et sol sombre (t<3)
+        if (t === 3 || t === 4) {
+          if (y > 0 && grid[y - 1][x] < 3) { g.fillStyle = "rgba(148,163,184,0.34)"; g.fillRect(px, py, TILE, 2); }
+          if (y < H - 1 && grid[y + 1][x] < 3) { g.fillStyle = "rgba(15,23,42,0.50)"; g.fillRect(px, py + TILE - 2, TILE, 2); }
+          if (x > 0 && grid[y][x - 1] < 3) { g.fillStyle = "rgba(148,163,184,0.30)"; g.fillRect(px, py, 2, TILE); }
+          if (x < W - 1 && grid[y][x + 1] < 3) { g.fillStyle = "rgba(15,23,42,0.48)"; g.fillRect(px + TILE - 2, py, 2, TILE); }
         }
       }
     }
 
-    // Gravure statique du Cercle des Épreuves au centre de l'Arène (x=10*TILE, y=9.8*TILE)
-    const acx = 10 * TILE, acy = 9.75 * TILE;
+    // Fondu naturel de la bouche Sud (y=18..19, x=10..11) vers le chemin ensoleillé et l'herbe du Village
+    g.save();
+    const exitX = 10 * TILE, exitY = 18 * TILE, exitW = 2 * TILE, exitH = 2 * TILE;
+    const sunPath = g.createLinearGradient(0, exitY, 0, exitY + exitH);
+    sunPath.addColorStop(0, "rgba(253,230,138,0)");
+    sunPath.addColorStop(0.45, "rgba(214,195,148,0.38)");
+    sunPath.addColorStop(0.78, "rgba(196,178,128,0.78)");
+    sunPath.addColorStop(1, "rgba(166,184,126,0.92)");
+    g.fillStyle = sunPath;
+    g.fillRect(exitX, exitY, exitW, exitH);
+    // Touffes de verdure du Village qui mordent doucement sur les bords en bas de la bouche
+    g.fillStyle = "rgba(92,146,74,0.82)";
+    g.beginPath(); g.ellipse(exitX + 4, exitY + exitH - 2, 16, 10, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(exitX + exitW - 4, exitY + exitH - 2, 16, 10, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(126,176,82,0.72)";
+    g.beginPath(); g.ellipse(exitX + 2, exitY + exitH, 10, 6, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(exitX + exitW - 2, exitY + exitH, 10, 6, 0, 0, Math.PI * 2); g.fill();
+    // Dalles claires ensoleillées menant dehors
+    g.fillStyle = "rgba(248,238,200,0.44)";
+    [[exitX + 16, exitY + 18, 16, 9], [exitX + 34, exitY + 28, 14, 8], [exitX + 18, exitY + 42, 26, 10]].forEach(([dx, dy, dw, dh]) => {
+      g.beginPath(); g.roundRect(dx, dy, dw, dh, 4); g.fill();
+    });
+    g.restore();
+
+    // Gravure statique du Cercle des Épreuves au centre de l'Arène (x=11*TILE, y=10.5*TILE)
+    const acx = 11 * TILE, acy = 10.5 * TILE;
     g.save();
     g.strokeStyle = "rgba(56,189,248,0.34)"; g.lineWidth = 2.5;
     g.beginPath(); g.arc(acx, acy, 92, 0, Math.PI * 2); g.stroke();
@@ -588,7 +695,6 @@ window.VillageSanctuary = (() => {
     g.beginPath(); g.arc(acx, acy, 76, 0, Math.PI * 2); g.stroke();
     g.strokeStyle = "rgba(125,211,252,0.28)"; g.lineWidth = 1.5;
     g.beginPath(); g.arc(acx, acy, 44, 0, Math.PI * 2); g.stroke();
-    // 8 rayons gravés en étoile cardinale
     for (let i = 0; i < 8; i++) {
       const a = (Math.PI * 2 * i) / 8;
       g.beginPath();
@@ -707,7 +813,7 @@ window.VillageSanctuary = (() => {
     if (tc) g.drawImage(tc, 0, 0);
 
     // Pulsation lumineuse mystique du Cercle des Épreuves au sol
-    const acx = 10 * TILE, acy = 9.75 * TILE;
+    const acx = 11 * TILE, acy = 10.5 * TILE;
     const ringPulse = 0.16 + 0.12 * Math.sin(tSec * 2.6);
     g.save();
     g.strokeStyle = `rgba(56,189,248,${ringPulse.toFixed(2)})`;
@@ -717,43 +823,52 @@ window.VillageSanctuary = (() => {
     g.beginPath(); g.arc(acx, acy, 26, 0, Math.PI * 2); g.fill();
     g.restore();
 
-    // Cône de lumière du jour dorée entrant par la bouche de grotte Sud (lien visuel avec le Village)
+    // Reflets bioluminescents animés dans les 2 bassins souterrains
     g.save();
-    const dayGrad = g.createLinearGradient(10 * TILE, 17.8 * TILE, 10 * TILE, 14.0 * TILE);
-    dayGrad.addColorStop(0, "rgba(255,245,200,0.40)");
-    dayGrad.addColorStop(0.38, "rgba(253,224,71,0.16)");
-    dayGrad.addColorStop(0.75, "rgba(253,238,175,0.06)");
-    dayGrad.addColorStop(1, "rgba(253,238,175,0)");
-    g.fillStyle = dayGrad;
-    g.beginPath();
-    g.moveTo(8.95 * TILE, 18 * TILE);
-    g.lineTo(11.05 * TILE, 18 * TILE);
-    g.lineTo(12.2 * TILE, 14.0 * TILE);
-    g.lineTo(7.8 * TILE, 14.0 * TILE);
-    g.closePath();
-    g.fill();
+    POOL_TILES.forEach(([pxT, pyT], idx) => {
+      const rx = pxT * TILE + 16 + Math.sin(tSec * 1.8 + idx) * 3;
+      const ry = pyT * TILE + 15 + Math.cos(tSec * 1.4 + idx * 1.3) * 2;
+      const ra = 0.22 + 0.16 * Math.sin(tSec * 2.5 + idx * 0.9);
+      g.fillStyle = `rgba(125,211,252,${ra.toFixed(2)})`;
+      g.beginPath(); g.ellipse(rx, ry, 7, 2.2, 0, 0, Math.PI * 2); g.fill();
+    });
     g.restore();
 
-    // Seuil lumineux de sortie Sud vers le Village
-    EXIT_TILES.forEach(([ex, ey]) => {
-      g.fillStyle = nearExit ? "rgba(253,224,71,0.34)" : "rgba(253,224,71,0.18)";
-      g.fillRect(ex * TILE + 2, ey * TILE + 2, TILE - 4, TILE - 4);
-    });
+    // Halo de lumière du jour doux et elliptique entrant par la bouche Sud (y=19.5 -> 15.8)
+    g.save();
+    const dayR = g.createRadialGradient(11 * TILE, 19.6 * TILE, 10, 11 * TILE, 18.0 * TILE, 126);
+    dayR.addColorStop(0, "rgba(255,248,214,0.46)");
+    dayR.addColorStop(0.35, "rgba(253,230,138,0.22)");
+    dayR.addColorStop(0.70, "rgba(253,238,185,0.07)");
+    dayR.addColorStop(1, "rgba(253,238,185,0)");
+    g.fillStyle = dayR;
+    g.beginPath();
+    g.ellipse(11 * TILE, 18.4 * TILE, 86, 86, 0, Math.PI, Math.PI * 2);
+    g.lineTo(11 * TILE + 86, 20 * TILE);
+    g.lineTo(11 * TILE - 86, 20 * TILE);
+    g.closePath();
+    g.fill();
+    // Chevron doré animé propre sur le seuil de sortie
+    const chBob = Math.sin(tSec * 4.5) * 2.2;
+    const chY = 18.42 * TILE + chBob;
+    g.font = "900 16px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "rgba(15,23,42,0.65)";
+    g.fillText("▼", 11 * TILE + 1, chY + 1);
+    g.fillStyle = nearExit ? "#fef08a" : "#fde047";
+    g.fillText("▼", 11 * TILE, chY);
+    g.restore();
 
     // Couche Y-triée (Autel, Porte des Archives, Colonnes, Braseros, Cristaux, Stèles, Rochers, Arbres, Maître Kenji, Héros)
     const items = [];
 
-    // 1. Porte scellée des Archives au Nord (encadrée de contreforts rocheux taillés dans la falaise)
+    // 1. Porte scellée des Archives au Nord (encadrée de contreforts rocheux sans voile carré)
     items.push({
       y: 3 * TILE,
       draw: () => {
-        const cx = 10 * TILE, baseY = 3 * TILE + 2;
+        const cx = 11 * TILE, baseY = 3 * TILE + 2;
         if (hasCave && ta.has("g6.cpillar_a")) {
           drawAtlas(g, "g6.cpillar_a", cx - 64, baseY - 56, 34, 58);
           drawAtlas(g, ta.has("g6.cpillar_b") ? "g6.cpillar_b" : "g6.cpillar_a", cx + 30, baseY - 56, 34, 58);
-          g.fillStyle = "rgba(18,38,76,0.32)";
-          g.fillRect(cx - 64, baseY - 56, 34, 58);
-          g.fillRect(cx + 30, baseY - 56, 34, 58);
         }
         if (MR && typeof MR.drawShadow === "function") MR.drawShadow(g, cx, baseY - 2, 42, 7, 0.44);
         if (!(ta && ta.has("village.sanc_archives_gate") && drawAtlas(g, "village.sanc_archives_gate", cx - 44, baseY - 82, 88, 84))) {
@@ -778,9 +893,9 @@ window.VillageSanctuary = (() => {
 
     // 2. Autel des Épreuves (centre Nord de l'Arène en ruines)
     items.push({
-      y: 7 * TILE,
+      y: 8 * TILE,
       draw: () => {
-        const cx = 10 * TILE, baseY = 7 * TILE + 2;
+        const cx = 11 * TILE, baseY = 8 * TILE + 2;
         if (MR && typeof MR.drawShadow === "function") MR.drawShadow(g, cx, baseY - 2, 34, 7, 0.42);
         if (!(ta && ta.has("village.sanc_altar") && drawAtlas(g, "village.sanc_altar", cx - 34, baseY - 64, 68, 66))) {
           g.fillStyle = "#334155"; g.fillRect(cx - 28, baseY - 48, 56, 48);
@@ -801,27 +916,7 @@ window.VillageSanctuary = (() => {
       }
     });
 
-    // 3. Tunnel de sortie rocheux & portique ancien au Sud (ouvert sur le jour du Village)
-    items.push({
-      y: 17.6 * TILE,
-      draw: () => {
-        const cx = 10 * TILE, baseY = 17.7 * TILE;
-        // Jambages rocheux encadrant le couloir de sortie
-        if (hasCave && ta.has("g6.cpillar_a")) {
-          drawAtlas(g, "g6.cpillar_a", 8.1 * TILE - 10, baseY - 48, 36, 52);
-          drawAtlas(g, ta.has("g6.cpillar_b") ? "g6.cpillar_b" : "g6.cpillar_a", 10.9 * TILE + 6, baseY - 48, 36, 52);
-          g.fillStyle = "rgba(253,230,138,0.12)";
-          g.fillRect(8.1 * TILE - 10, baseY - 48, 36, 52);
-          g.fillRect(10.9 * TILE + 6, baseY - 48, 36, 52);
-        }
-        // Liseré de lumière dorée sur le seuil tout en bas
-        g.fillStyle = "rgba(255,248,210,0.68)";
-        g.fillRect(9 * TILE, 17.85 * TILE, 2 * TILE, 6);
-        if (ta && ta.has("village.arch_north")) drawAtlas(g, "village.arch_north", cx - 44, baseY - 56, 88, 56);
-      }
-    });
-
-    // 4. Colonnes antiques entières et brisées
+    // 3. Colonnes antiques entières et brisées
     PILLARS_TALL.forEach(([pxT, pyT]) => items.push({
       y: (pyT + 0.92) * TILE,
       draw: () => {
@@ -843,7 +938,7 @@ window.VillageSanctuary = (() => {
       }
     }));
 
-    // 5. Braseros mystiques à flamme bleue
+    // 4. Braseros mystiques à flamme bleue
     BRAZIERS.forEach(([bx, by]) => items.push({
       y: (by + 0.9) * TILE,
       draw: () => {
@@ -857,7 +952,7 @@ window.VillageSanctuary = (() => {
       }
     }));
 
-    // 6. Cristaux lumineux & stèles runiques
+    // 5. Cristaux lumineux & stèles runiques
     CRYSTALS.forEach(([cxT, cyT], idx) => items.push({
       y: (cyT + 0.9) * TILE,
       draw: () => {
@@ -880,16 +975,14 @@ window.VillageSanctuary = (() => {
       }
     }));
 
-    // 7. Rochers et stalagmites naturels de la caverne
+    // 6. Rochers et stalagmites naturels de la caverne (sans voile carré teinté)
     CAVE_ROCKS.forEach(([rx, ry], idx) => items.push({
       y: (ry + 0.88) * TILE,
       draw: () => {
         const px = rx * TILE, py = ry * TILE;
         const rk = "g6.crock_" + (idx % 4);
         if (MR && typeof MR.drawShadow === "function") MR.drawShadow(g, px + 16, py + 26, 11, 4, 0.34);
-        if (hasCave && ta.has(rk) && drawAtlas(g, rk, px + 3, py + 4, 26, 26)) {
-          g.fillStyle = "rgba(24,52,102,0.22)"; g.fillRect(px + 3, py + 4, 26, 26);
-        } else {
+        if (!(hasCave && ta.has(rk) && drawAtlas(g, rk, px + 3, py + 4, 26, 26))) {
           g.fillStyle = "#2b3e59"; g.fillRect(px + 6, py + 12, 20, 14);
           g.fillStyle = "#4b6487"; g.fillRect(px + 8, py + 10, 14, 7);
         }
@@ -900,7 +993,6 @@ window.VillageSanctuary = (() => {
       draw: () => {
         const px = sx * TILE, py = sy * TILE, alt = idx % 2 === 1;
         if (MR && typeof MR.drawShadow === "function") MR.drawShadow(g, px + 16, py + 27, 10, 4, 0.36);
-        // Stalagmite minérale multicouche en harmonie avec la roche ardoise
         g.save();
         g.fillStyle = "#1f2e47";
         g.beginPath();
@@ -912,7 +1004,6 @@ window.VillageSanctuary = (() => {
         g.lineTo(px + 16, py + 28); g.closePath(); g.fill();
         g.fillStyle = "#7dd3fc";
         g.fillRect(px + (alt ? 16 : 13), py + (alt ? 10 : 12), 2, 4);
-        // Base latérale secondaire
         g.fillStyle = "#2b3e59";
         const bx = alt ? px + 5 : px + 19;
         g.beginPath();
@@ -921,7 +1012,7 @@ window.VillageSanctuary = (() => {
       }
     }));
 
-    // 8. Arbres enchantés intérieurs (préservés dans la grotte)
+    // 7. Arbres enchantés intérieurs (préservés le long des courbes)
     TREES.forEach(([tx, ty], idx) => items.push({
       y: (ty + 0.95) * TILE,
       draw: () => {
@@ -934,7 +1025,7 @@ window.VillageSanctuary = (() => {
       }
     }));
 
-    // 9. Maître Kenji & Héros
+    // 8. Maître Kenji & Héros
     items.push({ y: (MASTER_NPC.y + 0.5) * TILE + 10, draw: () => drawMasterNpc(g, nowA) });
     items.push({ y: (player.y + 0.5) * TILE + 10, draw: () => drawHeroSprite(g, nowA) });
 
@@ -943,7 +1034,7 @@ window.VillageSanctuary = (() => {
 
     // Fins faisceaux obliques de lumière naturelle tombant des failles du plafond (cénote)
     g.save();
-    [[4.2 * TILE, 1.8 * TILE, 7.6 * TILE, 11.4 * TILE, 42, 74], [11.6 * TILE, 1.8 * TILE, 10.4 * TILE, 10.8 * TILE, 38, 68]].forEach(([x0, y0, x1, y1, w0, w1], bi) => {
+    [[5.2 * TILE, 2.2 * TILE, 8.6 * TILE, 12.2 * TILE, 42, 74], [12.8 * TILE, 2.2 * TILE, 11.4 * TILE, 11.5 * TILE, 38, 68]].forEach(([x0, y0, x1, y1, w0, w1], bi) => {
       const shimmer = 0.065 + 0.018 * Math.sin(tSec * 1.1 + bi * 2.1);
       const sGrad = g.createLinearGradient(x0, y0, x1, y1);
       sGrad.addColorStop(0, `rgba(215,238,255,${shimmer.toFixed(3)})`);
@@ -958,11 +1049,11 @@ window.VillageSanctuary = (() => {
     g.restore();
 
     if (nearArchives && !activeDialogue && MR && typeof MR.drawInteractBubble === "function") {
-      MR.drawInteractBubble(g, 10 * TILE, 1.3 * TILE, { kind: "chat", t: tSec, active: true });
+      MR.drawInteractBubble(g, 11 * TILE, 1.3 * TILE, { kind: "chat", t: tSec, active: true });
     }
     g.restore();
 
-    // Passe de lumières dynamiques (braseros bleus, cristaux, autel doré, archives + lumière du jour entrée Sud)
+    // Passe de lumières dynamiques (braseros, cristaux, bassins, autel, archives + lumière du jour Sud)
     if (MR && typeof MR.drawLightsPass === "function") {
       const lights = BRAZIERS.map(([bx, by], idx) => ({
         x: (bx + 0.5) * TILE, y: (by + 0.25) * TILE, radius: 60,
@@ -974,20 +1065,23 @@ window.VillageSanctuary = (() => {
         inner: "rgba(167,139,250,0.28)", mid: "rgba(56,189,248,0.10)",
         pulse: 0.06, freq: 3.2, phase: idx * 1.3
       }));
+      // Douces lueurs cyan des 2 bassins bioluminescents
+      lights.push({ x: 3.0 * TILE, y: 9.2 * TILE, radius: 62, inner: "rgba(56,189,248,0.28)", mid: "rgba(14,165,233,0.10)", pulse: 0.05, freq: 2.0, phase: 0.3 });
+      lights.push({ x: 19.0 * TILE, y: 9.2 * TILE, radius: 62, inner: "rgba(56,189,248,0.28)", mid: "rgba(14,165,233,0.10)", pulse: 0.05, freq: 2.0, phase: 1.8 });
       lights.push({
-        x: 10 * TILE, y: 6.2 * TILE, radius: 96,
+        x: 11 * TILE, y: 7.2 * TILE, radius: 96,
         inner: "rgba(253,224,71,0.30)", mid: "rgba(56,189,248,0.14)",
         pulse: 0.07, freq: 2.8, phase: 0.5
       });
       lights.push({
-        x: 10 * TILE, y: 2.1 * TILE, radius: 82,
+        x: 11 * TILE, y: 2.1 * TILE, radius: 82,
         inner: cleared >= 9 ? "rgba(253,224,71,0.34)" : "rgba(56,189,248,0.30)",
         mid: "rgba(56,189,248,0.12)", pulse: 0.06, freq: 2.5, phase: 1.1
       });
-      // Lueur chaude du jour entrant depuis la sortie vers le Village
+      // Lueur chaude du jour entrant par la bouche de sortie Sud
       lights.push({
-        x: 10 * TILE, y: 17.0 * TILE, radius: 115,
-        inner: "rgba(255,244,195,0.42)", mid: "rgba(253,224,71,0.16)",
+        x: 11 * TILE, y: 19.0 * TILE, radius: 120,
+        inner: "rgba(255,246,204,0.44)", mid: "rgba(253,224,71,0.16)",
         pulse: 0.03, freq: 1.6, phase: 0.2
       });
       MR.drawLightsPass(g, lights, { camX, camY, t: tSec, viewW: curW, viewH: curH });
@@ -997,8 +1091,8 @@ window.VillageSanctuary = (() => {
     if (MR && typeof MR.drawVignette === "function") {
       MR.drawVignette(g, curW, curH, { innerRatio: 0.48, midAlpha: 0.08, outerAlpha: 0.28, rgb: "6, 14, 34" });
     }
-    // Étiquette de sortie nette au-dessus du halo lumineux doré
-    drawPillTag(g, "▼ VILLAGE ▼", 10 * TILE - camX, 16.38 * TILE - camY, "#fde047", "#fffbeb");
+    // Étiquette discrète de sortie en bas de la bouche (jamais par-dessus le joueur)
+    drawPillTag(g, "▼ VILLAGE", 11 * TILE - camX, 19.45 * TILE - camY, "#fde047", "#fffbeb");
     const isFs = Boolean(MR && typeof MR.isRpgFullscreenMode === "function" && MR.isRpgFullscreenMode());
     if (MR && typeof MR.drawZoneHeaderPlate === "function") {
       MR.drawZoneHeaderPlate(g, "⛩️ Grotte du Sanctuaire", { viewW: curW, maxWidth: 242, accent: "#38bdf8", noDigits: isFs });
@@ -1028,6 +1122,12 @@ window.VillageSanctuary = (() => {
     if (activeDialogue) closeDialogue();
     const px = Math.round(player.x), py = Math.round(player.y);
 
+    // Toucher la bouche de sortie Sud -> marcher directement sur la case de sortie (1 tap mobile)
+    if (EXIT_MOUTH_TILES.some(([mx, my]) => mx === tx && my === ty)) {
+      pendingTarget = null;
+      moveTo(tx, 18);
+      return;
+    }
     // Toucher la Porte des Archives
     if (ARCHIVES_GATE.tiles.some(([ax, ay]) => ax === tx && ay === ty) || ARCHIVES_GATE.interactTiles.some(([ix, iy]) => ix === tx && iy === ty)) {
       if (isNearArchives(px, py)) { openArchivesDialogue(); return; }
@@ -1037,13 +1137,13 @@ window.VillageSanctuary = (() => {
     // Toucher Maître Kenji
     if (tx === MASTER_NPC.x && ty === MASTER_NPC.y) {
       if (isNearArena(px, py)) { openMasterDialogue(); return; }
-      moveAdjacentTo([[9, 7], [11, 7], [10, 8], [9, 8]], "master");
+      moveAdjacentTo([[10, 8], [12, 8], [11, 9], [10, 9]], "master");
       return;
     }
     // Toucher l'Autel des Épreuves -> ouvrir directement les Tournois ou s'en approcher
     if (ALTAR_SPEC.tiles.some(([ax, ay]) => ax === tx && ay === ty)) {
       if (isNearArena(px, py)) { launchDojoTournaments(); return; }
-      moveAdjacentTo([[9, 7], [8, 6], [11, 6], [9, 8], [10, 8]], "altar");
+      moveAdjacentTo([[10, 8], [9, 7], [12, 7], [10, 9], [11, 9]], "altar");
       return;
     }
     pendingTarget = null;
