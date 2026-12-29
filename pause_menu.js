@@ -91,7 +91,7 @@
         return { key: "interior:" + (rid || "room"), label: meta.label, icon: meta.icon };
       }
       if (typeof window !== "undefined" && window.VillageHub && typeof window.VillageHub.isInside === "function" && window.VillageHub.isInside()) {
-        return { key: "village:hub", label: "Port des Horizons", icon: "⚓" };
+        return { key: "village:hub", label: "Carrefour des Horizons", icon: "🧭" };
       }
       return { key: "village:central", label: "Village Central", icon: "🏘️" };
     }

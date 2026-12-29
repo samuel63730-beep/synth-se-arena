@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79f` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79g` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,9 +38,9 @@
 
 ---
 
-## 4. État actuel (V8.0-v79f — Sanctuaire : mer de nuages & cascades ✅)
+## 4. État actuel (V8.0-v79g — Carrefour des Horizons en étoile ✅)
 
-- **Port des Horizons (`v79a`→`v79e`, `village_hub.js` + `village_hub_render.js`) ✅ :** Hub 2D vivant au Sud du Village : Arche Nord, Capitainerie, Étal, **Tableau des Traversées** (carte des 8 régions), **Longue-vue**, **Grand Phare** à faisceau rotatif, **4 PNJ**, Rose des Vents, bancs/tonneaux/parterres/stèles, océan animé (récifs, bouées, écume, mouettes), **8 quais & barques uniques** (Sanctuaire bleu nuit & or), verrous à chaînes & cadenas, tri Y corrigé. BFS `8/8` (`299` cases, `0` erreur JS).
+- **Carrefour des Horizons (`v79g`, `village_hub.js` + `village_hub_render.js`) ✅ :** Hub 100 % terrestre en étoile au Sud du Village (remplace le Port) : Arche Nord, Relais des Voyageurs, Étal, **Panneau des Routes** (carte des 8 régions), **grande place octogonale pavée & Rose des Vents à 8 branches**, **4 poteaux directionnels**, **Belvédère Sud** (table d'orientation panoramique, sphère lumineuse, falaise sur vallée brumeuse, Longue-vue), **4 PNJ voyageurs**, bocage verdoyant, papillons/oiseaux, **8 routes thématiques rayonnantes** (Prairie, Forêt, Marais, Désert, Volcan, Glacier, Ruines, Sanctuaire — sans mer ni bateaux ni phare), verrous à chaînes & cadenas toujours visibles, BFS `8/8` (`306` cases, `0` erreur JS, vérifié visuellement).
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Grotte du Dojo (`v78i` ✅), **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, `Z9` *Lac Souterrain*, Relais `Z7`.
@@ -75,7 +75,7 @@
 
 ### Ordre des chantiers après les 8 Biomes
 1. **Passe de correction finale biome par biome** (dont Marais) + suppression de `_tilesets_ref/`.
-2. **Zone Hub des entrées de Biomes** (`v79a` ✅ — *Port des Horizons*, accès distinct Tour de l'Éveil).
+2. **Zone Hub des entrées de Biomes** (`v79g` ✅ — *Carrefour des Horizons*, accès distinct Tour de l'Éveil).
 3. **PNJ, Narration & Quêtes secondaires** (~20 habitants, Carnet, mini-tuto, Dojo = Épreuve des Fondateurs).
 4. **Refonte UI, Icônes, VFX, Audio & Sprites** (Lots V3 → V2 → V4/V5).
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
