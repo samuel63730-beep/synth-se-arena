@@ -17,7 +17,8 @@
     fd_mountains:      { url: "assets/tiles/fdr/fd_mountains.png",      tile: 16, cols: 32, rows: 37 },
     fd_mountains_anim: { url: "assets/tiles/fdr/fd_mountains_anim.png", tile: 16, cols: 16, rows: 9  },
     fd_dungeon_lava:   { url: "assets/tiles/fdr/fd_dungeon_lava.png",   tile: 16, cols: 32, rows: 16 },
-    fd_lava_anim:      { url: "assets/tiles/fdr/fd_lava_anim.png",      tile: 16, cols: 15, rows: 23 }
+    fd_lava_anim:      { url: "assets/tiles/fdr/fd_lava_anim.png",      tile: 16, cols: 15, rows: 23 },
+    fd_castle:         { url: "assets/tiles/fdr/fd_castle.png",         tile: 16, cols: 32, rows: 16 }
   });
 
   var SHARED_SHEETS = Object.freeze(["fdr_caves", "fdr_blacksmith", "fdr_dungeon", "fdr_interior"]);
@@ -85,7 +86,7 @@
 
   function buildVolcanCoords() {
     var d = {
-      fd_lava_anim: {}, fd_dungeon_lava: {}, fd_mountains_anim: {}, fd_mountains: {},
+      fd_lava_anim: {}, fd_dungeon_lava: {}, fd_mountains_anim: {}, fd_mountains: {}, fd_castle: {},
       fdr_caves: {}, fdr_blacksmith: {}, fdr_dungeon: {}, fdr_interior: {}
     };
 
@@ -160,7 +161,12 @@
       "cave_jagged":      [352, 464, 48, 32],
       "cave_arch_ash":    [128, 24,  32, 24],
       "cave_arch_ochre":  [128, 104, 32, 24],
-      "cave_arch_basalt": [128, 184, 32, 24]
+      "cave_arch_basalt": [128, 184, 32, 24],
+      "afence_h":         [432, 80,  16, 16],
+      "afence_v":         [420, 96,  8,  16],
+      "afence_p":         [468, 112, 8,  16],
+      "sfence_vt":        [420, 352, 8,  16],
+      "sfence_pt":        [468, 368, 8,  16]
     });
 
     // 5. fdr_caves (512x512) : sols caverne opaques, murs sombres 5 niveaux, mine & rails, brasiers 8f, cristaux
@@ -191,7 +197,21 @@
       "mine_open": [448, 160, 48, 32],
       "mine_door": [448, 128, 48, 32],
       "lantern_l": [288, 80,  32, 32],
-      "lantern_r": [320, 80,  32, 32]
+      "lantern_r": [320, 80,  32, 32],
+      "wcurb_h":   [160, 162, 16, 12],
+      "wcurb_v":   [149, 176, 6,  16],
+      "dcurb_h":   [160, 418, 16, 12],
+      "dcurb_v":   [149, 432, 6,  16],
+      "warch_l0":  [48,  224, 16, 16],
+      "warch_c0":  [64,  224, 16, 14],
+      "warch_r0":  [80,  224, 16, 16],
+      "warch_l1":  [48,  240, 13, 16],
+      "warch_r1":  [82,  240, 14, 16],
+      "darch_l0":  [48,  480, 16, 16],
+      "darch_c0":  [64,  480, 16, 14],
+      "darch_r0":  [80,  480, 16, 16],
+      "darch_l1":  [48,  496, 13, 16],
+      "darch_r1":  [82,  496, 14, 16]
     });
     for (var bf = 0; bf < 8; bf++) {
       fc["v5.brazier_" + bf]    = [256 + bf * 16, 416, 16, 32];
@@ -276,6 +296,23 @@
       "int_crate":[368,483,16,10]
     });
 
+    // 9. fd_castle (512x256) : dalles pierre chaude, briques taillées & ponts voûtés 2.5D (Z4..Z8)
+    addPx(d.fd_castle, {
+      "cdeck_w0": [416, 48,  16, 16],
+      "cbrick_a": [304, 48,  16, 16],
+      "cbrick_b": [320, 48,  16, 16],
+      "cwbr_m0":  [304, 224, 16, 16],
+      "cwbr_m1":  [320, 224, 16, 15],
+      "cwbr_m2":  [336, 224, 16, 16],
+      "cwbr_b0":  [304, 240, 15, 16],
+      "cwbr_b2":  [337, 240, 15, 16],
+      "csbr_m0":  [48,  224, 16, 16],
+      "csbr_m1":  [64,  224, 16, 15],
+      "csbr_m2":  [80,  224, 16, 16],
+      "csbr_b0":  [48,  240, 15, 16],
+      "csbr_b2":  [81,  240, 15, 16]
+    });
+
     return d;
   }
 
@@ -348,7 +385,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v75aw",
+    VERSION: "V8.0-v78l",
     TILE: 16,
     SHEETS: SHEETS,
     SHARED_SHEETS: SHARED_SHEETS,

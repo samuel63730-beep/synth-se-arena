@@ -18,10 +18,15 @@
   if (!VH) return;
 
   const T_WALL    = WE.T_WALL    !== undefined ? WE.T_WALL    : 2;
+  const T_HAZARD  = WE.T_HAZARD  !== undefined ? WE.T_HAZARD  : 4;
+  const T_BRIDGE  = WE.T_BRIDGE  !== undefined ? WE.T_BRIDGE  : 5;
   const T_ALTAR   = WE.T_ALTAR   !== undefined ? WE.T_ALTAR   : 7;
   const T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
   const T       = WE.TILE_PX || 32;
-  const { spr, sprClean, drawGlow, drawShadow, osc, drawVolcanFloor, isWall } = VH;
+  const {
+    spr, sprClean, drawGlow, drawShadow, osc, drawVolcanFloor, isWall,
+    getCell, tileHash, getProf, F_DFLOOR, F_DFLR2, F_BASALT, F_CDARK, CRUST_SLABS
+  } = VH;
 
   function inRect(c, r, b) {
     return Boolean(b && c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1);
@@ -1250,9 +1255,296 @@
     return false;
   }
 
+  /* 6c. PONTS 100 % PIXEL-ART VOLCANIQUES & ARCHES 2.5D AU-DESSUS DE LA LAVE (v78l) */
+  const CBRICK = ["v5.cbrick_a", "v5.cbrick_b"];
+  const FSTONE_BR = ["v5.fstone_0", "v5.fstone_1", "v5.fstone_2"];
+
+  function drawBridgeChain(ctx, sx, yBase, w) {
+    // Chaîne de fer forgé sombre + maillons bronze tendus en caténaire
+    for (let x = 3; x < w - 3; x += 3) {
+      const u = (x - w * 0.5) / (w * 0.5);
+      const sag = Math.round((1 - u * u) * 3);
+      const yy = yBase + sag;
+      ctx.fillStyle = "#1a1416";
+      ctx.fillRect(sx + x, yy, 3, 3);
+      ctx.fillStyle = (x % 6 === 0) ? "#9c7556" : "#6c5244";
+      ctx.fillRect(sx + x, yy + 1, 2, 1);
+    }
+  }
+
+  function drawVolcanBridgeDetail(ctx, sx, sy, r, c, t, nb, theme, session, bx) {
+    const prof = getProf(theme);
+    const style = prof.bridge;
+    const h = tileHash(r, c, 701);
+    const { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, cLeft, cRight, rTop, rBot } = bx;
+    const wide = horiz ? (rBot - rTop + 1 >= 2) : (cRight - cLeft + 1 >= 2);
+    const pMagma = 0.24 + 0.08 * osc(t, 3.0, r * 0.5 + c * 0.7);
+
+    // 1. Tablier 100 % sprites pixel-art harmonisés au thème de chaque zone
+    if (style === "volcan_stone") {
+      if (!spr(ctx, CBRICK[(r + c) & 1], sx, sy, T, T)) {
+        ctx.fillStyle = "#6e5344"; ctx.fillRect(sx, sy, T, T);
+      }
+      ctx.fillStyle = "rgba(96, 52, 28, 0.14)";
+      ctx.fillRect(sx, sy, T, T);
+    } else if (style === "cave_arch") {
+      if (!spr(ctx, CBRICK[(r + c) & 1], sx, sy, T, T)) {
+        ctx.fillStyle = "#4b3b34"; ctx.fillRect(sx, sy, T, T);
+      }
+      ctx.fillStyle = "rgba(28, 14, 14, 0.28)";
+      ctx.fillRect(sx, sy, T, T);
+    } else if (style === "basalt") {
+      if (!spr(ctx, FSTONE_BR[h % 3], sx, sy, T, T)) {
+        ctx.fillStyle = "#3c3033"; ctx.fillRect(sx, sy, T, T);
+      }
+      ctx.fillStyle = "rgba(54, 24, 22, 0.42)";
+      ctx.fillRect(sx, sy, T, T);
+      if ((h % 7) === 0) {
+        const gp = 0.20 + 0.14 * osc(t, 2.7, r + c);
+        ctx.fillStyle = `rgba(249, 115, 22, ${gp.toFixed(2)})`;
+        ctx.fillRect(sx + 8, sy + 15, 10, 2);
+        ctx.fillRect(sx + 16, sy + 17, 5, 1);
+      }
+    } else if (style === "suspended") {
+      if (!spr(ctx, "v5.cdeck_w0", sx, sy, T, T)) {
+        ctx.fillStyle = "#8a7068"; ctx.fillRect(sx, sy, T, T);
+      }
+      ctx.fillStyle = "rgba(104, 64, 48, 0.30)";
+      ctx.fillRect(sx, sy, T, T);
+    } else {
+      if (!spr(ctx, FSTONE_BR[h % 3], sx, sy, T, T)) {
+        ctx.fillStyle = "#4c4044"; ctx.fillRect(sx, sy, T, T);
+      }
+      ctx.fillStyle = "rgba(42, 20, 24, 0.46)";
+      ctx.fillRect(sx, sy, T, T);
+      // Liseré de bronze forgé discret en retrait des parapets
+      if (horiz) {
+        ctx.fillStyle = "rgba(208, 142, 76, 0.42)";
+        if (nHaz) ctx.fillRect(sx, sy + 10, T, 2);
+        if (sHaz) ctx.fillRect(sx, sy + T - 12, T, 2);
+      } else {
+        ctx.fillStyle = "rgba(208, 142, 76, 0.42)";
+        if (wHaz) ctx.fillRect(sx + 10, sy, 2, T);
+        if (eHaz) ctx.fillRect(sx + T - 12, sy, 2, T);
+      }
+    }
+
+    // 2. Seuils d'ancrage discrets aux berges (jamais côté lave)
+    if (!nBr && !nHaz) {
+      ctx.fillStyle = "rgba(22, 12, 10, 0.42)"; ctx.fillRect(sx, sy, T, 2);
+      ctx.fillStyle = "rgba(225, 190, 155, 0.20)"; ctx.fillRect(sx, sy + 2, T, 1);
+    }
+    if (!sBr && !sHaz) {
+      ctx.fillStyle = "rgba(22, 12, 10, 0.42)"; ctx.fillRect(sx, sy + T - 2, T, 2);
+      ctx.fillStyle = "rgba(225, 190, 155, 0.16)"; ctx.fillRect(sx, sy + T - 3, T, 1);
+    }
+    if (!wBr && !wHaz) {
+      ctx.fillStyle = "rgba(22, 12, 10, 0.38)"; ctx.fillRect(sx, sy, 2, T);
+      ctx.fillStyle = "rgba(225, 190, 155, 0.18)"; ctx.fillRect(sx + 2, sy, 1, T);
+    }
+    if (!eBr && !eHaz) {
+      ctx.fillStyle = "rgba(22, 12, 10, 0.38)"; ctx.fillRect(sx + T - 2, sy, 2, T);
+      ctx.fillStyle = "rgba(225, 190, 155, 0.14)"; ctx.fillRect(sx + T - 3, sy, 1, T);
+    }
+
+    // 3. Parapets / garde-corps 100 % pixel-art uniquement sur les bords touchant la lave
+    const magmaGlow = `rgba(255, 118, 36, ${pMagma.toFixed(2)})`;
+    const drawCurbEdge = (curbKey, tintCol) => {
+      if (wHaz) {
+        spr(ctx, curbKey + "_v", sx, sy, 8, T);
+        if (tintCol) { ctx.fillStyle = tintCol; ctx.fillRect(sx, sy, 8, T); }
+        ctx.fillStyle = "rgba(22, 10, 8, 0.28)"; ctx.fillRect(sx + 8, sy, 2, T);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy, 1, T);
+      }
+      if (eHaz) {
+        spr(ctx, curbKey + "_v", sx + T - 8, sy, 8, T);
+        if (tintCol) { ctx.fillStyle = tintCol; ctx.fillRect(sx + T - 8, sy, 8, T); }
+        ctx.fillStyle = "rgba(22, 10, 8, 0.28)"; ctx.fillRect(sx + T - 10, sy, 2, T);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx + T - 1, sy, 1, T);
+      }
+      if (nHaz) {
+        spr(ctx, curbKey + "_h", sx, sy, T, 9);
+        if (tintCol) { ctx.fillStyle = tintCol; ctx.fillRect(sx, sy, T, 9); }
+        ctx.fillStyle = "rgba(22, 10, 8, 0.24)"; ctx.fillRect(sx, sy + 9, T, 2);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy, T, 1);
+      }
+      if (sHaz) {
+        spr(ctx, curbKey + "_h", sx, sy + T - 9, T, 9);
+        if (tintCol) { ctx.fillStyle = tintCol; ctx.fillRect(sx, sy + T - 9, T, 9); }
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy + T - 1, T, 1);
+      }
+    };
+
+    const drawCornerPlinth = (sz) => {
+      if (!wide) return;
+      const put = (x, y) => sprClean(ctx, "v5.dplinth", x, y, sz, sz);
+      if (!nBr && !nHaz && wHaz) put(sx - 1, sy - 1);
+      if (!nBr && !nHaz && eHaz) put(sx + T - sz + 1, sy - 1);
+      if (!sBr && !sHaz && wHaz) put(sx - 1, sy + T - sz + 1);
+      if (!sBr && !sHaz && eHaz) put(sx + T - sz + 1, sy + T - sz + 1);
+      if (!wBr && !wHaz && nHaz) put(sx - 1, sy - 1);
+      if (!wBr && !wHaz && sHaz) put(sx - 1, sy + T - sz + 1);
+      if (!eBr && !eHaz && nHaz) put(sx + T - sz + 1, sy - 1);
+      if (!eBr && !eHaz && sHaz) put(sx + T - sz + 1, sy + T - sz + 1);
+    };
+
+    if (style === "volcan_stone") {
+      drawCurbEdge("v5.wcurb", null);
+      drawCornerPlinth(12);
+    } else if (style === "cave_arch") {
+      drawCurbEdge("v5.dcurb", "rgba(24, 14, 14, 0.14)");
+    } else if (style === "basalt") {
+      if (wHaz) {
+        ctx.fillStyle = "rgba(18, 10, 10, 0.30)"; ctx.fillRect(sx + 7, sy, 3, T);
+        sprClean(ctx, "v5.sfence_vt", sx - 1, sy, 10, T);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy, 1, T);
+      }
+      if (eHaz) {
+        ctx.fillStyle = "rgba(18, 10, 10, 0.30)"; ctx.fillRect(sx + T - 10, sy, 3, T);
+        sprClean(ctx, "v5.sfence_vt", sx + T - 9, sy, 10, T);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx + T - 1, sy, 1, T);
+      }
+      if (nHaz) {
+        sprClean(ctx, "v5.sfence_h", sx, sy - 2, T, 12);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy, T, 1);
+      }
+      if (sHaz) {
+        sprClean(ctx, "v5.sfence_h", sx, sy + T - 10, T, 12);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy + T - 1, T, 1);
+      }
+      if (wide) {
+        const putP = (x, y) => sprClean(ctx, "v5.sfence_pt", x, y, 10, 14);
+        if (!nBr && !nHaz && wHaz) putP(sx - 1, sy - 3);
+        if (!nBr && !nHaz && eHaz) putP(sx + T - 9, sy - 3);
+        if (!sBr && !sHaz && wHaz) putP(sx - 1, sy + T - 11);
+        if (!sBr && !sHaz && eHaz) putP(sx + T - 9, sy + T - 11);
+        if (!wBr && !wHaz && nHaz) putP(sx - 1, sy - 3);
+        if (!wBr && !wHaz && sHaz) putP(sx - 1, sy + T - 11);
+        if (!eBr && !eHaz && nHaz) putP(sx + T - 9, sy - 3);
+        if (!eBr && !eHaz && sHaz) putP(sx + T - 9, sy + T - 11);
+      }
+    } else if (style === "suspended") {
+      if (nHaz) {
+        spr(ctx, "v5.dcurb_h", sx, sy, T, 7);
+        drawBridgeChain(ctx, sx, sy + 1, T);
+        if (!wBr) sprClean(ctx, "v5.afence_p", sx - 1, sy - 3, 8, 12);
+        if (!eBr || (c % 2 === 1)) sprClean(ctx, "v5.afence_p", sx + T - 7, sy - 3, 8, 12);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy, T, 1);
+      }
+      if (sHaz) {
+        spr(ctx, "v5.dcurb_h", sx, sy + T - 7, T, 7);
+        drawBridgeChain(ctx, sx, sy + T - 8, T);
+        if (!wBr) sprClean(ctx, "v5.afence_p", sx - 1, sy + T - 10, 8, 12);
+        if (!eBr || (c % 2 === 1)) sprClean(ctx, "v5.afence_p", sx + T - 7, sy + T - 10, 8, 12);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy + T - 1, T, 1);
+      }
+      if (wHaz) {
+        ctx.fillStyle = "rgba(22, 12, 12, 0.28)"; ctx.fillRect(sx + 7, sy, 2, T);
+        sprClean(ctx, "v5.afence_v", sx - 1, sy, 10, T);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx, sy, 1, T);
+      }
+      if (eHaz) {
+        ctx.fillStyle = "rgba(22, 12, 12, 0.28)"; ctx.fillRect(sx + T - 9, sy, 2, T);
+        sprClean(ctx, "v5.afence_v", sx + T - 9, sy, 10, T);
+        ctx.fillStyle = magmaGlow; ctx.fillRect(sx + T - 1, sy, 1, T);
+      }
+    } else {
+      // Citadel (Z5–Z8) : pierre sombre obsidienne + créneaux réguliers sur les grands viaducs
+      drawCurbEdge("v5.dcurb", "rgba(22, 16, 26, 0.25)");
+      drawCornerPlinth(11);
+      if (wide && horiz && ((c - cLeft) > 0 && (cRight - c) > 0 && (c % 3 === 0))) {
+        if (nHaz) sprClean(ctx, "v5.dplinth", sx + 10, sy - 1, 11, 10);
+        if (sHaz) sprClean(ctx, "v5.dplinth", sx + 10, sy + T - 10, 11, 10);
+      }
+      if (wide && !horiz && ((r - rTop) > 0 && (rBot - r) > 0 && (r % 3 === 0))) {
+        if (wHaz) sprClean(ctx, "v5.dplinth", sx - 1, sy + 10, 10, 11);
+        if (eHaz) sprClean(ctx, "v5.dplinth", sx + T - 10, sy + 10, 10, 11);
+      }
+    }
+    void nb;
+  }
+
+  function drawBridgeOverLava(ctx, sx, sy, r, c, t, theme, session) {
+    if (!session) return;
+    const nBr = getCell(session, r - 1, c) === T_BRIDGE;
+    const sBr = getCell(session, r + 1, c) === T_BRIDGE;
+    const wBr = getCell(session, r, c - 1) === T_BRIDGE;
+    const eBr = getCell(session, r, c + 1) === T_BRIDGE;
+    if (!nBr && !sBr && !wBr && !eBr) return;
+
+    const prof = getProf(theme);
+    const style = prof.bridge;
+    const wa = (0.28 + 0.12 * osc(t, 3.4, r * 0.6 + c * 0.9)).toFixed(2);
+
+    // Arches 2.5D plongeant dans la lave au Sud d'un pont
+    if (nBr) {
+      let cL = c, cR = c;
+      while (cL > 0 && getCell(session, r - 1, cL - 1) === T_BRIDGE && (c - cL) < 16) cL--;
+      while (getCell(session, r - 1, cR + 1) === T_BRIDGE && (cR - c) < 16) cR++;
+      const w = cR - cL + 1, idx = c - cL;
+      let role = "c";
+      if (w === 1) role = "p";
+      else if (w === 2) role = idx === 0 ? "l" : "r";
+      else if (w === 4) role = idx === 0 ? "l" : (idx === 3 ? "r" : "c");
+      else if (w === 6) role = (idx % 3 === 0) ? "l" : ((idx % 3 === 2) ? "r" : "c");
+      else if (idx === 0) role = "l";
+      else if (idx === w - 1) role = "r";
+      else role = (idx & 1) === 1 ? "c" : "p";
+
+      // Ombre portée sur le magma sous le tablier
+      ctx.fillStyle = "rgba(18, 6, 4, 0.44)"; ctx.fillRect(sx, sy, T, 14);
+      ctx.fillStyle = "rgba(18, 6, 4, 0.22)"; ctx.fillRect(sx, sy + 14, T, 8);
+
+      const isCastle = (style === "suspended" || style === "citadel");
+      const pf = style === "volcan_stone" ? "v5.warch"
+        : (isCastle ? "v5.cwbr" : "v5.darch");
+      const topK = isCastle
+        ? (role === "l" ? pf + "_m0" : (role === "r" ? pf + "_m2" : pf + "_m1"))
+        : (role === "l" ? pf + "_l0" : (role === "r" ? pf + "_r0" : pf + "_c0"));
+      spr(ctx, topK, sx, sy, T, 12);
+
+      // Piliers immergés (l = gauche, r = droite, p = pilier central, c = voûte ouverte)
+      const pierL = isCastle ? pf + "_b0" : pf + "_l1";
+      const pierR = isCastle ? pf + "_b2" : pf + "_r1";
+      if (role === "l") {
+        sprClean(ctx, pierL, sx, sy + 12, 22, 12);
+        ctx.fillStyle = `rgba(255, 130, 38, ${wa})`; ctx.fillRect(sx, sy + 22, 18, 2);
+      } else if (role === "r") {
+        sprClean(ctx, pierR, sx + 10, sy + 12, 22, 12);
+        ctx.fillStyle = `rgba(255, 130, 38, ${wa})`; ctx.fillRect(sx + 14, sy + 22, 18, 2);
+      } else if (role === "p") {
+        sprClean(ctx, pierR, sx, sy + 12, 16, 12);
+        sprClean(ctx, pierL, sx + 16, sy + 12, 16, 12);
+        ctx.fillStyle = `rgba(255, 130, 38, ${wa})`; ctx.fillRect(sx + 6, sy + 22, 20, 2);
+      }
+      if (style === "citadel") {
+        ctx.fillStyle = "rgba(38, 20, 22, 0.34)";
+        ctx.fillRect(sx, sy, T, role === "c" ? 12 : 24);
+      }
+    }
+
+    // Contreforts rocheux & ombres latérales sur les côtés Ouest/Est des ponts verticaux
+    if (wBr) {
+      ctx.fillStyle = "#2b1d1c"; ctx.fillRect(sx, sy, 3, T);
+      ctx.fillStyle = "rgba(18, 6, 4, 0.36)"; ctx.fillRect(sx + 3, sy, 4, T);
+      ctx.fillStyle = `rgba(255, 130, 38, ${wa})`; ctx.fillRect(sx + 2, sy, 1, T);
+    }
+    if (eBr) {
+      ctx.fillStyle = "#2b1d1c"; ctx.fillRect(sx + T - 3, sy, 3, T);
+      ctx.fillStyle = "rgba(18, 6, 4, 0.36)"; ctx.fillRect(sx + T - 7, sy, 4, T);
+      ctx.fillStyle = `rgba(255, 130, 38, ${wa})`; ctx.fillRect(sx + T - 3, sy, 1, T);
+    }
+    if (sBr && !nBr) {
+      ctx.fillStyle = "rgba(22, 8, 6, 0.34)";
+      ctx.fillRect(sx, sy + T - 3, T, 3);
+    }
+  }
+
   /* 7. API PUBLIQUE BRANCHÉE SUR BIOME_RENDERERS.volcan */
   WE.VOLCAN_BUILDINGS = {
-    VERSION: "V8.0-v75az",
+    VERSION: "V8.0-v78l",
+    drawBridge: drawVolcanBridgeDetail,
+    drawBridgeOverLava: drawBridgeOverLava,
     drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, theme) {
       const session = rc && rc.session;
       if (theme === "volcan_forge") return drawZ8GroundTile(ctx, sx, sy, r, c, tile, rc, session);
