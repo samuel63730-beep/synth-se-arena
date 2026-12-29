@@ -21,9 +21,9 @@ window.VillageData = (() => {
   // Sortie physique sud du village vers la Carte du Monde (Aventure)
   const EXIT_GATE = {
     id: "south_exit",
-    name: "Sortie du Village (Aventure)",
-    shortName: "Aventure",
-    icon: "🧭",
+    name: "Port des Horizons (Aventure)",
+    shortName: "Port des Horizons",
+    icon: "⚓",
     passageTiles: [[15, 24], [16, 24]],
     triggerTiles: [[15, 25], [16, 25]],
     returnSpawn: { x: 15, y: 24, dir: "up" },

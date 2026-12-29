@@ -861,6 +861,7 @@
       showToast("🚫 Extraction indisponible ici : revenez au Campement du secteur 1 ou battez le boss régional !");
       return;
     }
+    const zoneId = WE_CORE.session.zone.id;
     const zoneName = WE_CORE.session.zone.name;
     const { gold, itemsSummary } = secureLootToState();
     // Conservation stricte des PV/PM et K.O. au retour d'expédition (soins via Infirmerie ou objets uniquement)
@@ -868,7 +869,7 @@
     if (typeof updateHUD === "function") updateHUD();
     stopLoop();
     WE_CORE.session = null;
-    finalizeExploreExitToVillage("south_exit", { source: "adventure", reason: "extract", bossDefeated: Boolean(bossDefeated) }, opts);
+    finalizeExploreExitToVillage("south_exit", { source: "adventure", reason: "extract", bossDefeated: Boolean(bossDefeated), zoneId }, opts);
 
     if (gold > 0 || itemsSummary.length > 0 || bossDefeated) {
       openModal(`

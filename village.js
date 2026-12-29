@@ -121,7 +121,8 @@ const Village2D = (() => {
   function getVI() { return window.VillageInteriors || null; }
   function getVS() { return window.VillageSanctuary || null; }
   function getVW() { return window.VillageWest || null; }
-  function getSub() { const a = getVI(); if (a && a.isActive()) return a; const b = getVS(); if (b && b.isActive()) return b; const c = getVW(); return (c && c.isActive()) ? c : null; }
+  function getVH() { return window.VillageHub || null; }
+  function getSub() { const a = getVI(); if (a && a.isActive()) return a; const b = getVS(); if (b && b.isActive()) return b; const c = getVW(); if (c && c.isActive()) return c; const d = getVH(); return (d && d.isActive()) ? d : null; }
 
   function drawAtlasSprite(g, key, dx, dy, dw, dh, opts) {
     if (MR && typeof MR.drawAtlasSprite === "function") return MR.drawAtlasSprite(g, key, dx, dy, dw, dh, opts);
@@ -530,6 +531,7 @@ const Village2D = (() => {
   function isNearWestGate(px, py) { return Boolean(westGate && westGate.enabled && (westGate.triggerTiles || []).some(([wx, wy]) => Math.abs(px - wx) + Math.abs(py - wy) <= 1)); }
   function triggerVillageExit() {
     closeDialogue();
+    if (getVH() && enterAdventureHub()) return;
     const rs = (exitGate && exitGate.returnSpawn) || { x: 14, y: 22, dir: "up" };
     const rc = (exitGate && exitGate.returnCompanion) || { x: 15, y: 22 };
     syncPlayerAndCompanionPos(rs.x, rs.y, rs.dir || "up", rc.x, rc.y);
@@ -914,6 +916,26 @@ const Village2D = (() => {
     player.moving = false; if (inputCtrl) inputCtrl.reset();
     const ok = VW.enter({ root, escHtml, onExitComplete: handleWestVillageExit });
     if (ok) { clearVillageFade(); if (typeof playSFX === "function") playSFX("door"); }
+    return ok;
+  }
+  function handleAdventureHubExit() {
+    const rs = (exitGate && exitGate.returnSpawn) || { x: 15, y: 24, dir: "up" };
+    lastAutoDoorId = null; snapSpawnPose(rs.x, rs.y, rs.dir || "up", null);
+    if (typeof playSFX === "function") playSFX("door");
+    if (typeof window.setMusicState === "function") window.setMusicState("village");
+    if (typeof window !== "undefined" && window.PauseMenu && typeof window.PauseMenu.showZoneBanner === "function") window.PauseMenu.showZoneBanner("Village Central", "🏘️");
+  }
+  function launchBiomeFromHub(zoneId) {
+    stopLoop({ keepMusic: true });
+    if (typeof WorldExplore !== "undefined" && WorldExplore && typeof WorldExplore.start === "function") WorldExplore.start(zoneId);
+  }
+  function enterAdventureHub(enterOpts) {
+    const VH = getVH(); if (!VH) return false;
+    closeDialogue(); doorCooldownUntil = performance.now() + 1200;
+    if (mover) mover.clearPath(); else player.path = [];
+    player.moving = false; if (inputCtrl) inputCtrl.reset();
+    const ok = VH.enter({ root, escHtml, launchBiome: launchBiomeFromHub, onExitComplete: handleAdventureHubExit }, enterOpts);
+    if (ok) { clearVillageFade(); if (!enterOpts?.returnZoneId && typeof playSFX === "function") playSFX("exit_gate"); }
     return ok;
   }
   function handleSanctuaryExit() {
@@ -1562,6 +1584,7 @@ const Village2D = (() => {
     const VI = getVI(); if (VI && VI.reset) VI.reset();
     const VS = getVS(); if (VS && VS.reset) VS.reset();
     const VW = getVW(); if (VW && VW.reset) VW.reset();
+    const VH = getVH(); if (VH && VH.reset) VH.reset();
     activeModalKind = null;
     activeDialogueNpc = null;
     pendingTalkNpcId = null;
@@ -1635,7 +1658,11 @@ const Village2D = (() => {
     if (VI && VI.isActive && VI.isActive() && VI.reset) VI.reset();
     const VS = getVS(); if (VS && VS.isActive && VS.isActive() && VS.reset) VS.reset();
     const VW = getVW(); if (VW && VW.isActive && VW.isActive() && VW.reset) VW.reset();
+    const VH = getVH(); if (VH && VH.isActive && VH.isActive() && VH.reset) VH.reset();
     if (!o.skipFade && mode !== "infirmary_wakeup") triggerVillageFadeIn();
+    if ((mode === "adventure_hub" || (mode === "south_exit" && o.source === "adventure")) && VH) {
+      return enterAdventureHub({ returnZoneId: o.zoneId || null, skipFade: Boolean(o.skipFade) });
+    }
     if (mode === "south_exit") {
       const rs = (exitGate && exitGate.returnSpawn) || { x: 14, y: 22, dir: "up" };
       const rc = (exitGate && exitGate.returnCompanion) || { x: 15, y: 22 };
