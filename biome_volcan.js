@@ -64,7 +64,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     {
       id: "volcan_faille", name: "Faille du Magma", role: "overworld", kind: "faille", icon: "🔥",
       hasBoss: false, isAnnex: false,
-      sub: "Grande rivière de lave en S traversée par 3 ponts menant à l'îlot central et aux deux versants",
+      sub: "Deux failles de lave encadrant un passage volcanique vers l'îlot central et les deux versants",
       hint: "Traversez l'îlot central gardé pour choisir entre le Flanc des Fumeurs (NO) et la Citadelle (NE)."
     },
     {
@@ -224,6 +224,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     const off0 = -Math.floor((w - 1) / 2);
     const axis = opts.axis || "x";
     const ax = opts.approachDx || 0, ay = opts.approachDy || 0;
+    const appTile = opts.approachTile !== undefined ? opts.approachTile : T_PATH;
     for (let i = 0; i < w; i++) {
       const px = axis === "x" ? opts.x + off0 + i : opts.x;
       const py = axis === "y" ? opts.y + off0 + i : opts.y;
@@ -236,7 +237,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       });
       for (let d = 1; d <= 2; d++) {
         const tx = px + ax * d, ty = py + ay * d;
-        if (inB(g, tx, ty, 1) && g[ty][tx] !== T_PASSAGE) g[ty][tx] = T_PATH;
+        if (inB(g, tx, ty, 1) && g[ty][tx] !== T_PASSAGE) g[ty][tx] = appTile;
       }
     }
   }
@@ -256,11 +257,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       push(tx, ty, dx !== 0, dy !== 0);
     }
   }
-  function ensureReachable(g, sx, sy, tx, ty) {
+  function ensureReachable(g, sx, sy, tx, ty, fillTile) {
     if (!inB(g, tx, ty, 1)) return;
     if (g[ty][tx] === T_WALL || g[ty][tx] === T_HAZARD) g[ty][tx] = T_FLOOR;
     if (findPath(g, sx, sy, tx, ty)) return;
-    carveBand(g, sx, sy, tx, ty, 2, T_PATH, true);
+    if (fillTile !== undefined) carveBand(g, sx, sy, tx, ty, 2, fillTile, false);
+    else carveBand(g, sx, sy, tx, ty, 2, T_PATH, true);
   }
   const SOLID_DECOR_KEYS = [
     "volcanoCones", "boulders", "braziers", "steles", "fences",
@@ -296,7 +298,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     if (opts.minibossSpot) targets.push(opts.minibossSpot);
     if (opts.guardianChestSpot) targets.push(opts.guardianChestSpot);
     if (opts.campSpot) { g[opts.campSpot.y][opts.campSpot.x] = T_CAMP; targets.push(opts.campSpot); }
-    for (const pt of targets) ensureReachable(g, startX, startY, pt.x, pt.y);
+    for (const pt of targets) ensureReachable(g, startX, startY, pt.x, pt.y, opts.wildTerrain ? T_FLOOR : undefined);
     // Remettre les passages et campement intacts après carve éventuel
     for (const p of passages) g[p.y][p.x] = T_PASSAGE;
     if (opts.campSpot) g[opts.campSpot.y][opts.campSpot.x] = T_CAMP;
@@ -574,27 +576,22 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Rencontres souterraines
     fillEllipse(g, 26, 26, 2.8, 2.2, T_GRASS);
     fillEllipse(g, 16, 17, 2.2, 2.0, T_GRASS);
-    // Voies principales sur rails + pont minier vers l'alcôve SO
-    carvePath(g, [[1, 18], [18, 18], [25, 18], [25, 1]], 3, T_PATH, true);
-    carvePath(g, [[11, 18], [11, 1]], 3, T_PATH, true);
-    carvePath(g, [[20, 18], [20, 26], [28, 26]], 2, T_PATH, true);
-    carvePath(g, [[6, 20], [6, 26], [19, 26]], 2, T_PATH, true);
     cleanCliffContours(g);
     sealBorder(g);
 
     const passages = [];
     pushPassage(g, passages, {
-      id: "v_z2_to_z1", axis: "y", x: Z2_W_TO_Z1.x, y: Z2_W_TO_Z1.y, approachDx: 1,
+      id: "v_z2_to_z1", axis: "y", x: Z2_W_TO_Z1.x, y: Z2_W_TO_Z1.y, approachDx: 1, approachTile: T_FLOOR,
       target: 1, dir: "prev", kind: "mine_exit", label: "⚒️ Village des Forgerons",
       destX: Z1_E_TO_Z2.x - 2, destY: Z1_E_TO_Z2.y, destDir: "left"
     });
     pushPassage(g, passages, {
-      id: "v_z2_to_z3", axis: "x", x: Z2_NW_TO_Z3.x, y: Z2_NW_TO_Z3.y, approachDy: 1,
+      id: "v_z2_to_z3", axis: "x", x: Z2_NW_TO_Z3.x, y: Z2_NW_TO_Z3.y, approachDy: 1, approachTile: T_FLOOR,
       target: 3, dir: "next", kind: "mine_exit", label: "🔥 Faille du Magma",
       destX: Z3_E_TO_Z2.x - 2, destY: Z3_E_TO_Z2.y, destDir: "left"
     });
     pushPassage(g, passages, {
-      id: "v_z2_to_z5", axis: "x", x: Z2_NE_TO_Z5.x, y: Z2_NE_TO_Z5.y, approachDy: 1,
+      id: "v_z2_to_z5", axis: "x", x: Z2_NE_TO_Z5.x, y: Z2_NE_TO_Z5.y, approachDy: 1, approachTile: T_FLOOR,
       target: 5, dir: "next", kind: "mine_exit", label: "🛡️ Citadelle d'Obsidienne",
       destX: Z5_SE_TO_Z2.x, destY: Z5_SE_TO_Z2.y - 2, destDir: "up"
     });
@@ -604,6 +601,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     addRails(mineRails, [[20, 18], [20, 26], [27, 26]]);
 
     return makeResult(2, g, 4, 18, {
+      wildTerrain: true,
       chestSpots: [{ x: 29, y: 28 }, { x: 29, y: 23 }, { x: 5, y: 28 }],
       poiSpots: [{ x: 18, y: 20, type: "stele" }, { x: 22, y: 24, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 2, sectorProgress: 0.30, allowForgeShard: true,
@@ -646,9 +644,17 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 6, 3,  36, 38, T_FLOOR);
     fillRect(g, 4, 9,  38, 33, T_FLOOR);
     fillRect(g, 3, 14, 39, 29, T_FLOOR);
-    // Grande rivière de lave sinueuse d'Ouest en Est (largeur ≥ 5 cases, thinLava === 0)
+    // Deux failles de lave épaisses (≥ 5 cases) encadrant le passage central du Miniboss
     let prevCy = null;
-    for (let x = 2; x < N - 2; x++) {
+    for (let x = 2; x <= 16; x++) {
+      const cy = Math.round(21 + Math.sin((x - 5) * 0.14) * 5);
+      const y0 = prevCy === null ? cy - 2 : Math.min(cy, prevCy) - 2;
+      const y1 = prevCy === null ? cy + 2 : Math.max(cy, prevCy) + 2;
+      for (let y = y0; y <= y1; y++) if (inB(g, x, y, 2)) g[y][x] = T_HAZARD;
+      prevCy = cy;
+    }
+    prevCy = null;
+    for (let x = 27; x < N - 2; x++) {
       const cy = Math.round(21 + Math.sin((x - 5) * 0.14) * 5);
       const y0 = prevCy === null ? cy - 2 : Math.min(cy, prevCy) - 2;
       const y1 = prevCy === null ? cy + 2 : Math.max(cy, prevCy) + 2;
@@ -658,18 +664,15 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Îlot central de l'arène du Miniboss
     fillEllipse(g, 21, 21, 5.2, 4.4, T_FLOOR);
     fillRect(g, 18, 18, 24, 24, T_FLOOR);
-    setT(g, 23, 26, T_FLOOR); setT(g, 24, 26, T_FLOOR); setT(g, 24, 25, T_FLOOR); // lisser la pointe de lave au SE de l'îlot
     // Hautes braises
     fillEllipse(g, 10, 32, 3.2, 2.5, T_GRASS);
     fillEllipse(g, 33, 32, 3.0, 2.5, T_GRASS);
     fillEllipse(g, 21, 9,  3.6, 2.4, T_GRASS);
-    // 3 ponts + sentiers vers Z1 (S), Z2 (E), Z4 (NO), Z5 (NE)
-    carvePath(g, [[20, 40], [20, 21], [20, 12]], 3, T_PATH, true);
-    carvePath(g, [[20, 12], [10, 12], [10, 1]], 3, T_PATH, true);
-    carvePath(g, [[20, 12], [31, 12], [31, 1]], 3, T_PATH, true);
-    carvePath(g, [[10, 32], [10, 12]], 2, T_PATH, true);
-    carvePath(g, [[31, 32], [31, 12]], 2, T_PATH, true);
-    carvePath(g, [[20, 32], [34, 32], [34, 26], [40, 26]], 3, T_PATH, true);
+    // Accès bruts en bordure de falaise (NO, NE, Sud, Est mine)
+    fillRect(g, 9,  1,  11, 3,  T_FLOOR);
+    fillRect(g, 30, 1,  32, 3,  T_FLOOR);
+    fillRect(g, 19, 38, 21, 40, T_FLOOR);
+    fillRect(g, 38, 25, 40, 27, T_FLOOR);
     // Promontoire Nord central, éperons basaltiques latéraux & petits ressauts bas Sud
     fillRect(g, 16, 1, 25, 5, T_WALL);
     fillRect(g, 1, 12, 5, 15, T_WALL);
@@ -681,22 +684,22 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const passages = [];
     pushPassage(g, passages, {
-      id: "v_z3_to_z1", axis: "x", x: Z3_S_TO_Z1.x, y: Z3_S_TO_Z1.y, approachDy: -1,
+      id: "v_z3_to_z1", axis: "x", x: Z3_S_TO_Z1.x, y: Z3_S_TO_Z1.y, approachDy: -1, approachTile: T_FLOOR,
       target: 1, dir: "prev", kind: "stair_down", label: "⚒️ Village des Forgerons",
       destX: Z1_N_TO_Z3.x, destY: Z1_N_TO_Z3.y + 1, destDir: "down"
     });
     pushPassage(g, passages, {
-      id: "v_z3_to_z2", axis: "y", x: Z3_E_TO_Z2.x, y: Z3_E_TO_Z2.y, approachDx: -1,
+      id: "v_z3_to_z2", axis: "y", x: Z3_E_TO_Z2.x, y: Z3_E_TO_Z2.y, approachDx: -1, approachTile: T_FLOOR,
       target: 2, dir: "next", kind: "mine_entry", label: "⛏️ Galeries Minières",
       destX: Z2_NW_TO_Z3.x, destY: Z2_NW_TO_Z3.y + 2, destDir: "down"
     });
     pushPassage(g, passages, {
-      id: "v_z3_to_z4", axis: "x", x: Z3_NW_TO_Z4.x, y: Z3_NW_TO_Z4.y, approachDy: 1,
+      id: "v_z3_to_z4", axis: "x", x: Z3_NW_TO_Z4.x, y: Z3_NW_TO_Z4.y, approachDy: 1, approachTile: T_FLOOR,
       target: 4, dir: "next", kind: "path", label: "💨 Flanc des Fumeurs",
       destX: Z4_S_TO_Z3.x, destY: Z4_S_TO_Z3.y - 2, destDir: "up"
     });
     pushPassage(g, passages, {
-      id: "v_z3_to_z5", axis: "x", x: Z3_NE_TO_Z5.x, y: Z3_NE_TO_Z5.y, approachDy: 1,
+      id: "v_z3_to_z5", axis: "x", x: Z3_NE_TO_Z5.x, y: Z3_NE_TO_Z5.y, approachDy: 1, approachTile: T_FLOOR,
       target: 5, dir: "next", kind: "path", label: "🛡️ Citadelle d'Obsidienne",
       destX: Z5_WS_TO_Z3.x + 2, destY: Z5_WS_TO_Z3.y, destDir: "right"
     });
@@ -704,6 +707,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     addRails(mineRails, [[34, 26], [40, 26]]);
 
     return makeResult(3, g, 20, 37, {
+      wildTerrain: true,
       minibossSpot: { x: 21, y: 21 },
       guardianChestSpot: { x: 23, y: 19 },
       chestSpots: [{ x: 6, y: 34 }, { x: 36, y: 9 }, { x: 7, y: 9 }],
@@ -748,20 +752,19 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 24, 15, 36, 21, T_FLOOR); // Accès pont suspendu Est
     fillRect(g, 7,  25, 31, 31, T_FLOOR); // Terrasse basse
     fillRect(g, 14, 31, 23, 36, T_FLOOR); // Gorge Sud
-    // Grande coulée volcanique Est coupée par le pont suspendu vers Z5
-    fillRect(g, 24, 10, 29, 27, T_HAZARD);
-    // Bassin fumant central-Ouest
+    // Grande coulée volcanique Est de falaise à falaise, franchie uniquement par le pont suspendu vers Z5
+    fillRect(g, 24, 6, 29, 28, T_HAZARD);
+    // Bassin fumant central-Ouest (sans pont inutile)
     fillEllipse(g, 11, 20, 3.8, 3.2, T_HAZARD);
     // Rencontres
     fillEllipse(g, 12, 10, 3.4, 2.5, T_GRASS);
     fillEllipse(g, 13, 30, 3.2, 2.2, T_GRASS);
     fillEllipse(g, 32, 12, 2.5, 2.5, T_GRASS);
-    carvePath(g, [[18, 36], [18, 22], [18, 3]], 3, T_PATH, true);
-    carvePath(g, [[18, 18], [36, 18]], 3, T_PATH, true);
-    carvePath(g, [[18, 28], [8, 28], [6, 16], [12, 10], [18, 10]], 2, T_PATH, true);
-    // Butte-terrasse intérieure & rebord bas SE
+    // Pont suspendu Est (seul passage vers la rive Est et la Citadelle)
+    fillRect(g, 24, 17, 29, 19, T_BRIDGE);
+    // Butte-terrasse intérieure & rebord bas SE (ferme le contournement Sud du pont Est)
     fillRect(g, 10, 13, 14, 15, T_WALL);
-    fillRect(g, 24, 29, 28, 32, T_WALL);
+    fillRect(g, 24, 29, 29, 32, T_WALL);
     const z4Prot = [];
     for (let y = 1; y <= 5; y++) for (let x = 14; x <= 22; x++) z4Prot.push({ x, y });
     cleanCliffContours(g, z4Prot);
@@ -769,25 +772,28 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const passages = [];
     pushPassage(g, passages, {
-      id: "v_z4_to_z3", axis: "x", x: Z4_S_TO_Z3.x, y: Z4_S_TO_Z3.y, approachDy: -1,
+      id: "v_z4_to_z3", axis: "x", x: Z4_S_TO_Z3.x, y: Z4_S_TO_Z3.y, approachDy: -1, approachTile: T_FLOOR,
       target: 3, dir: "prev", kind: "path", label: "🔥 Faille du Magma",
       destX: Z3_NW_TO_Z4.x, destY: Z3_NW_TO_Z4.y + 2, destDir: "down"
     });
     pushPassage(g, passages, {
-      id: "v_z4_to_z5", axis: "y", x: Z4_E_TO_Z5.x, y: Z4_E_TO_Z5.y, approachDx: -1,
+      id: "v_z4_to_z5", axis: "y", x: Z4_E_TO_Z5.x, y: Z4_E_TO_Z5.y, approachDx: -1, approachTile: T_FLOOR,
       target: 5, dir: "next", kind: "bridge", label: "🛡️ Citadelle d'Obsidienne",
       destX: Z5_WN_TO_Z4.x + 2, destY: Z5_WN_TO_Z4.y, destDir: "right"
     });
     pushPassage(g, passages, {
-      id: "v_z4_to_z6", axis: "x", x: Z4_N_TO_Z6.x, y: Z4_N_TO_Z6.y, approachDy: 1,
+      id: "v_z4_to_z6", axis: "x", x: Z4_N_TO_Z6.x, y: Z4_N_TO_Z6.y, approachDy: 1, approachTile: T_FLOOR,
       target: 6, dir: "next", kind: "stair_up", label: "🌋 Crête des Cendres",
       destX: Z6_SW_TO_Z4.x, destY: Z6_SW_TO_Z4.y - 2, destDir: "up"
     });
+    // Escalier Nord uniquement (marches sombres rendues via findStair, posé après pushPassage)
+    fillRect(g, 17, 4, 19, 5, T_PATH);
     const fences = [];
     for (let fy = 11; fy <= 15; fy++) fences.push({ x: 23, y: fy });
     for (let fy = 21; fy <= 26; fy++) fences.push({ x: 23, y: fy });
 
     return makeResult(4, g, 18, 33, {
+      wildTerrain: true,
       chestSpots: [{ x: 6, y: 15 }, { x: 32, y: 10 }, { x: 32, y: 26 }],
       poiSpots: [{ x: 10, y: 26, type: "stele" }, { x: 21, y: 10, type: "shrine" }],
       passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.56, allowForgeShard: true,
@@ -833,10 +839,21 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Rencontres dans la cour
     fillEllipse(g, 14, 21, 2.2, 2.0, T_GRASS);
     fillEllipse(g, 23, 21, 2.2, 2.0, T_GRASS);
-    // Voies & ponts de pierre vers Z3 (WS), Z4 (WN), Z2 (SE), Z6 (N)
-    carvePath(g, [[1, 26], [11, 26], [19, 26], [19, 1]], 3, T_PATH, true);
-    carvePath(g, [[1, 12], [11, 12], [19, 12]], 3, T_PATH, true);
-    carvePath(g, [[19, 19], [31, 19], [31, 36]], 3, T_PATH, true);
+    // Voies hors-douves (aucune bande parasite sur le bord des douves de lave)
+    fillRect(g, 2,  24, 6,  27, T_PATH); // Entrée Ouest-Sud
+    fillRect(g, 11, 24, 20, 26, T_PATH); // Allée Sud de la cour
+    fillRect(g, 18, 2,  20, 6,  T_PATH); // Parvis Nord devant le portail
+    fillRect(g, 18, 11, 20, 26, T_PATH); // Axe central N-S de la cour
+    fillRect(g, 2,  11, 6,  13, T_PATH); // Entrée Ouest-Nord
+    fillRect(g, 11, 11, 20, 13, T_PATH); // Allée Nord de la cour
+    fillRect(g, 18, 18, 26, 20, T_PATH); // Allée Est de la cour
+    fillRect(g, 31, 18, 33, 35, T_PATH); // Route Est extérieure
+    fillRect(g, 30, 34, 32, 36, T_PATH); // Approche sortie Sud-Est
+    // 4 ponts de douves rectangulaires nets (48 cases)
+    fillRect(g, 18, 7,  20, 10, T_BRIDGE); // Pont Nord
+    fillRect(g, 7,  11, 10, 13, T_BRIDGE); // Pont Nord-Ouest
+    fillRect(g, 7,  24, 10, 26, T_BRIDGE); // Pont Sud-Ouest
+    fillRect(g, 27, 18, 30, 20, T_BRIDGE); // Pont Est
     sealBorder(g);
 
     const passages = [];

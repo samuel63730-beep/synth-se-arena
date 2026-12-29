@@ -66,9 +66,9 @@
   const ZONE_PROFILES = {
     volcan_piemont:   { floor: F_OCHRE,  alt: F_WARM,   path: F_ASH,    lava: "magma", wall: "cliff_ochre",  fc:"#a0644a", pc:"#8f6b5f", wc:"#5e382a", bridge:"volcan_stone", tint:"rgba(255,140,60,0.04)",  embers:14, ash:10 },
     volcan_forgerons: { floor: F_OCHRE,  alt: F_BASALT, path: F_APLAT,  lava: "magma", wall: "cliff_ochre",  fc:"#8c5d49", pc:"#7e746a", wc:"#543428", bridge:"volcan_stone", tint:"rgba(255,130,45,0.05)",  embers:16, ash:8  },
-    volcan_galeries:  { floor: F_CDARK,  alt: F_CMID,   path: F_CMID,   lava: "blava", wall: "cave",         fc:"#574436", pc:"#6e5744", wc:"#2d221c", bridge:"cave_arch",    tint:"rgba(28,14,16,0.13)",    embers:10, ash:4  },
-    volcan_faille:    { floor: F_BASALT, alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_basalt", fc:"#5d4343", pc:"#8b7c74", wc:"#38292b", bridge:"basalt",       tint:"rgba(240,95,30,0.06)",   embers:22, ash:12 },
-    volcan_fumeurs:   { floor: F_ASH,    alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_ash",    fc:"#8f6666", pc:"#998f86", wc:"#5c3e3e", bridge:"suspended",    tint:"rgba(210,130,110,0.06)", embers:14, ash:24 },
+    volcan_galeries:  { floor: F_CDARK,  alt: F_CMID,   path: F_CMID,   lava: "blava", wall: "cave",         fc:"#574436", pc:"#6e5744", wc:"#2d221c", bridge:"cave_arch",    tint:"rgba(28,14,16,0.13)",    embers:10, ash:4,  wild:true },
+    volcan_faille:    { floor: F_BASALT, alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_basalt", fc:"#5d4343", pc:"#8b7c74", wc:"#38292b", bridge:"basalt",       tint:"rgba(240,95,30,0.06)",   embers:22, ash:12, wild:true },
+    volcan_fumeurs:   { floor: F_ASH,    alt: F_DSOIL,  path: F_APLAT,  lava: "blava", wall: "cliff_ash",    fc:"#8f6666", pc:"#998f86", wc:"#5c3e3e", bridge:"suspended",    tint:"rgba(210,130,110,0.06)", embers:14, ash:24, wild:true },
     volcan_citadelle: { floor: F_DFLOOR, alt: F_DFLR2,  path: F_DFLR2,  lava: "dlava", wall: "dungeon",      fc:"#59483b", pc:"#4c3a32", wc:"#2e2422", bridge:"citadel",      tint:"rgba(60,24,20,0.07)",    embers:18, ash:8  },
     volcan_crete:     { floor: F_BASALT, alt: F_BTOP,   path: F_ASH,    lava: "blava", wall: "cliff_basalt", fc:"#584040", pc:"#8a6c64", wc:"#342527", bridge:"citadel",      tint:"rgba(255,95,28,0.08)",   embers:28, ash:16 },
     volcan_cratere:   { floor: F_DFLR2,  alt: F_BASALT, path: F_DFLOOR, lava: "dlava", wall: "dungeon",      fc:"#4e3b35", pc:"#6e5a4c", wc:"#291e1e", bridge:"citadel",      tint:"rgba(255,80,20,0.09)",   embers:32, ash:10 },
@@ -1447,6 +1447,7 @@
       drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc) {
         const session = rc && rc.session;
         const theme = resolveTheme(themeId, session);
+        const prof = getProf(theme);
         setContext(theme, session);
         const t = (rc && rc.t) || 0;
         const isSD = tile === T_WALL && isSolidDecor(session, r, c);
@@ -1454,7 +1455,7 @@
           const exitOpen = isBorderExitOpening(session, r, c);
           if (exitOpen) {
             drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
-            drawVolcanPath(ctx, sx, sy, r, c, null, theme, session);
+            if (!prof.wild) drawVolcanPath(ctx, sx, sy, r, c, null, theme, session);
             drawExitEdgeFade(ctx, sx, sy, exitOpen.dir);
             return true;
           }
@@ -1471,7 +1472,8 @@
           else if (effTile === T_GRASS) drawVolcanBasaltCrustBase(ctx, sx, sy, r, c, theme, session);
           else {
             drawVolcanFloor(ctx, sx, sy, r, c, theme, session);
-            if (effTile === T_PATH || effTile === T_PASSAGE || effTile === T_CAMP || effTile === T_ALTAR || effTile === T_FOUNTAIN) {
+            const skipWildPassage = prof.wild && effTile === T_PASSAGE && !findStair(session, r, c);
+            if (!skipWildPassage && (effTile === T_PATH || effTile === T_PASSAGE || effTile === T_CAMP || effTile === T_ALTAR || effTile === T_FOUNTAIN)) {
               drawVolcanPath(ctx, sx, sy, r, c, nb, theme, session);
             }
           }
