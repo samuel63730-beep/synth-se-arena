@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79t Grand Arc, Étape 5/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79u Grand Arc, Étape 6/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -48,8 +48,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Archipel d'îlots de glace éclatés en diagonale, ponts naturels, camp de pêche boréal au Nord-Est et liaisons vers le Hameau et les Crevasses",
       hint: "Suivez l'archipel vers l'Est (Hameau Boréal), faites halte au camp de pêche (NE) ou remontez au Nord (Crevasses)." },
     { id: "glacier_crevasses", name: "Crevasses Givrées", role: "overworld", kind: "faille", icon: "🏔️", hasBoss: false, isAnnex: false,
-      sub: "Paliers de falaises de glace, ponts au-dessus des failles et îlot gardé reliant la Banquise au Bastion",
-      hint: "Rejoignez le Bastion (N), la Caverne des Cristaux (O) ou la Pinède du Blizzard (E)." },
+      sub: "Paliers de falaises de glace, failles abyssales, ponts suspendus et arches de givre, Relais des Alpinistes et Îlot du Givre reliant les Icebergs (S), la Caverne (O), la Pinède (E) et le Bastion (N)",
+      hint: "Franchissez les ponts au-dessus des failles vers l'Îlot du Givre, ou longez les flancs vers la Caverne (O), la Pinède (E) et le Bastion (N)." },
     { id: "glacier_caverne", name: "Caverne des Cristaux", role: "annex", kind: "grotte", icon: "💎", hasBoss: false, isAnnex: true,
       sub: "Grotte marine souterraine lumineuse : galerie de la marée, lagon des géodes, nef du Grand Monolithe de Cristal, cascades souterraines et liaisons vers le Débarcadère (S), les Crevasses (E) et le Bastion (N)",
       hint: "Explorez le lagon des géodes à l'Ouest, traversez la Nef des Cristaux ou remontez au Nord vers le Bastion de Givre." },
@@ -85,9 +85,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "banquise_nord", name: "Dérive des Crevasses", icon: "❄️", lvOffset: 2, bounds: { x0: 1, y0: 1, x1: 22, y1: 20 } },
       { id: "camp_peche", name: "Camp de Pêche Boréal", icon: "🎣", lvOffset: 1, bounds: { x0: 23, y0: 1, x1: 38, y1: 20 } },
       { id: "cap_hameau", name: "Archipel du Hameau", icon: "🌉", lvOffset: 1, bounds: { x0: 15, y0: 21, x1: 38, y1: 38 } } ],
-    [ { id: "palier_sud_crevasse", name: "Rebord Sud", icon: "🏔️", lvOffset: 2, bounds: { x0: 2, y0: 26, x1: 38, y1: 38 } },
-      { id: "ilot_givre", name: "Îlot du Givre", icon: "⚔️", lvOffset: 2, bounds: { x0: 13, y0: 15, x1: 27, y1: 26 } },
-      { id: "palier_nord_crevasse", name: "Terrasse des Failles", icon: "❄️", lvOffset: 3, bounds: { x0: 2, y0: 1, x1: 38, y1: 14 } } ],
+    [ { id: "palier_sud_crevasse", name: "Rebord Sud", icon: "⛺", lvOffset: 2, bounds: { x0: 1, y0: 28, x1: 38, y1: 38 } },
+      { id: "balcon_caverne", name: "Balcon de la Caverne", icon: "💎", lvOffset: 2, bounds: { x0: 1, y0: 15, x1: 12, y1: 26 } },
+      { id: "crete_pinede", name: "Crête de la Pinède", icon: "🌲", lvOffset: 2, bounds: { x0: 28, y0: 14, x1: 38, y1: 26 } },
+      { id: "ilot_givre", name: "Îlot du Givre", icon: "⚔️", lvOffset: 3, bounds: { x0: 13, y0: 15, x1: 27, y1: 26 } },
+      { id: "palier_nord_crevasse", name: "Terrasse des Failles", icon: "🏔️", lvOffset: 3, bounds: { x0: 1, y0: 1, x1: 38, y1: 14 } } ],
     [ { id: "galerie_maree", name: "Galerie de la Marée", icon: "🌊", lvOffset: 1, bounds: { x0: 17, y0: 24, x1: 34, y1: 34 } },
       { id: "bassin_geodes", name: "Bassin des Géodes", icon: "🔮", lvOffset: 2, bounds: { x0: 2, y0: 15, x1: 15, y1: 33 } },
       { id: "cheminee_bastion", name: "Voûte du Bastion", icon: "🌌", lvOffset: 3, bounds: { x0: 6, y0: 1, x1: 28, y1: 11 } },
@@ -745,56 +747,199 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
   }
 
-  /* === Z3 — CREVASSES GIVRÉES (40×40) === */
+  /* === Z3 — CREVASSES GIVRÉES (40×40 — Paliers, failles abyssales, 8 ponts & Îlot du Givre) === */
   function buildZ3() {
-    const N = SIZES[3], g = createGrid(N, T_WALL), prot = [];
-    fillRect(g, 5, 2, 35, 38, T_FLOOR); fillRect(g, 3, 9, 37, 32, T_FLOOR); fillRect(g, 1, 16, 38, 25, T_FLOOR);
-    let prevCy = null;
-    for (let x = 3; x < N - 3; x++) {
-      const cy = Math.round(20 + Math.sin((x - 4) * 0.16) * 4);
-      const y0 = prevCy === null ? cy - 2 : Math.min(cy, prevCy) - 2;
-      const y1 = prevCy === null ? cy + 2 : Math.max(cy, prevCy) + 2;
-      for (let y = y0; y <= y1; y++) if (inB(g, x, y, 2)) g[y][x] = T_HAZARD;
-      prevCy = cy;
+    const N = SIZES[3], g = createGrid(N, T_WALL), prot = [], bridges = [];
+    const addBridge = (x0, y0, x1, y1, orient, style) => {
+      fillRect(g, x0, y0, x1, y1, T_BRIDGE);
+      bridges.push({ x0, y0, x1, y1, orient, style });
+    };
+    const paintLandPath = (pts, w = 2) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+        const r0 = -Math.floor((w - 1) / 2), r1 = r0 + w - 1;
+        for (let k = 0; k <= steps; k++) {
+          const f = k / steps, cx = Math.round(x0 + (x1 - x0) * f), cy = Math.round(y0 + (y1 - y0) * f);
+          for (let dy = r0; dy <= r1; dy++) for (let dx = r0; dx <= r1; dx++) {
+            const nx = cx + dx, ny = cy + dy;
+            if (inB(g, nx, ny, 1) && (g[ny][nx] === T_FLOOR || g[ny][nx] === T_GRASS)) g[ny][nx] = T_PATH;
+          }
+        }
+      }
+    };
+    const fillGrass = (cx, cy, rx, ry) => {
+      for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(N - 2, Math.ceil(cy + ry)); y++)
+        for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(N - 2, Math.ceil(cx + rx)); x++)
+          if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0 && g[y][x] === T_FLOOR) g[y][x] = T_GRASS;
+    };
+
+    // 1. Paliers terrestres & terrasses (falaises laissées en T_WALL)
+    fillRect(g, 18, 33, 20, 38, T_FLOOR); // Gorge Sud (accès Z2)
+    fillRect(g, 3, 29, 36, 34, T_FLOOR);  // Palier 1 : Rebord Sud & Relais des Alpinistes
+    fillRect(g, 1, 17, 10, 23, T_FLOOR);  // Balcon de la Caverne (Ouest, accès Z4)
+    fillRect(g, 30, 15, 38, 23, T_FLOOR); // Crête de la Pinède (Est, accès Z5)
+    fillRect(g, 3, 7, 36, 11, T_FLOOR);   // Palier 2 : Terrasse des Failles
+    fillRect(g, 19, 5, 21, 6, T_FLOOR);   // Grand Escalier de Glace
+    fillRect(g, 12, 2, 28, 4, T_FLOOR);   // Palier 3 : Terrasse Sommitale (accès Z7)
+
+    // 2. Réseau de failles abyssales (T_HAZARD, largeur ≥ 3 partout)
+    fillRect(g, 5, 24, 14, 28, T_HAZARD);  // Ouest-Sud
+    fillRect(g, 11, 25, 29, 28, T_HAZARD); // Centre-Sud
+    fillRect(g, 26, 24, 36, 28, T_HAZARD); // Est-Sud
+    fillRect(g, 11, 12, 14, 28, T_HAZARD); // Ouest-Centre
+    fillRect(g, 26, 12, 29, 28, T_HAZARD); // Est-Centre
+    fillRect(g, 5, 12, 14, 16, T_HAZARD);  // Ouest-Nord
+    fillRect(g, 11, 12, 29, 15, T_HAZARD); // Centre-Nord
+    fillRect(g, 26, 12, 36, 14, T_HAZARD); // Est-Nord
+
+    // Îlot du Givre central (bastion octogonal suspendu au-dessus des failles)
+    fillRect(g, 15, 16, 25, 24, T_FLOOR);
+    [[15, 16], [16, 16], [15, 17], [25, 16], [24, 16], [25, 17],
+     [15, 24], [16, 24], [15, 23], [25, 24], [24, 24], [25, 23]].forEach(([x, y]) => { g[y][x] = T_HAZARD; });
+
+    // Morsures organiques de faille (3 cases de large, loin des ponts)
+    fillRect(g, 12, 29, 14, 29, T_HAZARD);
+    fillRect(g, 24, 29, 26, 29, T_HAZARD);
+    fillRect(g, 13, 11, 15, 11, T_HAZARD);
+    fillRect(g, 26, 11, 28, 11, T_HAZARD);
+
+    // 3. Huit ponts orthogonaux propres (6 passerelles suspendues + 2 arches de glace)
+    addBridge(7, 24, 8, 28, "v", "rope_bridge");
+    addBridge(18, 25, 20, 28, "v", "rope_bridge");
+    addBridge(33, 24, 34, 28, "v", "rope_bridge");
+    addBridge(11, 19, 14, 21, "h", "ice_arch");
+    addBridge(26, 18, 29, 20, "h", "ice_arch");
+    addBridge(7, 12, 8, 16, "v", "rope_bridge");
+    addBridge(19, 12, 21, 15, "v", "rope_bridge");
+    addBridge(33, 12, 34, 14, "v", "rope_bridge");
+
+    // 4. Congères (T_GRASS uniquement sur T_FLOOR)
+    fillGrass(10, 32, 2.2, 1.5);
+    fillGrass(28, 32, 2.4, 1.5);
+    fillGrass(5, 18, 1.6, 1.3);
+    fillGrass(34, 21, 2.0, 1.4);
+    fillGrass(10, 9, 2.2, 1.4);
+    fillGrass(29, 9, 2.2, 1.4);
+
+    // 5. Sentiers sur terre uniquement (0 débordement sur les failles)
+    paintLandPath([[19, 38], [19, 29]], 3);
+    paintLandPath([[7, 29], [7, 32], [19, 32], [33, 32], [33, 29]], 2);
+    paintLandPath([[1, 20], [10, 20]], 3);
+    paintLandPath([[7, 17], [7, 23]], 2);
+    paintLandPath([[19, 24], [19, 20], [20, 20], [20, 16]], 3);
+    paintLandPath([[15, 20], [25, 19]], 2);
+    fillRect(g, 18, 18, 22, 22, T_PATH);
+    g[18][23] = T_PATH; g[19][23] = T_PATH; // accès propre au Coffre Gardé
+    paintLandPath([[30, 19], [38, 18]], 3);
+    paintLandPath([[33, 15], [33, 23]], 2);
+    paintLandPath([[7, 11], [7, 9], [33, 9], [33, 11]], 2);
+    paintLandPath([[20, 11], [20, 2]], 3);
+    paintLandPath([[14, 3], [26, 3]], 2);
+
+    // 6. Protection des falaises multi-paliers & lissage
+    protectRect(prot, 1, 34, 38, 39);
+    protectRect(prot, 0, 12, 5, 28);
+    protectRect(prot, 36, 12, 39, 28);
+    protectRect(prot, 0, 1, 39, 7);
+    cleanCliffContours(g, prot);
+    sealBorder(g);
+
+    // Garantir thinHaz === 0 et thinWall === 0
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      if (g[y][x] === T_HAZARD) {
+        const nH = g[y - 1][x] === T_HAZARD || g[y - 1][x] === T_BRIDGE;
+        const sH = g[y + 1][x] === T_HAZARD || g[y + 1][x] === T_BRIDGE;
+        const wH = g[y][x - 1] === T_HAZARD || g[y][x - 1] === T_BRIDGE;
+        const eH = g[y][x + 1] === T_HAZARD || g[y][x + 1] === T_BRIDGE;
+        if ((!nH && !sH) || (!wH && !eH)) g[y][x] = T_FLOOR;
+      } else if (g[y][x] === T_WALL) {
+        const nW = g[y - 1][x] === T_WALL, sW = g[y + 1][x] === T_WALL;
+        const wW = g[y][x - 1] === T_WALL, eW = g[y][x + 1] === T_WALL;
+        if ((!nW && !sW) || (!wW && !eW)) g[y][x] = T_FLOOR;
+      }
     }
-    fillEllipse(g, 20, 20, 5.2, 4.4, T_FLOOR); fillRect(g, 17, 17, 23, 23, T_FLOOR);
-    fillRect(g, 11, 1, 15, 5, T_WALL); fillRect(g, 25, 1, 29, 5, T_WALL);
-    fillRect(g, 1, 12, 5, 15, T_WALL); fillRect(g, 1, 25, 5, 28, T_WALL); fillRect(g, 24, 34, 28, 38, T_WALL);
-    fillEllipse(g, 9, 31, 3.0, 2.2, T_GRASS); fillEllipse(g, 31, 29, 2.8, 2.2, T_GRASS); fillEllipse(g, 20, 9, 3.2, 2.2, T_GRASS);
-    drawPath(g, [[19, 38], [19, 20], [20, 2]], 3, T_PATH, true);
-    drawPath(g, [[32, 38], [32, 28], [32, 18], [38, 18]], 3, T_PATH, true);
-    drawPath(g, [[1, 20], [10, 20], [20, 20]], 3, T_PATH, true);
-    drawPath(g, [[20, 20], [32, 18]], 2, T_PATH, true);
-    drawPath(g, [[19, 11], [10, 11], [10, 20]], 2, T_PATH, true);
-    drawPath(g, [[20, 11], [32, 11], [32, 18]], 2, T_PATH, true);
-    protectRect(prot, 16, 1, 24, 5); protectRect(prot, 15, 34, 23, 39);
-    protectRect(prot, 29, 34, 35, 39); protectRect(prot, 1, 16, 6, 24); protectRect(prot, 34, 15, 39, 22);
-    cleanCliffContours(g, prot); sealBorder(g);
 
     const passages = [];
     ensurePassage(g, passages, { id: "g_z3_to_z2", axis: "x", x: Z3_S_TO_Z2.x, y: Z3_S_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "bridge", label: "🧊 Dérive des Icebergs", destX: Z2_N_TO_Z3.x, destY: Z2_N_TO_Z3.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "g_z3_to_z4", axis: "y", x: Z3_W_TO_Z4.x, y: Z3_W_TO_Z4.y, approachDx: 1, target: 4, dir: "next", kind: "cave_entry", label: "💎 Caverne des Cristaux", destX: Z4_E_TO_Z3.x - 2, destY: Z4_E_TO_Z3.y, destDir: "left" });
     ensurePassage(g, passages, { id: "g_z3_to_z5", axis: "y", x: Z3_E_TO_Z5.x, y: Z3_E_TO_Z5.y, approachDx: -1, target: 5, dir: "next", kind: "path", label: "🌲 Pinède du Blizzard", destX: Z5_W_TO_Z3.x + 2, destY: Z5_W_TO_Z3.y, destDir: "right" });
     ensurePassage(g, passages, { id: "g_z3_to_z7", axis: "x", x: Z3_N_TO_Z7.x, y: Z3_N_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "stair_up", label: "🏰 Bastion de Givre", destX: Z7_S_TO_Z3.x, destY: Z7_S_TO_Z3.y - 2, destDir: "up" });
+
     const chests = [], pois = [];
-    placeChest(chests, 6, 33); placeChest(chests, 34, 8); placeChest(chests, 7, 9);
-    placePoi(pois, 15, 32, "stele"); placePoi(pois, 25, 11, "shrine");
+    placeChest(chests, 5, 33); placeChest(chests, 5, 8); placeChest(chests, 35, 8, { rare: true });
+    placePoi(pois, 14, 31, "stele"); placePoi(pois, 25, 9, "shrine");
 
     return makeResult(3, g, 19, 35, {
-      minibossSpot: { x: 20, y: 20 }, guardianChestSpot: { x: 22, y: 18 },
+      minibossSpot: { x: 20, y: 20 }, guardianChestSpot: { x: 23, y: 18 },
       chestSpots: chests, poiSpots: pois, passages, patrolCount: 4, levelShift: 2, sectorProgress: 0.40, allowForgeShard: false,
       landmarks: {
         cliffHeights: [
-          { x0: 0, y0: 0, x1: 15, y1: 5, h: 4 }, { x0: 25, y0: 0, x1: 39, y1: 5, h: 4 },
-          { x0: 1, y0: 12, x1: 5, y1: 15, h: 3 }, { x0: 1, y0: 25, x1: 5, y1: 28, h: 3 }, { x0: 24, y0: 34, x1: 28, y1: 39, h: 2 }
+          { x0: 0, y0: 35, x1: 17, y1: 39, h: 2 }, { x0: 21, y0: 35, x1: 39, y1: 39, h: 2 },
+          { x0: 0, y0: 12, x1: 4, y1: 16, h: 3 }, { x0: 0, y0: 24, x1: 4, y1: 28, h: 3 },
+          { x0: 37, y0: 12, x1: 39, y1: 14, h: 3 }, { x0: 37, y0: 24, x1: 39, y1: 28, h: 3 },
+          { x0: 0, y0: 0, x1: 11, y1: 6, h: 4 }, { x0: 29, y0: 0, x1: 39, y1: 6, h: 4 },
+          { x0: 12, y0: 5, x1: 18, y1: 6, h: 4 }, { x0: 22, y0: 5, x1: 28, y1: 6, h: 4 },
+          { x0: 12, y0: 0, x1: 28, y1: 1, h: 4 }
         ],
         caveEntries: [{ x: 1, y: 20, dir: "W", style: "ice" }],
-        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "ice" }, { x0: 18, y0: 33, x1: 20, y1: 35, style: "snow" }],
-        bridges: [{ x0: 18, y0: 24, x1: 20, y1: 27, orient: "v" }, { x0: 19, y0: 13, x1: 21, y1: 16, orient: "v" }, { x0: 31, y0: 17, x1: 33, y1: 22, orient: "v" }],
-        crystals: [{ x: 6, y: 17 }, { x: 6, y: 23 }, { x: 18, y: 18 }, { x: 22, y: 22 }, { x: 35, y: 10 }, { x: 7, y: 11 }],
-        boulders: [{ x: 14, y: 34, kind: "ice_rock_b" }, { x: 27, y: 31, kind: "ice_rock_a" }, { x: 29, y: 7, kind: "ice_rock_b" }],
-        lanterns: [{ x: 17, y: 17 }, { x: 23, y: 17 }, { x: 17, y: 23 }, { x: 23, y: 23 }, { x: 18, y: 5 }, { x: 22, y: 5 }, { x: 4, y: 18 }],
-        signs: [{ x: 22, y: 34, text: "O : Caverne · E : Pinède · N : Bastion" }]
+        stairs: [{ x0: 18, y0: 33, x1: 20, y1: 35, style: "snow" }, { x0: 19, y0: 5, x1: 21, y1: 6, style: "ice" }],
+        bridges,
+        arenaCenter: { x: 20, y: 20, chestX: 23, chestY: 18 },
+        trees: [
+          { x: 4, y: 31, kind: "pine_snow" }, { x: 35, y: 31, kind: "tree_ice" },
+          { x: 31, y: 16, kind: "pine_snow" }, { x: 36, y: 16, kind: "pine_snow" },
+          { x: 36, y: 22, kind: "tree_ice" }, { x: 31, y: 22, kind: "pine_snow" }
+        ],
+        crystals: [
+          { x: 5, y: 22 }, { x: 5, y: 17, color: "slate" }, { x: 16, y: 18 }, { x: 24, y: 22 },
+          { x: 13, y: 3, color: "gold" }, { x: 27, y: 3 }, { x: 35, y: 10 }, { x: 4, y: 10, color: "slate" }
+        ],
+        boulders: [
+          { x: 16, y: 33, kind: "ice_rock_b" }, { x: 24, y: 33, kind: "ice_rock_a" },
+          { x: 16, y: 8, kind: "ice_rock_a" }, { x: 24, y: 8, kind: "ice_rock_b" },
+          { x: 31, y: 31, kind: "ice_rock_b" }, { x: 9, y: 22, kind: "ice_rock_a" }
+        ],
+        lanterns: [
+          { x: 6, y: 29 }, { x: 9, y: 29 }, { x: 17, y: 29 }, { x: 21, y: 29 }, { x: 32, y: 29 }, { x: 35, y: 29 },
+          { x: 6, y: 11 }, { x: 9, y: 11 }, { x: 18, y: 11 }, { x: 22, y: 11 }, { x: 32, y: 11 }, { x: 35, y: 11 },
+          { x: 4, y: 19 }, { x: 4, y: 21 }, { x: 18, y: 3 }, { x: 22, y: 3 }, { x: 11, y: 30 }
+        ],
+        braziers: [
+          { x: 17, y: 17 }, { x: 23, y: 17 }, { x: 17, y: 23 }, { x: 23, y: 23 },
+          { x: 18, y: 7 }, { x: 22, y: 7 }
+        ],
+        fences: [
+          { x: 10, y: 29 }, { x: 11, y: 29 }, { x: 27, y: 29 }, { x: 28, y: 29 },
+          { x: 29, y: 29 }, { x: 30, y: 29 }, { x: 10, y: 11 }, { x: 11, y: 11 },
+          { x: 23, y: 11 }, { x: 24, y: 11 }, { x: 15, y: 4 }, { x: 16, y: 4 },
+          { x: 24, y: 4 }, { x: 25, y: 4 }
+        ],
+        props: [
+          { x: 9, y: 31, kind: "tent_snow" }, { x: 8, y: 33, kind: "firewood" },
+          { x: 10, y: 33, kind: "crate_snow" }, { x: 11, y: 33, kind: "barrel_ice" },
+          { x: 34, y: 30, kind: "crate_snow" }
+        ],
+        signs: [{ x: 22, y: 33, text: "O : Caverne · E : Pinède · N : Bastion" }],
+        crevasseProps: [
+          { x: 16, y: 19, kind: "ice_monolith" }, { x: 24, y: 19, kind: "ice_monolith" },
+          { x: 17, y: 4, kind: "ice_monolith" }, { x: 23, y: 4, kind: "ice_monolith" },
+          { x: 6, y: 30, kind: "rope_anchor" }, { x: 17, y: 30, kind: "rope_anchor" },
+          { x: 32, y: 30, kind: "rope_anchor" }, { x: 6, y: 17, kind: "rope_anchor" },
+          { x: 18, y: 16, kind: "rope_anchor" }, { x: 32, y: 15, kind: "rope_anchor" },
+          { x: 10, y: 18, kind: "rope_anchor" }, { x: 30, y: 17, kind: "rope_anchor" },
+          { x: 16, y: 30, kind: "ice_cairn" }, { x: 28, y: 30, kind: "ice_cairn" },
+          { x: 13, y: 9, kind: "ice_cairn" }, { x: 27, y: 9, kind: "ice_cairn" },
+          { x: 12, y: 33, kind: "sled_snow" },
+          { x: 21, y: 31, kind: "frozen_banner" }, { x: 17, y: 24, kind: "frozen_banner" },
+          { x: 23, y: 24, kind: "frozen_banner" }, { x: 15, y: 3, kind: "frozen_banner" },
+          { x: 25, y: 3, kind: "frozen_banner" },
+          { x: 6, y: 23, kind: "icicle_spire" }, { x: 35, y: 23, kind: "icicle_spire" },
+          { x: 16, y: 11, kind: "icicle_spire" }, { x: 29, y: 11, kind: "icicle_spire" },
+          { x: 14, y: 32, kind: "crevasse_crack" }, { x: 22, y: 31, kind: "crevasse_crack" },
+          { x: 19, y: 10, kind: "crevasse_crack" }, { x: 21, y: 9, kind: "crevasse_crack" },
+          { x: 8, y: 21, kind: "crevasse_crack" }, { x: 31, y: 20, kind: "crevasse_crack" }
+        ]
       }
     });
   }
