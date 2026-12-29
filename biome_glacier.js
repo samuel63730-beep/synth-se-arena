@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79s Grand Arc, Étape 4/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79t Grand Arc, Étape 5/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -51,8 +51,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Paliers de falaises de glace, ponts au-dessus des failles et îlot gardé reliant la Banquise au Bastion",
       hint: "Rejoignez le Bastion (N), la Caverne des Cristaux (O) ou la Pinède du Blizzard (E)." },
     { id: "glacier_caverne", name: "Caverne des Cristaux", role: "annex", kind: "grotte", icon: "💎", hasBoss: false, isAnnex: true,
-      sub: "Grotte marine souterraine reliant le Débarcadère (S), les Crevasses (E) et le flanc Ouest du Bastion (N)",
-      hint: "Suivez les cristaux bleus pour émerger au pied du Bastion de Givre." },
+      sub: "Grotte marine souterraine lumineuse : galerie de la marée, lagon des géodes, nef du Grand Monolithe de Cristal, cascades souterraines et liaisons vers le Débarcadère (S), les Crevasses (E) et le Bastion (N)",
+      hint: "Explorez le lagon des géodes à l'Ouest, traversez la Nef des Cristaux ou remontez au Nord vers le Bastion de Givre." },
     { id: "glacier_foret", name: "Pinède du Blizzard", role: "overworld", kind: "foret", icon: "🌲", hasBoss: false, isAnnex: false,
       sub: "Conifères chargés de neige et lac gelé entre le Hameau (S), les Crevasses (O) et la Corniche (N)",
       hint: "Progressez vers la Corniche des Aurores (N) ou bifurquez vers les Crevasses (O)." },
@@ -88,9 +88,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     [ { id: "palier_sud_crevasse", name: "Rebord Sud", icon: "🏔️", lvOffset: 2, bounds: { x0: 2, y0: 26, x1: 38, y1: 38 } },
       { id: "ilot_givre", name: "Îlot du Givre", icon: "⚔️", lvOffset: 2, bounds: { x0: 13, y0: 15, x1: 27, y1: 26 } },
       { id: "palier_nord_crevasse", name: "Terrasse des Failles", icon: "❄️", lvOffset: 3, bounds: { x0: 2, y0: 1, x1: 38, y1: 14 } } ],
-    [ { id: "galerie_sud_caverne", name: "Galerie du Hameau", icon: "🕳️", lvOffset: 1, bounds: { x0: 18, y0: 22, x1: 34, y1: 34 } },
-      { id: "salle_cristaux", name: "Salle des Cristaux Bleus", icon: "💎", lvOffset: 2, bounds: { x0: 6, y0: 10, x1: 29, y1: 24 } },
-      { id: "cheminee_aurores", name: "Sortie des Aurores", icon: "🌌", lvOffset: 2, bounds: { x0: 10, y0: 1, x1: 26, y1: 10 } } ],
+    [ { id: "galerie_maree", name: "Galerie de la Marée", icon: "🌊", lvOffset: 1, bounds: { x0: 17, y0: 24, x1: 34, y1: 34 } },
+      { id: "bassin_geodes", name: "Bassin des Géodes", icon: "🔮", lvOffset: 2, bounds: { x0: 2, y0: 15, x1: 15, y1: 33 } },
+      { id: "cheminee_bastion", name: "Voûte du Bastion", icon: "🌌", lvOffset: 3, bounds: { x0: 6, y0: 1, x1: 28, y1: 11 } },
+      { id: "nef_cristaux", name: "Nef des Cristaux Bleus", icon: "💎", lvOffset: 2, bounds: { x0: 12, y0: 11, x1: 34, y1: 24 } } ],
     [ { id: "lisiere_pinede", name: "Lisière Enneigée", icon: "🌲", lvOffset: 2, bounds: { x0: 2, y0: 22, x1: 36, y1: 36 } },
       { id: "lac_gele", name: "Lac Gelé", icon: "🧊", lvOffset: 3, bounds: { x0: 10, y0: 10, x1: 28, y1: 24 } },
       { id: "abri_blizzard", name: "Abri du Blizzard", icon: "⛺", lvOffset: 3, bounds: { x0: 10, y0: 1, x1: 34, y1: 12 } } ],
@@ -798,44 +799,170 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
   }
 
-  /* === Z4 — CAVERNE DES CRISTAUX BLEUS (36×36, annexe souterraine) === */
+  /* === Z4 — CAVERNE DES CRISTAUX (36×36, grotte marine souterraine lumineuse) === */
   function buildZ4() {
-    const g = createGrid(SIZES[4], T_WALL), prot = [];
-    fillRect(g, 7, 12, 29, 23, T_FLOOR); fillRect(g, 11, 6, 25, 13, T_FLOOR); fillRect(g, 16, 1, 20, 7, T_FLOOR);
-    fillRect(g, 28, 16, 34, 20, T_FLOOR); fillRect(g, 18, 22, 30, 30, T_FLOOR);
-    fillRect(g, 24, 29, 28, 34, T_FLOOR); fillRect(g, 4, 18, 12, 28, T_FLOOR);
-    fillRect(g, 11, 14, 15, 18, T_HAZARD); fillRect(g, 8, 23, 13, 27, T_HAZARD);
-    fillRect(g, 20, 12, 22, 13, T_WALL); fillRect(g, 20, 21, 22, 22, T_WALL);
-    fillEllipse(g, 26, 25, 2.5, 2.0, T_GRASS); fillEllipse(g, 17, 10, 2.2, 1.8, T_GRASS);
-    drawPath(g, [[26, 34], [26, 26], [18, 18], [18, 1]], 3, T_PATH, true);
-    drawPath(g, [[18, 18], [34, 18]], 3, T_PATH, true);
-    drawPath(g, [[18, 19], [10, 19], [6, 22], [6, 26]], 2, T_PATH, true);
-    protectRect(prot, 16, 1, 20, 7); protectRect(prot, 29, 16, 35, 20); protectRect(prot, 24, 29, 28, 35);
-    cleanCliffContours(g, prot); sealBorder(g);
+    const N = SIZES[4], g = createGrid(N, T_WALL), prot = [];
+    const fillGrass = (cx, cy, rx, ry) => {
+      for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(N - 2, Math.ceil(cy + ry)); y++)
+        for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(N - 2, Math.ceil(cx + rx)); x++)
+          if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0 && g[y][x] === T_FLOOR) g[y][x] = T_GRASS;
+    };
+
+    // 1. Grand bassin marin souterrain organique (lagon Ouest, bras Nord & bras Est)
+    fillEllipse(g, 10.5, 22.8, 7.6, 8.8, T_HAZARD);
+    fillEllipse(g, 16.5, 26.8, 5.8, 3.8, T_HAZARD);
+    fillEllipse(g, 18.5, 11.4, 8.6, 2.8, T_HAZARD);
+    fillEllipse(g, 27.2, 17.8, 3.0, 6.6, T_HAZARD);
+    fillEllipse(g, 26.8, 22.8, 3.6, 3.2, T_HAZARD);
+    fillEllipse(g, 23.0, 24.4, 3.0, 2.8, T_HAZARD);
+
+    // 2. Chambres & îlots organiques
+    // Galerie de la Marée (Sud / SE, arrivée Z0)
+    fillEllipse(g, 26.0, 30.2, 6.0, 4.2, T_FLOOR);
+    fillRect(g, 24, 30, 28, 34, T_FLOOR);
+    fillEllipse(g, 30.5, 27.5, 3.2, 2.8, T_FLOOR);
+    // Îlot des Géodes (SO) & éperon cristallin
+    fillEllipse(g, 7.5, 26.2, 4.0, 3.8, T_FLOOR);
+    fillEllipse(g, 6.8, 21.2, 2.8, 2.4, T_FLOOR);
+    // Nef des Cristaux Bleus (îlot central cathédrale)
+    fillEllipse(g, 19.2, 17.2, 6.4, 5.2, T_FLOOR);
+    fillRect(g, 14, 14, 24, 20, T_FLOOR);
+    // Galerie des Crevasses (Est, sortie Z3)
+    fillEllipse(g, 31.2, 18.0, 3.4, 3.4, T_FLOOR);
+    fillRect(g, 29, 16, 34, 20, T_FLOOR);
+    // Voûte du Bastion (Nord, sortie Z7) & balcon cristallin NO
+    fillEllipse(g, 18.2, 6.4, 7.2, 3.2, T_FLOOR);
+    fillRect(g, 16, 1, 20, 7, T_FLOOR);
+    fillEllipse(g, 9.6, 7.0, 3.2, 2.4, T_FLOOR);
+
+    // 3. Cascades souterraines jumelles (Nord) & Grand Monolithe de Cristal central (2×2)
+    fillRect(g, 12, 1, 14, 2, T_WALL);
+    fillRect(g, 13, 3, 14, 4, T_HAZARD);
+    fillRect(g, 22, 1, 24, 2, T_WALL);
+    fillRect(g, 22, 3, 23, 4, T_HAZARD);
+    fillRect(g, 19, 16, 20, 17, T_WALL);
+
+    // 4. Mousses cristallines lumineuses (T_GRASS uniquement sur T_FLOOR)
+    fillGrass(8, 25, 1.9, 1.4);
+    fillGrass(10, 6, 1.8, 1.3);
+    fillGrass(15, 21, 1.8, 1.3);
+    fillGrass(23, 13, 1.7, 1.2);
+    fillGrass(29, 26, 1.7, 1.2);
+
+    // 5. Réseau de chemins & 5 ponts orthogonaux propres (double boucle complète)
+    drawPath(g, [[26, 34], [26, 29], [20, 29], [20, 20]], 2, T_PATH, true);
+    drawPath(g, [[26, 34], [26, 29]], 3, T_PATH, true);
+    drawPath(g, [[16, 19], [23, 19]], 2, T_PATH, true);
+    drawPath(g, [[16, 14], [23, 14]], 2, T_PATH, true);
+    drawPath(g, [[16, 19], [16, 14]], 2, T_PATH, true);
+    drawPath(g, [[23, 19], [23, 14]], 2, T_PATH, true);
+    drawPath(g, [[18, 14], [18, 1]], 3, T_PATH, true);
+    drawPath(g, [[23, 18], [34, 18]], 3, T_PATH, true);
+    drawPath(g, [[15, 20], [7, 20], [7, 26]], 2, T_PATH, true);
+    drawPath(g, [[8, 29], [20, 29]], 2, T_PATH, true);
+    drawPath(g, [[26, 29], [30, 28]], 2, T_PATH, true);
+    drawPath(g, [[16, 7], [9, 7]], 2, T_PATH, true);
+
+    protectRect(prot, 16, 1, 20, 5);
+    protectRect(prot, 30, 16, 35, 20);
+    protectRect(prot, 24, 30, 28, 35);
+    protectRect(prot, 19, 16, 20, 17);
+    protectRect(prot, 12, 1, 14, 4);
+    protectRect(prot, 22, 1, 24, 4);
+    cleanCliffContours(g, prot);
+    sealBorder(g);
+    // Re-verrouiller les cascades jumelles et le monolithe après lissage
+    fillRect(g, 12, 1, 14, 2, T_WALL);
+    fillRect(g, 13, 3, 14, 4, T_HAZARD);
+    fillRect(g, 22, 1, 24, 2, T_WALL);
+    fillRect(g, 22, 3, 23, 4, T_HAZARD);
+    fillRect(g, 19, 16, 20, 17, T_WALL);
+    // Garantir aucune case d'eau isolée (thinHaz = 0)
+    for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+      if (g[y][x] === T_HAZARD) {
+        const nH = g[y - 1][x] === T_HAZARD || g[y - 1][x] === T_BRIDGE;
+        const sH = g[y + 1][x] === T_HAZARD || g[y + 1][x] === T_BRIDGE;
+        const wH = g[y][x - 1] === T_HAZARD || g[y][x - 1] === T_BRIDGE;
+        const eH = g[y][x + 1] === T_HAZARD || g[y][x + 1] === T_BRIDGE;
+        if ((!nH && !sH) && (!wH && !eH)) g[y][x] = T_FLOOR;
+      }
+    }
 
     const passages = [];
     ensurePassage(g, passages, { id: "g_z4_to_z0", axis: "x", x: Z4_S_TO_Z0.x, y: Z4_S_TO_Z0.y, approachDy: -1, target: 0, dir: "prev", kind: "cave_exit", label: "❄️ Débarcadère de Givre", destX: Z0_N_TO_Z4.x, destY: Z0_N_TO_Z4.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "g_z4_to_z3", axis: "y", x: Z4_E_TO_Z3.x, y: Z4_E_TO_Z3.y, approachDx: -1, target: 3, dir: "next", kind: "cave_exit", label: "🏔️ Crevasses Givrées", destX: Z3_W_TO_Z4.x + 2, destY: Z3_W_TO_Z4.y, destDir: "right" });
     ensurePassage(g, passages, { id: "g_z4_to_z7", axis: "x", x: Z4_N_TO_Z7.x, y: Z4_N_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "cave_exit", label: "🏰 Bastion de Givre", destX: Z7_W_TO_Z4.x + 2, destY: Z7_W_TO_Z4.y, destDir: "right" });
     const chests = [], pois = [];
-    placeChest(chests, 5, 26); placeChest(chests, 28, 27); placeChest(chests, 13, 8);
-    placePoi(pois, 18, 16, "stele"); placePoi(pois, 24, 16, "shrine");
+    placeChest(chests, 31, 28); placeChest(chests, 6, 27, { rare: true }); placeChest(chests, 8, 7);
+    placePoi(pois, 16, 15, "stele"); placePoi(pois, 23, 15, "shrine");
 
     return makeResult(4, g, 26, 31, {
-      chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 2, sectorProgress: 0.48, allowForgeShard: false,
+      chestSpots: chests, poiSpots: pois, passages, patrolCount: 4, levelShift: 2, sectorProgress: 0.48, allowForgeShard: false,
       landmarks: {
+        crystalHeart: { x0: 19, y0: 16, x1: 20, y1: 17 },
+        waterfalls: [
+          { x0: 13, x1: 14, wallY: 2, poolY0: 3, poolY1: 4 },
+          { x0: 22, x1: 23, wallY: 2, poolY0: 3, poolY1: 4 }
+        ],
         cliffHeights: [
-          { x0: 0, y0: 0, x1: 35, y1: 5, h: 3 }, { x0: 0, y0: 29, x1: 35, y1: 35, h: 2 },
-          { x0: 20, y0: 12, x1: 22, y1: 13, h: 2 }, { x0: 20, y0: 21, x1: 22, y1: 22, h: 2 }
+          { x0: 0, y0: 0, x1: 35, y1: 4, h: 3 },
+          { x0: 0, y0: 30, x1: 23, y1: 35, h: 2 },
+          { x0: 29, y0: 30, x1: 35, y1: 35, h: 2 }
         ],
-        caveEntries: [{ x: 26, y: 34, dir: "S", style: "ice" }, { x: 34, y: 18, dir: "E", style: "ice" }, { x: 18, y: 1, dir: "N", style: "ice" }],
+        caveEntries: [
+          { x: 26, y: 34, dir: "S", style: "marine" },
+          { x: 34, y: 18, dir: "E", style: "ice" },
+          { x: 18, y: 1, dir: "N", style: "aurora" }
+        ],
+        bridges: [
+          { x0: 17, y0: 8, x1: 19, y1: 13, orient: "v", style: "crystal" },
+          { x0: 24, y0: 17, x1: 30, y1: 19, orient: "h", style: "mine" },
+          { x0: 19, y0: 22, x1: 21, y1: 27, orient: "v", style: "mine" },
+          { x0: 9, y0: 19, x1: 14, y1: 21, orient: "h", style: "mine" },
+          { x0: 8, y0: 28, x1: 21, y1: 30, orient: "h", style: "mine" }
+        ],
         crystals: [
-          { x: 9, y: 13 }, { x: 16, y: 13 }, { x: 25, y: 13 }, { x: 6, y: 20 }, { x: 15, y: 26 },
-          { x: 28, y: 23 }, { x: 14, y: 9 }, { x: 22, y: 8 }, { x: 24, y: 30 }
+          { x: 14, y: 15 }, { x: 24, y: 15 }, { x: 14, y: 18 }, { x: 24, y: 20 },
+          { x: 18, y: 21 }, { x: 15, y: 5 }, { x: 21, y: 5, color: "gold" },
+          { x: 30, y: 15 }, { x: 32, y: 20, color: "slate" }, { x: 30, y: 25 },
+          { x: 23, y: 32 }, { x: 29, y: 31, color: "slate" }, { x: 5, y: 23 },
+          { x: 10, y: 24, color: "gold" }, { x: 12, y: 8, color: "slate" }
         ],
-        pillars: [{ x: 16, y: 19, kind: "ice_pillar" }, { x: 23, y: 19, kind: "ice_pillar" }, { x: 16, y: 7, kind: "ice_pillar" }, { x: 20, y: 7, kind: "ice_pillar" }],
-        lanterns: [{ x: 16, y: 15 }, { x: 25, y: 17 }, { x: 24, y: 27 }, { x: 17, y: 4 }],
-        props: [{ x: 19, y: 20, kind: "crystal_cluster" }, { x: 27, y: 22, kind: "ice_rock_a" }]
+        pillars: [
+          { x: 17, y: 15, kind: "ice_pillar" }, { x: 22, y: 15, kind: "ice_pillar" },
+          { x: 17, y: 18, kind: "ice_pillar" }, { x: 22, y: 18, kind: "ice_pillar" },
+          { x: 15, y: 7, kind: "ice_pillar" }, { x: 21, y: 7, kind: "ice_pillar" }
+        ],
+        lanterns: [
+          { x: 24, y: 32 }, { x: 28, y: 32 }, { x: 24, y: 28 }, { x: 31, y: 16 },
+          { x: 31, y: 20 }, { x: 16, y: 13 }, { x: 20, y: 13 }, { x: 16, y: 3 },
+          { x: 20, y: 3 }, { x: 14, y: 19 }, { x: 6, y: 25 }, { x: 13, y: 6 }
+        ],
+        signs: [{ x: 24, y: 31, text: "N : Bastion · E : Crevasses · O : Bassin des Géodes" }],
+        props: [
+          { x: 28, y: 31, kind: "crate_snow" },
+          { x: 29, y: 30, kind: "barrel_ice" },
+          { x: 28, y: 29, kind: "firewood" }
+        ],
+        caverneProps: [
+          { x: 15, y: 25, kind: "boat_wreck" },
+          { x: 5, y: 26, kind: "geode_giant" },
+          { x: 8, y: 5, kind: "geode_giant" },
+          { x: 32, y: 16, kind: "geode_giant" },
+          { x: 14, y: 17, kind: "tide_pool" },
+          { x: 18, y: 20, kind: "tide_pool" },
+          { x: 30, y: 27, kind: "tide_pool" },
+          { x: 23, y: 7, kind: "tide_pool" },
+          { x: 22, y: 20, kind: "stalagmite_ice" },
+          { x: 24, y: 16, kind: "stalagmite_ice" },
+          { x: 5, y: 21, kind: "stalagmite_ice" },
+          { x: 28, y: 33, kind: "stalagmite_ice" },
+          { x: 9, y: 17, kind: "submerged_crystal" },
+          { x: 13, y: 24, kind: "submerged_crystal" },
+          { x: 14, y: 11, kind: "submerged_crystal" },
+          { x: 24, y: 11, kind: "submerged_crystal" },
+          { x: 27, y: 23, kind: "submerged_crystal" }
+        ]
       }
     });
   }

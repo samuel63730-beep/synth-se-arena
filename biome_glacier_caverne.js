@@ -1,0 +1,608 @@
+/* ============================================================================
+   BIOME 6 — GLACIER : CAVERNE DES CRISTAUX (Z4, v79t Grand Arc)
+   Grotte marine souterraine lumineuse (36×36) :
+   - Eau marine turquoise animée, caustiques sous-marines, écume bioluminescente
+   - Épave de barque & cristaux immergés brillants sous la surface
+   - 5 ponts : passerelles minières givrées + Grand Pont de Cristal au Nord
+   - Grand Monolithe de Cristal central (2×2 + flèche sommitale en canopy)
+   - Cascades souterraines jumelles animées, géodes géantes & mares lumineuses
+   - 3 arches différenciées (marine S, glace E, aurore N) & rayons de voûte
+   ============================================================================ */
+(() => {
+  "use strict";
+  const WE = (window._WE = window._WE || {});
+  const GH = WE._glacierRenderHelpers;
+  if (!GH) return;
+
+  const T = WE.TILE_PX || 32;
+  const T_FLOOR = WE.T_FLOOR !== undefined ? WE.T_FLOOR : 0;
+  const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1;
+  const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
+  const T_GRASS = WE.T_GRASS !== undefined ? WE.T_GRASS : 3;
+  const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
+  const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
+  const T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
+
+  const { spr, sprClean, drawGlow, drawShadow, osc, tileHash, isWall, isWater, isPath, getCell } = GH;
+
+  const P = {
+    void: "#081220", rock0: "#112136", rock1: "#19304a", rock2: "#244263", rockHi: "#5c8eb8",
+    fl0: "#243b54", fl1: "#304a68", p0: "#3e5f82", p1: "#587ea6",
+    sea0: "#0a2a47", sea1: "#0e4d73", sea2: "#16809e", seaHi: "#7be8f5",
+    cry0: "#0d598a", cry1: "#1ba3d4", cry2: "#67e8f9", cryHi: "#e0fbff",
+    amy0: "#4c1d95", amy1: "#7c3aed", amy2: "#c4b5fd",
+    aur0: "#0f766e", aur1: "#2dd4bf", aur2: "#a7f3d0",
+    wood0: "#2b1c14", wood1: "#4a3122", wood2: "#6e4b34", wood3: "#946848", iron: "#1f2937"
+  };
+
+  const F_CFLOOR = ["g6.cfloor_0", "g6.cfloor_1", "g6.cfloor_2"];
+  const F_CFLOOR_P = ["g6.cfloor_p0", "g6.cfloor_p1", "g6.cfloor_p2"];
+  const F_FICE = ["g6.f_ice_0", "g6.f_ice_1", "g6.f_ice_2", "g6.f_ice_3"];
+
+  const fr = (ctx, col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h)); };
+  const el = (ctx, col, x, y, rx, ry) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+  const pick3x3 = (n, s, w, e) => !n && !w ? "tl" : !n && !e ? "tr" : !s && !w ? "bl" : !s && !e ? "br" : !n ? "t" : !s ? "b" : !w ? "l" : !e ? "r" : "c";
+  const findBox = (ls, r, c) => { if (!ls) return null; for (let i = 0; i < ls.length; i++) { const b = ls[i]; if (c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1) return b; } return null; };
+  const drawRim = (ctx, col, sx, sy, n, s, w, e, k) => {
+    ctx.fillStyle = col;
+    if (!n) ctx.fillRect(sx, sy, T, k); if (!s) ctx.fillRect(sx, sy + T - k, T, k);
+    if (!w) ctx.fillRect(sx, sy, k, T); if (!e) ctx.fillRect(sx + T - k, sy, k, T);
+  };
+
+  const _idxCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  let _monolithCv = null;
+
+  function getCaveIdx(lm) {
+    if (!lm) return null;
+    if (_idxCache && _idxCache.has(lm)) return _idxCache.get(lm);
+    const props = Object.create(null), wfWall = Object.create(null), wfPool = Object.create(null);
+    const arr = lm.caverneProps || [];
+    for (let i = 0; i < arr.length; i++) {
+      const it = arr[i];
+      if (!it || !Number.isFinite(it.x) || !Number.isFinite(it.y)) continue;
+      (props[it.x + "," + it.y] = props[it.x + "," + it.y] || []).push(it);
+    }
+    const wfs = lm.waterfalls || [];
+    for (let i = 0; i < wfs.length; i++) {
+      const wf = wfs[i];
+      for (let x = wf.x0; x <= wf.x1; x++) {
+        wfWall[x + "," + wf.wallY] = wf;
+        for (let y = wf.poolY0; y <= wf.poolY1; y++) wfPool[x + "," + y] = wf;
+      }
+    }
+    const out = { props, wfWall, wfPool };
+    if (_idxCache) _idxCache.set(lm, out);
+    return out;
+  }
+
+  /* 1. CANVAS HORS-ÉCRAN : GRAND MONOLITHE DE CRISTAL (2×2 = 64×64) */
+  function getMonolithCv() {
+    if (_monolithCv) return _monolithCv;
+    if (typeof document === "undefined") return null;
+    const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
+    const g = cv.getContext("2d"); if (!g) return null;
+    g.imageSmoothingEnabled = false;
+    const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+
+    // Socle runique en basalte humide
+    g.fillStyle = P.rock0; g.beginPath(); g.ellipse(32, 50, 29, 13, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = P.rock2; g.beginPath(); g.ellipse(32, 47, 25, 10, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = P.cry2; g.lineWidth = 1.5; g.beginPath(); g.ellipse(32, 47, 21, 8, 0, 0, Math.PI * 2); g.stroke();
+    px(16, 44, 32, 4, P.rock1);
+
+    // Cristaux satellites gauche & droite (cyan & améthyste)
+    const poly = (pts, col) => {
+      g.fillStyle = col; g.beginPath();
+      for (let i = 0; i < pts.length; i++) g[i ? "lineTo" : "moveTo"](pts[i][0], pts[i][1]);
+      g.closePath(); g.fill();
+    };
+    poly([[8, 48], [6, 30], [13, 21], [20, 32], [19, 48]], P.amy0);
+    poly([[10, 47], [8, 32], [13, 23], [16, 33], [16, 47]], P.amy1);
+    poly([[11, 44], [10, 33], [13, 25], [13, 44]], P.amy2);
+
+    poly([[44, 48], [45, 29], [52, 20], [58, 32], [55, 48]], P.cry0);
+    poly([[46, 47], [47, 31], [52, 22], [55, 33], [53, 47]], P.cry1);
+    poly([[48, 44], [49, 32], [52, 24], [52, 44]], P.cry2);
+
+    // Prisme central massif (fendillé et taillé en facettes)
+    poly([[18, 49], [14, 22], [24, 4], [40, 4], [50, 22], [46, 49]], P.cry0);
+    poly([[20, 48], [17, 23], [26, 6], [33, 6], [33, 48]], P.cry1);
+    poly([[33, 48], [33, 6], [38, 6], [47, 23], [44, 48]], "#0f7ea8");
+    poly([[22, 44], [20, 24], [28, 9], [32, 9], [32, 44]], P.cry2);
+    poly([[24, 38], [23, 25], [29, 12], [31, 12], [30, 38]], P.cryHi);
+    // Reflet améthyste sur le flanc droit
+    poly([[36, 42], [36, 16], [42, 24], [40, 42]], P.amy1);
+    poly([[37, 38], [37, 20], [40, 25], [39, 38]], P.amy2);
+    // Bandeaux runiques d'or/glace gravés à la base
+    px(21, 39, 22, 2, P.cryHi); px(25, 41, 14, 1, P.cry2);
+    px(29, 22, 6, 12, P.cryHi); px(31, 18, 2, 20, "#ffffff");
+
+    return (_monolithCv = cv);
+  }
+
+  /* 2. DÉCORS AQUATIQUES : ÉPAVE DE BARQUE & CRISTAUX IMMERGÉS */
+  function drawBoatWreck(ctx, sx, sy, t) {
+    const bob = Math.sin((t || 0) * 1.6) * 1.1;
+    el(ctx, "rgba(103,232,249,0.20)", sx + 16, sy + 20 + bob, 18, 8);
+    el(ctx, "rgba(6,22,40,0.46)", sx + 16, sy + 19 + bob, 15, 7);
+    ctx.save(); ctx.translate(sx + 16, sy + 16 + bob); ctx.rotate(-0.26);
+    ctx.fillStyle = P.wood0; ctx.beginPath(); ctx.ellipse(0, 2, 16, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.wood2; ctx.beginPath(); ctx.ellipse(0, 1, 13.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.wood1; ctx.beginPath(); ctx.ellipse(0, 1.5, 10, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    fr(ctx, P.wood3, -9, -1, 3, 4); fr(ctx, P.wood3, 2, -1, 3, 4);
+    // Mât brisé & cordage
+    fr(ctx, P.wood0, -2, -11, 3, 12); fr(ctx, P.wood3, -1, -11, 1, 10);
+    fr(ctx, "#cbd5e1", 1, -9, 6, 4); fr(ctx, "#94a3b8", 2, -6, 4, 2);
+    // Petite lanterne à la proue toujours allumée
+    fr(ctx, "#1e293b", 10, -2, 4, 5); fr(ctx, "#fde68a", 11, -1, 2, 3);
+    ctx.restore();
+    drawGlow(ctx, sx + 26, sy + 12 + bob, 18, "253,224,71", 0.18 + 0.08 * osc(t, 3.4, 0.5));
+  }
+
+  function drawSubmergedCrystal(ctx, sx, sy, r, c, t) {
+    const p = osc(t, 2.1, r * 0.7 + c * 1.1);
+    const h = tileHash(r, c, 313), dx = sx + 16 + ((h % 5) - 2), dy = sy + 17 + (((h >>> 3) % 5) - 2);
+    drawGlow(ctx, dx, dy, 24 + p * 6, (h & 1) ? "45,212,191" : "56,189,248", 0.22 + 0.10 * p);
+    el(ctx, `rgba(125,211,252,${(0.22 + 0.12 * p).toFixed(2)})`, dx, dy, 10, 6);
+    ctx.fillStyle = `rgba(${(h & 1) ? "153,246,228" : "186,230,253"},${(0.45 + 0.25 * p).toFixed(2)})`;
+    ctx.beginPath(); ctx.moveTo(dx, dy - 7); ctx.lineTo(dx + 5, dy); ctx.lineTo(dx + 2, dy + 4); ctx.lineTo(dx - 4, dy + 3); ctx.lineTo(dx - 5, dy - 2); ctx.closePath(); ctx.fill();
+    fr(ctx, `rgba(255,255,255,${(0.35 + 0.35 * p).toFixed(2)})`, dx - 1, dy - 4, 2, 3);
+  }
+
+  /* 3. SOLS, EAU MARINE & PONTS */
+  function drawMarineWater(ctx, sx, sy, r, c, t, nb, s) {
+    const f = Math.floor((t || 0) * 2.6) & 3;
+    const nW = s ? isWater(s, r - 1, c) : Boolean(nb && (nb[0] === T_HAZARD || nb[0] === T_BRIDGE));
+    const sW = s ? isWater(s, r + 1, c) : Boolean(nb && (nb[1] === T_HAZARD || nb[1] === T_BRIDGE));
+    const wW = s ? isWater(s, r, c - 1) : Boolean(nb && (nb[2] === T_HAZARD || nb[2] === T_BRIDGE));
+    const eW = s ? isWater(s, r, c + 1) : Boolean(nb && (nb[3] === T_HAZARD || nb[3] === T_BRIDGE));
+    const pos = ((!nW && !sW) || (!wW && !eW)) ? "c" : pick3x3(nW, sW, wW, eW);
+
+    fr(ctx, P.sea0, sx, sy, T, T);
+    if (!spr(ctx, `g6.water2_${pos}_${f}`, sx, sy, T, T)) spr(ctx, `g6.water2_c_${f}`, sx, sy, T, T);
+    fr(ctx, "rgba(8,56,92,0.28)", sx, sy, T, T);
+
+    // Caustiques sous-marines animées (reflets aigue-marine)
+    const ca = osc(t, 2.2, r * 0.8 + c * 0.6);
+    if (ca > 0.35) {
+      const a = ((ca - 0.35) * 0.24).toFixed(3);
+      const ox = Math.sin((t || 0) * 1.6 + r * 0.9 + c * 0.5) * 4;
+      fr(ctx, `rgba(103,232,249,${a})`, sx + 5 + ox, sy + 7, 13, 2);
+      fr(ctx, `rgba(167,243,208,${a})`, sx + 12 - ox * 0.7, sy + 19, 10, 2);
+    }
+
+    // Écume bioluminescente le long des rives
+    const foam = (0.34 + 0.14 * osc(t, 2.7, r * 0.5 + c * 0.7)).toFixed(2);
+    if (!nW) { fr(ctx, `rgba(165,243,252,${foam})`, sx, sy, T, 2); fr(ctx, "rgba(10,32,56,0.26)", sx, sy + 2, T, 3); }
+    if (!sW) fr(ctx, `rgba(125,211,252,${foam})`, sx, sy + T - 2, T, 2);
+    if (!wW) fr(ctx, `rgba(165,243,252,${foam})`, sx, sy, 2, T);
+    if (!eW) fr(ctx, `rgba(125,211,252,${foam})`, sx + T - 2, sy, 2, T);
+
+    // Ombre sous une paroi Nord
+    if (s && isWall(s, r - 1, c)) fr(ctx, "rgba(6,16,32,0.44)", sx, sy, T, 8);
+
+    // Bassins de cascades & props aquatiques
+    const idx = getCaveIdx(s && s.landmarks);
+    if (idx && idx.wfPool[c + "," + r]) {
+      const p = osc(t, 5.2, c * 0.9 + r * 0.4);
+      el(ctx, `rgba(224,249,255,${(0.32 + 0.22 * p).toFixed(2)})`, sx + 16, sy + 16, 13 + p * 3, 7 + p * 2);
+      ctx.strokeStyle = `rgba(186,230,253,${(0.55 - p * 0.25).toFixed(2)})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 8 + p * 6, 4 + p * 3, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    const list = idx && idx.props[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) {
+      if (list[i].kind === "boat_wreck") drawBoatWreck(ctx, sx, sy, t);
+      else if (list[i].kind === "submerged_crystal") drawSubmergedCrystal(ctx, sx, sy, r, c, t);
+    }
+  }
+
+  function drawCavernBridge(ctx, sx, sy, r, c, t, nb, s) {
+    drawMarineWater(ctx, sx, sy, r, c, t, nb, s);
+    const meta = findBox(s && s.landmarks && s.landmarks.bridges, r, c);
+    const style = (meta && meta.style) || "mine";
+    const nBr = getCell(s, r - 1, c) === T_BRIDGE, sBr = getCell(s, r + 1, c) === T_BRIDGE;
+    const wBr = getCell(s, r, c - 1) === T_BRIDGE, eBr = getCell(s, r, c + 1) === T_BRIDGE;
+    const nHaz = getCell(s, r - 1, c) === T_HAZARD, sHaz = getCell(s, r + 1, c) === T_HAZARD;
+    const wHaz = getCell(s, r, c - 1) === T_HAZARD, eHaz = getCell(s, r, c + 1) === T_HAZARD;
+    const horiz = meta && meta.orient ? meta.orient === "h" : (wBr || eBr) && !(nBr || sBr);
+
+    if (style === "crystal") {
+      // Grand Pont de Cristal translucide (Nord -> Voûte du Bastion)
+      const p = osc(t, 2.4, r * 0.6 + c * 0.5);
+      if (!spr(ctx, F_FICE[(r + c) & 3], sx, sy, T, T)) fr(ctx, "#3898c9", sx, sy, T, T);
+      fr(ctx, `rgba(103,232,249,${(0.28 + 0.10 * p).toFixed(2)})`, sx, sy, T, T);
+      fr(ctx, "rgba(224,251,255,0.28)", sx + 2, sy + 2, T - 4, 3);
+      fr(ctx, "rgba(12,62,102,0.24)", sx, sy + 15, T, 1); fr(ctx, "rgba(12,62,102,0.18)", sx + 15, sy, 1, T);
+      if (wHaz) { fr(ctx, P.cry0, sx, sy, 5, T); fr(ctx, P.cry2, sx + 1, sy, 2, T); fr(ctx, P.cryHi, sx + 2, sy + 4, 1, 10); }
+      if (eHaz) { fr(ctx, P.cry0, sx + T - 5, sy, 5, T); fr(ctx, P.cry2, sx + T - 3, sy, 2, T); fr(ctx, P.cryHi, sx + T - 3, sy + 14, 1, 10); }
+      if (nHaz) { fr(ctx, P.cry0, sx, sy, T, 4); fr(ctx, P.cry2, sx, sy + 1, T, 2); }
+      if (sHaz) { fr(ctx, P.cry0, sx, sy + T - 4, T, 4); fr(ctx, P.cry2, sx, sy + T - 3, T, 2); }
+      if (c === 18 && (r & 1) === 0) {
+        ctx.fillStyle = `rgba(224,251,255,${(0.45 + 0.25 * p).toFixed(2)})`;
+        ctx.beginPath(); ctx.moveTo(sx + 16, sy + 10); ctx.lineTo(sx + 20, sy + 16); ctx.lineTo(sx + 16, sy + 22); ctx.lineTo(sx + 12, sy + 16); ctx.closePath(); ctx.fill();
+      }
+      return;
+    }
+
+    // Passerelles minières givrées (bois sombre, clous fer, reflets cyan)
+    if (!horiz) {
+      if (!spr(ctx, `g6.mbridge_${!sBr ? "b" : "t"}${!wBr ? "0" : !eBr ? "2" : "1"}`, sx, sy, T, T)) {
+        fr(ctx, P.wood1, sx, sy, T, T);
+        for (let py = 0; py < T; py += 8) { fr(ctx, P.wood2, sx + 2, sy + py + 1, T - 4, 6); fr(ctx, "rgba(186,230,253,0.18)", sx + 2, sy + py + 1, T - 4, 1); }
+      }
+      fr(ctx, "rgba(56,189,248,0.10)", sx, sy, T, T);
+      if (wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood3, sx + 1, sy, 2, T); fr(ctx, "rgba(186,230,253,0.38)", sx + 1, sy + 2, 1, 10); }
+      if (eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood3, sx + T - 3, sy, 2, T); }
+    } else {
+      fr(ctx, P.wood0, sx, sy, T, T);
+      for (let px = 0; px < T; px += 8) {
+        fr(ctx, ((px / 8 + c) & 1) ? P.wood3 : P.wood2, sx + px + 1, sy + 2, 6, T - 4);
+        fr(ctx, "rgba(186,230,253,0.22)", sx + px + 1, sy + 2, 6, 2);
+        fr(ctx, P.iron, sx + px + 2, sy + 7, 2, 2); fr(ctx, P.iron, sx + px + 2, sy + T - 9, 2, 2);
+      }
+      if (nHaz) { fr(ctx, P.wood0, sx, sy, T, 4); fr(ctx, P.wood3, sx, sy + 1, T, 2); fr(ctx, "rgba(165,243,252,0.42)", sx, sy, T, 1); }
+      if (sHaz) { fr(ctx, P.wood0, sx, sy + T - 4, T, 4); fr(ctx, P.wood2, sx, sy + T - 3, T, 2); }
+      if (!wBr && (nHaz || sHaz)) { fr(ctx, P.wood0, sx, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx, sy + T - 6, 5, 6); }
+      if (!eBr && (nHaz || sHaz)) { fr(ctx, P.wood0, sx + T - 5, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx + T - 5, sy + T - 6, 5, 6); }
+    }
+  }
+
+  function drawCavernFloor(ctx, sx, sy, r, c, s) {
+    const h = tileHash(r, c, 419);
+    const wave = Math.sin(r * 0.31 + c * 0.24) + Math.cos(r * 0.17 - c * 0.29);
+    const arr = wave > 0.65 ? F_CFLOOR_P : F_CFLOOR;
+    if (!spr(ctx, arr[h % arr.length], sx, sy, T, T)) fr(ctx, P.fl0, sx, sy, T, T);
+    // Reflet marin turquoise subtil
+    fr(ctx, wave > 0.2 ? "rgba(38,118,168,0.18)" : "rgba(24,78,132,0.22)", sx, sy, T, T);
+    if (h % 19 === 0) fr(ctx, "rgba(148,224,255,0.12)", sx + 6, sy + 10, 10, 2);
+    if (h % 23 === 0) fr(ctx, "rgba(124,58,237,0.09)", sx + 12, sy + 18, 8, 2);
+    // Ombre des falaises Nord & léger reflet au bord de l'eau
+    if (s && isWall(s, r - 1, c)) { fr(ctx, "rgba(6,16,32,0.38)", sx, sy, T, 5); fr(ctx, "rgba(6,16,32,0.18)", sx, sy + 5, T, 4); }
+    if (s && (isWater(s, r + 1, c) || isWater(s, r - 1, c) || isWater(s, r, c - 1) || isWater(s, r, c + 1))) {
+      fr(ctx, "rgba(103,232,249,0.09)", sx, sy, T, T);
+    }
+  }
+
+  function drawCavernPath(ctx, sx, sy, r, c, nb, s) {
+    const h = tileHash(r, c, 523);
+    const nP = s ? isPath(s, r - 1, c) : Boolean(nb && nb[0] === T_PATH);
+    const sP = s ? isPath(s, r + 1, c) : Boolean(nb && nb[1] === T_PATH);
+    const wP = s ? isPath(s, r, c - 1) : Boolean(nb && nb[2] === T_PATH);
+    const eP = s ? isPath(s, r, c + 1) : Boolean(nb && nb[3] === T_PATH);
+    if (!spr(ctx, F_CFLOOR_P[h % F_CFLOOR_P.length], sx, sy, T, T)) fr(ctx, P.p0, sx, sy, T, T);
+    fr(ctx, "rgba(74,168,224,0.16)", sx, sy, T, T);
+    drawRim(ctx, "rgba(12,32,56,0.38)", sx, sy, nP, sP, wP, eP, 2);
+    ctx.fillStyle = "rgba(165,243,252,0.22)";
+    if (!nP) ctx.fillRect(sx, sy + 2, T, 1); if (!wP) ctx.fillRect(sx + 2, sy, 1, T);
+  }
+
+  function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s) {
+    const t = (rc && rc.t) || 0;
+    if (tile === T_HAZARD) { drawMarineWater(ctx, sx, sy, r, c, t, nb, s); return true; }
+    if (tile === T_BRIDGE) { drawCavernBridge(ctx, sx, sy, r, c, t, nb, s); return true; }
+    if (tile === T_WALL) return false;
+    drawCavernFloor(ctx, sx, sy, r, c, s);
+    if (tile === T_GRASS) {
+      el(ctx, "rgba(45,212,191,0.22)", sx + 16, sy + 18, 14, 10);
+      el(ctx, "rgba(125,211,252,0.18)", sx + 16, sy + 16, 10, 7);
+      return true;
+    }
+    if (tile === T_PATH || tile === T_PASSAGE) drawCavernPath(ctx, sx, sy, r, c, nb, s);
+    return true;
+  }
+
+  /* 4. DÉCALS DE SOL : GÉODES GÉANTES, MARES LUMINEUSES, STALAGMITES */
+  function drawGeodeGiant(ctx, sx, sy, r, c, t) {
+    const p = osc(t, 2.3, r * 0.7 + c * 0.9);
+    drawShadow(ctx, sx + 16, sy + 28, 16, 6, 0.38);
+    drawGlow(ctx, sx + 16, sy + 14, 28, (r + c) & 1 ? "167,139,250" : "56,189,248", 0.22 + 0.10 * p);
+    // Coque rocheuse ouverte
+    ctx.fillStyle = P.rock0; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 15, 13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.rock2; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 15, 13, 11, 0, 0, Math.PI * 2); ctx.fill();
+    // Cavité cristalline améthyste & cyan
+    ctx.fillStyle = P.amy0; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.amy1; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 8, 6, 0, 0, Math.PI * 2); ctx.fill();
+    fr(ctx, P.cry2, sx + 11, sy + 12, 3, 6); fr(ctx, P.cryHi, sx + 12, sy + 13, 1, 3);
+    fr(ctx, P.amy2, sx + 16, sy + 11, 4, 7); fr(ctx, "#ffffff", sx + 17, sy + 12, 2, 2);
+    fr(ctx, P.cry1, sx + 20, sy + 14, 3, 5);
+  }
+
+  function drawTidePool(ctx, sx, sy, r, c, t) {
+    const p = osc(t, 2.5, r * 0.6 + c * 1.1);
+    el(ctx, "rgba(14,77,115,0.52)", sx + 16, sy + 18, 12, 7.5);
+    el(ctx, `rgba(45,212,191,${(0.28 + 0.14 * p).toFixed(2)})`, sx + 16, sy + 18, 9, 5.5);
+    ctx.strokeStyle = `rgba(186,230,253,${(0.32 + 0.22 * p).toFixed(2)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 4 + p * 3.5, 2 + p * 1.8, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  function drawStalagmite(ctx, sx, sy, r, c, t) {
+    const f = Math.floor((t || 0) * 3.4 + r + c) & 3;
+    drawShadow(ctx, sx + 16, sy + 27, 10, 4, 0.34);
+    if (!sprClean(ctx, ((r + c) & 1) ? "g6.ore_slate_" + f : "g6.cry_wide_" + f, sx + 3, sy - 8, 26, 38)) {
+      ctx.fillStyle = P.rock2; ctx.beginPath(); ctx.moveTo(sx + 16, sy - 2); ctx.lineTo(sx + 24, sy + 26); ctx.lineTo(sx + 8, sy + 26); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = P.cry2; ctx.beginPath(); ctx.moveTo(sx + 16, sy + 2); ctx.lineTo(sx + 19, sy + 22); ctx.lineTo(sx + 13, sy + 22); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s) {
+    const lm = s && s.landmarks; if (!lm || tile === T_WALL) return false;
+    const t = (rc && rc.t) || 0, idx = getCaveIdx(lm);
+    const ch = lm.crystalHeart;
+    if (ch && c >= ch.x0 - 1 && c <= ch.x1 + 1 && r >= ch.y0 - 1 && r <= ch.y1 + 1) {
+      const p = osc(t, 2.2, c * 0.4 + r * 0.6);
+      fr(ctx, `rgba(103,232,249,${(0.08 + 0.05 * p).toFixed(2)})`, sx, sy, T, T);
+    }
+    const list = idx && idx.props[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) {
+      const k = list[i].kind;
+      if (k === "geode_giant") drawGeodeGiant(ctx, sx, sy, r, c, t);
+      else if (k === "tide_pool") drawTidePool(ctx, sx, sy, r, c, t);
+      else if (k === "stalagmite_ice") drawStalagmite(ctx, sx, sy, r, c, t);
+    }
+    return false;
+  }
+
+  /* 5. MURS, MONOLITHE CENTRAL, CASCADES & 3 ARCHES */
+  function drawMonolithWall(ctx, sx, sy, r, c, t, s) {
+    const ch = s && s.landmarks && s.landmarks.crystalHeart;
+    if (!ch || c < ch.x0 || c > ch.x1 || r < ch.y0 || r > ch.y1) return false;
+    drawCavernFloor(ctx, sx, sy, r, c, s);
+    const cv = getMonolithCv(), lx = c - ch.x0, ly = r - ch.y0;
+    if (cv) {
+      const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cv, lx * 32, ly * 32, 32, 32, sx, sy, T, T);
+      ctx.imageSmoothingEnabled = prev;
+    } else fr(ctx, P.cry1, sx + 2, sy + 2, T - 4, T - 4);
+    const p = osc(t, 2.8, 0.4);
+    drawGlow(ctx, sx + (lx === 0 ? T : 0), sy + (ly === 0 ? T : 0), 34 + p * 8, "103,232,249", 0.14 + 0.08 * p);
+    return true;
+  }
+
+  function drawWaterfallWall(ctx, sx, sy, r, c, t, s) {
+    const idx = getCaveIdx(s && s.landmarks);
+    if (!idx || !idx.wfWall[c + "," + r]) return false;
+    fr(ctx, P.rock0, sx, sy, T, T);
+    spr(ctx, "g6.cwall_f", sx, sy, T, T);
+    fr(ctx, "rgba(10,36,68,0.40)", sx, sy, T, T);
+    // Rebord rocheux en haut + filets d'eau lumineuse animés
+    fr(ctx, P.rockHi, sx, sy, T, 3);
+    const sh = ((t || 0) * 44) % T;
+    for (let x = 2; x < T - 2; x += 6) {
+      fr(ctx, P.sea2, sx + x, sy + 2, 5, T - 2);
+      fr(ctx, P.cry2, sx + x + 1, sy + ((sh + x * 3) % (T - 8)), 3, 8);
+      fr(ctx, "#e0fbff", sx + x + 2, sy + ((sh * 1.3 + x * 5) % (T - 6)), 1, 6);
+    }
+    const p = osc(t, 5.4, c * 0.7);
+    fr(ctx, `rgba(224,251,255,${(0.45 + 0.25 * p).toFixed(2)})`, sx, sy + T - 4, T, 4);
+    return true;
+  }
+
+  function drawCustomCaveArch(ctx, sx, sy, r, c, t, s) {
+    const list = s && s.landmarks && s.landmarks.caveEntries; if (!list) return false;
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i], d = e.dir;
+      let match = false, off = 0;
+      if (d === "N" || d === "S") {
+        const ty = d === "N" ? e.y - 1 : e.y + 1;
+        if (r === ty && c >= e.x - 1 && c <= e.x + 1) { match = true; off = c - e.x; }
+      } else {
+        const tx = d === "W" ? e.x - 1 : e.x + 1;
+        if (c === tx && r >= e.y - 1 && r <= e.y + 1) { match = true; off = r - e.y; }
+      }
+      if (!match) continue;
+      const fc = Math.floor((t || 0) * 4) & 3;
+      const isAur = e.style === "aurora", isMar = e.style === "marine";
+      const accent = isAur ? P.aur1 : isMar ? "#38bdf8" : "#93c5fd";
+      const glow = isAur ? "45,212,191" : isMar ? "56,189,248" : "186,230,253";
+      fr(ctx, "#0e1d30", sx, sy, T, T);
+      spr(ctx, "g6.cwall_f", sx, sy, T, T);
+      fr(ctx, "rgba(12,38,74,0.34)", sx, sy, T, T);
+
+      if (d === "N") {
+        if (off === 0) {
+          sprClean(ctx, "g6.carch_open", sx - 6, sy, T + 12, T);
+          fr(ctx, "#061120", sx + 1, sy + 7, T - 2, T - 7);
+          fr(ctx, `rgba(${glow},0.34)`, sx + 4, sy + 10, T - 8, T - 10);
+          fr(ctx, accent, sx + 2, sy + 5, T - 4, 2);
+          sprClean(ctx, "g6.cstala_a", sx + 2, sy + 1, 14, 16); sprClean(ctx, "g6.cstala_b", sx + 16, sy + 1, 14, 15);
+        } else {
+          const lf = off < 0;
+          fr(ctx, "#0a1b30", lf ? sx + 18 : sx, sy + 9, 14, T - 9);
+          fr(ctx, accent, lf ? sx + 15 : sx + 12, sy + 3, 2, T - 4);
+          sprClean(ctx, (isAur ? "g6.fcry_" + (Math.floor((t || 0) * 5) & 7) : "g6.cry_tall_" + fc), lf ? sx + 1 : sx + 14, sy + 1, 17, 31);
+          sprClean(ctx, "g6.lamp_0", lf ? sx + 12 : sx + 6, sy + 6, 14, 26);
+        }
+      } else if (d === "S") {
+        if (off === 0) {
+          fr(ctx, "#061426", sx, sy, T, 22);
+          fr(ctx, `rgba(${glow},0.36)`, sx + 4, sy, T - 8, 18);
+          fr(ctx, "#2c567d", sx, sy + 21, T, 6); fr(ctx, accent, sx + 4, sy + 20, T - 8, 2);
+        } else {
+          const lf = off < 0;
+          fr(ctx, "#07172b", lf ? sx + 16 : sx, sy, 16, 19);
+          fr(ctx, "#2c567d", sx + 10, sy, 12, 24);
+          sprClean(ctx, "g6.cry_wide_" + fc, lf ? sx + 1 : sx + 11, sy - 4, 20, 28);
+        }
+      } else {
+        const wDir = d === "W";
+        if (off === 0) {
+          fr(ctx, "#061222", wDir ? sx : sx + 5, sy, T - 5, T);
+          fr(ctx, `rgba(${glow},0.28)`, wDir ? sx : sx + 10, sy + 4, T - 10, T - 8);
+          fr(ctx, "#2f577e", wDir ? sx + 22 : sx + 2, sy, 7, T);
+          fr(ctx, accent, wDir ? sx + 22 : sx + 7, sy, 2, T);
+          sprClean(ctx, "g6.cstala_a", wDir ? sx + 8 : sx + 10, sy - 2, 14, 18);
+        } else {
+          const top = off < 0;
+          fr(ctx, "#09192e", wDir ? sx : sx + 6, top ? sy + 12 : sy, T - 6, 20);
+          fr(ctx, "#355e86", wDir ? sx + 20 : sx + 2, top ? sy + 4 : sy, 9, top ? 28 : 24);
+          fr(ctx, "#dbeafe", wDir ? sx + 19 : sx + 2, top ? sy + 6 : sy + 20, 10, 2);
+          sprClean(ctx, "g6.cry_tall_" + fc, wDir ? sx + 2 : sx + 14, top ? sy + 2 : sy, 16, 28);
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
+    if (drawMonolithWall(ctx, sx, sy, r, c, t, s)) return true;
+    if (drawWaterfallWall(ctx, sx, sy, r, c, t, s)) return true;
+    if (drawCustomCaveArch(ctx, sx, sy, r, c, t, s)) return true;
+
+    const s2W = s ? isWall(s, r + 2, c) : sW, col = !wW ? "l" : !eW ? "r" : "";
+    fr(ctx, P.void, sx, sy, T, T);
+    const key = !sW ? `g6.cwall_f${col}` : !s2W ? `g6.cwall_b${col}` : !nW ? `g6.cwall_t${col}` : col ? `g6.cwall_${col}` : "g6.cwall_c";
+    if (!spr(ctx, key, sx, sy, T, T)) fr(ctx, !sW ? P.rock2 : P.rock1, sx, sy, T, T);
+    fr(ctx, !sW ? "rgba(32,96,162,0.28)" : "rgba(18,52,102,0.34)", sx, sy, T, T);
+
+    if (!sW) {
+      fr(ctx, "#0b1a2d", sx, sy + T - 3, T, 3);
+      const ch = tileHash(r, c, 709);
+      if (ch % 5 === 0) fr(ctx, (ch & 1) ? "rgba(103,232,249,0.38)" : "rgba(196,181,253,0.28)", sx + 7 + (ch % 10), sy + 9, 4, 8);
+      if (ch % 9 === 0) sprClean(ctx, (ch & 1) ? "g6.cstala_a" : "g6.cstala_b", sx + 4, sy - 6, 20, 34);
+      if (s && isWater(s, r + 1, c)) fr(ctx, "rgba(45,212,191,0.22)", sx, sy + T - 7, T, 5);
+    } else if (!s2W) fr(ctx, P.rockHi, sx, sy, T, 2);
+    if (!nW) fr(ctx, P.rockHi, sx, sy, T, 2);
+    if (!wW) fr(ctx, "rgba(125,211,252,0.24)", sx, sy, 2, T);
+    if (!eW) fr(ctx, "rgba(8,20,38,0.44)", sx + T - 2, sy, 2, T);
+    return true;
+  }
+
+  function drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
+    const ch = s && s.landmarks && s.landmarks.crystalHeart;
+    if (!ch || r !== ch.y0 || c !== ch.x0) return false;
+    const p = osc(t, 2.5, 0.3), bob = Math.sin((t || 0) * 2.2) * 1.6;
+    const cx = sx + T, topY = sy - 20 + bob;
+    drawGlow(ctx, cx, topY + 14, 34 + p * 8, "103,232,249", 0.24 + 0.10 * p);
+    ctx.fillStyle = P.cry2;
+    ctx.beginPath(); ctx.moveTo(cx, topY - 4); ctx.lineTo(cx + 11, topY + 14); ctx.lineTo(cx, topY + 24); ctx.lineTo(cx - 11, topY + 14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = P.cryHi;
+    ctx.beginPath(); ctx.moveTo(cx, topY - 2); ctx.lineTo(cx + 4, topY + 13); ctx.lineTo(cx - 5, topY + 13); ctx.closePath(); ctx.fill();
+    void nW; void sW; void wW; void eW;
+    return true;
+  }
+
+  /* 6. RELIEFS INTERACTIFS : MOUSSES CRISTALLINES & PASSAGES */
+  function drawReliefTile(ctx, sx, sy, r, c, tile, rc, s, extra) {
+    const t = (rc && rc.t) || 0;
+    if (tile === T_GRASS) {
+      const pDx = (extra && extra.pDx) || 0, pDy = (extra && extra.pDy) || 0, mov = Boolean(extra && extra.mov);
+      const dist = Math.hypot(pDx, pDy), push = dist < 1.15 ? (1 - dist / 1.15) * (mov ? 5.5 : 2.5) : 0;
+      const h = tileHash(r, c, 647), sw = Math.sin(t * 2.0 + c * 0.8 + r * 0.5) * 1.5;
+      for (let i = 0; i < 4; i++) {
+        const bx = sx + 6 + i * 6 + (h % 3), by = sy + 22 + ((i + h) & 1) * 3;
+        ctx.strokeStyle = (i & 1) ? "#2dd4bf" : "#bae6fd"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + sw + (bx >= sx + 16 + pDx * 16 ? 1 : -1) * push, by - 9 - (i % 2) * 3); ctx.stroke();
+      }
+      if (osc(t, 3.0, h * 0.1) > 0.65) fr(ctx, "rgba(224,251,255,0.88)", sx + 9 + (h % 14), sy + 9 + ((h >>> 3) % 10), 2, 2);
+      return true;
+    }
+    if (tile === T_PASSAGE) {
+      const ces = s && s.landmarks && s.landmarks.caveEntries;
+      if (!ces) return false;
+      for (let i = 0; i < ces.length; i++) {
+        const e = ces[i], d = e.dir;
+        const ok = (d === "N" || d === "S") ? (r === e.y && c >= e.x - 1 && c <= e.x + 1) : (c === e.x && r >= e.y - 1 && r <= e.y + 1);
+        if (!ok) continue;
+        const off = (d === "N" || d === "S") ? c - e.x : r - e.y;
+        const p = osc(t, 3.2, i * 0.9), rgb = e.style === "aurora" ? "45,212,191" : e.style === "marine" ? "56,189,248" : "147,197,253";
+        const gr = d === "N" ? ctx.createLinearGradient(sx, sy, sx, sy + T)
+                 : d === "S" ? ctx.createLinearGradient(sx, sy + T, sx, sy)
+                 : d === "W" ? ctx.createLinearGradient(sx, sy, sx + T, sy)
+                 : ctx.createLinearGradient(sx + T, sy, sx, sy);
+        gr.addColorStop(0, "rgba(6,18,36,0.62)");
+        gr.addColorStop(0.55, `rgba(${rgb},${(0.22 + 0.10 * p).toFixed(2)})`);
+        gr.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = gr; ctx.fillRect(sx, sy, T, T);
+        if (off === 0) {
+          drawGlow(ctx, sx + 16, sy + 16, 24, rgb, 0.24 + 0.08 * p);
+          const mv = Math.sin(t * 4.2) * 1.5;
+          ctx.save(); ctx.strokeStyle = `rgba(240,251,255,${(0.84 + 0.14 * p).toFixed(2)})`;
+          ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+          if (d === "N") { ctx.moveTo(sx + 10, sy + 20 + mv); ctx.lineTo(sx + 16, sy + 13 + mv); ctx.lineTo(sx + 22, sy + 20 + mv); }
+          else if (d === "S") { ctx.moveTo(sx + 10, sy + 12 - mv); ctx.lineTo(sx + 16, sy + 19 - mv); ctx.lineTo(sx + 22, sy + 12 - mv); }
+          else if (d === "W") { ctx.moveTo(sx + 20 + mv, sy + 10); ctx.lineTo(sx + 13 + mv, sy + 16); ctx.lineTo(sx + 20 + mv, sy + 22); }
+          else { ctx.moveTo(sx + 12 - mv, sy + 10); ctx.lineTo(sx + 19 - mv, sy + 16); ctx.lineTo(sx + 12 - mv, sy + 22); }
+          ctx.stroke(); ctx.restore();
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* 7. ATMOSPHÈRE : FAISCEAUX DE VOÛTE, HALOS & MOTES BIOLUMINESCENTES */
+  function drawShaft(ctx, x, y, w, h, rgb, a) {
+    ctx.save();
+    const g = ctx.createLinearGradient(x, y, x + w * 0.45, y + h);
+    g.addColorStop(0, `rgba(${rgb},0)`);
+    g.addColorStop(0.28, `rgba(${rgb},${a.toFixed(3)})`);
+    g.addColorStop(0.75, `rgba(${rgb},${(a * 0.45).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x + w, y);
+    ctx.lineTo(x + w + 52, y + h); ctx.lineTo(x + 28, y + h);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAtmosphere(rc) {
+    if (!rc || !rc.ctx) return;
+    const ctx = rc.ctx, s = rc.session, lm = (s && s.landmarks) || {};
+    const t = rc.t || 0, cx = rc.camX || 0, cy = rc.camY || 0;
+    const W = rc.viewW || rc.VIEW_W || 448, H = rc.viewH || rc.VIEW_H || 352;
+
+    // Faisceaux lumineux diagonaux descendant des puits de la voûte marine
+    drawShaft(ctx, 18.0 * T - cx, 11.5 * T - cy, 62, 230, "125,232,255", 0.11 + 0.03 * osc(t, 1.3, 0.2));
+    drawShaft(ctx, 24.5 * T - cx, 26.5 * T - cy, 52, 190, "96,214,252", 0.09 + 0.03 * osc(t, 1.1, 1.4));
+    drawShaft(ctx, 16.5 * T - cx, 1.5 * T - cy, 54, 170, "74,238,214", 0.10 + 0.03 * osc(t, 1.5, 2.3));
+
+    // Halos du Monolithe central
+    if (lm.crystalHeart) {
+      const ch = lm.crystalHeart, mx = (ch.x0 + 1) * T - cx, my = (ch.y0 + 1) * T - cy, p = osc(t, 2.3, 0.5);
+      if (mx > -140 && mx < W + 140 && my > -140 && my < H + 140) {
+        drawGlow(ctx, mx, my, 128 + p * 16, "56,189,248", 0.20 + 0.07 * p);
+        drawGlow(ctx, mx, my - 10, 74, "167,139,250", 0.11 + 0.05 * osc(t, 1.9, 1.6));
+      }
+    }
+    // Halos des cascades & des géodes
+    (lm.waterfalls || []).forEach((wf, i) => {
+      const wx = ((wf.x0 + wf.x1 + 1) * 0.5) * T - cx, wy = (wf.poolY0 + 0.5) * T - cy;
+      if (wx > -90 && wx < W + 90 && wy > -90 && wy < H + 90)
+        drawGlow(ctx, wx, wy, 64, "125,211,252", 0.18 + 0.06 * osc(t, 3.8, i * 1.4));
+    });
+    (lm.caverneProps || []).forEach((it, i) => {
+      if (it.kind !== "geode_giant") return;
+      const gx = (it.x + 0.5) * T - cx, gy = (it.y + 0.5) * T - cy;
+      if (gx > -80 && gx < W + 80 && gy > -80 && gy < H + 80)
+        drawGlow(ctx, gx, gy, 58, (i & 1) ? "167,139,250" : "45,212,191", 0.18 + 0.06 * osc(t, 2.4, i * 1.1));
+    });
+
+    // Motes bioluminescentes ascendantes (cyan & améthyste)
+    for (let i = 0; i < 16; i++) {
+      const seed = (i * 2246822519) >>> 0;
+      const px = (((seed % W) - cx * 0.35 + Math.sin(t * 0.9 + i) * 14) % W + W) % W;
+      const py = ((((seed >>> 10) % H) - cy * 0.30 - t * (10 + (i % 4) * 4)) % H + H) % H;
+      const tw = osc(t, 2.2 + (i % 3) * 0.5, i * 1.3);
+      if (tw < 0.25) continue;
+      const col = i % 5 === 0 ? "196,181,253" : i % 3 === 0 ? "153,246,228" : "186,242,255";
+      fr(ctx, `rgba(${col},${((tw - 0.25) * 0.85).toFixed(2)})`, Math.round(px), Math.round(py), i % 4 === 0 ? 3 : 2, i % 4 === 0 ? 3 : 2);
+    }
+
+    // Très léger vignettage bleu-nuit (préserve la lisibilité mobile)
+    const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, "rgba(6,16,32,0)"); vg.addColorStop(1, "rgba(6,16,32,0.22)");
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  }
+
+  WE.GLACIER_CAVERNE = {
+    VERSION: "V8.0-v79t",
+    drawGroundTile,
+    drawGroundDecal,
+    drawWallTile,
+    drawWallCanopy,
+    drawReliefTile,
+    drawAtmosphere
+  };
+})();

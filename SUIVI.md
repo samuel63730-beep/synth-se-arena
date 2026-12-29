@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79s` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79t` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -19,10 +19,10 @@
 
 ---
 
-## 2. Architecture active (78 fichiers JS + index/css + 2 docs)
+## 2. Architecture active (79 fichiers JS + index/css + 2 docs)
 
-- **Chargement (`index.html`, `10,4 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `78` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier*`, `biome_ruines*`, `biome_sanctuaire*`, `world_gen`, `tower_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `biome_sanctuaire_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_volcan_castle`→`biome_volcan_boss`→`biome_volcan_forge`→`biome_glacier_*` (incl. `refuge`)→`biome_ruines_*`→`biome_sanctuaire_*`→`tower_render`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*` incl. `village_hub_render`/`village_hub`, `pause_menu`, `app_*`).
-- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `VOLCAN_CASTLE` / `VOLCAN_BOSS` / `VOLCAN_FORGE` / `GLACIER_BUILDINGS` / `GLACIER_REFUGE` / `RUINES_BUILDINGS` / `SANCTUAIRE_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `window.VillageHub` ↔ `VillageHubRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `VolcanAtlas` (`v78o`) + `GlacierAtlas` (`584` `g6.*`) + `RuinesAtlas` (`824` `r7.*`) + `SanctuaireAtlas` (`840` `s8.*`), `returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
+- **Chargement (`index.html`, `10,5 Ko` + `styles.css`, `63,5 Ko`) :** ordre strict des `79` `.js` (`audio`, `data_*`, `monster_sprites`, `arena_canvas`, `combat_*`, `world_biomes*`, `biome_prairie`, `biome_foret`, `biome_marais`, `biome_desert`, `biome_volcan`, `biome_glacier*`, `biome_ruines*`, `biome_sanctuaire*`, `world_gen`, `tower_gen`, `map_*`, `tile_atlas`, `biome_volcan_atlas`, `biome_glacier_atlas`, `biome_ruines_atlas`, `biome_sanctuaire_atlas`, `world_render_terrain`→`walls`→`biome_prairie_*`→`biome_foret_*`→`biome_marais_*`→`biome_desert_*`→`biome_volcan_render`→`biome_volcan_buildings`→`biome_volcan_castle`→`biome_volcan_boss`→`biome_volcan_forge`→`biome_glacier_*` (incl. `refuge`, `caverne`)→`biome_ruines_*`→`biome_sanctuaire_*`→`tower_render`→`sprites`→`world_render`, `world_interactions`, `world_engine`, `village*` incl. `village_hub_render`/`village_hub`, `pause_menu`, `app_*`).
+- **Ponts critiques :** `window._WE` (`CONNECTED_BIOMES` / `BIOME_RENDERERS` / `FORET_BUILDINGS` / `MARAIS_BUILDINGS` / `DESERT_BUILDINGS` / `VOLCAN_BUILDINGS` / `VOLCAN_CASTLE` / `VOLCAN_BOSS` / `VOLCAN_FORGE` / `GLACIER_BUILDINGS` / `GLACIER_REFUGE` / `GLACIER_CAVERNE` / `RUINES_BUILDINGS` / `SANCTUAIRE_BUILDINGS`), `window._Village2DInternal` ↔ `Village2DRender`, `window.VillageHub` ↔ `VillageHubRender`, `VillageInteriors` → `VillageInteriorsRender`, `window.TileAtlas` (`1181` clés + `26` sources) + `VolcanAtlas` (`v78o`) + `GlacierAtlas` (`584` `g6.*`) + `RuinesAtlas` (`824` `r7.*`) + `SanctuaireAtlas` (`840` `s8.*`), `returnToVillageSpawn` + `ensureEmergencyWakeupState`, `registerOwnedSpecies()` / `getSpeciesObtainability()`.
 
 ---
 
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v79s — Glacier « Grand Arc » Étape 4/10 : Z8 Refuge Boréal ✅)
+## 4. État actuel (V8.0-v79t — Glacier « Grand Arc » Étape 5/10 : Z4 Caverne des Cristaux ✅)
 
 - **Tour d'Éveil V8.0 (`v79o`, `tower_gen.js` + `tower_render.js`) ✅ :** Grille `30×30` (5–7 salles variées chanfreinées/piliers, couloirs 2 cases + boucles tactiques, ponts sur gouffres animés), **5 paliers cycliques ×5** (*Vestibule d'Azur*, *Galerie des Runes*, *Cloître Doré*, *Crypte de Basalte*, *Sanctuaire Céleste*). Fontaines garanties paliers ×5, Sources de Mana (`+45% PM`), Autels d'Éveil (bonus coffre), Coffres Royaux (`+35%` sur ×5), correctif `group` Évo/Shiny, `world_gen.js` allégé (`59 Ko`). Audit BFS `50/50` étages OK, `0` clé d'atlas manquante.
 - **Carrefour des Horizons (`v79j`, `village_hub.js` + `village_hub_render.js`) ✅ :** Grille `28×29` (`298/298` BFS, `8/8` accès). Esplanade octogonale, Rose des Vents gravée, débordements organiques, dalles de passage, reliefs séparateurs naturels, `8` entrées fondues, particules, Arche Nord, Relais, Étal, Panneau, Belvédère Sud, `4` PNJ, verrous centrés.
@@ -46,13 +46,13 @@
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (`7` zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, *Lac Souterrain* `Z9`, Relais `Z7`.
 - **Biome 5 Volcan Cendré (`v75aq→v75az`, `v78j→v78p`, `v79k→v79n`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `biome_volcan_render.js` (`76,7 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `biome_volcan_castle.js` (`50,1 Ko`), `biome_volcan_boss.js` (`44,5 Ko`), `biome_volcan_forge.js` (`41,4 Ko`). `v79m` : *Cœur du Cratère* `Z7`. `v79n` : intérieur *Grande Forge des Cendres* `Z8`.
-- **Biome 6 Glacier (`v76a→v76h`, refonte Grand Arc `v79p→v79s`) 🔄 :** `10` zones (BFS `10/10`, `13` paires bidirectionnelles / `26` liens orientés, Boss `snow_hare`), `biome_glacier.js` (`57,7 Ko`), `biome_glacier_ext.js` (`29,3 Ko`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `biome_glacier_buildings.js` (`38,8 Ko`), `biome_glacier_refuge.js` (`34,1 Ko`). **`v79p` (1/10) :** graphe **Grand Arc** + **`Z0`**. **`v79q` (2/10) :** **`Z2` Icebergs**. **`v79r` (3/10) :** **`Z1` Hameau Boréal**. **`v79s` (4/10) :** **`Z8` Refuge Boréal** (grand chalet intérieur, cheminée, cuisine, banquet, cartes polaires, dortoir, Freya/Torvald/Halvar, `231/231` BFS `0` isolée).
+- **Biome 6 Glacier (`v76a→v76h`, refonte Grand Arc `v79p→v79t`) 🔄 :** `10` zones (BFS `10/10`, `13` paires bidirectionnelles / `26` liens orientés, Boss `snow_hare`), `biome_glacier.js` (`63,4 Ko`), `biome_glacier_ext.js` (`29,3 Ko`), `biome_glacier_atlas.js` (`14,0 Ko`), `biome_glacier_render.js` (`70,1 Ko`), `biome_glacier_buildings.js` (`39,7 Ko`), `biome_glacier_refuge.js` (`34,1 Ko`), `biome_glacier_caverne.js` (`33,4 Ko`). **`v79p` (1/10) :** graphe **Grand Arc** + **`Z0`**. **`v79q` (2/10) :** **`Z2` Icebergs**. **`v79r` (3/10) :** **`Z1` Hameau Boréal**. **`v79s` (4/10) :** **`Z8` Refuge Boréal** (`231/231` BFS). **`v79t` (5/10) :** **`Z4` Caverne des Cristaux** (grotte marine lumineuse : eau turquoise caustiques, épave, cristaux immergés, pont de cristal + 4 passerelles, monolithe 2×2 + flèche canopy, cascades jumelles, géodes, mares lumineuses, 3 arches S/E/N, `478/478` BFS `0` isolée, `thinHaz 0`).
 - **Biome 7 Ruines (`v77a→v77h`) ✅ :** `11` zones (BFS `11/11`, Boss `steel_brute`), `biome_ruines_atlas.js` (`12,5 Ko`, `824` `r7.*`), `biome_ruines_render.js` (`71,5 Ko`), `biome_ruines_buildings.js` (`58,3 Ko`).
 - **Biome 8 Sanctuaire Astral (`v78a→v78h`, `v79b→v79f`) ✅ :** `12` zones (BFS `12/12`, Boss `solar_eye`), `biome_sanctuaire_atlas.js` (`12,7 Ko`, `840` `s8.*`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_sanctuaire_buildings.js` (`61,8 Ko`). Bleu nuit & or (`v79d`), vide nuages parallaxe + îlots + cascades (`v79f`).
 - **Passages de zone (`v78m`) ✅ :** Ouvertures propres à fondu doux, chevrons lisibles.
 - **Passes antérieures ✅ :** Prairie `v75c→v75f`, Forêt `v75g→v75p`, Marais `v75q→v75z` *(archivé dans `HISTORIQUE.md`)*.
 - **Prochaine étape :**
-  1. **Refonte Glacier « Grand Arc » Étape 5/10 : `Z4` *Caverne des Cristaux***, puis `Z3`→`Z5`→`Z6`→`Z7`→`Z9` une par une. Ensuite passe de correction finale biome par biome (dont Marais) + suppression de `_tilesets_ref/`.
+  1. **Refonte Glacier « Grand Arc » Étape 6/10 : `Z3` *Crevasses Givrées***, puis `Z5`→`Z6`→`Z7`→`Z9` une par une. Ensuite passe de correction finale biome par biome (dont Marais) + suppression de `_tilesets_ref/`.
 
 ---
 
