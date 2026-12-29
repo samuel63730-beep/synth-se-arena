@@ -32,9 +32,10 @@
     { id: "lisiere_pinede", name: "Pinède du Blizzard", icon: "🌲", lvOffset: 2, bounds: { x0: 1, y0: 1, x1: 36, y1: 36 } }
   ];
   SUBZONES[6] = [
-    { id: "crete_aurores", name: "Crête des Aurores", icon: "🌌", lvOffset: 4, bounds: { x0: 2, y0: 1, x1: 35, y1: 12 } },
-    { id: "bivouac_aurores", name: "Bivouac des Aurores", icon: "⛺", lvOffset: 3, bounds: { x0: 3, y0: 14, x1: 34, y1: 23 } },
-    { id: "approche_corniche", name: "Paliers de la Corniche", icon: "🏔️", lvOffset: 3, bounds: { x0: 2, y0: 24, x1: 35, y1: 36 } }
+    { id: "crete_aurores", name: "Crête des Aurores", icon: "🌌", lvOffset: 4, bounds: { x0: 4, y0: 4, x1: 33, y1: 11 } },
+    { id: "bivouac_aurores", name: "Bivouac des Aurores", icon: "⛺", lvOffset: 3, bounds: { x0: 14, y0: 15, x1: 33, y1: 22 } },
+    { id: "passe_bastion", name: "Passe du Bastion", icon: "🏔️", lvOffset: 4, bounds: { x0: 1, y0: 15, x1: 13, y1: 22 } },
+    { id: "paliers_corniche", name: "Paliers de la Corniche", icon: "❄️", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 34, y1: 36 } }
   ];
   SUBZONES[7] = [
     { id: "portail_pic", name: "Portail de Givre", icon: "👑", lvOffset: 4, bounds: { x0: 12, y0: 1, x1: 26, y1: 7 } },
@@ -261,124 +262,227 @@
     });
   }
 
-  /* === Z6 — CORNICHE DES AURORES (38×38, overworld en paliers) === */
+  /* === Z6 — CORNICHE DES AURORES (38×38, v79w Grand Arc : 3 paliers, Bivouac & Belvédère) === */
   function buildZ6() {
     const N = SIZES[6], g = createGrid(N, T_WALL), prot = [];
-    // Palier Sud (approche : Z4 SO, Z3 S, Z5 SE)
-    fillRect(g, 3, 27, 34, 34, T_FLOOR);
-    fillRect(g, 6, 33, 10, 36, T_FLOOR);
-    fillRect(g, 17, 33, 21, 36, T_FLOOR);
-    fillRect(g, 28, 33, 32, 36, T_FLOOR);
+    const fillGrass = (cx, cy, rx, ry) => {
+      for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(N - 2, Math.ceil(cy + ry)); y++) {
+        for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(N - 2, Math.ceil(cx + rx)); x++) {
+          if (g[y][x] === T_FLOOR && ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0) g[y][x] = T_GRASS;
+        }
+      }
+    };
+    const paintLandPath = (pts, w) => {
+      const r0 = -Math.floor((w - 1) / 2), r1 = r0 + w - 1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+        const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.5));
+        for (let s = 0; s <= steps; s++) {
+          const f = s / steps, cx = Math.round(x0 + (x1 - x0) * f), cy = Math.round(y0 + (y1 - y0) * f);
+          for (let dy = r0; dy <= r1; dy++) for (let dx = r0; dx <= r1; dx++) {
+            const nx = cx + dx, ny = cy + dy;
+            if (!inB(g, nx, ny, 1)) continue;
+            if (g[ny][nx] === T_FLOOR || g[ny][nx] === T_GRASS) g[ny][nx] = T_PATH;
+          }
+        }
+      }
+    };
 
-    // Palier Médian (bivouac des Aurores) + débouché Ouest vers Bastion (Z7)
-    fillRect(g, 4, 15, 33, 23, T_FLOOR);
-    fillRect(g, 1, 16, 5, 20, T_FLOOR);
+    // 1. Palier Sud (approche depuis Z5 Pinède du Blizzard au SE)
+    fillRect(g, 5, 26, 33, 34, T_FLOOR);
+    fillRect(g, 29, 34, 31, 36, T_FLOOR); // débouché SE strict (3 cases) -> Z5
+    fillRect(g, 1, 26, 4, 36, T_WALL);
+    fillRect(g, 34, 26, 36, 36, T_WALL);
+    fillRect(g, 5, 34, 15, 36, T_WALL);
+    fillRect(g, 16, 35, 28, 36, T_WALL);
+    fillRect(g, 32, 35, 36, 36, T_WALL);
 
-    // Crête Nord (terrasse panoramique face au gouffre glacial)
-    fillRect(g, 4, 3, 33, 11, T_FLOOR);
-    fillRect(g, 16, 1, 22, 5, T_FLOOR);
+    // 2. Falaise Palier 1 -> Palier 2 (y=23..25, épaisseur 3) + 2 escaliers 3 cases
+    fillRect(g, 1, 23, 36, 25, T_WALL);
+    fillRect(g, 11, 23, 13, 25, T_PATH); // escalier Ouest
+    fillRect(g, 26, 23, 28, 25, T_PATH); // escalier Est
 
-    // Bande de falaise Sud->Médian (2 cases d'épaisseur : y=24..25) + 2 escaliers 3 cases
-    fillRect(g, 2, 24, 35, 25, T_WALL);
-    fillRect(g, 10, 23, 12, 27, T_PATH); // escalier Ouest
-    fillRect(g, 25, 23, 27, 27, T_PATH); // escalier Est
+    // 3. Palier Médian (Bivouac des Aurores & Passe du Bastion vers Z7 à l'Ouest)
+    fillRect(g, 5, 15, 33, 22, T_FLOOR);
+    fillRect(g, 4, 16, 5, 20, T_FLOOR);   // parvis intérieur des lanternes Ouest
+    fillRect(g, 1, 17, 4, 19, T_FLOOR);   // débouché Ouest strict (3 cases) -> Z7
+    fillRect(g, 21, 16, 24, 17, T_WALL);  // Pavillon du Bivouac des Aurores (4×2)
 
-    // Bande de falaise Médian->Crête (2 cases d'épaisseur : y=12..13) + grand escalier central
-    fillRect(g, 2, 12, 35, 13, T_WALL);
-    fillRect(g, 18, 11, 20, 15, T_PATH); // escalier central
+    // 4. Falaise Palier 2 -> Crête (y=12..14, épaisseur 3) + 2 escaliers 3 cases
+    fillRect(g, 1, 12, 36, 14, T_WALL);
+    fillRect(g, 15, 12, 17, 14, T_PATH); // grand escalier central (glace)
+    fillRect(g, 28, 12, 30, 14, T_PATH); // escalier Est de la Crête (neige)
 
-    // Gouffre / eau glaciale panoramique bordant les flancs Nord-Ouest & Nord-Est
-    fillRect(g, 3, 2, 12, 7, T_HAZARD);
-    fillRect(g, 26, 2, 34, 7, T_HAZARD);
+    // 5. Crête Nord (terrasse panoramique & Grand Belvédère sur le Gouffre Boréal)
+    fillRect(g, 5, 7, 32, 11, T_FLOOR);
+    fillRect(g, 14, 5, 23, 7, T_FLOOR);  // promontoire du Grand Belvédère
+    fillRect(g, 3, 1, 34, 4, T_HAZARD);  // Gouffre Boréal Nord
+    fillRect(g, 3, 5, 13, 6, T_HAZARD);  // Gouffre Boréal NO
+    fillRect(g, 24, 5, 34, 6, T_HAZARD); // Gouffre Boréal NE
 
-    // Renforts d'épaulement latéraux (≥ 3×3)
-    fillRect(g, 1, 24, 3, 27, T_WALL);
-    fillRect(g, 34, 24, 36, 27, T_WALL);
-    fillRect(g, 1, 12, 3, 15, T_WALL);
-    fillRect(g, 34, 12, 36, 15, T_WALL);
+    // 6. Congères de rencontre (uniquement sur T_FLOOR, hors axes principaux)
+    fillGrass(8, 29, 2.2, 1.8);
+    fillGrass(20, 32, 2.4, 1.5);
+    fillGrass(8, 21, 2.0, 1.2);
+    fillGrass(31, 20, 2.0, 1.6);
+    fillGrass(10, 9, 2.2, 1.4);
+    fillGrass(26, 9, 2.0, 1.4);
 
-    // Congères sur paliers
-    fillEllipse(g, 6, 30, 2.3, 1.8, T_GRASS);
-    fillEllipse(g, 32, 30, 2.3, 1.8, T_GRASS);
-    fillEllipse(g, 8, 18, 2.6, 2.0, T_GRASS);
-    fillEllipse(g, 29, 18, 2.6, 2.0, T_GRASS);
-    fillEllipse(g, 10, 10, 2.5, 1.4, T_GRASS);
-    fillEllipse(g, 28, 10, 2.5, 1.4, T_GRASS);
+    // 7. Réseau de sentiers lisibles sur terre uniquement
+    paintLandPath([[30, 36], [30, 29], [27, 29], [12, 29]], 3);
+    paintLandPath([[27, 29], [27, 22]], 3);
+    paintLandPath([[12, 29], [12, 22]], 3);
+    paintLandPath([[12, 29], [8, 31]], 2);
 
-    // Réseau de sentiers propres
-    drawPath(g, [[8, 36], [8, 31], [30, 31], [30, 36]], 3, T_PATH, true);
-    drawPath(g, [[19, 36], [19, 31]], 3, T_PATH, true);
-    drawPath(g, [[1, 18], [11, 20]], 3, T_PATH, true);
-    drawPath(g, [[11, 31], [11, 20], [26, 20], [26, 31]], 3, T_PATH, true);
-    drawPath(g, [[19, 20], [19, 1]], 3, T_PATH, true);
-    // Promenade panoramique face au gouffre
-    drawPath(g, [[14, 9], [24, 9]], 2, T_PATH, true);
-    fillRect(g, 16, 17, 21, 21, T_PATH); // aire du bivouac
+    paintLandPath([[1, 18], [12, 18], [12, 20], [27, 20], [27, 22]], 3);
+    paintLandPath([[16, 20], [16, 11]], 3);
+    paintLandPath([[27, 20], [29, 20], [29, 11]], 3);
+    paintLandPath([[29, 18], [32, 17]], 2);
+    // Parvis dégagé devant le Pavillon du Bivouac des Aurores
+    for (let y = 18; y <= 21; y++) for (let x = 19; x <= 26; x++) {
+      if (g[y][x] === T_FLOOR || g[y][x] === T_GRASS) g[y][x] = T_PATH;
+    }
 
-    protectRect(prot, 1, 15, 5, 21);
-    protectRect(prot, 6, 32, 11, 37);
-    protectRect(prot, 17, 32, 21, 37);
-    protectRect(prot, 28, 32, 33, 37);
-    protectRect(prot, 16, 1, 22, 6);
-    protectRect(prot, 2, 24, 35, 25);
-    protectRect(prot, 2, 12, 35, 13);
-    protectRect(prot, 10, 23, 12, 27);
-    protectRect(prot, 25, 23, 27, 27);
-    protectRect(prot, 18, 11, 20, 15);
+    paintLandPath([[16, 11], [16, 9], [29, 9], [29, 11]], 3);
+    paintLandPath([[16, 9], [8, 9]], 2);
+    // Terrasse dallée du Grand Belvédère
+    for (let y = 6; y <= 9; y++) for (let x = 15; x <= 22; x++) {
+      if (g[y][x] === T_FLOOR || g[y][x] === T_GRASS) g[y][x] = T_PATH;
+    }
+
+    // 8. Protection des ouvertures, falaises, escaliers, Bivouac & Belvédère
+    protectRect(prot, 29, 34, 31, 37);
+    protectRect(prot, 28, 35, 28, 37);
+    protectRect(prot, 32, 35, 32, 37);
+    protectRect(prot, 1, 17, 4, 19);
+    protectRect(prot, 1, 16, 3, 16);
+    protectRect(prot, 1, 20, 3, 20);
+    protectRect(prot, 4, 16, 5, 20);
+    protectRect(prot, 1, 23, 36, 25);
+    protectRect(prot, 1, 12, 36, 14);
+    protectRect(prot, 11, 23, 13, 25);
+    protectRect(prot, 26, 23, 28, 25);
+    protectRect(prot, 15, 12, 17, 14);
+    protectRect(prot, 28, 12, 30, 14);
+    protectRect(prot, 21, 16, 24, 17);
+    protectRect(prot, 19, 18, 26, 21);
+    protectRect(prot, 14, 5, 23, 9);
     cleanCliffContours(g, prot);
     sealBorder(g);
 
+    // Garantir thinHaz === 0 et thinWall === 0 strictement sur toute la grille
+    for (let pass = 0; pass < 3; pass++) {
+      for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+        if (g[y][x] === T_HAZARD) {
+          const nH = g[y - 1][x] === T_HAZARD || g[y - 1][x] === T_BRIDGE;
+          const sH = g[y + 1][x] === T_HAZARD || g[y + 1][x] === T_BRIDGE;
+          const wH = g[y][x - 1] === T_HAZARD || g[y][x - 1] === T_BRIDGE;
+          const eH = g[y][x + 1] === T_HAZARD || g[y][x + 1] === T_BRIDGE;
+          if ((!nH && !sH) || (!wH && !eH)) g[y][x] = T_FLOOR;
+        } else if (g[y][x] === T_WALL) {
+          const nW = g[y - 1][x] === T_WALL, sW = g[y + 1][x] === T_WALL;
+          const wW = g[y][x - 1] === T_WALL, eW = g[y][x + 1] === T_WALL;
+          if ((!nW && !sW) || (!wW && !eW)) g[y][x] = T_FLOOR;
+        }
+      }
+    }
+    // Réaffirmer le Pavillon, les 4 escaliers, le parvis du Bivouac & le Grand Belvédère
+    fillRect(g, 21, 16, 24, 17, T_WALL);
+    fillRect(g, 11, 23, 13, 25, T_PATH);
+    fillRect(g, 26, 23, 28, 25, T_PATH);
+    fillRect(g, 15, 12, 17, 14, T_PATH);
+    fillRect(g, 28, 12, 30, 14, T_PATH);
+    for (let y = 18; y <= 21; y++) for (let x = 19; x <= 26; x++) g[y][x] = T_PATH;
+    for (let y = 6; y <= 9; y++) for (let x = 15; x <= 22; x++) g[y][x] = T_PATH;
+
+    // 9. Passages stricts (coordonnées partagées Z5 / Z7)
     const passages = [];
     ensurePassage(g, passages, { id: "g_z6_to_z5", axis: "x", x: Z6_S_TO_Z5.x, y: Z6_S_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", kind: "path", label: "🌲 Pinède du Blizzard", destX: Z5_N_TO_Z6.x, destY: Z5_N_TO_Z6.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "g_z6_to_z7", axis: "y", x: Z6_W_TO_Z7.x, y: Z6_W_TO_Z7.y, approachDx: 1, target: 7, dir: "next", kind: "stair_up", label: "🏰 Bastion de Givre", destX: Z7_E_TO_Z6.x - 2, destY: Z7_E_TO_Z6.y, destDir: "left" });
 
+    // 10. Coffres, POIs & décors vérifiés hors obstacles
     const chests = [], pois = [];
-    placeChest(chests, 4, 29);
-    placeChest(chests, 14, 10);
-    placeChest(chests, 32, 9);
-    placePoi(pois, 11, 17, "stele");
-    placePoi(pois, 24, 9, "shrine");
+    placeChest(chests, 7, 32);
+    placeChest(chests, 32, 17);
+    placeChest(chests, 7, 8, { rare: true });
+    placePoi(pois, 14, 17, "stele");
+    placePoi(pois, 19, 6, "shrine");
 
     return makeResult(6, g, 30, 32, {
-      campSpot: { x: 18, y: 19 }, chestSpots: chests, poiSpots: pois,
+      campSpot: { x: 22, y: 19 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.72, allowForgeShard: true,
       landmarks: {
         cliffHeights: [
-          { x0: 0, y0: 24, x1: 9, y1: 25, h: 3 }, { x0: 13, y0: 24, x1: 24, y1: 25, h: 3 }, { x0: 28, y0: 24, x1: 37, y1: 25, h: 3 },
-          { x0: 0, y0: 12, x1: 17, y1: 13, h: 4 }, { x0: 21, y0: 12, x1: 37, y1: 13, h: 4 },
-          { x0: 0, y0: 0, x1: 15, y1: 1, h: 5 }, { x0: 23, y0: 0, x1: 37, y1: 1, h: 5 }
+          { x0: 0, y0: 23, x1: 10, y1: 25, h: 3 }, { x0: 14, y0: 23, x1: 25, y1: 25, h: 3 }, { x0: 29, y0: 23, x1: 37, y1: 25, h: 3 },
+          { x0: 0, y0: 12, x1: 14, y1: 14, h: 4 }, { x0: 18, y0: 12, x1: 27, y1: 14, h: 4 }, { x0: 31, y0: 12, x1: 37, y1: 14, h: 4 },
+          { x0: 0, y0: 0, x1: 2, y1: 11, h: 4 }, { x0: 35, y0: 0, x1: 37, y1: 11, h: 4 },
+          { x0: 0, y0: 26, x1: 4, y1: 37, h: 2 }, { x0: 34, y0: 26, x1: 37, y1: 37, h: 2 },
+          { x0: 5, y0: 34, x1: 15, y1: 37, h: 2 }, { x0: 16, y0: 35, x1: 27, y1: 37, h: 2 }
         ],
+        bivouacPavilion: {
+          x0: 21, y0: 16, x1: 24, y1: 17,
+          parvisX0: 19, parvisY0: 18, parvisX1: 26, parvisY1: 21,
+          hearthX: 22, hearthY: 19
+        },
+        auroraCompass: { x: 18, y: 8 },
+        auroraViewpoints: [{ x: 15, y: 6 }, { x: 22, y: 6 }],
         stairs: [
-          { x0: 10, y0: 24, x1: 12, y1: 26, style: "snow" },
-          { x0: 25, y0: 24, x1: 27, y1: 26, style: "snow" },
-          { x0: 18, y0: 12, x1: 20, y1: 14, style: "ice" },
-          { x0: 18, y0: 3, x1: 20, y1: 5, style: "ice" }
+          { x0: 11, y0: 23, x1: 13, y1: 25, style: "snow" },
+          { x0: 26, y0: 23, x1: 28, y1: 25, style: "snow" },
+          { x0: 15, y0: 12, x1: 17, y1: 14, style: "ice" },
+          { x0: 28, y0: 12, x1: 30, y1: 14, style: "snow" }
         ],
-        auroraViewpoints: [{ x: 14, y: 9 }, { x: 24, y: 9 }],
         trees: [
-          { x: 5, y: 33, kind: "pine_snow" }, { x: 15, y: 33, kind: "pine_snow" },
-          { x: 23, y: 33, kind: "pine_snow" }, { x: 33, y: 33, kind: "pine_snow" },
-          { x: 6, y: 21, kind: "pine_snow" }, { x: 31, y: 21, kind: "pine_snow" }
+          { x: 6, y: 27, kind: "pine_snow" }, { x: 17, y: 27, kind: "pine_sm" },
+          { x: 22, y: 27, kind: "pine_snow" }, { x: 32, y: 27, kind: "pine_snow" },
+          { x: 14, y: 32, kind: "pine_sm" }, { x: 24, y: 32, kind: "pine_snow" },
+          { x: 6, y: 21, kind: "pine_snow" }, { x: 32, y: 21, kind: "pine_sm" },
+          { x: 10, y: 15, kind: "pine_snow" }
         ],
         crystals: [
-          { x: 6, y: 35 }, { x: 10, y: 35 }, { x: 15, y: 17 }, { x: 22, y: 17 },
-          { x: 15, y: 6 }, { x: 23, y: 6 }, { x: 17, y: 3 }, { x: 21, y: 3 },
-          { x: 7, y: 9 }, { x: 31, y: 9 }
+          { x: 14, y: 11 }, { x: 23, y: 11 }, { x: 31, y: 10 },
+          { x: 5, y: 10 }, { x: 14, y: 5 }, { x: 23, y: 5 },
+          { x: 19, y: 15 }, { x: 26, y: 15 }
         ],
-        boulders: [{ x: 14, y: 28, kind: "ice_rock_b" }, { x: 23, y: 28, kind: "ice_rock_a" }, { x: 30, y: 16, kind: "ice_rock_b" }],
+        boulders: [
+          { x: 16, y: 31, kind: "ice_rock_b" }, { x: 23, y: 26, kind: "ice_rock_a" },
+          { x: 32, y: 29, kind: "ice_rock_a" }, { x: 6, y: 11, kind: "ice_rock_b" },
+          { x: 27, y: 11, kind: "ice_rock_a" }
+        ],
         lanterns: [
-          { x: 9, y: 27 }, { x: 13, y: 27 }, { x: 24, y: 27 }, { x: 28, y: 27 },
-          { x: 16, y: 19 }, { x: 21, y: 19 }, { x: 17, y: 15 }, { x: 21, y: 15 },
-          { x: 17, y: 10 }, { x: 21, y: 10 }, { x: 17, y: 3 }, { x: 21, y: 3 }
+          { x: 28, y: 34 }, { x: 32, y: 34 },
+          { x: 10, y: 26 }, { x: 14, y: 26 }, { x: 25, y: 26 }, { x: 29, y: 26 },
+          { x: 19, y: 18 }, { x: 25, y: 18 },
+          { x: 4, y: 16 }, { x: 4, y: 20 },
+          { x: 14, y: 15 }, { x: 18, y: 15 }, { x: 27, y: 15 }, { x: 31, y: 15 },
+          { x: 14, y: 7 }, { x: 23, y: 7 }
         ],
         fences: [
-          { x: 13, y: 8 }, { x: 14, y: 8 }, { x: 15, y: 8 }, { x: 23, y: 8 }, { x: 24, y: 8 }, { x: 25, y: 8 }
+          { x: 19, y: 21 }, { x: 20, y: 21 }, { x: 25, y: 21 }, { x: 26, y: 21 }
         ],
         props: [
-          { x: 17, y: 17, kind: "tent_snow" }, { x: 20, y: 18, kind: "firewood" },
-          { x: 16, y: 21, kind: "crate_snow" }, { x: 20, y: 21, kind: "barrel_ice" }
+          { x: 20, y: 17, kind: "firewood" }, { x: 25, y: 17, kind: "crate_snow" },
+          { x: 26, y: 17, kind: "barrel_ice" }
         ],
-        signs: [{ x: 22, y: 30, text: "O : Bastion de Givre · SE : Pinède du Blizzard" }]
+        signs: [
+          { x: 27, y: 33, text: "SE : Pinède du Blizzard · N : Bivouac & Belvédère des Aurores" },
+          { x: 6, y: 16, text: "O : Bastion de Givre · E : Bivouac des Aurores · N : Crête des Aurores" }
+        ],
+        cornicheProps: [
+          { x: 16, y: 6, kind: "telescope" },
+          { x: 21, y: 6, kind: "telescope" },
+          { x: 14, y: 9, kind: "aurora_banner" },
+          { x: 23, y: 9, kind: "aurora_banner" },
+          { x: 10, y: 22, kind: "aurora_cairn" },
+          { x: 29, y: 22, kind: "aurora_cairn" },
+          { x: 8, y: 18, kind: "aurora_cairn" },
+          { x: 25, y: 19, kind: "bivouac_sled" },
+          { x: 19, y: 19, kind: "supply_rack" },
+          { x: 9, y: 7, kind: "aurora_spire" },
+          { x: 28, y: 7, kind: "aurora_spire" },
+          { x: 17, y: 5, kind: "warm_brazier" },
+          { x: 20, y: 5, kind: "warm_brazier" }
+        ]
       }
     });
   }

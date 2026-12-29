@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79v Grand Arc, Étape 7/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79w Grand Arc, Étape 8/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -57,8 +57,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Forêt dense de sapins enneigés, grand lac gelé traversé par un pont de rondins, Abri du Blizzard chaleureux et Clairière du Grand Sapin entre le Hameau (S), les Crevasses (O) et la Corniche (N)",
       hint: "Traversez le pont du Grand Lac Gelé vers l'Abri du Blizzard (SE) et la Clairière du Grand Sapin (NE), ou suivez les sentiers vers les Crevasses (O) et la Corniche (N)." },
     { id: "glacier_corniche", name: "Corniche des Aurores", role: "overworld", kind: "crete", icon: "🌌", hasBoss: false, isAnnex: false,
-      sub: "Crête panoramique balayée par les aurores boréales, reliant la Pinède (SE) à l'approche Est du Bastion (O)",
-      hint: "Reposez-vous au bivouac des Aurores puis avancez vers l'Ouest (Bastion de Givre)." },
+      sub: "Crête panoramique en trois paliers sous les aurores boréales : pavillon et foyer du Bivouac, Grand Belvédère sur le Gouffre Boréal et liaisons claires vers la Pinède (SE) et le Bastion (O)",
+      hint: "Grimpez les paliers vers le Grand Belvédère des Aurores, réchauffez-vous au Bivouac puis filez à l'Ouest vers le Bastion de Givre." },
     { id: "glacier_citadelle", name: "Bastion de Givre", role: "overworld", kind: "forteresse", icon: "🏰", hasBoss: false, isAnnex: false,
       sub: "Forteresse cernée de douves gelées au carrefour des Crevasses (S), de la Caverne (O) et de la Corniche (E)",
       hint: "Franchissez les douves gelées et le portail Nord pour affronter le Gardien Polaire." },
