@@ -41,9 +41,9 @@
     { id: "douves_bastion", name: "Douves Gelées", icon: "🧊", lvOffset: 4, bounds: { x0: 2, y0: 2, x1: 35, y1: 36 } }
   ];
   SUBZONES[8] = [
-    { id: "salle_cheminee", name: "Salle de la Cheminée", icon: "🔥", lvOffset: 1, bounds: { x0: 2, y0: 3, x1: 11, y1: 19 } },
-    { id: "etude_cartes", name: "Table des Cartes", icon: "🗺️", lvOffset: 1, bounds: { x0: 12, y0: 3, x1: 19, y1: 12 } },
-    { id: "dortoir_refuge", name: "Quartiers du Refuge", icon: "🛏️", lvOffset: 1, bounds: { x0: 12, y0: 13, x1: 19, y1: 19 } }
+    { id: "salle_cheminee", name: "Salle du Foyer", icon: "🔥", lvOffset: 1, bounds: { x0: 2, y0: 3, x1: 12, y1: 19 } },
+    { id: "etude_cartes", name: "Cabinet des Cartes", icon: "🗺️", lvOffset: 1, bounds: { x0: 13, y0: 3, x1: 19, y1: 12 } },
+    { id: "dortoir_refuge", name: "Dortoir du Refuge", icon: "🛏️", lvOffset: 1, bounds: { x0: 13, y0: 13, x1: 19, y1: 19 } }
   ];
   SUBZONES[9] = [
     { id: "chaussee_polaire", name: "Chaussée Polaire", icon: "❄️", lvOffset: 4, bounds: { x0: 11, y0: 22, x1: 20, y1: 30 } },
@@ -400,65 +400,92 @@
     });
   }
 
-  /* === Z8 — INTÉRIEUR REFUGE BORÉAL (22×22, annexe chaleureuse) === */
+  /* === Z8 — INTÉRIEUR REFUGE BORÉAL (22×22, Grand Chalet v79s) === */
   function buildZ8() {
     const N = SIZES[8], g = createGrid(N, T_WALL);
-    // Grande salle chaleureuse open-plan (x=2..19, y=3..19)
     fillRect(g, 2, 3, 19, 19, T_FLOOR);
-    // Tapis d'honneur central (entrée Sud -> cheminée Nord)
-    fillRect(g, 9, 5, 12, 19, T_PATH);
-    // Allée secondaire vers la table des cartes (Est) et la table du repas (Ouest)
-    fillRect(g, 4, 13, 17, 14, T_PATH);
-    fillRect(g, 13, 9, 16, 12, T_FLOOR);
+    // Allées principales : entrée Sud -> couloir central -> parvis du foyer
+    fillRect(g, 9, 14, 12, 19, T_PATH);
+    fillRect(g, 10, 6, 11, 14, T_PATH);
+    // Cloisons intérieures : Foyer/Cabinet des Cartes et paravent du Dortoir
+    fillRect(g, 13, 3, 13, 7, T_WALL);
+    fillRect(g, 15, 13, 19, 13, T_WALL);
+
+    const interiorProps = [
+      // Cuisine / garde-manger (Nord-Ouest)
+      { kind: "pantry_shelf",    x: 2,  y: 3,  w: 3, h: 1 },
+      { kind: "cooking_kettle",  x: 5,  y: 3,  w: 2, h: 2 },
+      { kind: "wood_barrels",    x: 2,  y: 5,  w: 1, h: 2 },
+      // Foyer monumental & fauteuil (Nord)
+      { kind: "firewood_rack",   x: 7,  y: 3,  w: 1, h: 2 },
+      { kind: "grand_fireplace", x: 8,  y: 3,  w: 4, h: 2, animated: true },
+      { kind: "hearth_armchair", x: 12, y: 5,  w: 1, h: 1 },
+      // Cabinet des cartes polaires (Nord-Est)
+      { kind: "study_bookshelf", x: 14, y: 3,  w: 3, h: 1 },
+      { kind: "globe_stand",     x: 19, y: 3,  w: 1, h: 2 },
+      { kind: "polar_map_table", x: 15, y: 7,  w: 3, h: 2 },
+      { kind: "chart_rack",      x: 19, y: 7,  w: 1, h: 2 },
+      { kind: "study_stool",     x: 16, y: 9,  w: 1, h: 1 },
+      // Table de banquet & chaises (Centre-Ouest)
+      { kind: "chair_nw",        x: 4,  y: 10, w: 1, h: 1 },
+      { kind: "chair_ne",        x: 6,  y: 10, w: 1, h: 1 },
+      { kind: "banquet_table",   x: 4,  y: 11, w: 3, h: 2 },
+      { kind: "chair_sw",        x: 4,  y: 13, w: 1, h: 1 },
+      { kind: "chair_se",        x: 6,  y: 13, w: 1, h: 1 },
+      // Vestiaire / accueil (Sud-Ouest)
+      { kind: "coat_rack",       x: 2,  y: 16, w: 1, h: 2 },
+      { kind: "welcome_bench",   x: 4,  y: 17, w: 2, h: 1 },
+      { kind: "log_basket",      x: 2,  y: 19, w: 2, h: 1 },
+      // Dortoir du Refuge (Sud-Est)
+      { kind: "bed_crimson",     x: 17, y: 14, w: 2, h: 2 },
+      { kind: "nightstand_a",    x: 19, y: 14, w: 1, h: 1 },
+      { kind: "bed_teal",        x: 17, y: 17, w: 2, h: 2 },
+      { kind: "nightstand_b",    x: 19, y: 17, w: 1, h: 1 },
+      { kind: "foot_trunk",      x: 14, y: 19, w: 2, h: 1 }
+    ];
+    for (const it of interiorProps) fillRect(g, it.x, it.y, it.x + it.w - 1, it.y + it.h - 1, T_WALL);
+
+    const npcSpots = [
+      { id: "gardienne_freya",     name: "Gardienne Freya",     role: "keeper",  x: 9,  y: 6,  dir: "down" },
+      { id: "cartographe_torvald", name: "Cartographe Torvald", role: "scholar", x: 14, y: 8,  dir: "right" },
+      { id: "trappeur_halvar",     name: "Trappeur Halvar",     role: "trapper", x: 7,  y: 12, dir: "left" }
+    ];
+    for (const np of npcSpots) g[np.y][np.x] = T_WALL;
+
     sealBorder(g);
 
     const passages = [];
-    ensurePassage(g, passages, { id: "g_z8_to_z1", axis: "x", x: Z8_EXIT.x, y: Z8_EXIT.y, approachDy: -1, width: 2, target: 1, dir: "prev", kind: "door_exit", label: "🏘️ Hameau Boréal", destX: Z1_CHALET.x, destY: Z1_CHALET.y + 2, destDir: "down" });
+    ensurePassage(g, passages, {
+      id: "g_z8_to_z1", axis: "x", x: Z8_EXIT.x, y: Z8_EXIT.y, approachDy: -1, width: 2,
+      target: 1, dir: "prev", kind: "door_exit", label: "🏘️ Hameau Boréal",
+      destX: Z1_CHALET.x, destY: Z1_CHALET.y + 2, destDir: "down"
+    });
 
     const chests = [], pois = [];
-    placeChest(chests, 3, 7);
-    placeChest(chests, 18, 12);
-    placePoi(pois, 13, 6, "shrine");
+    placeChest(chests, 3, 5);
+    placeChest(chests, 18, 4);
+    placePoi(pois, 7, 6, "shrine");
+    placePoi(pois, 15, 11, "stele");
 
     return makeResult(8, g, 10, 17, {
       chestSpots: chests, poiSpots: pois, passages,
       patrolCount: 0, levelShift: 1, sectorProgress: 0.22, allowForgeShard: false,
       landmarks: {
         room: { x0: 2, y0: 3, x1: 19, y1: 19, style: "timber_lodge" },
-        interiorProps: [
-          // Cheminée animée au Nord + tapis de foyer
-          { kind: "fireplace_lit", x: 9, y: 3, w: 3, h: 2, animated: true },
-          { kind: "rug_hearth", x: 8, y: 5, w: 5, h: 2 },
-          // Tapis d'entrée
-          { kind: "rug_main", x: 9, y: 15, w: 4, h: 4 },
-          // Cuisine / réserves (Nord-Ouest)
-          { kind: "shelf_food", x: 3, y: 3, w: 3, h: 1 },
-          { kind: "kettle", x: 6, y: 5, w: 1, h: 1 },
-          { kind: "barrel_ice", x: 3, y: 5, w: 1, h: 1 },
-          // Grande table & chaises (Ouest)
-          { kind: "long_table", x: 4, y: 9, w: 4, h: 2 },
-          { kind: "chair", x: 4, y: 8 }, { kind: "chair", x: 6, y: 8 },
-          { kind: "chair", x: 4, y: 11 }, { kind: "chair", x: 6, y: 11 },
-          // Bibliothèque / étagères & table des cartes (Nord-Est)
-          { kind: "bookshelf", x: 14, y: 3, w: 4, h: 1 },
-          { kind: "bookshelf", x: 18, y: 5, w: 1, h: 3 },
-          { kind: "map_table", x: 14, y: 8, w: 3, h: 2 },
-          { kind: "chair", x: 15, y: 7 }, { kind: "chair", x: 17, y: 9 },
-          // Lits / couchettes (Sud-Est)
-          { kind: "bed_wood", x: 16, y: 14, w: 2, h: 2 },
-          { kind: "bed_wood", x: 16, y: 17, w: 2, h: 2 },
-          { kind: "nightstand", x: 18, y: 14 }, { kind: "nightstand", x: 18, y: 17 },
-          // Coin bois & banc d'accueil (Sud-Ouest)
-          { kind: "bench", x: 4, y: 15, w: 2, h: 1 },
-          { kind: "firewood", x: 3, y: 17, w: 2, h: 1 }
+        dividerX: 13,
+        dividerEndY: 7,
+        dormWallY: 13,
+        dormWallX0: 15,
+        rugs: [
+          { x0: 8,  y0: 6,  x1: 11, y1: 8,  style: "hearth" },
+          { x0: 10, y0: 9,  x1: 11, y1: 13, style: "runner" },
+          { x0: 9,  y0: 14, x1: 12, y1: 18, style: "entry" },
+          { x0: 3,  y0: 10, x1: 7,  y1: 13, style: "feast" },
+          { x0: 15, y0: 6,  x1: 18, y1: 10, style: "study" },
+          { x0: 15, y0: 15, x1: 16, y1: 18, style: "dorm" }
         ],
-        lanterns: [
-          { x: 8, y: 4 }, { x: 13, y: 4 }, { x: 8, y: 18 }, { x: 13, y: 18 }
-        ],
-        npcSpots: [
-          { id: "gardienne_freya", name: "Gardienne Freya", role: "keeper", x: 8, y: 7, dir: "down" },
-          { id: "cartographe_torvald", name: "Cartographe Torvald", role: "scholar", x: 13, y: 9, dir: "right" }
-        ]
+        interiorProps,
+        npcSpots
       }
     });
   }

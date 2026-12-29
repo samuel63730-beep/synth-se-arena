@@ -1,4 +1,4 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79r Grand Arc, Étape 3/10)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79s Grand Arc, Étape 4/10)
    Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
@@ -63,8 +63,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Forteresse cernée de douves gelées au carrefour des Crevasses (S), de la Caverne (O) et de la Corniche (E)",
       hint: "Franchissez les douves gelées et le portail Nord pour affronter le Gardien Polaire." },
     { id: "glacier_chalet", name: "Refuge Boréal", role: "annex", kind: "interieur", icon: "🔥", hasBoss: false, isAnnex: true,
-      sub: "Intérieur chaleureux en rondins : grande cheminée, cartes polaires et deux guides du Hameau",
-      hint: "Échangez avec les habitants du Refuge avant de ressortir sur le parvis au Sud." },
+      sub: "Intérieur chaleureux du Grand Chalet : grande cheminée, cuisine et garde-manger, table de banquet, cabinet des cartes polaires, dortoir et trois habitants du Refuge",
+      hint: "Rencontrez Freya, Torvald et Halvar avant de regagner le parvis du Hameau Boréal au Sud." },
     { id: "glacier_sanctuaire", name: "Pic du Gardien Polaire", role: "boss", kind: "sanctuaire", icon: "👑", hasBoss: true, isAnnex: false,
       sub: "Arène circulaire ceinte de pics de glace où veille le Gardien Polaire Snow_Hare",
       hint: "Avancez vers l'autel givré et défiez le Seigneur de l'Archipel Glacé." }

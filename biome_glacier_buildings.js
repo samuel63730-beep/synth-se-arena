@@ -448,289 +448,7 @@
     if (EXT.drawAtmosphere) EXT.drawAtmosphere(rc, theme);
   }
 
-  /* 6. Z8 — INTÉRIEUR REFUGE BORÉAL (glacier_chalet, 22×22) */
-  const _z8C = typeof WeakMap === "function" ? new WeakMap() : null;
-  function getZ8Props(s) {
-    const lm = s && s.landmarks; if (!lm || !Array.isArray(lm.interiorProps)) return null;
-    if (_z8C && _z8C.has(lm)) return _z8C.get(lm);
-    const by = Object.create(null);
-    const add = (c, r, it, ox, oy) => { (by[c + "," + r] = by[c + "," + r] || []).push({ it, ox, oy }); };
-    for (let i = 0; i < lm.interiorProps.length; i++) {
-      const it = lm.interiorProps[i], w = it.w || 1, h = it.h || 1, k = it.kind;
-      if (k === "rug_hearth" || k === "rug_main") continue;
-      if (k === "fireplace_lit" || k === "long_table" || k === "map_table" || k === "bed_wood") {
-        for (let ox = 0; ox < w; ox++) add(it.x + ox, it.y + h - 1, it, ox, h - 1);
-      } else for (let oy = 0; oy < h; oy++) for (let ox = 0; ox < w; ox++) add(it.x + ox, it.y + oy, it, ox, oy);
-    }
-    if (_z8C) _z8C.set(lm, by);
-    return by;
-  }
-
-  function drawFrostedWindow(ctx, sx, sy, t, ph) {
-    const f = (c, x, y, w, h) => fr(ctx, c, sx + x, sy + y, w, h);
-    const g = ctx.createLinearGradient(sx + 5, sy + 4, sx + 5, sy + 24);
-    g.addColorStop(0, "#1d3b66"); g.addColorStop(0.55, "#4679ad"); g.addColorStop(1, "#bae6fd");
-    f("#2c1b12", 3, 2, 26, 23); f("#5c3b24", 4, 3, 24, 21);
-    ctx.fillStyle = g; ctx.fillRect(sx + 6, sy + 5, 20, 17);
-    f(`rgba(224,242,254,${(0.55 + 0.35 * osc(t, 1.8, ph)).toFixed(2)})`, 8, 7, 5, 2);
-    f("rgba(255,255,255,0.45)", 18, 8, 2, 2); f("rgba(255,255,255,0.35)", 10, 14, 3, 1);
-    f("rgba(232,248,255,0.75)", 6, 5, 5, 3); f("rgba(232,248,255,0.65)", 21, 5, 5, 3); f("rgba(218,242,255,0.72)", 6, 19, 20, 3);
-    f("#3d2618", 15, 5, 2, 17); f("#3d2618", 6, 13, 20, 2); f("#6b442a", 2, 23, 28, 3); f("#dbeafe", 4, 22, 24, 2);
-  }
-
-  function drawChaletInteriorWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
-    const rm = s && s.landmarks && s.landmarks.room; if (!rm) return false;
-    const f = (col, x, y, w, h) => fr(ctx, col, sx + x, sy + y, w, h);
-    if (r === 0 || r >= rm.y1 + 2 || c === 0 || c >= rm.x1 + 2) {
-      f("#121824", 0, 0, T, T); if (r === 0 && c >= 1 && c <= rm.x1 + 1) f("#231914", 0, T - 3, T, 3); return true;
-    }
-    if (c >= 9 && c <= 11 && r <= 2) {
-      f("#2c3846", 0, 0, T, T); spr(ctx, r === 1 ? "g6.int_swall_m" : "g6.int_swall_b", sx, sy, T, T); f("rgba(24,30,40,0.28)", 0, 0, T, T);
-      for (let py = 0; py < T; py += 8) {
-        const off = ((py / 8 + r) & 1) * 8;
-        f("rgba(18,22,28,0.45)", 0, py, T, 1); f("rgba(162,184,204,0.22)", 0, py + 1, T, 1);
-        f("rgba(18,22,28,0.38)", off, py, 1, 8); f("rgba(18,22,28,0.38)", off + 16, py, 1, 8);
-      }
-      if (c === 9) f("#1c242e", 0, 0, 3, T); if (c === 11) f("#1c242e", T - 3, 0, 3, T);
-      if (r === 2 && c === 10) { f("#4a3222", 4, 6, 24, 16); f("#738fa8", 6, 8, 20, 12); f("#dbeafe", 15, 9, 2, 10); f("#dbeafe", 10, 13, 12, 2); }
-      if (r === 2) f("#563522", 0, T - 3, T, 3);
-      return true;
-    }
-    if (r === 1 || r === 2) {
-      f("#2d1d14", 0, 0, T, T); spr(ctx, r === 1 ? "g6.int_bwall_t" : "g6.int_bwall_b", sx, sy, T, T);
-      f(r === 1 ? "rgba(22,13,9,0.28)" : "rgba(58,36,22,0.18)", 0, 0, T, T);
-      const beam = c === 2 || c === 8 || c === 12 || c === 19;
-      if (r === 1) {
-        f("#1f140d", 0, 0, T, 5); f("#593822", 0, 5, T, 4); f("#875938", 0, 6, T, 1);
-        if (beam) { f("#24160e", 12, 0, 8, T); f("#5e3b24", 13, 0, 5, T); }
-        if (c === 4 || c === 15 || c === 16) drawFrostedWindow(ctx, sx, sy + 4, t, c * 0.8);
-      } else {
-        if (beam) { f("#24160e", 12, 0, 8, T); f("#5e3b24", 13, 0, 5, T); }
-        f("#3d2618", 0, 22, T, 10); f("#5c3b24", 0, 22, T, 2); f("#46586b", 0, 26, T, 6); f("#667d94", 0, 26, T, 2);
-        if (c === 6 || c === 7 || c === 13) drawFrostedWindow(ctx, sx, sy - 2, t, c * 0.6 + 0.5);
-        else if (c === 2 && !sprClean(ctx, "g6.int_paint_a", sx + 2, sy + 2, 28, 18)) f("#3b5e85", 4, 4, 24, 14);
-        else if (c === 18 && !sprClean(ctx, "g6.int_paint_b", sx + 2, sy + 2, 28, 18)) f("#4f7296", 4, 4, 24, 14);
-        if (c === 8 || c === 12) {
-          f("#1f242e", 13, 8, 6, 10); f("#fbbf24", 14, 9, 4, 5); f("#fef08a", 15, 10, 2, 2);
-          drawGlow(ctx, sx + 16, sy + 11, 22, "255,190,88", 0.22 + 0.08 * osc(t, 5.2, c));
-        }
-        if (c >= 3 && c <= 18 && (c < 9 || c > 11)) {
-          f("#1f4f3c", 0, 1, T, 3); if (!(c & 1)) { f("#dc2626", 8, 2, 3, 2); f("#eab308", 22, 2, 3, 2); }
-        }
-      }
-      return true;
-    }
-    f("#231710", 0, 0, T, T);
-    const isW = c === rm.x0 - 1, isE = c === rm.x1 + 1, isS = r === rm.y1 + 1;
-    if (isW || isE) {
-      f("#4a301e", isW ? 18 : 0, 0, 14, T); f("#6b442b", isW ? 20 : 8, 0, 4, T);
-      f("#475c70", isW ? 26 : 0, 0, 6, T); f("#8aa8c2", isW ? 26 : 5, 0, 1, T);
-      if (r === 8 || r === 15) {
-        const lx = isW ? 22 : 4;
-        f("#1e293b", lx, 8, 6, 12); f("#7dd3fc", lx + 1, 10, 4, 8); f("#e0f2fe", lx + 1, 10, 2, 4);
-      }
-    }
-    if (isS) {
-      f("#3d2618", 0, 0, T, 22); f("#5c3b24", 0, 2, T, 4); f("#475c70", 0, 16, T, 6); f("#24160e", 0, 22, T, 10);
-      if (c === 9 || c === 12) { f("#2b190f", c === 9 ? 22 : 0, 0, 10, T); f("#7a4e30", c === 9 ? 24 : 2, 0, 6, T - 4); f("#fbbf24", c === 9 ? 26 : 4, 10, 2, 4); }
-    }
-    void nW; void sW; void wW; void eW; return true;
-  }
-
-  function drawBlueRugCell(ctx, sx, sy, r, c, x0, y0, x1, y1, warm) {
-    const f = (col, x, y, w, h) => fr(ctx, col, sx + x, sy + y, w, h);
-    const nE = r === y0, sE = r === y1, wE = c === x0, eE = c === x1;
-    const gold = warm ? "#f59e0b" : "#eab308", ice = warm ? "#fde68a" : "#93c5fd";
-    f(warm ? "#223b66" : "#183768", 0, 0, T, T);
-    f(warm ? "#2f5185" : "#244e8c", wE ? 3 : 0, nE ? 3 : 0, T - (wE ? 3 : 0) - (eE ? 3 : 0), T - (nE ? 3 : 0) - (sE ? 3 : 0));
-    if (nE) { f(gold, 0, 2, T, 3); f(ice, 0, 6, T, 1); for (let x = 2; x < T; x += 5) f("#e5d5b0", x, 0, 2, 2); }
-    if (sE) { f(gold, 0, T - 5, T, 3); f(ice, 0, T - 7, T, 1); for (let x = 2; x < T; x += 5) f("#e5d5b0", x, T - 2, 2, 2); }
-    if (wE) { f(gold, 2, 0, 3, T); f(ice, 6, 0, 1, T); }
-    if (eE) { f(gold, T - 5, 0, 3, T); f(ice, T - 7, 0, 1, T); }
-    if (!nE && !sE && !((r + c) & 1)) {
-      ctx.fillStyle = warm ? "rgba(253,224,71,0.22)" : "rgba(186,230,253,0.20)";
-      ctx.beginPath(); ctx.moveTo(sx + 16, sy + 8); ctx.lineTo(sx + 24, sy + 16); ctx.lineTo(sx + 16, sy + 24); ctx.lineTo(sx + 8, sy + 16); ctx.closePath(); ctx.fill();
-      f(warm ? "rgba(245,158,11,0.38)" : "rgba(234,179,8,0.30)", 14, 14, 4, 4);
-    } else if (((r + c) & 1) && !wE && !eE) { f("rgba(224,242,254,0.14)", 15, 12, 2, 8); f("rgba(224,242,254,0.14)", 12, 15, 8, 2); }
-  }
-
-  function drawChaletInteriorGround(ctx, sx, sy, r, c, tile, rc, s) {
-    const rm = s && s.landmarks && s.landmarks.room; if (!rm || tile === T_WALL) return false;
-    const f = (col, x, y, w, h) => fr(ctx, col, sx + x, sy + y, w, h);
-    if (tile === T_PASSAGE && r === rm.y1 + 1) { f("#354b63", 0, 0, T, T); f("#8cb5d9", 0, 0, T, 6); f("#d9ecfa", 2, 2, T - 4, 4); return true; }
-    if (!inRect(c, r, rm)) return false;
-    const h = GH.tileHash ? GH.tileHash(r, c, 409) : ((r * 7 + c * 13) & 255);
-    if (c >= 8 && c <= 12 && r >= 3 && r <= 6) {
-      if (!spr(ctx, "g6.int_stone_" + (h % 3), sx, sy, T, T)) f("#586d82", 0, 0, T, T);
-      f("rgba(255,190,110,0.08)", 0, 0, T, T);
-      if (r === 6) f("rgba(26,32,42,0.34)", 0, T - 2, T, 2); if (c === 8) f("rgba(26,32,42,0.28)", 0, 0, 2, T); if (c === 12) f("rgba(26,32,42,0.28)", T - 2, 0, 2, T);
-    } else if (c >= 13 && c <= 17 && r >= 7 && r <= 10) {
-      if (!spr(ctx, "g6.int_stone_0", sx, sy, T, T)) f("#5f7488", 0, 0, T, T);
-      f("rgba(24,42,68,0.16)", 0, 0, T, T);
-      if (r === 7) f("rgba(234,179,8,0.30)", 0, 0, T, 2); if (r === 10) f("rgba(234,179,8,0.30)", 0, T - 2, T, 2);
-      if (c === 13) f("rgba(234,179,8,0.22)", 0, 0, 2, T); if (c === 17) f("rgba(234,179,8,0.22)", T - 2, 0, 2, T);
-    } else {
-      if (!spr(ctx, "g6.int_wood_" + (h % 3), sx, sy, T, T)) f("#7e5638", 0, 0, T, T);
-      f("rgba(42,24,12,0.12)", 0, 15, T, 1); if (c === rm.x0) f("rgba(24,14,8,0.22)", 0, 0, 4, T); if (c === rm.x1) f("rgba(24,14,8,0.22)", T - 4, 0, 4, T);
-    }
-    if (r === rm.y0) f("rgba(18,10,6,0.30)", 0, 0, T, 5);
-    if (c >= 8 && c <= 12 && r >= 5 && r <= 6) drawBlueRugCell(ctx, sx, sy, r, c, 8, 5, 12, 6, true);
-    else if (c >= 9 && c <= 12 && r >= 15 && r <= 18) drawBlueRugCell(ctx, sx, sy, r, c, 9, 15, 12, 18, false);
-    else if (c >= 10 && c <= 11 && r >= 7 && r <= 14) drawBlueRugCell(ctx, sx, sy, r, c, 10, 7, 11, 14, false);
-    else if (c >= 10 && c <= 11 && r === 19) {
-      f("#1e3a5f", 0, 4, T, 24); f("#eab308", 0, 6, T, 2); f("#eab308", 0, 24, T, 2); f("#2c5282", 0, 9, T, 14);
-      if (c === 10) f("#eab308", 2, 4, 2, 24); else f("#eab308", T - 4, 4, 2, 24);
-    }
-    void rc; return true;
-  }
-
-  function drawChaletExitRelief(ctx, sx, sy, r, c, t, s) {
-    const rm = s && s.landmarks && s.landmarks.room; if (!rm || r !== rm.y1 + 1 || c < 10 || c > 11) return false;
-    const gr = ctx.createLinearGradient(sx, sy, sx, sy + T);
-    gr.addColorStop(0, `rgba(186,230,253,${(0.24 + 0.12 * osc(t, 3, c * 0.5)).toFixed(2)})`);
-    gr.addColorStop(0.7, "rgba(224,242,254,0.48)"); gr.addColorStop(1, "rgba(186,230,253,0.85)");
-    ctx.fillStyle = gr; ctx.fillRect(sx, sy, T, T); fr(ctx, "#eab308", sx, sy + 1, T, 2);
-    if (c === 10) drawChevron(ctx, sx + 16, sy + 2, "S", t, "224,242,254", 0.2);
-    return true;
-  }
-
-  function drawFireplaceSlice(ctx, sx, sy, ox, t) {
-    const ty = sy - T, f = (c, x, y, w, h) => fr(ctx, c, sx + x, ty + y, w, h);
-    f("#232d38", 0, 0, T, 64); f("#3f5062", ox === 0 ? 2 : 0, 2, T - (ox === 0 ? 2 : 0) - (ox === 2 ? 2 : 0), 60);
-    for (let py = 2; py < 60; py += 9) { f("#1e2730", 0, py, T, 1); f("rgba(180,204,224,0.22)", 0, py + 1, T, 1); f("#1e2730", ((py / 9 + ox) & 1) * 10 + 4, py, 1, 9); }
-    f("#29180e", 0, 14, T, 10); f("#6b4228", 0, 15, T, 6); f("#a36c42", 0, 15, T, 2);
-    if (ox === 0 || ox === 2) {
-      const cx = ox === 0 ? 12 : 20, p = osc(t, 6.2, ox * 1.4);
-      f("#b45309", cx - 2, 10, 4, 5); f("#fef3c7", cx - 1, 5, 2, 5); f("#fbbf24", cx - 1, 2 - (p > 0.5 ? 1 : 0), 2, 3);
-      drawGlow(ctx, sx + cx, ty + 3, 14, "255,196,88", 0.24 + 0.1 * p);
-    } else {
-      f("#1e3a5f", 10, 3, 12, 11); f("#eab308", 11, 4, 10, 9); f("#38bdf8", 15, 5, 2, 7); f("#38bdf8", 12, 8, 8, 2);
-    }
-    f("#110d0c", ox === 0 ? 10 : 0, 26, ox === 1 ? T : 22, 28);
-    if (ox === 1) {
-      const p1 = osc(t, 8.4, 0.2), p2 = osc(t, 11.2, 1.5), sw = Math.sin((t || 0) * 6.5) * 2.2;
-      f("#4a1b0e", -6, 46, 44, 6); f("#5c341f", -10, 42, 26, 5); f("#4a2816", 10, 43, 28, 5); f("#ea580c", -4, 46, 40, 3); f("#fbbf24", 4, 47, 24, 2);
-      const flame = (col, pts) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(sx + pts[0], ty + pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(sx + pts[i], ty + pts[i + 1]); ctx.closePath(); ctx.fill(); };
-      flame("#ea580c", [-6, 46, 6 + sw * 0.6, 28 - p1 * 5, 16 + sw, 24 - p2 * 7, 26 - sw * 0.4, 30 - p1 * 4, 38, 46]);
-      flame("#fb923c", [0, 46, 10 + sw * 0.7, 31 - p2 * 4, 20 + sw * 0.4, 29 - p1 * 5, 30, 46]);
-      flame("#fde047", [6, 46, 16 + sw * 0.5, 34 - p1 * 4, 25, 46]);
-      f("#fef9c3", 12, 41, 8, 5);
-    }
-    f("#2e3c4c", 0, 54, T, 9); f("#667d94", 0, 54, T, 3); f("#9ab3c9", 2, 54, T - 4, 1);
-  }
-
-  function drawTableSlice(ctx, sx, sy, it, ox, t) {
-    const ty = sy - T, f = (c, x, y, w, h) => fr(ctx, c, sx + x, ty + y, w, h);
-    const lf = ox === 0, rt = ox === (it.w || 4) - 1, lP = lf ? 1 : 0, rP = rt ? 1 : 0;
-    f("rgba(18,12,8,0.34)", lf ? 2 : 0, 52, T - (lf ? 2 : 0) - (rt ? 2 : 0), 10);
-    if (lf) { f("#331e12", 4, 46, 6, 15); f("#5c3922", 5, 46, 3, 14); }
-    if (rt) { f("#331e12", 22, 46, 6, 15); f("#5c3922", 23, 46, 3, 14); }
-    f("#2c1a0f", lP, 14, T - lP - rP, 34); f("#7a4e2f", lf ? 3 : 0, 16, T - (lf ? 3 : 0) - (rt ? 3 : 0), 26);
-    f("#96633e", lf ? 3 : 0, 16, T - (lf ? 3 : 0) - (rt ? 3 : 0), 6); f("#59361f", lf ? 3 : 0, 28, T - (lf ? 3 : 0) - (rt ? 3 : 0), 1);
-    f("#4a2c19", lf ? 3 : 0, 42, T - (lf ? 3 : 0) - (rt ? 3 : 0), 5);
-    if (lf) f("#334155", 3, 17, 3, 24); if (rt) f("#334155", 26, 17, 3, 24);
-    if (it.kind !== "map_table") {
-      f("#e8dfd1", 0, 24, T, 10); f("#2563a8", 0, 25, T, 1); f("#2563a8", 0, 32, T, 1);
-      if (ox === 0) { f("#6b3e22", 10, 19, 9, 6); f("#f59e0b", 12, 20, 5, 3); f("#d97706", 16, 34, 8, 6); }
-      else if (ox === 1) {
-        const p = osc(t, 6, 0.3); f("#eab308", 12, 22, 8, 9); f("#fef3c7", 14, 14, 4, 8);
-        f("#fb923c", 14, 10 - (p > 0.5 ? 1 : 0), 4, 4); f("#fef08a", 15, 11, 2, 2);
-        drawGlow(ctx, sx + 16, ty + 12, 24, "255,196,88", 0.28 + 0.08 * p);
-      } else if (ox === 2) { f("#b45309", 6, 25, 16, 8); f("#f59e0b", 8, 26, 12, 4); f("#e2e8f0", 22, 19, 6, 7); }
-      else { f("#6b3e22", 6, 34, 9, 6); f("#38bdf8", 8, 35, 5, 3); f("#7c4a26", 14, 19, 7, 7); }
-    } else if (ox === 0) {
-      f("#1e293b", 8, 19, 5, 6); f("#e5d5b0", 18, 18, 14, 22); f("#5ba4d6", 20, 20, 12, 18);
-      f("#f1f5f9", 22, 23, 6, 5); f("#f1f5f9", 25, 30, 5, 4); f("#dc2626", 23, 24, 2, 2);
-    } else if (ox === 1) {
-      f("#e5d5b0", 0, 18, T, 22); f("#5ba4d6", 0, 20, T, 18); f("#e2f2ff", 4, 22, 10, 7); f("#f1f5f9", 16, 28, 11, 6);
-      f("#dc2626", 18, 29, 2, 2); f("#eab308", 8, 25, 2, 2); f("#78350f", 2, 32, 7, 5); f("#fef08a", 5, 33, 2, 3);
-      f("#334155", 12, 10, 8, 10); f("#fde047", 13, 12, 6, 6);
-      drawGlow(ctx, sx + 16, ty + 14, 26, "255,212,110", 0.30 + 0.08 * osc(t, 4.8, 1.1));
-    } else {
-      f("#e5d5b0", 0, 18, 10, 22); f("#5ba4d6", 0, 20, 8, 18); f("#f5ebe0", 14, 19, 10, 5);
-      f("#b45309", 13, 20, 2, 3); f("#d97706", 14, 30, 8, 8); f("#7dd3fc", 16, 32, 4, 4);
-    }
-  }
-
-  function drawBedSlice(ctx, sx, sy, it, ox) {
-    const ty = sy - T, alt = it.y >= 16, lf = ox === 0, x0 = lf ? 3 : 0, ww = T - 3;
-    const f = (c, x, y, w, h) => fr(ctx, c, sx + x, ty + y, w, h);
-    drawShadow(ctx, sx + 16, sy + 27, 16, 4, 0.28);
-    f("#2c1a0f", lf ? 1 : 0, 6, T - 1, 54); f("#6b4228", x0, 8, ww, 10); f("#96633e", x0, 8, ww, 3);
-    f("#f5efe6", x0, 18, ww, 16); f("#e2e8f0", lf ? 6 : 2, 19, 22, 10); f("#fff", lf ? 8 : 4, 20, 18, 6);
-    f(alt ? "#1e5e63" : "#7c2233", x0, 30, ww, 24); f(alt ? "#2d868c" : "#a83248", lf ? 5 : 2, 32, T - 7, 14);
-    f(alt ? "#a7f3d0" : "#fde68a", x0, 30, ww, 3); f(alt ? "#a7f3d0" : "#fde68a", x0, 47, ww, 2);
-    f("#4a2c19", lf ? 2 : 0, 54, T - 2, 6);
-  }
-
-  function drawChaletInteriorDecals(ctx, sx, sy, r, c, tile, rc, s) {
-    const idx = getZ8Props(s), list = idx && idx[c + "," + r]; if (!list) return false;
-    const t = (rc && rc.t) || 0, f = (col, x, y, w, h) => fr(ctx, col, sx + x, sy + y, w, h);
-    for (let i = 0; i < list.length; i++) {
-      const { it, ox, oy } = list[i], k = it.kind;
-      if (k === "fireplace_lit") drawFireplaceSlice(ctx, sx, sy, ox, t);
-      else if (k === "long_table" || k === "map_table") drawTableSlice(ctx, sx, sy, it, ox, t);
-      else if (k === "bed_wood") drawBedSlice(ctx, sx, sy, it, ox);
-      else if (k === "chair") {
-        drawShadow(ctx, sx + 16, sy + 25, 8, 3.5, 0.25);
-        if (r === 8 || r === 7) { f("#2c1a0f", 8, 2, 16, 22); f("#7a4e2f", 10, 4, 12, 12); f("#96633e", 10, 4, 12, 3); f("#2563a8", 10, 16, 12, 5); }
-        else if (c === 17 && r === 9) { f("#2c1a0f", 10, 4, 14, 22); f("#7a4e2f", 18, 5, 5, 18); f("#2563a8", 11, 13, 8, 7); f("#3d2516", 11, 20, 3, 5); }
-        else { f("#2c1a0f", 8, 10, 16, 16); f("#2563a8", 10, 12, 12, 8); f("#7a4e2f", 9, 19, 14, 3); f("#3d2516", 9, 22, 3, 4); f("#3d2516", 20, 22, 3, 4); }
-      } else if (k === "bookshelf" || k === "shelf_food") {
-        const isF = k === "shelf_food", vert = (it.w || 1) === 1 && (it.h || 1) >= 2;
-        drawShadow(ctx, sx + 16, sy + 29, 15, 4, 0.28);
-        if (!isF && !vert && ox % 2 === 0 && sprClean(ctx, "g6.int_shelf_a", sx, sy - 6, 32, 36)) continue;
-        if (isF && ox === 0 && sprClean(ctx, "g6.int_shelf_b", sx, sy - 6, 32, 36)) continue;
-        f("#2c1a0f", 2, -8, 28, 36); f("#5c3922", 4, -6, 24, 32);
-        const cols = isF ? ["#eab308", "#93c5fd", "#dc2626", "#f5efe6"] : ["#1e40af", "#9f1239", "#15803d", "#b45309", "#6d28d9"];
-        for (let row = 0; row < 3; row++) {
-          const ry = -3 + row * 10; f("#3b2314", 4, ry + 7, 24, 2);
-          for (let b = 0; b < (isF ? 3 : 5); b++) {
-            const bx = 6 + b * (isF ? 7 : 4); f(cols[(b + row + ox + oy) % cols.length], bx, ry + (isF ? 1 : 0), isF ? 5 : 3, isF ? 6 : 7);
-            if (isF) f("#fef3c7", bx + 1, ry, 3, 2);
-          }
-        }
-        if (vert && oy === 0) f("#eab308", 10, -11, 10, 3);
-      } else if (k === "kettle") {
-        const st = (t * 0.9) % 1; drawShadow(ctx, sx + 16, sy + 27, 10, 4, 0.30);
-        f("#1e293b", 7, 12, 18, 13); f("#334155", 9, 13, 14, 9); f("#d97706", 10, 12, 12, 3); f("#f97316", 10, 25, 12, 2);
-        f(`rgba(241,245,249,${((1 - st) * 0.55).toFixed(2)})`, Math.round(13 + Math.sin(st * 6) * 3), Math.round(9 - st * 12), 4, 3);
-      } else if (k === "barrel_ice") {
-        drawShadow(ctx, sx + 16, sy + 27, 9, 3.5, 0.28);
-        if (!sprClean(ctx, "g6.barrel_a", sx + 4, sy + 2, 24, 26)) f("#6b4228", 7, 6, 18, 20);
-        f("#d97706", 13, 2, 5, 5);
-      } else if (k === "nightstand") {
-        const p = osc(t, 5.8, r); drawShadow(ctx, sx + 16, sy + 26, 8, 3, 0.26);
-        f("#2c1a0f", 7, 10, 18, 16); f("#7a4e2f", 9, 12, 14, 11); f("#eab308", 15, 18, 2, 2);
-        f("#fef3c7", 13, 5, 4, 6); f("#fbbf24", 14, 2 - (p > 0.5 ? 1 : 0), 2, 3); drawGlow(ctx, sx + 15, sy + 4, 18, "255,196,88", 0.24 + 0.08 * p);
-      } else if (k === "bench") {
-        drawShadow(ctx, sx + 16, sy + 25, 14, 3.5, 0.26);
-        f("#2c1a0f", ox === 0 ? 3 : 0, 12, T - 3, 12); f("#8c5c38", ox === 0 ? 4 : 0, 13, T - 4, 6);
-        if (ox === 1) { f("#1e4b85", 6, 12, 14, 8); f("#eab308", 8, 14, 10, 2); }
-      } else if (k === "firewood") {
-        drawShadow(ctx, sx + 16, sy + 26, 12, 4, 0.26);
-        if (!sprClean(ctx, ox === 0 ? "g6.logs_stack_a" : "g6.logs_a", sx + 1, sy + (ox === 0 ? -2 : 10), 30, ox === 0 ? 30 : 18)) f("#6b4228", 2, 10, 28, 16);
-      } else if (k === "crate_snow") {
-        drawShadow(ctx, sx + 16, sy + 27, 10, 3.5, 0.28);
-        if (!sprClean(ctx, "g6.int_crate", sx + 2, sy - 6, 20, 34)) f("#6b4228", 4, 6, 16, 20);
-        sprClean(ctx, "g6.int_pot", sx + 16, sy + 10, 14, 16);
-      }
-    }
-    void tile; return false;
-  }
-
-  function drawChaletAtmosphere(rc) {
-    const ctx = rc.ctx, cx = rc.camX || 0, cy = rc.camY || 0, t = rc.t || 0, p = osc(t, 6.2, 0.4);
-    const fx = 10.5 * T - cx, fy = 4.2 * T - cy;
-    drawGlow(ctx, fx, fy, 138 + p * 14, "255,156,56", 0.24 + 0.08 * p); drawGlow(ctx, fx, fy - 4, 62, "255,218,120", 0.22 + 0.08 * p);
-    for (let i = 0; i < 6; i++) {
-      const c = (t * 0.55 + i * 0.167) % 1;
-      fr(ctx, `rgba(254,240,138,${((1 - c) * 0.9).toFixed(2)})`, Math.round(fx + Math.sin(c * 7 + i * 2.3) * 18), Math.round(fy - 4 - c * 46), 2, 2);
-    }
-    drawGlow(ctx, 5.5 * T - cx, 9 * T - cy, 54, "255,196,88", 0.14 + 0.05 * p);
-    drawGlow(ctx, 15.5 * T - cx, 8 * T - cy, 56, "255,212,110", 0.15 + 0.05 * p);
-    drawGlow(ctx, 11 * T - cx, 20.1 * T - cy, 68, "125,211,252", 0.18 + 0.06 * osc(t, 2.2, 0.9));
-  }
+  /* 6. Z8 — INTÉRIEUR REFUGE BORÉAL : délégué à biome_glacier_refuge.js (WE.GLACIER_REFUGE, v79s) */
 
   /* 7. Z9 — PIC DU GARDIEN POLAIRE : AUTEL RUNIQUE & COLONNES DE CRISTAL */
   const _z9C = typeof WeakMap === "function" ? new WeakMap() : null;
@@ -834,28 +552,27 @@
     }
   }
 
-  EXT.drawGroundTile = (ctx, sx, sy, r, c, tile, nb, rc, th) => { void nb; const s = rc && rc.session; return th === "glacier_chalet" ? drawChaletInteriorGround(ctx, sx, sy, r, c, tile, rc, s) : th === "glacier_sanctuaire" ? drawSanctuaryGround(ctx, sx, sy, r, c, tile, rc, s) : false; };
-  EXT.drawGroundDecal = (ctx, sx, sy, r, c, tile, rc, th) => { const s = rc && rc.session; return th === "glacier_chalet" ? drawChaletInteriorDecals(ctx, sx, sy, r, c, tile, rc, s) : th === "glacier_sanctuaire" ? drawSanctuaryDecals(ctx, sx, sy, r, c, tile, rc, s) : false; };
-  EXT.drawWallTile = (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) => th === "glacier_chalet" ? drawChaletInteriorWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) : false;
-  EXT.drawReliefTile = (ctx, sx, sy, r, c, tile, rc, th, extra) => { const s = rc && rc.session, t = (rc && rc.t) || 0; return th === "glacier_chalet" && tile === T_PASSAGE ? drawChaletExitRelief(ctx, sx, sy, r, c, t, s) : th === "glacier_sanctuaire" && tile === T_ALTAR ? drawSanctuaryAltarRelief(ctx, sx, sy, r, c, t, s, extra) : false; };
-  EXT.drawAtmosphere = (rc, th) => { if (th === "glacier_chalet") drawChaletAtmosphere(rc); else if (th === "glacier_sanctuaire") drawSanctuaryAtmosphere(rc); };
+  EXT.drawGroundTile = (ctx, sx, sy, r, c, tile, nb, rc, th) => { void nb; const s = rc && rc.session; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawGroundTile(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_sanctuaire" ? drawSanctuaryGround(ctx, sx, sy, r, c, tile, rc, s) : false; };
+  EXT.drawGroundDecal = (ctx, sx, sy, r, c, tile, rc, th) => { const s = rc && rc.session; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_sanctuaire" ? drawSanctuaryDecals(ctx, sx, sy, r, c, tile, rc, s) : false; };
+  EXT.drawWallTile = (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) => th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s)) : false;
+  EXT.drawReliefTile = (ctx, sx, sy, r, c, tile, rc, th, extra) => { const s = rc && rc.session, t = (rc && rc.t) || 0; return th === "glacier_chalet" ? Boolean(WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawReliefTile(ctx, sx, sy, r, c, tile, rc, s)) : th === "glacier_sanctuaire" && tile === T_ALTAR ? drawSanctuaryAltarRelief(ctx, sx, sy, r, c, t, s, extra) : false; };
+  EXT.drawAtmosphere = (rc, th) => { if (th === "glacier_chalet") { if (WE.GLACIER_REFUGE && WE.GLACIER_REFUGE.drawAtmosphere) WE.GLACIER_REFUGE.drawAtmosphere(rc); } else if (th === "glacier_sanctuaire") drawSanctuaryAtmosphere(rc); };
 
 
-  /* 8. EXPORTS COMPLETS (C1 + C2 — v76g) */
+  /* 8. EXPORTS COMPLETS (C1 + C2 + Refuge v79s) */
   WE._glacierBldgHelpers = {
-    VERSION: "V8.0-v76g", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
+    VERSION: "V8.0-v79s", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
     drawChaletWall, drawChaletDoorRelief, getChaletCanvas,
     drawCaveArchWall, drawCavePassage, drawCitadelGateWall, drawCitadelGatePassage,
-    drawChaletInteriorWall, drawChaletInteriorGround, drawChaletExitRelief, drawChaletInteriorDecals,
     drawSanctuaryGround, drawSanctuaryAltarRelief, drawSanctuaryDecals
   };
   WE.GLACIER_BUILDINGS = {
-    VERSION: "V8.0-v76g",
+    VERSION: "V8.0-v79s",
     drawGroundTile: (ctx, sx, sy, r, c, tile, nb, rc, th) => Boolean(EXT.drawGroundTile && EXT.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)),
     drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
       const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
       if (EXT.drawGroundDecal) EXT.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th);
-      if (lm && lm.npcSpots) for (let i = 0; i < lm.npcSpots.length; i++) if (lm.npcSpots[i].x === c && lm.npcSpots[i].y === r) drawGlacierNpc(ctx, sx, sy, lm.npcSpots[i], t);
+      if (th !== "glacier_chalet" && lm && lm.npcSpots) for (let i = 0; i < lm.npcSpots.length; i++) if (lm.npcSpots[i].x === c && lm.npcSpots[i].y === r) drawGlacierNpc(ctx, sx, sy, lm.npcSpots[i], t);
       return false;
     },
     drawWallTile: (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) =>
