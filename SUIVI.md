@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v79d` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v79e` (branche `main`, en ligne sur https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles automatiques & communication : `AGENTS.md` · Guides d'étapes : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -38,9 +38,9 @@
 
 ---
 
-## 4. État actuel (V8.0-v79d — Sanctuaire Bleu Nuit & Or vérifié 12/12 ✅)
+## 4. État actuel (V8.0-v79e — Port des Horizons enrichi ✅)
 
-- **Port des Horizons (`v79a`, `village_hub.js` + `village_hub_render.js`) ✅ :** Zone Hub 2D remplaçant l'écran d'Aventure au Sud du Village : péninsule dallée, Capitaine Balthazar, **8 pontons thématiques** (`Prairie`→`Sanctuaire`) avec barques, verrous Dojo, ambiances locales, retour sur le ponton quitté. BFS `8/8` (`0` erreur JS).
+- **Port des Horizons (`v79a`→`v79e`, `village_hub.js` + `village_hub_render.js`) ✅ :** Hub 2D vivant au Sud du Village : Arche Nord, Capitainerie, Étal, **Tableau des Traversées** (carte des 8 régions), **Longue-vue**, **Grand Phare** à faisceau rotatif, **4 PNJ**, Rose des Vents, bancs/tonneaux/parterres/stèles, océan animé (récifs, bouées, écume, mouettes), **8 quais & barques uniques** (Sanctuaire bleu nuit & or), verrous à chaînes & cadenas, tri Y corrigé. BFS `8/8` (`299` cases, `0` erreur JS).
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 » + Grotte du Dojo (`v78i` ✅), **Prairie** (`v35→v58`, 7 zones, BFS `7/7`), **Forêt** (`v49→v59`, 7 zones, BFS `7/7`).
 - **Biome 3 Marais (v61→v69) ⏸️ :** `biome_marais*.js` (7 zones, BFS `7/7`, Boss `venom_coil`). Figé ; reprise en passe finale.
 - **Biome 4 Désert (`v70→v72`, polish `v75aa→v75ap`) ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`), Grotte `Z8`, `Z9` *Lac Souterrain*, Relais `Z7`.

@@ -1,7 +1,8 @@
 /* ============================================================================
-   PORT DES HORIZONS — CONTRÔLEUR DE LA ZONE HUB DES 8 BIOMES (V8.0-v79a)
+   PORT DES HORIZONS — CONTRÔLEUR DE LA ZONE HUB DES 8 BIOMES (V8.0-v79e)
    Remplace l'écran de sélection d'Aventure par une carte portuaire 2D explorable
-   reliant les 8 biomes via 8 pontons thématiques avec ambiance d'approche.
+   reliant les 8 biomes via 8 pontons thématiques, 4 PNJ, Tableau des Traversées,
+   Longue-vue du Belvédère et ambiance chromatique d'approche.
    ============================================================================ */
 window.VillageHub = (() => {
   "use strict";
@@ -20,16 +21,47 @@ window.VillageHub = (() => {
   const ENTRY_SPAWN = { x: 14, y: 2, dir: "down" };
   const EXIT_TILES = [[14, 1], [15, 1]];
   const NORTH_ARCH_TILES = [[14, 0], [15, 0]];
-  const BEACON_TILES = [[14, 24], [15, 24]];
+  const BEACON_TILES = [[14, 25], [15, 25]];
 
-  const CAPTAIN_NPC = {
-    id: "veteran",
-    name: "Capitaine Balthazar",
-    role: "Passeur des Horizons",
-    icon: "⚓",
-    x: 12, y: 3, dir: "right",
-    tunic: "#1e3a8a", trim: "#fde047", skin: "#e0ac69", hair: "#cbd5e1", hat: "helm"
-  };
+  const HUB_NPCS = [
+    {
+      id: "veteran",
+      name: "Capitaine Balthazar",
+      role: "Passeur des Horizons",
+      icon: "⚓",
+      x: 12, y: 3, dir: "right",
+      tunic: "#1e3a8a", trim: "#fde047", skin: "#e0ac69", hair: "#cbd5e1", hat: "helm"
+    },
+    {
+      id: "merchant",
+      name: "Mousse Téo",
+      role: "Approvisionneur",
+      icon: "🧳",
+      x: 19, y: 3, dir: "down",
+      tunic: "#0f766e", trim: "#fde68a", skin: "#e0ac69", hair: "#78350f", hat: "bandana"
+    },
+    {
+      id: "scholar",
+      name: "Cartographe Éléna",
+      role: "Archiviste des Mers",
+      icon: "🧭",
+      x: 17, y: 9, dir: "left",
+      tunic: "#4338ca", trim: "#facc15", skin: "#f1c27d", hair: "#451a03", hat: "beret"
+    },
+    {
+      id: "tower_guard",
+      name: "Guetteur Solan",
+      role: "Gardien du Phare",
+      icon: "🔭",
+      x: 17, y: 24, dir: "left",
+      tunic: "#991b1b", trim: "#fde047", skin: "#e0ac69", hair: "#94a3b8", hat: "helm"
+    }
+  ];
+  const CAPTAIN_NPC = HUB_NPCS[0];
+
+  const ROUTE_BOARD = { id: "route_board", name: "Tableau des Traversées", icon: "🗺️", x: 18, y: 2 };
+  const SPYGLASS = { id: "spyglass", name: "Longue-vue du Belvédère", icon: "🔭", x: 12, y: 25 };
+  const HUB_PROPS = [ROUTE_BOARD, SPYGLASS];
 
   const LANTERNS = [
     [13, 2, "right"], [16, 2, "left"],
@@ -99,9 +131,9 @@ window.VillageHub = (() => {
   ];
 
   let inside = false, host = null, animTime = 0, activeDialogue = null;
-  let nearExit = false, nearCaptain = false, nearbyDock = null;
+  let nearExit = false, nearNpc = null, nearProp = null, nearbyDock = null;
   let canAutoExit = false, canAutoEmbark = false, cooldownUntil = 0, lockToastUntil = 0;
-  let pendingTarget = null, pendingDockId = null, cameraReady = false;
+  let pendingTarget = null, pendingDockId = null, pendingNpcId = null, pendingPropId = null, cameraReady = false;
   let atmosphere = { dominantDock: null, dominantWeight: 0, tintRgb: "0,0,0", tintAlpha: 0, vignetteRgb: "6,18,38", vignetteAlpha: 0.24, accentHex: "#38bdf8", particleKind: "breeze" };
 
   const blocked = Array.from({ length: H }, () => Array(W).fill(true));
@@ -134,6 +166,7 @@ window.VillageHub = (() => {
   function isLandTile(x, y) {
     if (x >= 13 && x <= 16 && y === 1) return true;
     if (x >= 8 && x <= 21 && y >= 2 && y <= 24) return true;
+    if (x >= 11 && x <= 18 && y === 25) return true;
     return false;
   }
 
@@ -162,31 +195,47 @@ window.VillageHub = (() => {
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) blocked[y][x] = true;
     }
-    // Péninsule & allée Nord
+    // Péninsule, allée Nord & terrasse du Phare Sud
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         if (isLandTile(x, y)) blocked[y][x] = false;
       }
     }
-    // 8 pontons marchables
+    // 8 pontons marchables & encadrement 3 tuiles sur rowY - 1 et rowY + 2
     for (const d of DOCKS) {
       for (let y = d.pier.y0; y <= d.pier.y1; y++) {
         for (let x = d.pier.x0; x <= d.pier.x1; x++) blocked[y][x] = false;
       }
-      // Décors d'encadrement strictement sur rowY - 1 et rowY + 2
       const isWest = d.side === "west";
+      const xEdge = isWest ? 8 : 21;
       const xA = isWest ? 9 : 20;
       const xB = isWest ? 11 : 18;
-      blocked[d.rowY - 1][xA] = true;
-      blocked[d.rowY - 1][xB] = true;
-      blocked[d.rowY + 2][xA] = true;
-      blocked[d.rowY + 2][xB] = true;
+      [xEdge, xA, xB].forEach(bx => {
+        blocked[d.rowY - 1][bx] = true;
+        blocked[d.rowY + 2][bx] = true;
+      });
     }
-    // Lanternes, Fanal Sud, Capitaine Balthazar & arche Nord
+    // Braseros de l'Arche Nord
+    blocked[1][13] = true; blocked[1][16] = true;
+    // Nord-Ouest : Capitainerie, tonneaux & caisses/ancre
+    [[8,2],[9,2],[10,2],[8,3],[9,3],[10,3],[11,2],[8,4]].forEach(([bx, by]) => { blocked[by][bx] = true; });
+    // Nord-Est : Tableau des Traversées, Étal portuaire & arbre fleuri
+    [[18,2],[19,2],[20,2],[21,2],[21,3]].forEach(([bx, by]) => { blocked[by][bx] = true; });
+    // Bandes inter-quais : tonneaux, bancs, table de cartes, caisses, stèles
+    [
+      [8,9],[11,9],[18,9],[21,9],
+      [8,14],[10,14],[19,14],[21,14],
+      [8,19],[21,19]
+    ].forEach(([bx, by]) => { blocked[by][bx] = true; });
+    // Belvédère Sud : arbres dorés, bancs, brasero du phare
+    [[8,24],[21,24],[11,24],[19,24],[18,25]].forEach(([bx, by]) => { blocked[by][bx] = true; });
+
+    // Lanternes, Grand Phare Sud, Arche Nord, PNJ & objets interactifs
     LANTERNS.forEach(([lx, ly]) => { blocked[ly][lx] = true; });
     BEACON_TILES.forEach(([bx, by]) => { blocked[by][bx] = true; });
     NORTH_ARCH_TILES.forEach(([nx, ny]) => { blocked[ny][nx] = true; });
-    blocked[CAPTAIN_NPC.y][CAPTAIN_NPC.x] = true;
+    HUB_NPCS.forEach(n => { blocked[n.y][n.x] = true; });
+    HUB_PROPS.forEach(p => { blocked[p.y][p.x] = true; });
 
     // Garantir toujours libres : spawn, sortie Nord, returnSpawn et triggers de tous les pontons
     blocked[ENTRY_SPAWN.y][ENTRY_SPAWN.x] = false;
@@ -204,8 +253,8 @@ window.VillageHub = (() => {
         for (let x = laneX0; x <= laneX1; x++) blocked[y][x] = false;
       }
     }
-    // Allée centrale Nord-Sud toujours libre (x=14..15, y=1..23)
-    for (let y = 1; y <= 23; y++) {
+    // Allée centrale Nord-Sud toujours libre (x=14..15, y=1..24)
+    for (let y = 1; y <= 24; y++) {
       blocked[y][14] = false;
       blocked[y][15] = false;
     }
@@ -281,7 +330,8 @@ window.VillageHub = (() => {
   function walkable(x, y) { return x >= 0 && y >= 0 && x < W && y < H && !blocked[y][x]; }
   function isExitTile(x, y) { return EXIT_TILES.some(([ex, ey]) => ex === x && ey === y); }
   function isNearExit(px, py) { return EXIT_TILES.some(([ex, ey]) => Math.abs(px - ex) + Math.abs(py - ey) <= 1); }
-  function isNearCaptain(px, py) { return Math.abs(px - CAPTAIN_NPC.x) + Math.abs(py - CAPTAIN_NPC.y) <= 1; }
+  function findNearNpc(px, py) { return HUB_NPCS.find(n => Math.abs(px - n.x) + Math.abs(py - n.y) <= 1) || null; }
+  function findNearProp(px, py) { return HUB_PROPS.find(p => Math.abs(px - p.x) + Math.abs(py - p.y) <= 1) || null; }
 
   function findTriggerDock(px, py) {
     for (const d of DOCKS) {
@@ -357,29 +407,110 @@ window.VillageHub = (() => {
     if (closeBtn) closeBtn.addEventListener("click", closeDialogue);
     const actBtn = box.querySelector("#village2d-dialogue-action");
     if (actBtn) {
+      const kind = activeDialogue.actionKind;
       actBtn.addEventListener("click", () => {
         closeDialogue();
-        if (typeof openAdventureInventory === "function") openAdventureInventory();
+        if (kind === "chart") openWorldChartModal();
+        else if (kind === "inventory" && typeof openAdventureInventory === "function") openAdventureInventory();
       });
     }
   }
 
-  function openCaptainDialogue() {
-    const dx = Math.round(player.x) - CAPTAIN_NPC.x;
-    const dy = Math.round(player.y) - CAPTAIN_NPC.y;
-    if (Math.abs(dx) >= Math.abs(dy)) CAPTAIN_NPC.dir = dx >= 0 ? "right" : "left";
-    else CAPTAIN_NPC.dir = dy >= 0 ? "down" : "up";
+  function openNpcDialogue(npc) {
+    if (!npc) return;
+    const dx = Math.round(player.x) - npc.x;
+    const dy = Math.round(player.y) - npc.y;
+    if (Math.abs(dx) >= Math.abs(dy)) npc.dir = dx >= 0 ? "right" : "left";
+    else npc.dir = dy >= 0 ? "down" : "up";
     if (mover) mover.clearPath(); else player.path = [];
     player.moving = false;
-    const unlockedCount = DOCKS.filter(isDockUnlocked).length;
+
+    const unlocked = DOCKS.filter(isDockUnlocked);
+    const cleared = DOCKS.filter(isDockBossCleared);
+    const nextLock = DOCKS.find(d => !isDockUnlocked(d));
+    let text = "", actionLabel = null, actionKind = null;
+
+    if (npc.id === "veteran") {
+      text = `Bienvenue au Port des Horizons ! Huit pontons relient le monde (${unlocked.length}/8 ouverts, ${cleared.length}/8 conquis). ${nextLock ? `Pour ouvrir la route vers « ${nextLock.shortName} », il faut : ${getDockReqText(nextLock)}.` : "Toutes les routes maritimes sont ouvertes, jeune capitaine !"}`;
+      actionLabel = "🗺️ Carte des Traversées"; actionKind = "chart";
+    } else if (npc.id === "merchant") {
+      text = "Pense à vérifier tes provisions, tes sceaux et tes potions avant de larguer les amarres ! Mes caisses arrivent fraîchement du village.";
+      actionLabel = "🎒 Inventaire"; actionKind = "inventory";
+    } else if (npc.id === "scholar") {
+      const discTotal = DOCKS.reduce((acc, d) => {
+        const z = getZoneMeta(d.id);
+        const pool = (z && Array.isArray(z.pool)) ? z.pool : [];
+        return acc + ((typeof state !== "undefined" && state && Array.isArray(state.discovered)) ? pool.filter(sp => state.discovered.includes(sp)).length : 0);
+      }, 0);
+      text = `J'ai gravé la Rose des Vents sur la place et consigné chaque traversée. Tu as déjà recensé ${discTotal} espèces des huit régions !`;
+      actionLabel = "🗺️ Consulter la carte"; actionKind = "chart";
+    } else {
+      text = cleared.length >= 8
+        ? "Le Grand Phare brille de mille feux ! Les huit gardiens s'inclinent devant ton passage."
+        : (cleared.length > 0
+          ? `Depuis la lanterne, j'aperçois déjà la lueur des terres libérées (${cleared.length}/8). Que la flamme du phare te guide !`
+          : "Le faisceau du Grand Phare veille sur les navires du port. Va jeter un œil dans la longue-vue à l'ouest !");
+    }
+
     activeDialogue = {
-      id: CAPTAIN_NPC.id, name: CAPTAIN_NPC.name, role: CAPTAIN_NPC.role,
-      icon: CAPTAIN_NPC.icon, tunic: CAPTAIN_NPC.tunic, trim: CAPTAIN_NPC.trim,
-      text: `Bienvenue au Port des Horizons ! Huit pontons mènent aux huit régions du monde (${unlockedCount}/8 ouverts). Approche d'un quai pour sentir son atmosphère, puis avance au bout du ponton pour embarquer.`,
-      actionLabel: "🎒 Inventaire"
+      id: npc.id, name: npc.name, role: npc.role,
+      icon: npc.icon, tunic: npc.tunic, trim: npc.trim,
+      text, actionLabel, actionKind
     };
     if (typeof playSFX === "function") playSFX("click");
     renderDialogueUI();
+  }
+
+  function openSpyglassDialogue() {
+    if (mover) mover.clearPath(); else player.path = [];
+    player.moving = false;
+    const unlocked = DOCKS.filter(isDockUnlocked);
+    const cleared = DOCKS.filter(isDockBossCleared);
+    const vistas = [
+      unlocked.some(d => d.id === "volcan") ? "un panache de braises orange à l'ouest" : "des nuages rouges lointains",
+      unlocked.some(d => d.id === "glacier") ? "des pics de glace étincelants à l'est" : "une brume glaciale à l'horizon",
+      unlocked.some(d => d.id === "sanctuaire") ? "une cité d'or et d'azur flottant sous les étoiles" : "un faible éclat doré au-dessus des flots"
+    ];
+    activeDialogue = {
+      id: SPYGLASS.id, name: SPYGLASS.name, role: "Belvédère Sud",
+      icon: SPYGLASS.icon, tunic: "#1e293b", trim: "#fde047",
+      text: `À travers la lentille en laiton, tu distingues ${vistas.join(", ")}. (${unlocked.length}/8 routes ouvertes · ${cleared.length}/8 régions pacifiées.)`,
+      actionLabel: "🗺️ Ouvrir la carte", actionKind: "chart"
+    };
+    if (typeof playSFX === "function") playSFX("click");
+    renderDialogueUI();
+  }
+
+  function openWorldChartModal() {
+    if (typeof openModal !== "function") return;
+    const rows = DOCKS.map(d => {
+      const z = getZoneMeta(d.id);
+      const unlocked = isDockUnlocked(d);
+      const cleared = isDockBossCleared(d);
+      const pool = (z && Array.isArray(z.pool)) ? z.pool : [];
+      const disc = (typeof state !== "undefined" && state && Array.isArray(state.discovered))
+        ? pool.filter(sp => state.discovered.includes(sp)).length : 0;
+      const lv = (z && Array.isArray(z.lvRange)) ? `Niv. ${z.lvRange[0]}–${z.lvRange[1]}` : "";
+      return `
+        <div class="flex items-center justify-between gap-2 bg-[#131924] rounded-lg border ${unlocked ? "border-slate-700" : "border-rose-900/60"} p-2">
+          <div class="min-w-0">
+            <div class="text-xs font-black ${unlocked ? "text-amber-200" : "text-slate-400"} truncate">${d.icon} ${escHtml(d.shortName)}${cleared ? " 👑" : (unlocked ? "" : " 🔒")}</div>
+            <div class="text-[10px] ${unlocked ? "text-slate-300" : "text-rose-300"}">${unlocked ? `${lv ? lv + " · " : ""}🐾 ${disc}/${pool.length}` : escHtml(getDockReqText(d))}</div>
+          </div>
+          ${unlocked
+            ? `<button onclick="closeModal(); VillageHub.embark('${d.id}')" class="rpg-btn rpg-btn-gold px-2.5 py-1 text-[10px] font-black flex-shrink-0">⛵ Partir</button>`
+            : `<span class="text-[10px] text-rose-400 font-bold flex-shrink-0">Dojo</span>`}
+        </div>`;
+    }).join("");
+    openModal(`
+      <div class="text-left">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h3 class="text-sm font-black text-amber-300">🗺️ Carte des 8 Traversées</h3>
+          <button onclick="closeModal()" class="rpg-btn px-2 py-1 text-[10px]">Fermer</button>
+        </div>
+        <div class="space-y-1.5 max-h-[60vh] overflow-y-auto pr-0.5">${rows}</div>
+      </div>
+    `);
   }
 
   function openDockInfoModal(dock) {
@@ -421,9 +552,14 @@ window.VillageHub = (() => {
     if (questBtn) questBtn.style.display = "none";
 
     if (npcBtn) {
-      if (inside && nearCaptain && !activeDialogue) {
+      if (inside && nearNpc && !activeDialogue) {
         npcBtn.style.display = "flex";
-        npcBtn.innerHTML = `<span>💬 Parler : <b>${escHtml(CAPTAIN_NPC.name)}</b></span><span style="font-size:11px;opacity:.9">Port</span>`;
+        npcBtn.innerHTML = `<span>💬 Parler : <b>${escHtml(nearNpc.name)}</b></span><span style="font-size:11px;opacity:.9">Port</span>`;
+      } else if (inside && nearProp && !activeDialogue) {
+        npcBtn.style.display = "flex";
+        npcBtn.innerHTML = nearProp.id === "route_board"
+          ? `<span>🗺️ Consulter : <b>${escHtml(nearProp.name)}</b></span><span style="font-size:11px;opacity:.9">Carte</span>`
+          : `<span>🔭 Regarder : <b>${escHtml(nearProp.name)}</b></span><span style="font-size:11px;opacity:.9">Horizon</span>`;
       } else if (inside && nearbyDock && !activeDialogue) {
         npcBtn.style.display = "flex";
         npcBtn.innerHTML = `<span>ℹ️ Infos : <b>${escHtml(nearbyDock.shortName)}</b></span><span style="font-size:11px;opacity:.9">Région</span>`;
@@ -488,10 +624,13 @@ window.VillageHub = (() => {
     if (ta) {
       if (typeof ta.loadSheet === "function") {
         ta.loadSheet("village").then(r => { if (r && r.ok) inv(); });
+        ta.loadSheet("interior").then(r => { if (r && r.ok) inv(); });
         ta.loadSheet("characters").then(() => {});
       }
       if (typeof ta.loadFdrSheet === "function") {
         ta.loadFdrSheet("fd_desert").then(r => { if (r && r.ok) inv(); });
+        ta.loadFdrSheet("fd_desert_houses").then(r => { if (r && r.ok) inv(); });
+        ta.loadFdrSheet("fdr_dungeon").then(r => { if (r && r.ok) inv(); });
         ta.loadFdrSheet("fdr_caves").then(r => { if (r && r.ok) inv(); });
       }
     }
@@ -510,7 +649,8 @@ window.VillageHub = (() => {
     const opts = (enterOpts && typeof enterOpts === "object") ? enterOpts : {};
     const retDock = opts.returnZoneId ? DOCKS.find(d => d.id === opts.returnZoneId) : null;
     const spawn = retDock ? retDock.returnSpawn : ENTRY_SPAWN;
-    inside = true; activeDialogue = null; pendingTarget = null; pendingDockId = null;
+    inside = true; activeDialogue = null;
+    pendingTarget = null; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
     canAutoExit = false;
     canAutoEmbark = false;
     cooldownUntil = performance.now() + 700;
@@ -529,8 +669,8 @@ window.VillageHub = (() => {
   function applyExitMidpoint() {
     const exitHost = host;
     inside = false; activeDialogue = null;
-    nearExit = false; nearCaptain = false; nearbyDock = null;
-    pendingTarget = null; pendingDockId = null;
+    nearExit = false; nearNpc = null; nearProp = null; nearbyDock = null;
+    pendingTarget = null; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
     if (exitHost && typeof exitHost.onExitComplete === "function") exitHost.onExitComplete();
     host = null;
   }
@@ -547,7 +687,8 @@ window.VillageHub = (() => {
     if (!inside || isTransitioning()) return false;
     closeDialogue();
     if (mover) mover.clearPath(); else player.path = [];
-    player.moving = false; pendingTarget = null; pendingDockId = null;
+    player.moving = false;
+    pendingTarget = null; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
     if (typeof playSFX === "function") playSFX("door");
     if (fadeCtrl) fadeCtrl.trigger(applyExitMidpoint);
     else applyExitMidpoint();
@@ -568,16 +709,30 @@ window.VillageHub = (() => {
     if (!trigDock) canAutoEmbark = true;
 
     const nExit = isNearExit(px, py);
-    const nCapt = isNearCaptain(px, py);
+    const nNpc = findNearNpc(px, py);
+    const nProp = findNearProp(px, py);
     const nDock = findNearbyDock(px, py);
-    const changed = nExit !== nearExit || nCapt !== nearCaptain || (nDock ? nDock.id : "") !== (nearbyDock ? nearbyDock.id : "");
-    nearExit = nExit; nearCaptain = nCapt; nearbyDock = nDock;
+    const changed = nExit !== nearExit
+      || (nNpc ? nNpc.id : "") !== (nearNpc ? nearNpc.id : "")
+      || (nProp ? nProp.id : "") !== (nearProp ? nearProp.id : "")
+      || (nDock ? nDock.id : "") !== (nearbyDock ? nearbyDock.id : "");
+    nearExit = nExit; nearNpc = nNpc; nearProp = nProp; nearbyDock = nDock;
     if (changed) updateActionButtons();
 
     if (pendingTarget && !player.moving) {
-      const t = pendingTarget, dId = pendingDockId;
-      pendingTarget = null; pendingDockId = null;
-      if (t === "captain" && nCapt) { openCaptainDialogue(); return; }
+      const t = pendingTarget, dId = pendingDockId, nId = pendingNpcId, pId = pendingPropId;
+      pendingTarget = null; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
+      if (t === "npc" && nId) {
+        const npc = HUB_NPCS.find(item => item.id === nId);
+        if (npc && Math.abs(px - npc.x) + Math.abs(py - npc.y) <= 1) { openNpcDialogue(npc); return; }
+      }
+      if (t === "prop" && pId) {
+        const prop = HUB_PROPS.find(item => item.id === pId);
+        if (prop && Math.abs(px - prop.x) + Math.abs(py - prop.y) <= 1) {
+          if (prop.id === "route_board") openWorldChartModal(); else openSpyglassDialogue();
+          return;
+        }
+      }
       if (t === "exit" && nExit) { exit(); return; }
       if (t === "dock_info" && dId) {
         const d = DOCKS.find(item => item.id === dId);
@@ -628,6 +783,19 @@ window.VillageHub = (() => {
     }
   }
 
+  function walkToAdjacent(targetX, targetY, kind, id) {
+    const px = Math.round(player.x), py = Math.round(player.y);
+    const adj = [[targetX + 1, targetY], [targetX - 1, targetY], [targetX, targetY + 1], [targetX, targetY - 1]]
+      .filter(([ax, ay]) => walkable(ax, ay));
+    adj.sort((a, b) => (Math.abs(a[0] - px) + Math.abs(a[1] - py)) - (Math.abs(b[0] - px) + Math.abs(b[1] - py)));
+    if (adj.length) {
+      pendingTarget = kind; pendingDockId = null;
+      pendingNpcId = kind === "npc" ? id : null;
+      pendingPropId = kind === "prop" ? id : null;
+      moveTo(adj[0][0], adj[0][1]);
+    }
+  }
+
   function onTapTile(tx, ty) {
     if (!inside || isTransitioning()) return;
     if (activeDialogue) closeDialogue();
@@ -636,16 +804,25 @@ window.VillageHub = (() => {
     // Sortie Nord -> Village
     if (isExitTile(tx, ty) || NORTH_ARCH_TILES.some(([ax, ay]) => ax === tx && ay === ty)) {
       if (isNearExit(px, py)) { exit(); return; }
-      pendingTarget = "exit"; pendingDockId = null;
+      pendingTarget = "exit"; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
       moveTo(EXIT_TILES[0][0], EXIT_TILES[0][1]);
       return;
     }
-    // Capitaine Balthazar
-    if (tx === CAPTAIN_NPC.x && ty === CAPTAIN_NPC.y) {
-      if (isNearCaptain(px, py)) { openCaptainDialogue(); return; }
-      const adj = [[13, 3], [12, 2], [12, 4]].filter(([ax, ay]) => walkable(ax, ay));
-      adj.sort((a, b) => (Math.abs(a[0] - px) + Math.abs(a[1] - py)) - (Math.abs(b[0] - px) + Math.abs(b[1] - py)));
-      if (adj.length) { pendingTarget = "captain"; pendingDockId = null; moveTo(adj[0][0], adj[0][1]); }
+    // PNJ portuaires
+    const hitNpc = HUB_NPCS.find(n => n.x === tx && n.y === ty);
+    if (hitNpc) {
+      if (Math.abs(px - hitNpc.x) + Math.abs(py - hitNpc.y) <= 1) { openNpcDialogue(hitNpc); return; }
+      walkToAdjacent(hitNpc.x, hitNpc.y, "npc", hitNpc.id);
+      return;
+    }
+    // Objets interactifs (Tableau des Traversées / Longue-vue)
+    const hitProp = HUB_PROPS.find(p => p.x === tx && p.y === ty);
+    if (hitProp) {
+      if (Math.abs(px - hitProp.x) + Math.abs(py - hitProp.y) <= 1) {
+        if (hitProp.id === "route_board") openWorldChartModal(); else openSpyglassDialogue();
+        return;
+      }
+      walkToAdjacent(hitProp.x, hitProp.y, "prop", hitProp.id);
       return;
     }
     // Ponton ou barque d'un biome
@@ -653,35 +830,37 @@ window.VillageHub = (() => {
     if (hitDock) {
       const unlocked = isDockUnlocked(hitDock);
       const goal = unlocked ? hitDock.triggers[0] : [hitDock.returnSpawn.x, hitDock.returnSpawn.y];
-      pendingTarget = "dock_info"; pendingDockId = hitDock.id;
+      pendingTarget = "dock_info"; pendingDockId = hitDock.id; pendingNpcId = null; pendingPropId = null;
       if (!moveTo(goal[0], goal[1]) && Math.abs(px - goal[0]) + Math.abs(py - goal[1]) <= 1) {
         pendingTarget = null; pendingDockId = null;
         if (unlocked) embark(hitDock); else openDockInfoModal(hitDock);
       }
       return;
     }
-    pendingTarget = null; pendingDockId = null;
+    pendingTarget = null; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
     moveTo(tx, ty);
   }
 
   function stepDir(dx, dy) {
     if (!inside || isTransitioning()) return;
     if (activeDialogue) closeDialogue();
-    pendingTarget = null; pendingDockId = null;
+    pendingTarget = null; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
     moveTo(Math.round(player.x) + dx, Math.round(player.y) + dy);
   }
 
   function triggerAction() {
     if (!inside || isTransitioning()) return;
     if (activeDialogue) { closeDialogue(); return; }
-    if (nearCaptain) { openCaptainDialogue(); return; }
+    if (nearNpc) { openNpcDialogue(nearNpc); return; }
+    if (nearProp) { if (nearProp.id === "route_board") openWorldChartModal(); else openSpyglassDialogue(); return; }
     if (nearbyDock) { embark(nearbyDock); return; }
     if (nearExit) exit();
   }
 
   function triggerNpcAction() {
     if (!inside || isTransitioning()) return;
-    if (nearCaptain) openCaptainDialogue();
+    if (nearNpc) openNpcDialogue(nearNpc);
+    else if (nearProp) { if (nearProp.id === "route_board") openWorldChartModal(); else openSpyglassDialogue(); }
     else if (nearbyDock) openDockInfoModal(nearbyDock);
   }
 
@@ -693,8 +872,8 @@ window.VillageHub = (() => {
 
   function reset() {
     closeDialogue(); inside = false; host = null; cameraReady = false;
-    nearExit = false; nearCaptain = false; nearbyDock = null;
-    pendingTarget = null; pendingDockId = null;
+    nearExit = false; nearNpc = null; nearProp = null; nearbyDock = null;
+    pendingTarget = null; pendingDockId = null; pendingNpcId = null; pendingPropId = null;
     if (mover) mover.clearPath(); else player.path = [];
     player.moving = false;
     if (fadeCtrl && typeof fadeCtrl.reset === "function") fadeCtrl.reset();
@@ -702,14 +881,18 @@ window.VillageHub = (() => {
 
   if (typeof window !== "undefined") {
     window._VillageHubInternal = {
-      W, H, TILE, VIEW_W, VIEW_H, DOCKS, CAPTAIN_NPC, EXIT_TILES, LANTERNS,
+      W, H, TILE, VIEW_W, VIEW_H, DOCKS,
+      HUB_NPCS, HUB_PROPS, CAPTAIN_NPC, ROUTE_BOARD, SPYGLASS,
+      EXIT_TILES, NORTH_ARCH_TILES, BEACON_TILES, LANTERNS,
       player, camera,
       get inside() { return inside; },
       get animTime() { return animTime; },
       get cameraReady() { return cameraReady; },
       set cameraReady(v) { cameraReady = v; },
       get nearExit() { return nearExit; },
-      get nearCaptain() { return nearCaptain; },
+      get nearNpc() { return nearNpc; },
+      get nearProp() { return nearProp; },
+      get nearCaptain() { return Boolean(nearNpc && nearNpc.id === "veteran"); },
       get nearbyDock() { return nearbyDock; },
       get dialogueOpen() { return Boolean(activeDialogue); },
       get atmosphere() { return atmosphere; },
@@ -719,8 +902,8 @@ window.VillageHub = (() => {
   }
 
   return {
-    W, H, TILE, VIEW_W, VIEW_H, DOCKS, ENTRY_SPAWN, EXIT_TILES,
-    enter, exit, embark,
+    W, H, TILE, VIEW_W, VIEW_H, DOCKS, HUB_NPCS, HUB_PROPS, ENTRY_SPAWN, EXIT_TILES,
+    enter, exit, embark, openWorldChartModal,
     isActive: () => inside || isTransitioning(),
     isInside: () => inside,
     isTransitioning,
