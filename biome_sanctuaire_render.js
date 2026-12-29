@@ -1,7 +1,7 @@
-/* BIOME 8 — SANCTUAIRE ASTRAL : RENDU COMPLET (v79b — Forêt Bleue & Temple Bleu Nuit/Or)
+/* BIOME 8 — SANCTUAIRE ASTRAL : RENDU COMPLET (v79f — Forêt Bleue & Temple Bleu Nuit/Or)
    12 zones Z0..Z11 via clés s8.* (window.SanctuaireAtlas) + arbres/braseros bleus du Dojo (village.*).
    Sols nocturnes féériques, cercles runiques pulsants, portails astraux inter-îles,
-   vide étoilé d'îles flottantes, papillons/lucioles lumineux (0 effet extérieur en Z10).
+   mer de nuages parallaxe, rebords rocheux d'îles flottantes, îlots lointains & cascades lumineuses.
    Hooks WE.SANCTUAIRE_BUILDINGS et WE._sanctuaireRenderHelpers préservés. */
 (()=>{
  "use strict";
@@ -427,58 +427,206 @@
   return true;
  }
 
-  /* 3. Vide étoilé d'îles flottantes & nébuleuses d'éther animées */
- function drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s){
-  const id=resTh(th,s),P=prof(id),nW=isWater(s,r-1,c),sW=isWater(s,r+1,c),wW=isWater(s,r,c-1),eW=isWater(s,r,c+1);
-  const ethB=P.w==="ether_b",ethP=P.w==="ether_p",h=tileHash(r,c,409);
-  const base=ethP?"#10092e":ethB?"#070f2b":"#0c2a4a";
-  const deep=ethP?"#09051d":ethB?"#04091c":"#071c36";
-  const waveCol=ethP?"rgba(167,139,250,.22)":ethB?"rgba(56,189,248,.20)":"rgba(103,232,249,.26)";
-  const crest=ethP?"rgba(232,208,255,.34)":ethB?"rgba(186,230,253,.32)":"rgba(207,250,254,.38)";
-  fr(ctx,base,sx,sy,T,T);
-  const ph=(t||0)*1.1+r*0.58+c*0.42;
-  const wy=sy+Math.round(7+Math.sin(ph)*4);
-  if(ethP||ethB){
-   const nebC=ethP?"rgba(139,92,246,.16)":"rgba(56,189,248,.16)";
-   const nebV="rgba(139,92,246,.13)";
-   if((Math.sin(c*0.48+r*0.42)+Math.cos(c*0.28-r*0.52))>0.28)el(ctx,nebC,sx+16+Math.sin(t*0.35+h)*2,sy+16,19,13);
-   else if(ethB&&(Math.cos(c*0.35-r*0.48)+Math.sin(c*0.5+r*0.22))>0.55)el(ctx,nebV,sx+16,sy+16,18,12);
-   fr(ctx,deep,sx,sy+Math.round(2+Math.sin(ph*0.5)*1.5),T,7);
-  }else{
-   fr(ctx,deep,sx,sy+Math.round(14+Math.sin(ph*0.6)*2),T,6);
-  }
-  const rx=sx+((Math.sin(ph*0.7)*5+6)|0);
-  fr(ctx,waveCol,rx,wy,14,2);
-  fr(ctx,crest,sx+((Math.cos(ph*0.85)*4+10)|0),sy+((wy-sy+15)%26)+2,9,1.5);
-  if(P.star>0&&h%(P.abyss||ethB||ethP?2:3)===0){
-   const tw=osc(t,1.6+(h%5)*0.35,h&63);
-   if(tw>0.22){
-    const k=h%5,rgb=k===0?"253,230,138":(k<3?"186,230,253":"255,255,255");
-    const sc=`rgba(${rgb},${Math.min(0.98,(tw-0.18)*1.25).toFixed(2)})`;
-    const px=sx+4+(h%23),py=sy+4+((h>>5)%23);
-    if(tw>0.64)star4(ctx,px,py,2.6,sc);
-    else fr(ctx,sc,px,py,tw>0.5?2.2:1.5,tw>0.5?2.2:1.5);
+  /* 3. Mer de nuages parallaxe, îlots lointains, rebords rocheux & cascades lumineuses (v79f) */
+ const VP=256,VS=VP+T,_voidLayers=Object.create(null);
+ function mkTiledLayer(fn){
+  if(typeof document==="undefined")return null;
+  const b=document.createElement("canvas");b.width=VP;b.height=VP;
+  const bc=b.getContext("2d");if(!bc)return null;
+  const st=cb=>{for(let oy=-VP;oy<=VP;oy+=VP)for(let ox=-VP;ox<=VP;ox+=VP)cb(ox,oy);};
+  fn(bc,st);
+  const c=document.createElement("canvas");c.width=VS;c.height=VS;
+  const cc=c.getContext("2d");if(!cc)return null;
+  cc.drawImage(b,0,0);cc.drawImage(b,VP,0);cc.drawImage(b,0,VP);cc.drawImage(b,VP,VP);
+  return c;
+ }
+ function getVoidLayers(kind){
+  if(_voidLayers[kind]!==undefined)return _voidLayers[kind];
+  if(typeof document==="undefined")return(_voidLayers[kind]=null);
+  const p=kind==="ether_p";
+  const far=mkTiledLayer((o,st)=>{
+   fr(o,p?"#0c0728":"#060e26",0,0,VP,VP);
+   const n1=p?"rgba(167,139,250,.11)":"rgba(56,189,248,.10)",n2=p?"rgba(245,211,120,.05)":"rgba(129,140,248,.09)";
+   const nebs=[[52,44,96,34,n1],[184,118,104,36,n2],[112,212,92,32,n1],[214,26,74,26,n2]];
+   for(let i=0;i<nebs.length;i++){const n=nebs[i];st((ox,oy)=>el(o,n[4],n[0]+ox,n[1]+oy,n[2],n[3]));}
+   // Lointain lit continu de nuages bas
+   const beds=[[28,92,76,22],[138,84,84,24],[228,108,70,20],[48,196,86,26],[154,216,92,26],[232,198,74,22]];
+   for(let i=0;i<beds.length;i++){
+    const b=beds[i];
+    st((ox,oy)=>el(o,p?"rgba(32,20,86,.62)":"rgba(18,36,84,.62)",b[0]+ox,b[1]+oy+5,b[2],b[3]));
+    st((ox,oy)=>el(o,p?"rgba(52,35,126,.50)":"rgba(30,58,122,.50)",b[0]+ox,b[1]+oy,b[2]*0.9,b[3]*0.78));
    }
-  }else if(!ethB&&!ethP&&h%5===0){
-   const tw=osc(t,2.1,h);
-   if(tw>0.42)fr(ctx,`rgba(207,250,254,${((tw-0.35)*0.85).toFixed(2)})`,sx+6+(h%18),sy+6+((h>>3)%18),3,1.5);
+   for(let i=0;i<44;i++){
+    const h=tileHash(i,p?91:43,607),x=h%VP,y=(h>>>8)%VP,m=i%6;
+    const col=m===0?"#fde68a":m<3?"#bae6fd":"#fff";
+    if(i%6===0)star4(o,x,y,1.5+(i%2)*0.7,col);
+    else fr(o,col,x,y,m===1?2:1,m===1?2:1);
+   }
+   // Petits îlots flottants au loin en contrebas (idée #3)
+   const isles=[[54,48,18,12,0],[162,38,14,10,1],[214,124,20,14,0],[82,158,16,11,1],[192,214,15,10,0],[24,226,13,9,1]];
+   for(let i=0;i<isles.length;i++){
+    const [ix,iy,iw,ih,tp]=isles[i],hw=iw>>1;
+    st((ox,oy)=>{
+     const cx=ix+ox,cy=iy+oy;
+     el(o,p?"rgba(196,181,253,.13)":"rgba(125,211,252,.12)",cx,cy+5,iw*0.85,ih*0.65);
+     o.fillStyle=p?"#1d1546":"#132248";
+     o.beginPath();o.moveTo(cx-hw,cy);o.lineTo(cx+hw,cy);o.lineTo(cx+hw*0.58,cy+ih*0.58);o.lineTo(cx+1,cy+ih);o.lineTo(cx-hw*0.42,cy+ih*0.7);o.closePath();o.fill();
+     o.fillStyle=p?"#2d2268":"#1f3668";
+     o.beginPath();o.moveTo(cx-hw,cy);o.lineTo(cx+1,cy);o.lineTo(cx-1,cy+ih*0.85);o.lineTo(cx-hw*0.48,cy+ih*0.55);o.closePath();o.fill();
+     fr(o,p?"#120c2e":"#0b1430",cx-1,cy+ih+2,3,2);
+     fr(o,p?"#4d3c8c":"#245f7a",cx-hw,cy-2,iw,3);
+     fr(o,p?"#fde68a":"#7dd3fc",cx-hw+1,cy-2,iw-2,1);
+     if(tp===0){fr(o,p?"#e9d5ff":"#bae6fd",cx-1,cy-5,2,4);fr(o,"#fff",cx-1,cy-5,1,2);}
+     else{fr(o,p?"#6f5cb0":"#3f588a",cx-3,cy-6,2,5);fr(o,p?"#6f5cb0":"#3f588a",cx+2,cy-5,2,4);fr(o,p?"#fde68a":"#67e8f9",cx-1,cy-3,2,1);}
+    });
+   }
+  });
+  const mid=mkTiledLayer((o,st)=>{
+   // Nappes de nuages larges et reliées façon mer de nuages peinte
+   const banks=[[34,76,1.05],[124,96,1.18],[226,82,1.0],[66,184,1.22],[176,204,1.15],[12,210,0.95]];
+   const puffs=[[-44,4,26,11],[-18,-3,32,14],[10,-6,34,15],[38,2,28,12],[60,7,22,9],[-6,6,30,11]];
+   const sh=p?"rgba(22,14,62,.68)":"rgba(12,26,62,.68)";
+   const bd=p?"rgba(66,50,136,.56)":"rgba(42,78,142,.58)";
+   const hi=p?"rgba(170,152,248,.34)":"rgba(134,198,250,.36)";
+   const gd=p?"rgba(253,224,132,.18)":"rgba(248,224,152,.16)";
+   for(let i=0;i<banks.length;i++){
+    const [bx,by,sc]=banks[i];
+    st((ox,oy)=>{for(let j=0;j<puffs.length;j++){const q=puffs[j];el(o,sh,bx+ox+q[0]*sc,by+oy+q[1]*sc+6,q[2]*sc*1.08,q[3]*sc);}});
+    st((ox,oy)=>{for(let j=0;j<puffs.length;j++){const q=puffs[j];el(o,bd,bx+ox+q[0]*sc,by+oy+q[1]*sc,q[2]*sc,q[3]*sc*0.9);}});
+    st((ox,oy)=>{for(let j=1;j<4;j++){const q=puffs[j];el(o,hi,bx+ox+q[0]*sc,by+oy+q[1]*sc-4,q[2]*sc*0.72,q[3]*sc*0.46);}});
+    st((ox,oy)=>{el(o,gd,bx+ox+6*sc,by+oy-10*sc,22*sc,3.5*sc);});
+   }
+  });
+  const near=mkTiledLayer((o,st)=>{
+   const wisp=p?"rgba(218,202,255,.11)":"rgba(186,228,255,.11)";
+   const ws=[[56,34,46,6],[186,122,52,7],[104,218,48,6]];
+   for(let i=0;i<ws.length;i++){
+    const w=ws[i];
+    st((ox,oy)=>{el(o,wisp,w[0]+ox,w[1]+oy,w[2],w[3]);el(o,wisp,w[0]+ox+18,w[1]+oy-2,w[2]*0.65,w[3]*0.72);el(o,wisp,w[0]+ox-16,w[1]+oy+2,w[2]*0.55,w[3]*0.6);});
+   }
+  });
+  return(_voidLayers[kind]={far,mid,near});
+ }
+ function isCascadeSource(s,r,c){
+  if(!s||!s.grid||getCell(s,r,c)!==T_HAZARD)return false;
+  if(isWater(s,r-1,c)||getCell(s,r-1,c)===T_PASSAGE||isBridge(s,r-1,c))return false;
+  if(isBridge(s,r,c-1)||isBridge(s,r,c+1))return false;
+  if(getCell(s,r+1,c)!==T_HAZARD||getCell(s,r+2,c)!==T_HAZARD)return false;
+  return((c%7)===(tileHash(r,0,829)%7))&&(tileHash(r,c,853)%3!==0);
+ }
+ function drawCascadeSegment(ctx,sx,sy,seg,t,ethP,warm,ph){
+  const glowRgb=(ethP||warm)?"224,200,255":"103,232,249";
+  const cOut=(ethP||warm)?"#c4b5fd":"#7dd3fc",cMid=(ethP||warm)?"#fde68a":"#bae6fd",cHi="#f0f9ff";
+  const sp=((t||0)*46+ph*11)%16;
+  if(seg===0){
+   el(ctx,`rgba(${glowRgb},.34)`,sx+16,sy+2,9,3.5);
+   fr(ctx,cOut,sx+10,sy,12,T);
+   fr(ctx,cMid,sx+12,sy,8,T);
+   fr(ctx,cHi,sx+15,sy,2,T);
+   fr(ctx,"rgba(255,255,255,.78)",sx+11,sy+Math.round(sp),2,6);
+   fr(ctx,"rgba(255,255,255,.72)",sx+18,sy+Math.round((sp+8)%16)+10,2,6);
+   drawGlow(ctx,sx+16,sy+14,18,glowRgb,0.22);
+  }else if(seg===1){
+   fr(ctx,cOut,sx+11,sy,10,18);
+   fr(ctx,cMid,sx+13,sy,6,16);
+   fr(ctx,cHi,sx+15,sy,2,14);
+   fr(ctx,"rgba(255,255,255,.66)",sx+12,sy+Math.round(sp*0.7),2,5);
+   const p1=Math.sin((t||0)*3.2+ph)*2.5;
+   el(ctx,`rgba(${glowRgb},.30)`,sx+16,sy+21,13+Math.abs(p1)*0.6,7);
+   el(ctx,"rgba(240,249,255,.48)",sx+12+p1*0.4,sy+20,6,3.5);
+   el(ctx,"rgba(240,249,255,.42)",sx+20-p1*0.4,sy+22,6,3.2);
+   for(let i=0;i<3;i++){
+    const dy=((t||0)*30+i*7+ph)%14;
+    fr(ctx,i&1?cHi:cMid,sx+11+i*5,sy+14+Math.round(dy),2,2);
+   }
+   star4(ctx,sx+16,sy+21,1.6+osc(t,3.4,ph)*1.4,cHi);
+  }else{
+   el(ctx,`rgba(${glowRgb},.18)`,sx+16,sy+6,11,5);
+   for(let i=0;i<2;i++){
+    const dy=((t||0)*24+i*9+ph)%14;
+    fr(ctx,`rgba(240,249,255,${(0.55-dy/28).toFixed(2)})`,sx+13+i*6,sy+Math.round(dy),2,2);
+   }
   }
-  if(P.mirror&&(r+c)%4===0)fr(ctx,`rgba(165,243,252,${(0.11+0.06*osc(t,1.4,c*0.5)).toFixed(2)})`,sx,sy+10,T,5);
-  // Corniche d'île flottante lumineuse + ombre rocheuse + brume d'éther
-  const rimHi=(ethP||id==="sanctuaire_cloitre"||id==="sanctuaire_vestibule")?"#f5d378":"#7dd3fc";
-  const rimSh=ethP?"#2c2458":"#1e335c";
-  const mist=ethP?"rgba(196,181,253,.36)":"rgba(125,211,252,.36)";
-  if(!nW){fr(ctx,rimHi,sx,sy,T,2);fr(ctx,rimSh,sx,sy+2,T,4);fr(ctx,mist,sx,sy+6,T,3);}
-  if(!sW){fr(ctx,mist,sx,sy+T-7,T,2);fr(ctx,rimSh,sx,sy+T-5,T,4);fr(ctx,rimHi,sx,sy+T-1,T,1);}
-  if(!wW){fr(ctx,rimHi,sx,sy,2,T);fr(ctx,rimSh,sx+2,sy,3,T);fr(ctx,mist,sx+5,sy,2,T);}
-  if(!eW){fr(ctx,mist,sx+T-7,sy,2,T);fr(ctx,rimSh,sx+T-5,sy,4,T);fr(ctx,rimHi,sx+T-1,sy,1,T);}
+ }
+ function drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s,rc){
+  const id=resTh(th,s),P=prof(id),nW=isWater(s,r-1,c),sW=isWater(s,r+1,c),wW=isWater(s,r,c-1),eW=isWater(s,r,c+1);
+  const ethP=P.w==="ether_p",warm=(id==="sanctuaire_cloitre"||id==="sanctuaire_vestibule"||id==="sanctuaire_coeur"||id==="sanctuaire_voutes");
+  const L=getVoidLayers(ethP?"ether_p":"ether_b"),h=tileHash(r,c,409);
+  if(L&&L.far){
+   const camX=(rc&&Number.isFinite(rc.camX))?rc.camX:(c*T-sx);
+   const camY=(rc&&Number.isFinite(rc.camY))?rc.camY:(r*T-sy);
+   const blitL=(img,dp,vx,vy)=>{
+    if(!img)return;
+    const u=(((Math.round(sx+camX*dp+(t||0)*vx))%VP)+VP)%VP;
+    const v=(((Math.round(sy+camY*dp+(t||0)*vy))%VP)+VP)%VP;
+    ctx.drawImage(img,u,v,T,T,sx,sy,T,T);
+   };
+   blitL(L.far,0.24,-3.2,-0.5);
+   blitL(L.mid,0.50,-8.5,-1.3);
+   blitL(L.near,0.72,-14.5,-2.0);
+  }else{
+   fr(ctx,ethP?"#10092e":"#070f2b",sx,sy,T,T);
+  }
+  if(nW&&sW&&wW&&eW&&h%5===0){
+   const tw=osc(t,1.9+(h%4)*0.3,h&63);
+   if(tw>0.48)star4(ctx,sx+5+(h%22),sy+5+((h>>5)%22),1.5+tw*1.1,`rgba(${h%3===0?"253,230,138":"214,240,255"},${((tw-0.42)*1.5).toFixed(2)})`);
+  }
+  // Rebords rocheux & cristaux d'îles flottantes plongeant dans les nuages (idée #2)
+  const rimHi=warm?"#f5d378":"#7dd3fc";
+  const rTop=ethP?"#3c3272":"#2e4678",rMid=ethP?"#2c235a":"#233764",rDk=ethP?"#1e1745":"#17274c",rDeep=ethP?"#120d30":"#0e1936";
+  const mist=ethP?"rgba(196,181,253,.24)":"rgba(148,214,255,.22)";
+  const vein=ethP?"#c4b5fd":warm?"#fde047":"#67e8f9";
+  if(!nW){
+   const nL=!isWater(s,r-1,c-1),nR=!isWater(s,r-1,c+1),bh=tileHash(r,c,733);
+   const joinR2=sW&&getCell(s,r+1,c)===T_HAZARD&&getCell(s,r-1,c)!==T_BRIDGE&&getCell(s,r,c)===T_HAZARD;
+   const bDep=joinR2?T:(20+(bh%7)-(nL?0:4)-(nR?0:4));
+   // Masse rocheuse continue sombre + gradins stratifiés asymétriques
+   fr(ctx,rDeep,sx,sy+3,T,bDep-3);
+   fr(ctx,rDk,sx,sy+3,T,Math.max(8,bDep-8));
+   fr(ctx,rTop,sx,sy+3,T,4);
+   const segs=3,sw=[11+(bh&3),10+((bh>>2)&3),T];
+   let px=sx;
+   for(let i=0;i<segs;i++){
+    const ch=tileHash(r,c*5+i,733),w=i<2?sw[i]:Math.max(4,sx+T-px);
+    const tap=(i===0&&!nL?5:i===2&&!nR?5:0),dep=joinR2?T:Math.max(11,18+(ch%10)-tap);
+    fr(ctx,i&1?rMid:rDk,px,sy+5,w,Math.max(5,dep-7));
+    fr(ctx,rDeep,px,sy+dep-2,w,joinR2?2:4);
+    if(ch%2===0)fr(ctx,"rgba(148,184,235,.14)",px+1,sy+8+(ch%4),w-2,1);
+    fr(ctx,"rgba(6,10,24,.42)",px,sy+5,1,dep-3);
+    if(ch%5===0){
+     const va=(0.55+0.4*osc(t,2.2,ch)).toFixed(2);
+     ctx.fillStyle=`rgba(${ethP?"196,181,253":warm?"253,224,71":"103,232,249"},${va})`;
+     ctx.fillRect(px+Math.max(1,(w>>1)-1),sy+9+(ch%5),2,5);
+    }
+    px+=w;
+   }
+   // Lueur de brume douce continue sous le rebord (ou au raccord rangée 2)
+   if(!joinR2)el(ctx,mist,sx+16,sy+bDep+1,20,5);
+   fr(ctx,rimHi,sx,sy,T,2);fr(ctx,"#0a1228",sx,sy+2,T,1);
+  }else if(sW&&!isWater(s,r-2,c)&&getCell(s,r-1,c)!==T_BRIDGE&&getCell(s,r,c)===T_HAZARD){
+   // Pointes rocheuses & cristaux reliés directement sous la rangée 1
+   const ch0=tileHash(r-1,c,733),xOff=(ch0%4);
+   ctx.fillStyle=rDeep;
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+T,sy);ctx.lineTo(sx+26-xOff,sy+5+(ch0%4));ctx.lineTo(sx+16,sy+9+(ch0%6));ctx.lineTo(sx+6+xOff,sy+4+((ch0>>2)%4));ctx.closePath();ctx.fill();
+   if(ch0%3===0)fr(ctx,vein,sx+15,sy+1,2,Math.max(3,5+(ch0%4)));
+   el(ctx,mist,sx+16,sy+8+(ch0%4),18,4);
+  }
+  if(!sW){fr(ctx,mist,sx,sy+T-6,T,2);fr(ctx,rDk,sx,sy+T-4,T,3);fr(ctx,rimHi,sx,sy+T-1,T,1);}
+  if(!wW){fr(ctx,rimHi,sx,sy,2,T);fr(ctx,rMid,sx+2,sy,3,T);fr(ctx,mist,sx+5,sy,2,T);}
+  if(!eW){fr(ctx,mist,sx+T-7,sy,2,T);fr(ctx,rMid,sx+T-5,sy,3,T);fr(ctx,rimHi,sx+T-2,sy,2,T);}
+  // Cascades lumineuses rares vers la mer de nuages (idée #5)
+  if(getCell(s,r,c)===T_HAZARD){
+   if(isCascadeSource(s,r,c))drawCascadeSegment(ctx,sx,sy,0,t,ethP,warm,c*1.7+r*0.9);
+   else if(isCascadeSource(s,r-1,c))drawCascadeSegment(ctx,sx,sy,1,t,ethP,warm,c*1.7+(r-1)*0.9);
+   else if(isCascadeSource(s,r-2,c))drawCascadeSegment(ctx,sx,sy,2,t,ethP,warm,c*1.7+(r-2)*0.9);
+  }
   return true;
  }
 
   /* 4. Ponts cristallins auto-orientés (0 rambarde en travers sur !nB && !sB) */
- function drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s){
+ function drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s,rc){
   const id=resTh(th,s),P=prof(id);
-  drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,id,s);
+  drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,id,s,rc);
   const nB=isBridge(s,r-1,c),sB=isBridge(s,r+1,c),wB=isBridge(s,r,c-1),eB=isBridge(s,r,c+1);
   const nW=isWalk(s,r-1,c),sW=isWalk(s,r+1,c),wW=isWalk(s,r,c-1),eW=isWalk(s,r,c+1);
   const isH=(!nB&&!sB)?true:(!wB&&!eB)?false:((wB||eB)&&!(nB&&sB));
@@ -1232,8 +1380,8 @@
       return true;
      }
     }
-    if(tile===T_HAZARD){drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s);return true;}
-    if(tile===T_BRIDGE){drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s);return true;}
+    if(tile===T_HAZARD){drawSanctuaireWater(ctx,sx,sy,r,c,t,nb,th,s,rc);return true;}
+    if(tile===T_BRIDGE){drawSanctuaireBridge(ctx,sx,sy,r,c,t,nb,th,s,rc);return true;}
     drawSanctuaireFloor(ctx,sx,sy,r,c,th,s,t);
         // Zéro ovale/rectangle plat sous T_GRASS (leçon Ruines) : les touffes vivantes sont dessinées dans drawGrass
     if(tile!==T_GRASS&&isPathTile(tile))drawSanctuairePath(ctx,sx,sy,r,c,nb,th,s,t);
@@ -1283,11 +1431,12 @@
  });
  WE.BIOME_RENDERERS.sanctuaire=R;
  WE._sanctuaireRenderHelpers={
-  VERSION:"V8.0-v79d",ZONE_PROFILES,ZONE_IDS,ensureLoaded,ready,spr,sprClean,tileHash,
+  VERSION:"V8.0-v79f",ZONE_PROFILES,ZONE_IDS,ensureLoaded,ready,spr,sprClean,tileHash,
   drawGlow,drawShadow,drawRuneCircle,getLmIndex,getCell,isWall,isWater,isPath,isWalk,osc,resTh,
   drawSanctuaireFloor,drawSanctuairePath,drawSanctuaireWater,drawSanctuaireBridge,drawSanctuaireWall,
   drawTree,drawBush,drawFlower,drawObelisk,drawPillar,drawStatue,drawTower,
-  drawCrystal,drawBrazier,drawLantern,drawBanner,drawSign,drawProp,drawFence,drawPassageMarker
+  drawCrystal,drawBrazier,drawLantern,drawBanner,drawSign,drawProp,drawFence,drawPassageMarker,
+  isCascadeSource,getVoidLayers
  };
  syncDims();
 })();
