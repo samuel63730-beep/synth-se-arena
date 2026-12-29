@@ -70,7 +70,7 @@
     ruines: {
       count: 5,
       roles: [
-        { name: "Portique des Cendres", role: "entrée", kind: "escalier" },
+        { name: "Portique Solaire", role: "entrée", kind: "escalier" },
         { name: "Cours Effondrées", role: "traverse", kind: "passage" },
         { name: "Cryptes Englouties", role: "traverse", kind: "galerie" },
         { name: "Passerelles Brisées", role: "traverse", kind: "ponton" },

@@ -56,7 +56,7 @@
   };
 
   const ZONE_PROFILES = {
-    ruines_portique:    { floor:F_CF_W, alt:F_RC_W, path:F_RD_G, w:"water",  wall:"ruined_w", br:"warm",   pil:"w", fc:"#544c47", pc:"#68605e", wc:"#222938", bc:"rgba(28,22,20,.32)", tint:"rgba(116,88,158,.08)", mist:.34, motes:20, mRgb:"204,182,244", gCol:"#4e705c", gHi:"#82a68f", spk:0 },
+    ruines_portique:    { floor:F_CF_W, alt:F_RC_W, path:F_RD_G, w:"water",  wall:"ruined_w", br:"warm",   pil:"w", fc:"#dcd2bc", pc:"#ede5cf", wc:"#189ab4", bc:"rgba(159,143,116,.40)", tint:"rgba(255,236,184,.06)", mist:0, motes:18, mRgb:"255,238,168", gCol:"#2d8a5e", gHi:"#8ce3a8", spk:0 },
     ruines_cour:        { floor:F_RC_S, alt:F_CF_S, path:F_DF_S, w:"water",  wall:"ruined_s", br:"slate",  pil:"s", fc:"#4b4e5e", pc:"#63677a", wc:"#1e2636", bc:"rgba(24,24,36,.32)", tint:"rgba(108,86,156,.07)", mist:.24, motes:18, mRgb:"192,172,240", gCol:"#4c6b5a", gHi:"#82a38f", spk:0 },
     ruines_aqueduc:     { floor:F_CF_S, alt:F_RC_S, path:F_DF_B, w:"water2", wall:"ruined_s", br:"slate",  pil:"s", fc:"#4a4e5e", pc:"#585d72", wc:"#182436", bc:"rgba(20,24,38,.34)", tint:"rgba(92,102,168,.1)",  mist:.48, motes:22, mRgb:"168,198,246", gCol:"#426661", gHi:"#7aa69f", spk:0 },
     ruines_cloitre:     { floor:F_RD_P, alt:F_RC_S, path:F_DF_B, w:"water2", wall:"ruined_s", br:"slate",  pil:"m", fc:"#464159", pc:"#5b5572", wc:"#1a2033", bc:"rgba(22,18,36,.36)", tint:"rgba(124,78,176,.13)", mist:.42, motes:26, mRgb:"202,158,252", gCol:"#594d7d", gHi:"#9280bd", spk:0 },
@@ -1025,11 +1025,13 @@
 
   /* 11. ENREGISTREMENT DES 11 ZONES + PROXY ruines + HELPERS POUR C1/C2 */
   function mkRenderer(id) {
+    const solarOf = th => { const rs = WE.RUINES_SOLAR; return (rs && rs.handles && rs.handles(th)) ? rs : null; };
     return {
       id, skipWallCastShadow: true, ensureLoaded,
       drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc) {
-        const s = rc && rc.session, th = resTh(id, s), t = (rc && rc.t) || 0, rb = WE.RUINES_BUILDINGS;
+        const s = rc && rc.session, th = resTh(id, s), t = (rc && rc.t) || 0, rb = WE.RUINES_BUILDINGS, rs = solarOf(th);
         setCtx(th, s);
+        if (rs && rs.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)) return true;
         if (rb && rb.drawGroundTile && rb.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)) return true;
         if (tile === T_WALL) {
           const ex = isBorderExitOpening(s, r, c);
@@ -1051,29 +1053,41 @@
         return true;
       },
       drawGroundDecal(ctx, sx, sy, r, c, tile, rc) {
-        const s = rc && rc.session, th = resTh(id, s); setCtx(th, s);
+        const s = rc && rc.session, th = resTh(id, s), rs = solarOf(th); setCtx(th, s);
+        if (rs && rs.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th)) return;
         drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th);
       },
       drawReliefTile(ctx, sx, sy, r, c, tile, rc, ex) {
-        const s = rc && rc.session, th = resTh(id, s), t = (rc && rc.t) || 0, rb = WE.RUINES_BUILDINGS;
+        const s = rc && rc.session, th = resTh(id, s), t = (rc && rc.t) || 0, rb = WE.RUINES_BUILDINGS, rs = solarOf(th);
         setCtx(th, s);
+        if (rs && rs.drawReliefTile(ctx, sx, sy, r, c, tile, rc, th, ex)) return true;
         if (rb && rb.drawReliefTile && rb.drawReliefTile(ctx, sx, sy, r, c, tile, rc, th, ex)) return true;
         return tile === T_GRASS ? drawGrass(ctx, sx, sy, r, c, t, th, ex)
              : tile === T_FOUNTAIN ? drawFountain(ctx, sx, sy, t)
              : tile === T_ALTAR ? drawBossAltar(ctx, sx, sy, t, ex)
              : tile === T_PASSAGE ? drawPassageMarker(ctx, sx, sy, r, c, t, s, ex) : false;
       },
-      drawTallGrassForeground,
+      drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, mov) {
+        const rs = solarOf(_theme);
+        if (rs && rs.drawTallGrassForeground) return rs.drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, mov);
+        return drawTallGrassForeground(ctx, sx, sy, r, c, t, pDx, pDy, mov);
+      },
       drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW) {
-        const th = resTh(id, _sess); setCtx(th, _sess);
+        const th = resTh(id, _sess), rs = solarOf(th); setCtx(th, _sess);
+        if (rs && rs.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, _sess)) return true;
         return drawRuinesWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, _sess);
       },
       drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW) {
-        const rb = WE.RUINES_BUILDINGS;
+        const th = resTh(id, _sess), rs = solarOf(th), rb = WE.RUINES_BUILDINGS;
+        if (rs && rs.drawWallCanopy) return rs.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, _sess);
         if (rb && rb.drawWallCanopy) rb.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, _theme, _sess);
         return true;
       },
-      drawAtmosphere(rc) { drawAtmosphere(rc, resTh(id, rc && rc.session)); }
+      drawAtmosphere(rc) {
+        const th = resTh(id, rc && rc.session), rs = solarOf(th);
+        if (rs && rs.drawAtmosphere) { rs.drawAtmosphere(rc, th); return; }
+        drawAtmosphere(rc, th);
+      }
     };
   }
   ZONE_IDS.forEach(id => { WE.BIOME_RENDERERS[id] = mkRenderer(id); });

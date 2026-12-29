@@ -986,7 +986,7 @@
     desert:     { count: 22, color: "#fde68a", glow: "rgba(245, 158, 11, 0.24)", vx: 22, vyMin: -5, vyMax: 5, sizeMin: 1.2, sizeMax: 2.4, shape: "circle" },
     volcan:     { count: 20, color: "#fb923c", glow: "rgba(251, 146, 60, 0.30)", vx: 14, vyMin: -24, vyMax: -10, sizeMin: 1.4, sizeMax: 2.8, shape: "glow" },
     glacier:    { count: 22, color: "#e0f2fe", glow: null, vx: 14, vyMin: 14, vyMax: 28, sizeMin: 1.4, sizeMax: 2.6, shape: "circle" },
-    ruines:     { count: 16, color: "#c084fc", glow: "rgba(192, 132, 252, 0.26)", vx: 8, vyMin: -10, vyMax: -3, sizeMin: 1.4, sizeMax: 2.8, shape: "glow" },
+    ruines:     { count: 16, color: "#fde68a", glow: "rgba(251, 191, 36, 0.24)", vx: 10, vyMin: -7, vyMax: 4, sizeMin: 1.3, sizeMax: 2.6, shape: "glow" },
     sanctuaire: { count: 18, color: "#fde047", glow: "rgba(253, 224, 71, 0.28)", vx: 7, vyMin: -12, vyMax: -4, sizeMin: 1.5, sizeMax: 2.8, shape: "glow" },
     abime:      { count: 20, color: "#fb7185", glow: "rgba(244, 63, 94, 0.28)", vx: 11, vyMin: -16, vyMax: -5, sizeMin: 1.4, sizeMax: 2.6, shape: "glow" },
     tower:      { count: 18, color: "#7dd3fc", glow: "rgba(56, 189, 248, 0.28)", vx: 8, vyMin: -14, vyMax: -4, sizeMin: 1.3, sizeMax: 2.6, shape: "glow" }
