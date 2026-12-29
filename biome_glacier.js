@@ -1,5 +1,5 @@
-/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79q Grand Arc, Étape 2/10)
-   Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
+/* BIOME 6 — L'ARCHIPEL GLACÉ (10 ZONES Z0..Z9 — v79r Grand Arc, Étape 3/10)
+   Z0 Débarcadère en croissant (40×40) | Z1 Hameau Boréal port abrité (40×40) | Z2 Icebergs (40×40) | Z3 Crevasses (40×40)
    Z4 Caverne des Cristaux (36×36) | Z5 Pinède (38×38) | Z6 Corniche (38×38)
    Z7 Bastion (38×38) | Z8 Refuge Boréal (22×22) | Z9 Pic du Gardien Polaire (32×32, Boss snow_hare) */
 window._WE = window._WE || {};
@@ -42,8 +42,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Presqu'île en croissant face au fjord : ponton Ouest, bivouac des sapins, îlot-écueil, grotte marine au Nord et pont Est",
       hint: "Suivez l'arc côtier vers l'Est (Icebergs) ou cherchez la grotte marine cachée au Nord." },
     { id: "glacier_village", name: "Hameau Boréal", role: "overworld", kind: "village", icon: "🏘️", hasBoss: false, isAnnex: false,
-      sub: "Port abrité à l'Est de la banquise : Grand Chalet du Refuge, fontaine gelée et montée vers la Pinède",
-      hint: "Visitez le Refuge (NO), reposez-vous près de la fontaine ou montez au Nord (Pinède)." },
+      sub: "Port abrité à l'Est de la banquise : pont du port, quai des pêcheurs, digue de l'anse, Grand Chalet du Refuge, fontaine gelée, marché boréal et montée vers la Pinède",
+      hint: "Explorez le port et le Refuge (NO), reposez-vous près de la fontaine gelée ou montez au Nord (Pinède)." },
     { id: "glacier_banquise", name: "Dérive des Icebergs", role: "overworld", kind: "banquise", icon: "🧊", hasBoss: false, isAnnex: false,
       sub: "Archipel d'îlots de glace éclatés en diagonale, ponts naturels, camp de pêche boréal au Nord-Est et liaisons vers le Hameau et les Crevasses",
       hint: "Suivez l'archipel vers l'Est (Hameau Boréal), faites halte au camp de pêche (NE) ou remontez au Nord (Crevasses)." },
@@ -76,10 +76,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "grotte_marine", name: "Grotte Marine", icon: "💎", lvOffset: 1, bounds: { x0: 9, y0: 4, x1: 23, y1: 14 } },
       { id: "ecueil_fjord", name: "Écueil du Fjord", icon: "⛩️", lvOffset: 0, bounds: { x0: 16, y0: 24, x1: 35, y1: 36 } },
       { id: "cap_icebergs", name: "Cap des Icebergs", icon: "🧊", lvOffset: 0, bounds: { x0: 23, y0: 6, x1: 39, y1: 24 } } ],
-    [ { id: "parvis_chalet", name: "Parvis du Refuge", icon: "🏠", lvOffset: 1, bounds: { x0: 4, y0: 4, x1: 18, y1: 17 } },
-      { id: "place_fontaine", name: "Fontaine Gelée", icon: "⛲", lvOffset: 1, bounds: { x0: 14, y0: 14, x1: 26, y1: 27 } },
-      { id: "entree_cristaux", name: "Bouche des Cristaux", icon: "💎", lvOffset: 1, bounds: { x0: 1, y0: 14, x1: 12, y1: 27 } },
-      { id: "bassin_hameau", name: "Bassin Boréal", icon: "🌉", lvOffset: 1, bounds: { x0: 6, y0: 28, x1: 34, y1: 38 } } ],
+    [ { id: "parvis_chalet", name: "Parvis du Refuge", icon: "🏠", lvOffset: 1, bounds: { x0: 4, y0: 4, x1: 17, y1: 15 } },
+      { id: "montee_pinede", name: "Montée de la Pinède", icon: "🌲", lvOffset: 1, bounds: { x0: 17, y0: 1, x1: 26, y1: 14 } },
+      { id: "port_boreal", name: "Port Boréal", icon: "⚓", lvOffset: 1, bounds: { x0: 1, y0: 15, x1: 18, y1: 31 } },
+      { id: "digue_anse", name: "Digue de l'Anse", icon: "🌉", lvOffset: 1, bounds: { x0: 12, y0: 29, x1: 36, y1: 38 } },
+      { id: "place_fontaine", name: "Place de la Fontaine", icon: "⛲", lvOffset: 1, bounds: { x0: 18, y0: 6, x1: 36, y1: 31 } } ],
     [ { id: "iceberg_ouest", name: "Banquise d'Accostage", icon: "🧊", lvOffset: 1, bounds: { x0: 1, y0: 21, x1: 14, y1: 38 } },
       { id: "banquise_nord", name: "Dérive des Crevasses", icon: "❄️", lvOffset: 2, bounds: { x0: 1, y0: 1, x1: 22, y1: 20 } },
       { id: "camp_peche", name: "Camp de Pêche Boréal", icon: "🎣", lvOffset: 1, bounds: { x0: 23, y0: 1, x1: 38, y1: 20 } },
@@ -339,26 +340,109 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
   }
 
-  /* === Z1 — HAMEAU BORÉAL (40×40) === */
+  /* === Z1 — HAMEAU BORÉAL (40×40 — Port abrité en amphithéâtre) === */
   function buildZ1() {
-    const g = createGrid(SIZES[1], T_WALL), prot = [];
-    fillRect(g, 16, 2, 24, 6, T_FLOOR); fillRect(g, 5, 5, 34, 15, T_FLOOR); fillRect(g, 4, 14, 38, 28, T_FLOOR);
-    fillRect(g, 1, 17, 6, 23, T_FLOOR); fillRect(g, 6, 28, 34, 34, T_FLOOR); fillRect(g, 16, 33, 24, 38, T_FLOOR);
-    // Grand Chalet 7×7 (x=9..15, y=5..11) + parvis (y=12..15)
-    fillRect(g, 9, 5, 15, 11, T_WALL); fillRect(g, 9, 12, 15, 15, T_PATH);
-    // Bassin gelé Sud & mare Nord-Est
-    fillRect(g, 7, 29, 32, 32, T_HAZARD); fillEllipse(g, 30, 10, 3.2, 2.4, T_HAZARD);
-    // Éperons encadrant la bouche de grotte Ouest (y=19..21)
-    fillRect(g, 1, 14, 4, 17, T_WALL); fillRect(g, 1, 23, 4, 26, T_WALL);
-    fillEllipse(g, 30, 25, 2.6, 2.0, T_GRASS); fillEllipse(g, 8, 25, 2.4, 2.0, T_GRASS); fillEllipse(g, 25, 9, 2.4, 2.0, T_GRASS);
-    drawPath(g, [[20, 38], [20, 20], [20, 2]], 3, T_PATH, true);
-    drawPath(g, [[1, 20], [20, 20], [38, 20]], 3, T_PATH, true);
-    drawPath(g, [[12, 13], [12, 20]], 3, T_PATH, true);
-    fillRect(g, 18, 18, 22, 22, T_PATH);
-    drawPath(g, [[20, 14], [27, 14], [32, 20]], 2, T_PATH, true);
-    protectRect(prot, 9, 5, 15, 15); protectRect(prot, 16, 1, 24, 6); protectRect(prot, 1, 14, 6, 26);
-    protectRect(prot, 35, 17, 39, 23); protectRect(prot, 16, 33, 24, 39);
-    cleanCliffContours(g, prot); sealBorder(g);
+    const N = SIZES[1], g = createGrid(N, T_HAZARD), prot = [];
+    const fillGrass = (cx, cy, rx, ry) => {
+      for (let y = Math.max(1, Math.floor(cy - ry)); y <= Math.min(N - 2, Math.ceil(cy + ry)); y++)
+        for (let x = Math.max(1, Math.floor(cx - rx)); x <= Math.min(N - 2, Math.ceil(cx + rx)); x++)
+          if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0 && g[y][x] === T_FLOOR) g[y][x] = T_GRASS;
+    };
+
+    // 1. Terres du village en amphithéâtre autour de l'Anse Boréale
+    fillRect(g, 5, 5, 17, 17, T_FLOOR);
+    fillEllipse(g, 11, 14, 6.2, 4.8, T_FLOOR);
+    fillRect(g, 18, 2, 22, 16, T_FLOOR);
+    fillEllipse(g, 20, 11, 5.0, 4.2, T_FLOOR);
+    fillRect(g, 10, 15, 35, 26, T_FLOOR);
+    fillEllipse(g, 24, 20, 11.5, 7.2, T_FLOOR);
+    fillRect(g, 23, 6, 35, 16, T_FLOOR);
+    fillEllipse(g, 30, 13, 6.0, 5.0, T_FLOOR);
+    fillRect(g, 19, 26, 23, 28, T_FLOOR);
+    fillRect(g, 29, 25, 35, 35, T_FLOOR);
+    fillEllipse(g, 32, 31, 3.8, 4.4, T_FLOOR);
+    // Cap d'accostage Ouest (arrivée depuis Z2)
+    fillRect(g, 1, 18, 5, 22, T_FLOOR);
+    fillEllipse(g, 3.5, 20, 2.5, 2.6, T_FLOOR);
+    // Îlot de la Digue Sud (brise-lames du port)
+    fillRect(g, 14, 33, 24, 36, T_FLOOR);
+    fillEllipse(g, 19, 34.5, 5.4, 2.1, T_FLOOR);
+
+    // 2. Anse Boréale, chenaux propres & source/mare gelée NE
+    fillRect(g, 1, 12, 5, 17, T_HAZARD);
+    fillRect(g, 6, 16, 8, 28, T_HAZARD);
+    fillRect(g, 1, 23, 11, 38, T_HAZARD);
+    fillRect(g, 11, 27, 19, 32, T_HAZARD);
+    fillRect(g, 1, 31, 13, 38, T_HAZARD);
+    fillRect(g, 22, 29, 28, 32, T_HAZARD);
+    fillRect(g, 25, 27, 28, 38, T_HAZARD);
+    fillRect(g, 1, 37, 35, 38, T_HAZARD);
+    fillEllipse(g, 31.8, 10.5, 2.6, 1.9, T_HAZARD);
+
+    // 3. Falaises enneigées asymétriques & empreinte du Grand Chalet (y=4..11 obligatoirement T_WALL)
+    fillRect(g, 0, 0, 17, 4, T_WALL);
+    fillRect(g, 0, 5, 4, 11, T_WALL);
+    fillRect(g, 23, 0, 39, 5, T_WALL);
+    fillRect(g, 36, 6, 39, 39, T_WALL);
+    fillRect(g, 34, 16, 35, 19, T_WALL);
+    fillRect(g, 9, 4, 15, 11, T_WALL);
+
+    // 4. Congères de rencontre (3 zones organiques en bordure)
+    fillGrass(26, 9, 2.1, 1.5);
+    fillGrass(32, 22, 1.9, 1.8);
+    fillGrass(32, 30, 1.8, 1.6);
+
+    // 5. Parvis, place de la Fontaine décentrée & sentiers organiques (0 croix symétrique)
+    fillRect(g, 9, 12, 15, 15, T_PATH);
+    fillEllipse(g, 23, 20, 3.5, 2.5, T_PATH);
+    fillRect(g, 21, 18, 25, 22, T_PATH);
+    drawPath(g, [[1, 20], [5, 20]], 3, T_PATH, false);
+    drawPath(g, [[9, 20], [11, 20], [12, 16], [12, 13]], 2, T_PATH, false);
+    drawPath(g, [[9, 20], [14, 21], [20, 20], [23, 20]], 3, T_PATH, false);
+    drawPath(g, [[15, 14], [19, 12], [20, 9]], 2, T_PATH, false);
+    drawPath(g, [[23, 18], [21, 14], [20, 9]], 2, T_PATH, false);
+    drawPath(g, [[20, 10], [20, 2]], 3, T_PATH, false);
+    drawPath(g, [[11, 20], [13, 25], [20, 26], [21, 28]], 2, T_PATH, false);
+    drawPath(g, [[20, 33], [16, 34]], 2, T_PATH, false);
+    drawPath(g, [[20, 33], [24, 33]], 2, T_PATH, false);
+    drawPath(g, [[29, 33], [31, 29], [30, 23], [26, 20]], 2, T_PATH, false);
+    drawPath(g, [[26, 19], [28, 15], [28, 12]], 2, T_PATH, false);
+
+    protectRect(prot, 9, 4, 15, 15);
+    protectRect(prot, 18, 1, 22, 6);
+    protectRect(prot, 1, 17, 6, 23);
+    protectRect(prot, 0, 0, 17, 4);
+    protectRect(prot, 0, 5, 4, 11);
+    protectRect(prot, 23, 0, 39, 5);
+    protectRect(prot, 36, 6, 39, 39);
+    protectRect(prot, 34, 16, 35, 19);
+    protectRect(prot, 12, 27, 14, 30);
+    protectRect(prot, 19, 28, 22, 33);
+    protectRect(prot, 24, 32, 29, 35);
+    cleanCliffContours(g, prot);
+    sealBorder(g);
+
+    // Re-sécurisation après lissage : chalet, parvis, montée Pinède, ponton & 3 ponts
+    fillRect(g, 9, 4, 15, 11, T_WALL);
+    fillRect(g, 9, 12, 15, 15, T_PATH);
+    fillRect(g, 18, 2, 22, 4, T_FLOOR);
+    drawPath(g, [[20, 6], [20, 2]], 3, T_PATH, false);
+    // Ponton des pêcheurs (bordé d'eau nette à l'O, S, E)
+    fillRect(g, 12, 27, 14, 30, T_PATH);
+    fillRect(g, 11, 27, 11, 31, T_HAZARD);
+    fillRect(g, 15, 27, 15, 31, T_HAZARD);
+    fillRect(g, 11, 31, 15, 31, T_HAZARD);
+    // 3 ponts orthogonaux en bois avec flancs d'eau propres
+    fillRect(g, 6, 18, 8, 18, T_HAZARD); fillRect(g, 6, 22, 8, 22, T_HAZARD);
+    fillRect(g, 6, 19, 8, 21, T_BRIDGE);
+    fillRect(g, 19, 29, 19, 32, T_HAZARD); fillRect(g, 22, 29, 22, 32, T_HAZARD);
+    fillRect(g, 20, 29, 21, 32, T_BRIDGE);
+    fillRect(g, 25, 32, 28, 32, T_HAZARD); fillRect(g, 25, 35, 28, 35, T_HAZARD);
+    fillRect(g, 25, 33, 28, 34, T_BRIDGE);
+    // Dégager les accès immédiats aux ponts sur terre
+    fillRect(g, 5, 19, 5, 21, T_PATH); fillRect(g, 9, 19, 9, 21, T_PATH);
+    fillRect(g, 20, 28, 21, 28, T_PATH); fillRect(g, 20, 33, 21, 33, T_PATH);
+    fillRect(g, 24, 33, 24, 34, T_PATH); fillRect(g, 29, 33, 29, 34, T_PATH);
 
     const passages = [];
     ensurePassage(g, passages, { id: "g_z1_to_z2", axis: "y", x: Z1_W_TO_Z2.x, y: Z1_W_TO_Z2.y, approachDx: 1, target: 2, dir: "prev", kind: "bridge", label: "🧊 Dérive des Icebergs", destX: Z2_E_TO_Z1.x - 2, destY: Z2_E_TO_Z1.y, destDir: "left" });
@@ -368,40 +452,76 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       passages.push({ id: "g_z1_to_z8_" + i, x: 11 + i, y: 12, targetSectorIndex: 8, direction: "next", kind: "door_in", label: "🔥 Refuge Boréal", destX: Z8_EXIT.x, destY: Z8_EXIT.y - 2, destDir: "up" });
     }
     const chests = [], pois = [], fences = [];
-    placeChest(chests, 6, 12); placeChest(chests, 33, 14); placeChest(chests, 30, 34);
-    placePoi(pois, 16, 15, "shrine"); placePoi(pois, 24, 15, "stele");
-    for (let fx = 7; fx <= 17; fx++) fences.push({ x: fx, y: 28 });
-    for (let fx = 23; fx <= 32; fx++) fences.push({ x: fx, y: 28 });
+    placeChest(chests, 6, 10); placeChest(chests, 34, 14); placeChest(chests, 16, 35);
+    placePoi(pois, 17, 15, "shrine"); placePoi(pois, 22, 34, "stele");
+    for (let fx = 16; fx <= 18; fx++) fences.push({ x: fx, y: 26 });
+    fences.push({ x: 23, y: 27 }, { x: 24, y: 27 }, { x: 29, y: 8 }, { x: 30, y: 13 }, { x: 31, y: 13 });
 
     return makeResult(1, g, 4, 20, {
-      fountainSpot: { x: 20, y: 20 }, chestSpots: chests, poiSpots: pois,
+      fountainSpot: { x: 23, y: 20 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 2, levelShift: 1, sectorProgress: 0.16, allowForgeShard: false,
       landmarks: {
         cliffHeights: [
-          { x0: 0, y0: 0, x1: 15, y1: 4, h: 3 }, { x0: 25, y0: 0, x1: 39, y1: 4, h: 3 },
-          { x0: 1, y0: 14, x1: 4, y1: 17, h: 2 }, { x0: 1, y0: 23, x1: 4, y1: 26, h: 2 },
-          { x0: 0, y0: 28, x1: 6, y1: 39, h: 2 }, { x0: 33, y0: 28, x1: 39, y1: 39, h: 2 }
+          { x0: 0, y0: 0, x1: 17, y1: 4, h: 3 }, { x0: 0, y0: 5, x1: 4, y1: 11, h: 3 },
+          { x0: 23, y0: 0, x1: 39, y1: 5, h: 3 }, { x0: 36, y0: 6, x1: 39, y1: 19, h: 3 },
+          { x0: 34, y0: 16, x1: 35, y1: 19, h: 2 }, { x0: 36, y0: 20, x1: 39, y1: 39, h: 2 }
         ],
         chaletBuilding: { x0: 9, y0: 5, x1: 15, y1: 11, doorX0: 11, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 12, parvisX1: 15, parvisY1: 15 },
-        fountain: { x: 20, y: 20, style: "frozen" },
-        stairs: [{ x0: 19, y0: 4, x1: 21, y1: 5, style: "snow" }],
-        bridges: [{ x0: 19, y0: 29, x1: 21, y1: 32, orient: "v" }],
-        trees: [
-          { x: 6, y: 7, kind: "pine_snow" }, { x: 25, y: 6, kind: "pine_snow" }, { x: 33, y: 8, kind: "pine_snow" },
-          { x: 7, y: 16, kind: "pine_snow" }, { x: 33, y: 24, kind: "pine_snow" }, { x: 10, y: 34, kind: "pine_snow" }, { x: 27, y: 34, kind: "pine_snow" }
+        fountain: { x: 23, y: 20, style: "frozen" },
+        dock: { x0: 12, y0: 27, x1: 14, y1: 30, dir: "S" },
+        stairs: [{ x0: 19, y0: 5, x1: 21, y1: 7, style: "snow" }],
+        bridges: [
+          { x0: 6, y0: 19, x1: 8, y1: 21, orient: "h", style: "wood" },
+          { x0: 20, y0: 29, x1: 21, y1: 32, orient: "v", style: "wood" },
+          { x0: 25, y0: 33, x1: 28, y1: 34, orient: "h", style: "wood" }
         ],
-        crystals: [{ x: 5, y: 18 }, { x: 5, y: 22 }],
+        stalls: [{ x: 26, y: 16 }, { x: 28, y: 16 }],
+        well: { x: 29, y: 22 },
+        icebergs: [
+          { x: 3, y: 14, kind: "berg_sm" }, { x: 3, y: 26, kind: "berg_md" },
+          { x: 6, y: 34, kind: "berg_lg" }, { x: 2, y: 33, kind: "berg_sm" },
+          { x: 10, y: 35, kind: "berg_md" }
+        ],
+        trees: [
+          { x: 6, y: 7, kind: "pine_snow" }, { x: 8, y: 8, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_snow" },
+          { x: 7, y: 12, kind: "pine_snow" }, { x: 17, y: 7, kind: "pine_snow" }, { x: 24, y: 7, kind: "pine_snow" },
+          { x: 28, y: 7, kind: "pine_snow" }, { x: 34, y: 7, kind: "pine_snow" }, { x: 34, y: 12, kind: "pine_snow" },
+          { x: 31, y: 15, kind: "pine_snow" }, { x: 33, y: 20, kind: "pine_snow" }, { x: 34, y: 24, kind: "pine_snow" },
+          { x: 30, y: 26, kind: "pine_snow" }, { x: 34, y: 29, kind: "pine_snow" }, { x: 33, y: 34, kind: "pine_snow" },
+          { x: 10, y: 17, kind: "pine_snow" }, { x: 16, y: 24, kind: "pine_snow" }
+        ],
+        bushes: [
+          { x: 8, y: 14 }, { x: 16, y: 11 }, { x: 25, y: 11 }, { x: 32, y: 16 }, { x: 23, y: 25 }
+        ],
+        snowFlowers: [
+          { x: 17, y: 12 }, { x: 25, y: 14 }, { x: 27, y: 24 }, { x: 31, y: 18 }, { x: 19, y: 35 }
+        ],
+        crystals: [{ x: 30, y: 8 }, { x: 34, y: 8 }],
+        boulders: [
+          { x: 5, y: 8, kind: "ice_rock_a" }, { x: 26, y: 12, kind: "ice_rock_b" },
+          { x: 33, y: 26, kind: "ice_rock_a" }, { x: 18, y: 34, kind: "ice_rock_b" }
+        ],
         lanterns: [
-          { x: 10, y: 14 }, { x: 14, y: 14 }, { x: 18, y: 18 }, { x: 22, y: 18 }, { x: 18, y: 22 },
-          { x: 22, y: 22 }, { x: 18, y: 28 }, { x: 22, y: 28 }, { x: 6, y: 19 }, { x: 35, y: 18 }
+          { x: 4, y: 21 }, { x: 10, y: 14 }, { x: 14, y: 14 }, { x: 21, y: 18 }, { x: 25, y: 18 },
+          { x: 21, y: 22 }, { x: 25, y: 22 }, { x: 18, y: 7 }, { x: 22, y: 7 }, { x: 12, y: 27 },
+          { x: 14, y: 27 }, { x: 19, y: 26 }, { x: 22, y: 28 }, { x: 24, y: 35 }
         ],
         fences,
-        props: [{ x: 9, y: 13, kind: "firewood" }, { x: 15, y: 13, kind: "crate_snow" }, { x: 27, y: 21, kind: "snowman" }, { x: 31, y: 17, kind: "barrel_ice" }],
+        props: [
+          { x: 9, y: 13, kind: "firewood" }, { x: 15, y: 13, kind: "crate_snow" },
+          { x: 27, y: 17, kind: "barrel_ice" }, { x: 12, y: 30, kind: "rope_post" },
+          { x: 14, y: 30, kind: "rope_post" }, { x: 14, y: 28, kind: "fishing_rod" },
+          { x: 25, y: 21, kind: "snowman" }, { x: 20, y: 35, kind: "banner_ice" },
+          { x: 31, y: 24, kind: "stump" }
+        ],
         npcSpots: [
           { id: "guide_glacier", name: "Éclaireuse Astrid", role: "guide", x: 16, y: 14, dir: "right" },
-          { id: "pecheur_hameau", name: "Vieux Pêcheur Bjorn", role: "fisher", x: 23, y: 22, dir: "down" }
+          { id: "pecheur_hameau", name: "Vieux Pêcheur Bjorn", role: "fisher", x: 15, y: 26, dir: "down" }
         ],
-        signs: [{ x: 23, y: 33, text: "O : Banquise · N : Pinède du Blizzard" }]
+        signs: [
+          { x: 4, y: 18, text: "Hameau Boréal — Refuge (NO) · Pinède (N)" },
+          { x: 22, y: 10, text: "N : Montée vers la Pinède du Blizzard" }
+        ]
       }
     });
   }
