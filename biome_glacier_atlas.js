@@ -15,9 +15,10 @@
 
   var SHEETS = Object.freeze({
     fd_winter_village:        { url: "assets/tiles/fdr/fd_winter_village.png",        tile: 16, cols: 32, rows: 35 },
-    fd_caves_minerals_medium: { url: "assets/tiles/fdr/fd_caves_minerals_medium.png", tile: 16, cols: 20, rows: 12 }
+    fd_caves_minerals_medium: { url: "assets/tiles/fdr/fd_caves_minerals_medium.png", tile: 16, cols: 20, rows: 12 },
+    fd_castle:                { url: "assets/tiles/fdr/fd_castle.png",                tile: 16, cols: 32, rows: 16 }
   });
-  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior", "fdr_blacksmith"]);
+  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior", "fdr_blacksmith", "fdr_castle"]);
   var POS9 = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
 
   function addG(dst, tbl) {
@@ -52,8 +53,8 @@
 
   function buildGlacierCoords() {
     var d = {
-      fd_winter_village: {}, fd_caves_minerals_medium: {},
-      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}, fdr_blacksmith: {}
+      fd_winter_village: {}, fd_caves_minerals_medium: {}, fd_castle: {},
+      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}, fdr_blacksmith: {}, fdr_castle: {}
     };
 
     // 1. fd_winter_village (512x560, 32x35)
@@ -257,6 +258,42 @@
       "bs_cab_t":[28,0],"bs_cab_b":[28,1],
       "bs_shield_b":[23,6]
     });
+    addP(fb, {
+      "bs_case_shield":[416,40,32,24],"bs_sword_rack":[400,96,32,16]
+    });
+
+    // 8. fd_castle (512x256, 32x16) — moitié gauche pierre ardoise froide (cols 0..15)
+    var fca = d.fd_castle;
+    addG(fca, {
+      "cs_cf_0":[1,1],"cs_cf_1":[0,2],"cs_cf_2":[1,2],"cs_cf_3":[0,3],"cs_cf_4":[1,3],"cs_cf_5":[0,4],"cs_cf_6":[1,4],
+      "cs_wall_f0":[2,3],"cs_wall_f1":[3,3],"cs_wall_f2":[4,3],
+      "cs_wall_b0":[2,4],"cs_wall_b1":[3,4],"cs_wall_b2":[4,4],
+      "cs_win_0":[0,8],"cs_win_1":[1,8],"cs_win_2":[0,9],"cs_win_3":[1,9]
+    });
+    add3(fca, "cs_ramp", 9, 2);
+    add3(fca, "cs_roof", 2, 0);
+    addP(fca, {
+      "cs_tower_full":[144,96,48,80],"cs_arch_wall":[32,128,48,64],"cs_pillar":[96,144,16,48],
+      "cs_gate_o":[144,192,32,64],"cs_gate_c":[208,192,48,64],
+      "cs_bridge_arch":[48,205,48,51],"cs_bridge_m0":[48,224,16,16],"cs_bridge_m1":[64,224,16,15],"cs_bridge_m2":[80,224,16,16]
+    });
+
+    // 9. fdr_castle (512x384, 32x24) — moitié droite pierre ardoise froide (cols 16..31)
+    var rca = d.fdr_castle;
+    addG(rca, {
+      "rc_fs_0":[23,0],"rc_fs_1":[24,0],"rc_fs_2":[25,0],"rc_fs_3":[26,0],"rc_fs_4":[27,0],
+      "rc_crest_0":[26,11],"rc_crest_1":[27,11],"rc_crest_2":[28,11],"rc_crest_3":[29,11],"rc_crest_4":[30,11]
+    });
+    addP(rca, {
+      "rc_ban_b0":[320,227,16,20],"rc_ban_b1":[336,227,16,20],"rc_ban_b2":[352,227,16,20],"rc_ban_b3":[368,227,16,20],"rc_ban_b4":[384,227,16,20],
+      "rc_ban_r0":[320,195,16,20],"rc_ban_r2":[352,195,16,20],
+      "rc_pil_sl":[352,48,16,32],"rc_pil_sr":[368,48,16,32],
+      "rc_door_so":[288,288,48,31],"rc_door_sa":[336,288,48,31],"rc_grate_so":[304,352,48,31],
+      "rc_stair_s":[416,208,32,48]
+    });
+    for (var cbf = 0; cbf < 8; cbf++) {
+      rca["g6.rc_braz_s" + cbf] = [48 + cbf * 16, 288, 16, 24];
+    }
 
     return d;
   }
@@ -317,7 +354,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v80o", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    VERSION: "V8.0-v80p", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
     COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
     register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
   });

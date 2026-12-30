@@ -701,9 +701,11 @@
   function drawBrazier(ctx, sx, sy, r, c, t, th) {
     const f = Math.floor((t || 0) * 8 + (r * 3 + c * 5)) & 7, p = osc(t, 6.2, r * 0.9 + c * 1.3);
     drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.32);
-    const key = (th === "glacier_sanctuaire" && ((r + c) & 1)) ? "g6.brazier_sm_" + f : "g6.brazier_" + f;
-    const isSm = key.indexOf("_sm_") >= 0;
-    if (!sprClean(ctx, key, sx + (isSm ? 5 : 4), sy + (isSm ? 6 : -14), isSm ? 22 : 24, isSm ? 22 : 42)) {
+    const isCit = th === "glacier_citadelle" || th === "glacier_sanctuaire";
+    const isSm = th === "glacier_sanctuaire" && ((r + c) & 1);
+    const drawn = (isCit && sprClean(ctx, "g6.rc_braz_s" + f, sx + 4, sy - 10, 24, 34))
+      || sprClean(ctx, isSm ? "g6.brazier_sm_" + f : "g6.brazier_" + f, sx + (isSm ? 5 : 4), sy + (isSm ? 6 : -14), isSm ? 22 : 24, isSm ? 22 : 42);
+    if (!drawn) {
       fr(ctx, "#334155", sx + 10, sy + 14, 12, 12); fr(ctx, "#fb923c", sx + 12, sy + 6, 8, 10); fr(ctx, "#fef08a", sx + 14, sy + 8, 4, 6);
     }
     drawGlow(ctx, sx + 16, sy + 8, 26, "255,168,68", 0.22 + 0.10 * p);
@@ -737,6 +739,9 @@
   function drawPillar(ctx, sx, sy, r, c, th) {
     drawShadow(ctx, sx + 16, sy + 28, 13, 5, 0.34);
     if (th === "glacier_caverne" && sprClean(ctx, (tileHash(r, c, 907) & 1) ? "g6.cpillar_a" : "g6.cpillar_b", sx - 2, sy - 16, 36, 46)) return;
+    if (th !== "glacier_caverne" && sprClean(ctx, "g6.cs_pillar", sx + 4, sy - 24, 24, 54)) {
+      drawGlow(ctx, sx + 16, sy + 18, 20, "120,210,255", 0.12); return;
+    }
     drawGlow(ctx, sx + 16, sy + 18, 22, "120,210,255", 0.14);
     fr(ctx, "#2c4c6b", sx + 6, sy - 18, 20, 44); fr(ctx, "#6aa8d4", sx + 8, sy - 18, 16, 42);
     fr(ctx, "#bfe6ff", sx + 9, sy - 18, 5, 40); fr(ctx, "#e2f5ff", sx + 4, sy - 20, 24, 5);
@@ -766,6 +771,7 @@
     const sw = Math.sin((t || 0) * 2.5 + c * 0.9 + r * 0.4) * 2.2;
     drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.26);
     fr(ctx, "#33475c", sx + 14, sy - 16, 4, 44); fr(ctx, "#e2f2ff", sx + 8, sy - 14, 16, 3);
+    if (sprClean(ctx, "g6.rc_ban_b1", Math.round(sx + 6 + sw * 0.45), sy - 12, 20, 26)) return;
     ctx.fillStyle = "#2563a8";
     ctx.beginPath(); ctx.moveTo(sx + 10, sy - 11); ctx.lineTo(sx + 22, sy - 11);
     ctx.lineTo(sx + 22 + sw, sy + 12); ctx.lineTo(sx + 16 + sw * 0.7, sy + 6); ctx.lineTo(sx + 10 + sw, sy + 12); ctx.closePath(); ctx.fill();
@@ -1148,7 +1154,7 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v80o", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v80p", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
     traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawTileBridge, drawWoodDeck, drawGlacierCliffBase,

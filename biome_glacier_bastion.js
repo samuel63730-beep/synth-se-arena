@@ -1,8 +1,9 @@
 /* ============================================================================
-   BIOME 6 — GLACIER : BASTION DE GIVRE (Z7, v79x Grand Arc)
+   BIOME 6 — GLACIER : BASTION DE GIVRE (Z7, v80p Vraies Tuiles 3/3)
    Forteresse cernée de douves gelées (38×38) : 4 ponts fortifiés, 4 tours 4×4
-   (canvas 64×64), remparts crénelés, Grand Portail Nord (r=0, c=16..22),
-   Cour d'Honneur + Rosace Polaire, Halte de la Garde SE, props & atmosphère.
+   (cache 128×144 sur vraies tuiles fd_castle/fdr_castle), remparts crénelés,
+   Grand Portail Nord (r=0, c=16..22), Cour d'Honneur + Rosace Polaire,
+   Halte de la Garde SE, props & atmosphère.
    ============================================================================ */
 (() => {
   "use strict";
@@ -15,7 +16,16 @@
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
   const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
   const T_GRASS = WE.T_GRASS !== undefined ? WE.T_GRASS : 3;
-  const { spr, sprClean, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawCrystal } = GH;
+  const { spr, sprClean, ready, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawCrystal } = GH;
+
+  const RC_FS = ["g6.rc_fs_0", "g6.rc_fs_1", "g6.rc_fs_2", "g6.rc_fs_3", "g6.rc_fs_4"];
+  const CS_CF = ["g6.cs_cf_0", "g6.cs_cf_1", "g6.cs_cf_2", "g6.cs_cf_3", "g6.cs_cf_4", "g6.cs_cf_5", "g6.cs_cf_6"];
+  const CS_WF = ["g6.cs_wall_f0", "g6.cs_wall_f1", "g6.cs_wall_f2"];
+  const CS_WB = ["g6.cs_wall_b0", "g6.cs_wall_b1", "g6.cs_wall_b2"];
+  const BAN_B = ["g6.rc_ban_b0", "g6.rc_ban_b1", "g6.rc_ban_b2", "g6.rc_ban_b3", "g6.rc_ban_b4"];
+  const CRESTS = ["g6.rc_crest_0", "g6.rc_crest_1", "g6.rc_crest_2", "g6.rc_crest_3", "g6.rc_crest_4"];
+  const SPIRES = ["g6.spire_a", "g6.spire_b", "g6.spire_c", "g6.spire_d", "g6.spire_e", "g6.spire_f"];
+  const CREST_SPOTS = { "17,17": 0, "21,17": 1, "17,21": 2, "21,21": 3 };
 
   const P = {
     mt0: "#0b223d", mt1: "#123458", mt2: "#1c4d7a", mt3: "#2b6ca0",
@@ -54,13 +64,17 @@
     return out;
   }
 
-  /* 1. DOUVES GELÉES */
+  /* 1. DOUVES GELÉES (vraies tuiles lake_ice + reflet water2 animé + quai ardoise) */
   function drawMoatTile(ctx, sx, sy, r, c, t, s, isBridge) {
     const nM = isMoat(s, r - 1, c), sM = isMoat(s, r + 1, c), wM = isMoat(s, r, c - 1), eM = isMoat(s, r, c + 1);
-    const h = tileHash(r, c, 541), p = osc(t, 1.5, r * 0.42 + c * 0.37);
-    fr(ctx, (!nM || !sM) ? P.mt1 : ((r + c) & 1) ? P.mt0 : P.mt1, sx, sy, T, T);
-    el(ctx, (h & 1) ? P.mt2 : P.mt3, sx + 16, sy + 16, 15, 13);
-    fr(ctx, "rgba(155,220,255,0.10)", sx + 2, sy + 2, T - 4, T - 4);
+    const h = tileHash(r, c, 541), p = osc(t, 1.5, r * 0.42 + c * 0.37), wf = Math.floor((t || 0) * 2.2) & 3;
+    if (spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) {
+      fr(ctx, "rgba(10,32,62,0.44)", sx, sy, T, T);
+      ctx.save(); ctx.globalAlpha = 0.24; spr(ctx, "g6.water2_c_" + wf, sx, sy, T, T); ctx.restore();
+    } else {
+      fr(ctx, (!nM || !sM) ? P.mt1 : ((r + c) & 1) ? P.mt0 : P.mt1, sx, sy, T, T);
+      el(ctx, (h & 1) ? P.mt2 : P.mt3, sx + 16, sy + 16, 15, 13);
+    }
     if ((h % 3) === 0) {
       ctx.save(); ctx.strokeStyle = "rgba(196,238,255,0.28)"; ctx.lineWidth = 1;
       const fx = sx + 5 + (h % 9), fy = sy + 6 + ((h >>> 3) % 8);
@@ -73,14 +87,17 @@
     }
     if (isBridge) return;
     if (!nM) {
-      fr(ctx, P.st0, sx, sy, T, 9); fr(ctx, P.st2, sx, sy + 1, T, 5); fr(ctx, P.sn0, sx, sy, T, 2);
-      for (let x = 0; x < T; x += 8) fr(ctx, P.st0, sx + x, sy + 1, 1, 6);
-      fr(ctx, P.icHi, sx, sy + 6, T, 1);
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, 9); ctx.clip();
+      if (!spr(ctx, CS_WB[h % 3], sx, sy - 10, T, T)) fr(ctx, P.st2, sx, sy, T, 9);
+      ctx.restore();
+      fr(ctx, "rgba(14,32,58,0.24)", sx, sy, T, 9);
+      fr(ctx, P.sn0, sx, sy, T, 2);
+      fr(ctx, P.icHi, sx, sy + 7, T, 1);
       for (let ix = 3; ix < T; ix += 7) {
         const len = 3 + (tileHash(r, c + ix, 619) % 5);
-        fr(ctx, P.ic0, sx + ix, sy + 7, 2, Math.max(2, len - 1)); fr(ctx, P.icHi, sx + ix, sy + 7, 1, 2);
+        fr(ctx, P.ic0, sx + ix, sy + 8, 2, Math.max(2, len - 1)); fr(ctx, P.icHi, sx + ix, sy + 8, 1, 2);
       }
-      fr(ctx, "rgba(8,22,42,0.42)", sx, sy + 9, T, 4);
+      fr(ctx, "rgba(8,22,42,0.44)", sx, sy + 9, T, 4);
     }
     if (!sM) { fr(ctx, "rgba(8,22,42,0.34)", sx, sy + T - 6, T, 2); fr(ctx, P.auC, sx, sy + T - 4, T, 1); fr(ctx, P.sn1, sx, sy + T - 3, T, 3); }
     if (!wM) { fr(ctx, P.st0, sx, sy, 3, T); fr(ctx, P.icHi, sx + 3, sy, 1, T); fr(ctx, P.ic2, sx + 4, sy, 3, T); }
@@ -90,26 +107,33 @@
   function drawCarpetStrip(ctx, sx, sy, r, c, horiz) {
     if (!horiz && c === 19) {
       fr(ctx, P.goldDk, sx + 4, sy, T - 8, T); fr(ctx, P.gold, sx + 5, sy, T - 10, T);
-      fr(ctx, P.ry0, sx + 7, sy, T - 14, T); fr(ctx, P.ry1, sx + 9, sy, T - 18, T);
-      if ((r & 1) === 0) fr(ctx, "rgba(254,240,138,0.34)", sx + 14, sy + 12, 4, 8);
+      if (!spr(ctx, "g6.int_rug_c", sx + 6, sy, T - 12, T)) { fr(ctx, P.ry0, sx + 6, sy, T - 12, T); fr(ctx, P.ry1, sx + 8, sy, T - 16, T); }
+      else fr(ctx, "rgba(23,60,115,0.32)", sx + 6, sy, T - 12, T);
+      if ((r & 1) === 0) {
+        tri(ctx, P.goldHi, sx + 16, sy + 10, sx + 20, sy + 16, sx + 16, sy + 22);
+        tri(ctx, P.gold, sx + 16, sy + 10, sx + 12, sy + 16, sx + 16, sy + 22);
+      }
     } else if (horiz && r === 19) {
       fr(ctx, P.goldDk, sx, sy + 4, T, T - 8); fr(ctx, P.gold, sx, sy + 5, T, T - 10);
-      fr(ctx, P.ry0, sx, sy + 7, T, T - 14); fr(ctx, P.ry1, sx, sy + 9, T, T - 18);
-      if ((c & 1) === 0) fr(ctx, "rgba(254,240,138,0.34)", sx + 12, sy + 14, 8, 4);
+      if (!spr(ctx, "g6.int_rug_c", sx, sy + 6, T, T - 12)) { fr(ctx, P.ry0, sx, sy + 6, T, T - 12); fr(ctx, P.ry1, sx, sy + 8, T, T - 16); }
+      else fr(ctx, "rgba(23,60,115,0.32)", sx, sy + 6, T, T - 12);
+      if ((c & 1) === 0) {
+        tri(ctx, P.goldHi, sx + 10, sy + 16, sx + 16, sy + 12, sx + 22, sy + 16);
+        tri(ctx, P.gold, sx + 10, sy + 16, sx + 16, sy + 20, sx + 22, sy + 16);
+      }
     }
   }
   const drawFinial = (ctx, x, y) => { fr(ctx, P.st0, x, y, 7, 7); fr(ctx, P.gold, x + 1, y + 1, 5, 5); fr(ctx, P.icHi, x + 2, y + 2, 3, 3); };
 
-  /* 2. PONTS FORTIFIÉS */
+  /* 2. PONTS FORTIFIÉS (dalles château ardoise + tapis royal + parapets) */
   function drawBastionBridgeTile(ctx, sx, sy, r, c, t, s) {
     drawMoatTile(ctx, sx, sy, r, c, t, s, true);
     const meta = findBox(s.landmarks && s.landmarks.bridges, r, c);
     const horiz = meta ? meta.orient === "h" : (c < 14 || c > 24);
     const nH = getCell(s, r - 1, c) === T_HAZARD, sH = getCell(s, r + 1, c) === T_HAZARD;
     const wH = getCell(s, r, c - 1) === T_HAZARD, eH = getCell(s, r, c + 1) === T_HAZARD;
-    if (!spr(ctx, "g6.f_ice_" + (tileHash(r, c, 709) & 3), sx, sy, T, T)) fr(ctx, P.st3, sx, sy, T, T);
-    fr(ctx, "rgba(186,226,252,0.22)", sx, sy, T, T);
-    fr(ctx, "rgba(22,48,78,0.28)", sx, sy + 15, T, 1); fr(ctx, "rgba(22,48,78,0.28)", sx + 15, sy, 1, T);
+    if (!spr(ctx, RC_FS[tileHash(r, c, 709) % 5], sx, sy, T, T)) fr(ctx, P.st3, sx, sy, T, T);
+    fr(ctx, "rgba(196,232,255,0.18)", sx, sy, T, T);
     drawCarpetStrip(ctx, sx, sy, r, c, horiz);
     const vEnd = getCell(s, r - 1, c) !== T_BRIDGE || getCell(s, r + 1, c) !== T_BRIDGE;
     const hEnd = getCell(s, r, c - 1) !== T_BRIDGE || getCell(s, r, c + 1) !== T_BRIDGE;
@@ -122,21 +146,26 @@
   /* 3. DALLES ROYALES (COUR D'HONNEUR & PARVIS) */
   function drawRoyalTile(ctx, sx, sy, r, c, s) {
     const onNS = c >= 18 && c <= 20, onEW = r >= 18 && r <= 20, chk = ((r + c) & 1) === 0;
-    if (!spr(ctx, chk ? "g6.f_ice_0" : "g6.f_snow_0", sx, sy, T, T)) fr(ctx, chk ? "#c6dff2" : "#daeefa", sx, sy, T, T);
-    fr(ctx, chk ? "rgba(182,220,248,0.20)" : "rgba(232,246,255,0.24)", sx, sy, T, T);
-    fr(ctx, "rgba(24,48,78,0.20)", sx, sy + T - 1, T, 1); fr(ctx, "rgba(24,48,78,0.20)", sx + T - 1, sy, 1, T);
-    if ((tileHash(r, c, 811) % 9) === 0) fr(ctx, "rgba(255,255,255,0.26)", sx + 3, sy + 2, 10, 2);
+    const h = tileHash(r, c, 811);
+    const key = chk ? RC_FS[h % 5] : CS_CF[h % 7];
+    if (!spr(ctx, key, sx, sy, T, T)) fr(ctx, chk ? "#9cb6cf" : "#b8d0e6", sx, sy, T, T);
+    fr(ctx, chk ? "rgba(208,238,255,0.20)" : "rgba(162,212,246,0.14)", sx, sy, T, T);
+    if ((h % 9) === 0) fr(ctx, "rgba(255,255,255,0.22)", sx + 3, sy + 2, 10, 2);
+    const ci = CREST_SPOTS[c + "," + r];
+    if (ci !== undefined) {
+      ctx.save(); ctx.globalAlpha = 0.48; spr(ctx, CRESTS[ci], sx + 2, sy + 2, T - 4, T - 4); ctx.restore();
+    }
     if ((onNS && ((r >= 1 && r <= 6) || (r >= 11 && r <= 27))) || (onEW && c >= 10 && c <= 28)) {
       if (onNS && c === 19) drawCarpetStrip(ctx, sx, sy, r, c, false);
       else if (onEW && r === 19) drawCarpetStrip(ctx, sx, sy, r, c, true);
       else {
-        if (onNS && c === 18) fr(ctx, "rgba(234,179,8,0.24)", sx, sy, 2, T);
-        if (onNS && c === 20) fr(ctx, "rgba(234,179,8,0.24)", sx + T - 2, sy, 2, T);
-        if (onEW && r === 18) fr(ctx, "rgba(234,179,8,0.24)", sx, sy, T, 2);
-        if (onEW && r === 20) fr(ctx, "rgba(234,179,8,0.24)", sx, sy + T - 2, T, 2);
+        if (onNS && c === 18) fr(ctx, "rgba(234,179,8,0.28)", sx, sy, 2, T);
+        if (onNS && c === 20) fr(ctx, "rgba(234,179,8,0.28)", sx + T - 2, sy, 2, T);
+        if (onEW && r === 18) fr(ctx, "rgba(234,179,8,0.28)", sx, sy, T, 2);
+        if (onEW && r === 20) fr(ctx, "rgba(234,179,8,0.28)", sx, sy + T - 2, T, 2);
       }
     }
-    if (isWall(s, r - 1, c)) { fr(ctx, "rgba(12,28,48,0.34)", sx, sy, T, 5); fr(ctx, "rgba(12,28,48,0.14)", sx, sy + 5, T, 4); }
+    if (s && isWall(s, r - 1, c)) { fr(ctx, "rgba(12,28,48,0.34)", sx, sy, T, 5); fr(ctx, "rgba(12,28,48,0.14)", sx, sy + 5, T, 4); }
     return true;
   }
 
@@ -150,52 +179,58 @@
     void nb; return false;
   }
 
-  /* 4. TOURS D'ANGLE MONUMENTALES 4×4 (canvas offscreen 64×64) */
+  /* 4. TOURS D'ANGLE MONUMENTALES 4×4 (cache offscreen 128×144, vraie tour g6.cs_tower_full) */
   let _towerCanvas = null;
   function buildTowerCanvas() {
-    if (typeof document === "undefined") return null;
-    const cvs = document.createElement("canvas"); cvs.width = 64; cvs.height = 64;
+    if (typeof document === "undefined" || !(ready && ready("g6.cs_tower_full"))) return null;
+    const cvs = document.createElement("canvas"); cvs.width = 128; cvs.height = 144;
     const g = cvs.getContext("2d"); if (!g) return null;
-    g.imageSmoothingEnabled = false;
-    const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
-    px(2, 58, 60, 6, P.snSh); px(3, 52, 58, 9, P.st0); px(5, 53, 54, 6, P.st1); px(5, 53, 54, 1, P.stHi);
-    px(7, 18, 50, 35, P.st0); px(9, 19, 46, 33, P.st1);
-    for (let y = 20; y < 52; y += 5) {
-      px(9, y, 46, 1, P.st0);
-      for (let x = 9 + (((y / 5) & 1) * 5); x < 53; x += 10) {
-        const w = Math.min(9, 54 - x);
-        px(x, y + 1, w, 4, ((x + y) & 1) ? P.st2 : P.st1); px(x, y + 1, w, 1, P.st3);
-      }
-    }
-    px(4, 24, 7, 30, P.st0); px(5, 25, 5, 28, P.st2); px(5, 25, 2, 28, P.st3); px(4, 23, 7, 2, P.sn0);
-    px(53, 24, 7, 30, P.st0); px(54, 25, 5, 28, P.st2); px(57, 25, 2, 28, P.st0); px(53, 23, 7, 2, P.sn0);
-    px(4, 12, 56, 8, P.st0); px(5, 13, 54, 6, P.st2);
-    for (let x = 6; x < 58; x += 6) px(x, 18, 3, 2, P.st0);
-    for (let x = 4; x < 58; x += 8) { px(x, 7, 5, 6, P.st0); px(x + 1, 8, 3, 4, P.st3); px(x, 6, 5, 2, P.sn0); }
-    px(5, 12, 54, 1, P.stHi);
-    for (let y = 1; y <= 10; y++) {
-      const hw = Math.round(6 + y * 2.2);
-      px(32 - hw, y, hw * 2, 1, P.rf0); px(32 - hw + 1, y, hw * 2 - 2, 1, y <= 4 ? P.sn0 : y <= 7 ? P.rf2 : P.rf1); px(32 - hw + 2, y, 2, 1, P.sn1);
-    }
-    px(30, 0, 4, 4, P.gold); px(31, 0, 2, 2, P.goldHi);
-    px(29, 24, 6, 9, P.st0); px(30, 25, 4, 7, P.auC); px(31, 26, 2, 5, P.icHi);
-    px(17, 36, 5, 8, P.st0); px(18, 37, 3, 6, P.wm1); px(18, 37, 2, 3, P.wmHi);
-    px(42, 36, 5, 8, P.st0); px(43, 37, 3, 6, P.wm1); px(43, 37, 2, 3, P.wmHi);
-    px(25, 36, 14, 2, P.gold); px(27, 38, 10, 12, P.ry0); px(28, 39, 8, 9, P.ry1);
-    px(31, 40, 2, 6, P.goldHi); px(29, 42, 6, 2, P.goldHi);
-    px(5, 56, 13, 3, P.sn1); px(7, 55, 8, 2, P.sn0); px(46, 56, 13, 3, P.sn1); px(49, 55, 8, 2, P.sn0);
+    g.imageSmoothingEnabled = false; g.clearRect(0, 0, 128, 144);
+    // Ombre douce au pied
+    g.fillStyle = P.snSh;
+    g.beginPath(); g.ellipse(64, 138, 54, 7, 0, 0, Math.PI * 2); g.fill();
+    // Vraie tour ronde crénelée pierre ardoise (fd_castle)
+    if (!sprClean(g, "g6.cs_tower_full", 16, 4, 96, 136)) return null;
+    // Légère patine givrée
+    g.fillStyle = "rgba(168,224,255,0.10)"; g.fillRect(16, 4, 96, 136);
+    // Neige fraîche sur la couronne crénelée
+    g.fillStyle = P.sn0;
+    for (let x = 22; x < 104; x += 14) g.fillRect(x, 6, 10, 4);
+    g.fillRect(30, 10, 68, 3);
+    // Fenêtres cintrées ambrées gauche & droite
+    sprClean(g, "g6.cs_win_2", 26, 74, 16, 18);
+    sprClean(g, "g6.cs_win_2", 86, 74, 16, 18);
+    g.fillStyle = "rgba(255,186,72,0.72)"; g.fillRect(30, 79, 8, 10); g.fillRect(90, 79, 8, 10);
+    g.fillStyle = "rgba(254,240,138,0.85)"; g.fillRect(32, 81, 4, 5); g.fillRect(92, 81, 4, 5);
+    // Meurtrière cyan centrale + vraie bannière royale
+    g.fillStyle = P.st0; g.fillRect(58, 46, 12, 18);
+    g.fillStyle = P.auC; g.fillRect(60, 48, 8, 14);
+    g.fillStyle = P.icHi; g.fillRect(62, 50, 4, 9);
+    sprClean(g, "g6.rc_ban_b2", 52, 86, 24, 30);
+    // Congères douces aux pieds gauche & droit
+    g.fillStyle = P.sn1; g.fillRect(14, 132, 24, 6); g.fillRect(90, 132, 24, 6);
+    g.fillStyle = P.sn0; g.fillRect(18, 130, 16, 3); g.fillRect(94, 130, 16, 3);
     return (_towerCanvas = cvs);
   }
+  const getTowerCanvas = () => _towerCanvas || buildTowerCanvas();
 
-  function drawCornerTowerWall(ctx, sx, sy, r, c, t, tw) {
-    const lx = c - tw.x0, ly = r - tw.y0, cvs = _towerCanvas || buildTowerCanvas();
-    fr(ctx, P.mt1, sx, sy, T, T);
-    if (cvs) { const pr = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(cvs, lx * 16, ly * 16, 16, 16, sx, sy, T, T); ctx.imageSmoothingEnabled = pr; }
-    else fr(ctx, ly === 0 ? P.st3 : P.st1, sx, sy, T, T);
+  function drawCornerTowerWall(ctx, sx, sy, r, c, t, tw, s) {
+    const lx = c - tw.x0, ly = r - tw.y0;
+    const isInner = (tw.id === "nw" && lx === 3 && ly === 3) || (tw.id === "ne" && lx === 0 && ly === 3)
+      || (tw.id === "sw" && lx === 3 && ly === 0) || (tw.id === "se" && lx === 0 && ly === 0);
+    if (isInner) drawRoyalTile(ctx, sx, sy, r, c, s);
+    else drawMoatTile(ctx, sx, sy, r, c, t, s, true);
+    const cvs = getTowerCanvas();
+    if (cvs) {
+      const pr = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+      if (ly === 0) ctx.drawImage(cvs, lx * 32, 0, 32, 48, sx, sy - 16, T, 48);
+      else ctx.drawImage(cvs, lx * 32, 16 + ly * 32, 32, 32, sx, sy, T, T);
+      ctx.imageSmoothingEnabled = pr;
+    } else fr(ctx, ly === 0 ? P.st3 : P.st1, sx, sy, T, T);
     const p = osc(t, 2.8, tw.x0 * 0.3 + tw.y0 * 0.5);
-    if (lx === 1 && ly === 1) drawGlow(ctx, sx + 26, sy + 26, 20 + p * 3, "56,214,248", 0.22 + 0.08 * p);
-    if (lx === 1 && ly === 2) drawGlow(ctx, sx + 10, sy + 18, 16 + p * 2, "255,190,78", 0.18 + 0.06 * p);
-    if (lx === 2 && ly === 2) drawGlow(ctx, sx + 22, sy + 18, 16 + p * 2, "255,190,78", 0.18 + 0.06 * p);
+    if (lx === 1 && ly === 1) drawGlow(ctx, sx + 32, sy + 18, 20 + p * 3, "56,214,248", 0.22 + 0.08 * p);
+    if (lx === 0 && ly === 2) drawGlow(ctx, sx + 34, sy + 18, 16 + p * 2, "255,190,78", 0.20 + 0.06 * p);
+    if (lx === 2 && ly === 2) drawGlow(ctx, sx + 30, sy + 18, 16 + p * 2, "255,190,78", 0.20 + 0.06 * p);
     return true;
   }
 
@@ -205,51 +240,56 @@
     const h = tileHash(r, c, 947);
     const isJamb = ((r === rm.y0 || r === rm.y0 + 1 || r === rm.y1 - 1 || r === rm.y1) && (c === rm.gateNorthX0 - 1 || c === rm.gateNorthX1 + 1))
       || ((c === rm.x0 || c === rm.x0 + 1 || c === rm.x1 - 1 || c === rm.x1) && (r === rm.gateWestY0 - 1 || r === rm.gateWestY1 + 1));
-    fr(ctx, P.st0, sx, sy, T, T); fr(ctx, !ws ? P.st1 : P.st2, sx + 1, sy + 1, T - 2, T - 2);
-    for (let y = 0; y < T; y += 8) {
-      fr(ctx, P.st0, sx, sy + y, T, 1);
-      for (let x = ((y / 8 + r) & 1) * 8; x < T; x += 16) fr(ctx, P.st0, sx + x, sy + y + 1, 1, 7);
-      if (y === 8 || y === 16) fr(ctx, "rgba(180,210,234,0.18)", sx, sy + y + 1, T, 1);
-    }
-    if (!wn) {
-      fr(ctx, P.stHi, sx, sy, T, 2);
-      fr(ctx, P.st0, sx + 1, sy, 10, 6); fr(ctx, P.st3, sx + 2, sy + 1, 8, 4); fr(ctx, P.sn0, sx + 1, sy, 10, 2);
-      fr(ctx, P.st0, sx + 19, sy, 10, 6); fr(ctx, P.st3, sx + 20, sy + 1, 8, 4); fr(ctx, P.sn0, sx + 19, sy, 10, 2);
-    }
     if (!ws) {
-      fr(ctx, P.st0, sx, sy + T - 3, T, 3); fr(ctx, P.icHi, sx, sy, T, 2);
-      if ((h % 2) === 0) { const ix = sx + 6 + (h % 16); fr(ctx, P.ic0, ix, sy + 2, 2, 4 + (h % 4)); fr(ctx, P.icHi, ix, sy + 2, 1, 2); }
+      if (!spr(ctx, CS_WB[h % 3], sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
+      fr(ctx, "rgba(170,224,255,0.14)", sx, sy, T, T);
+      fr(ctx, P.sn0, sx, sy, T, 2);
+      if ((h & 1) === 0) { const ix = sx + 6 + (h % 16); fr(ctx, P.ic0, ix, sy + 2, 2, 4 + (h % 4)); fr(ctx, P.icHi, ix, sy + 2, 1, 2); }
+      if (isJamb) {
+        fr(ctx, P.goldDk, sx + 4, sy + 2, 24, 2);
+        sprClean(ctx, "g6.rc_ban_b1", sx + 6, sy + 3, 20, 25);
+        fr(ctx, `rgba(125,211,252,${(0.55 + 0.3 * osc(t, 2.6, c * 0.7 + r * 0.5)).toFixed(2)})`, sx + 15, sy + 1, 2, 2);
+      } else if ((h % 3) === 0) sprClean(ctx, "g6.cs_win_0", sx + 8, sy + 8, 16, 16);
+    } else {
+      const pos = (!wn && !ww) ? "tl" : (!wn && !we) ? "tr" : !wn ? "t" : !ww ? "l" : !we ? "r" : "c";
+      if (!spr(ctx, "g6.cs_ramp_" + pos, sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, T);
+      fr(ctx, "rgba(170,224,255,0.12)", sx, sy, T, T);
+      if (!wn) { fr(ctx, P.sn0, sx + 1, sy, 10, 2); fr(ctx, P.sn0, sx + 19, sy, 10, 2); }
+      if (isJamb) fr(ctx, P.gold, sx + 12, sy + 1, 8, 3);
     }
     if (!ww) fr(ctx, "rgba(220,244,255,0.34)", sx, sy, 2, T);
     if (!we) fr(ctx, "rgba(10,22,38,0.48)", sx + T - 2, sy, 2, T);
-    if (isJamb) {
-      fr(ctx, P.goldDk, sx + 12, sy, 8, T); fr(ctx, P.gold, sx + 13, sy, 6, T); fr(ctx, P.ry0, sx + 14, sy + 2, 4, T - 4);
-      fr(ctx, `rgba(125,211,252,${(0.55 + 0.3 * osc(t, 2.6, c * 0.7 + r * 0.5)).toFixed(2)})`, sx + 15, sy + 6, 2, 6);
-    } else if (!ws && (h % 3) === 0) { fr(ctx, P.st0, sx + 14, sy + 10, 4, 10); fr(ctx, P.mt1, sx + 15, sy + 11, 2, 8); }
     return true;
   }
 
   function drawGrandNorthPortal(ctx, sx, sy, r, c, t) {
     const off = c - 19, p = osc(t, 2.3, off * 0.45), bf = Math.floor((t || 0) * 7) & 7;
-    fr(ctx, P.st0, sx, sy, T, T);
     if (off === -3 || off === 3) {
-      fr(ctx, P.st1, sx + 2, sy, T - 4, T); fr(ctx, P.st3, sx + 5, sy + 2, 5, T - 4); fr(ctx, P.gold, sx + 12, sy + 4, 8, T - 6); fr(ctx, P.sn0, sx + 1, sy, T - 2, 3);
-      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 2, 17, 29); return true;
+      if (!spr(ctx, "g6.cs_wall_f0", sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
+      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy - 12, 20, 44);
+      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 2, 17, 29);
+      fr(ctx, P.sn0, sx, sy, T, 2); return true;
     }
     if (off === -2 || off === 2) {
-      fr(ctx, P.st2, sx + 1, sy, T - 2, T); fr(ctx, P.goldDk, sx + 1, sy, T - 2, 4); fr(ctx, P.sn0, sx, sy, T, 2);
-      sprClean(ctx, "g6.brazier_" + bf, sx + (off < 0 ? 6 : 10), sy + 4, 16, 26);
+      if (!spr(ctx, "g6.cs_wall_f1", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, T);
+      fr(ctx, P.goldDk, sx + 1, sy, T - 2, 3); fr(ctx, P.sn0, sx, sy, T, 2);
+      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 15), sy + 4, 16, 20);
+      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 12 : 4), sy + 2, 18, 26);
       drawGlow(ctx, sx + 16, sy + 12, 24 + p * 4, "255,184,78", 0.24 + 0.08 * p); return true;
     }
     const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
     ag.addColorStop(0, "rgba(12,32,58,0.92)"); ag.addColorStop(0.35, `rgba(52,211,153,${(0.34 + 0.16 * p).toFixed(2)})`);
     ag.addColorStop(0.75, `rgba(129,140,248,${(0.32 + 0.16 * p).toFixed(2)})`); ag.addColorStop(1, "rgba(12,26,48,0.88)");
     fr(ctx, "#09182b", sx, sy, T, T); ctx.fillStyle = ag; ctx.fillRect(sx, sy + (off === 0 ? 5 : 9), T, T - (off === 0 ? 5 : 9));
-    fr(ctx, P.st2, sx, sy, T, off === 0 ? 6 : 10); fr(ctx, P.gold, sx, sy + (off === 0 ? 5 : 9), T, 2); fr(ctx, P.icHi, sx, sy + 1, T, 2);
-    if (off === -1) { fr(ctx, P.st1, sx, sy, 7, T); fr(ctx, P.gold, sx + 6, sy + 9, 2, T - 9); }
-    else if (off === 1) { fr(ctx, P.st1, sx + T - 7, sy, 7, T); fr(ctx, P.gold, sx + T - 8, sy + 9, 2, T - 9); }
+    const lh = off === 0 ? 6 : 10;
+    ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, lh); ctx.clip();
+    if (!spr(ctx, "g6.cs_ramp_t", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, lh);
+    ctx.restore();
+    fr(ctx, P.gold, sx, sy + lh - 1, T, 2); fr(ctx, P.sn0, sx, sy, T, 2);
+    if (off === -1) { sprClean(ctx, "g6.rc_pil_sl", sx - 2, sy, 14, T); fr(ctx, P.gold, sx + 10, sy + lh, 2, T - lh); }
+    else if (off === 1) { sprClean(ctx, "g6.rc_pil_sr", sx + T - 12, sy, 14, T); fr(ctx, P.gold, sx + T - 12, sy + lh, 2, T - lh); }
     else {
-      fr(ctx, P.st1, sx + 8, sy, 16, 11); fr(ctx, P.gold, sx + 10, sy + 1, 12, 2);
+      sprClean(ctx, "g6.rc_crest_0", sx + 8, sy - 2, 16, 16);
       ctx.save(); ctx.fillStyle = `rgba(186,246,255,${(0.75 + 0.25 * p).toFixed(2)})`;
       ctx.beginPath(); ctx.moveTo(sx + 16, sy + 1); ctx.lineTo(sx + 21, sy + 7); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx + 11, sy + 7); ctx.closePath(); ctx.fill(); ctx.restore();
       drawGlow(ctx, sx + 16, sy + 12, 28 + p * 5, "52,211,153", 0.26 + 0.1 * p);
@@ -272,7 +312,7 @@
     const lm = s.landmarks || {};
     if (r === 0 && c >= 16 && c <= 22) return drawGrandNorthPortal(ctx, sx, sy, r, c, t);
     const tw = findBox(lm.bastionTowers, r, c);
-    if (tw) return drawCornerTowerWall(ctx, sx, sy, r, c, t, tw);
+    if (tw) return drawCornerTowerWall(ctx, sx, sy, r, c, t, tw, s);
     if (lm.ramparts && inBox(lm.ramparts, c, r)) return drawRampartWall(ctx, sx, sy, r, c, t, s, lm.ramparts);
     void nW; void sW; void wW; void eW;
     return drawOuterCliffWall(ctx, sx, sy, r, c, t, s, getBastionIdx(lm));
@@ -281,18 +321,26 @@
   function drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
     if (!s || isEdgeOpening(s, r, c) || isWestCaveArch(r, c)) return false;
     const lm = s.landmarks || {}, tw = findBox(lm.bastionTowers, r, c);
-    if (tw && c === tw.x0 + 1 && r === tw.y0) {
-      const fl = Math.sin((t || 0) * 4.2 + tw.x0 * 0.4 + tw.y0 * 0.2) * 2.5;
-      fr(ctx, P.iron, sx + 30, sy - 14, 2, 16);
-      tri(ctx, P.ry1, sx + 32, sy - 13, sx + 48 + fl, sy - 9, sx + 32, sy - 5);
-      tri(ctx, P.goldHi, sx + 32, sy - 11, sx + 40 + fl * 0.6, sy - 9, sx + 32, sy - 7);
+    if (tw && r === tw.y0) {
+      const cvs = getTowerCanvas();
+      if (cvs) {
+        const pr = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(cvs, (c - tw.x0) * 32, 0, 32, 18, sx, sy - 16, T, 18);
+        ctx.imageSmoothingEnabled = pr;
+      }
+      if (c === tw.x0 + 1) {
+        const fl = Math.sin((t || 0) * 4.2 + tw.x0 * 0.4 + tw.y0 * 0.2) * 2.5;
+        fr(ctx, P.iron, sx + 30, sy - 26, 2, 16);
+        tri(ctx, P.ry1, sx + 32, sy - 25, sx + 48 + fl, sy - 21, sx + 32, sy - 17);
+        tri(ctx, P.goldHi, sx + 32, sy - 23, sx + 40 + fl * 0.6, sy - 21, sx + 32, sy - 19);
+      }
       return false;
     }
     if (lm.ramparts && inBox(lm.ramparts, c, r) && !isWall(s, r - 1, c)) { fr(ctx, P.sn0, sx + 2, sy - 2, 10, 3); fr(ctx, P.sn0, sx + 20, sy - 2, 10, 3); }
     void nW; void sW; void wW; void eW; return false;
   }
 
-  /* 6. ROSACE POLAIRE, HALTE DE LA GARDE & PROPS */
+  /* 6. ROSACE POLAIRE, HALTE DE LA GARDE & PROPS (100 % vraies tuiles) */
   function drawPolarRose(ctx, sx, sy, t) {
     const cx = sx + 16, cy = sy + 16, p = osc(t, 1.9, 0.3);
     ctx.save(); drawGlow(ctx, cx, cy, 60, "56,214,248", 0.14 + 0.07 * p); el(ctx, "rgba(18,46,82,0.44)", cx, cy, 42, 30);
@@ -310,47 +358,48 @@
     const cx = sx + 16, cy = sy + 18, p = osc(t, 6.2, 0.4), fh = 9 + p * 4;
     el(ctx, "rgba(56,48,44,0.42)", cx, cy, 17, 11);
     for (let i = 0; i < 8; i++) { const a = i * (Math.PI / 4); el(ctx, (i & 1) ? P.st1 : P.st2, cx + Math.cos(a) * 10, cy + Math.sin(a) * 6.5, 3, 2.2); }
-    fr(ctx, P.wd0, cx - 7, cy - 2, 14, 4); fr(ctx, "#7c2d12", cx - 5, cy - 2, 10, 3);
+    if (!sprClean(ctx, "g6.logs_a", cx - 12, cy - 6, 24, 12)) { fr(ctx, P.wd0, cx - 7, cy - 2, 14, 4); fr(ctx, "#7c2d12", cx - 5, cy - 2, 10, 3); }
     tri(ctx, "#f97316", cx - 6, cy, cx + Math.sin(t * 9) * 1.4, cy - fh, cx + 6, cy);
     tri(ctx, "#fde047", cx - 3.5, cy - 1, cx - Math.sin(t * 11), cy - fh * 0.65, cx + 3.5, cy - 1);
     drawGlow(ctx, cx, cy - 4, 44 + p * 8, "255,176,78", 0.28 + 0.08 * p);
   }
 
   function drawBastionProp(ctx, sx, sy, r, c, t, it) {
-    const k = it && it.kind;
+    const k = it && it.kind, f4 = Math.floor((t || 0) * 4 + c + r) & 3, f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
     if (k === "frost_statue") {
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.34);
-      fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.st2, sx + 9, sy + 21, 14, 6); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2);
-      fr(ctx, P.ic2, sx + 11, sy + 2, 10, 17); fr(ctx, P.ic0, sx + 12, sy + 3, 8, 15);
-      el(ctx, P.icHi, sx + 16, sy, 4.5, 4.5); fr(ctx, P.icHi, sx + 8, sy + 3, 3, 14); fr(ctx, P.auC, sx + 7, sy - 2, 5, 5);
+      if (!sprClean(ctx, "g6.rc_crest_0", sx + 6, sy + 14, 20, 16)) { fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2); }
+      if (!sprClean(ctx, "g6.rc_pil_sl", sx + 8, sy - 4, 16, 26)) fr(ctx, P.ic2, sx + 11, sy + 2, 10, 17);
+      sprClean(ctx, "g6.cry_tall_" + f4, sx + 8, sy - 16, 16, 26);
+      drawGlow(ctx, sx + 16, sy - 2, 18, "56,214,248", 0.20 + 0.08 * osc(t, 2.4, c + r));
     } else if (k === "royal_banner") {
       const sw = Math.sin((t || 0) * 3.0 + c * 0.8 + r * 0.5) * 2.4;
       drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.28);
       fr(ctx, P.iron, sx + 14, sy - 16, 4, 44); fr(ctx, P.gold, sx + 8, sy - 15, 16, 3);
-      ctx.fillStyle = P.ry0; ctx.beginPath(); ctx.moveTo(sx + 10, sy - 12); ctx.lineTo(sx + 22, sy - 12);
-      ctx.lineTo(sx + 22 + sw, sy + 12); ctx.lineTo(sx + 16 + sw * 0.65, sy + 6); ctx.lineTo(sx + 10 + sw, sy + 12); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = P.gold; ctx.lineWidth = 1.4; ctx.stroke();
-      tri(ctx, P.goldHi, sx + 16 + sw * 0.3, sy - 7, sx + 19 + sw * 0.3, sy - 1, sx + 16 + sw * 0.3, sy + 4);
-      tri(ctx, P.icHi, sx + 16 + sw * 0.3, sy - 7, sx + 13 + sw * 0.3, sy - 1, sx + 16 + sw * 0.3, sy + 4);
+      if (!sprClean(ctx, BAN_B[(c + r) % 5], Math.round(sx + 6 + sw * 0.45), sy - 12, 20, 26)) {
+        ctx.fillStyle = P.ry0; ctx.fillRect(sx + 10, sy - 12, 12, 22);
+      }
     } else if (k === "frost_obelisk") {
       const p = osc(t, 2.1, c * 0.7 + r * 0.4);
       drawShadow(ctx, sx + 16, sy + 28, 10, 4, 0.30);
       fr(ctx, P.st0, sx + 9, sy + 21, 14, 7); fr(ctx, P.gold, sx + 10, sy + 20, 12, 2);
-      tri(ctx, P.ic2, sx + 10, sy + 20, sx + 16, sy - 12, sx + 22, sy + 20); tri(ctx, P.ic0, sx + 13, sy + 19, sx + 16, sy - 12, sx + 19, sy + 19);
-      fr(ctx, `rgba(186,246,255,${(0.65 + 0.3 * p).toFixed(2)})`, sx + 15, sy - 2, 2, 14);
-      drawGlow(ctx, sx + 16, sy + 4, 18 + p * 4, "56,214,248", 0.20 + 0.08 * p);
+      if (!sprClean(ctx, SPIRES[(c + r) % 6], sx - 2, sy - 12, 36, 38)) tri(ctx, P.ic2, sx + 10, sy + 20, sx + 16, sy - 12, sx + 22, sy + 20);
+      sprClean(ctx, "g6.fcry_" + f8, sx + 8, sy - 14, 16, 28);
+      drawGlow(ctx, sx + 16, sy + 2, 18 + p * 4, "56,214,248", 0.20 + 0.08 * p);
     } else if (k === "guard_tent") {
-      drawShadow(ctx, sx + 16, sy + 26, 18, 6.5, 0.30);
-      tri(ctx, P.ry0, sx + 16, sy - 6, sx + 32, sy + 25, sx, sy + 25); tri(ctx, P.sn0, sx + 16, sy - 6, sx + 27, sy + 14, sx + 5, sy + 14);
-      tri(ctx, P.ry1, sx + 16, sy - 1, sx + 24, sy + 25, sx + 8, sy + 25); tri(ctx, P.wm0, sx + 16, sy + 9, sx + 21, sy + 25, sx + 11, sy + 25);
-      tri(ctx, `rgba(255,204,108,${(0.28 + 0.1 * osc(t, 4.0, 0.5)).toFixed(2)})`, sx + 16, sy + 12, sx + 19, sy + 25, sx + 13, sy + 25);
-      fr(ctx, P.gold, sx + 15, sy - 8, 2, 4);
+      drawShadow(ctx, sx + 16, sy + 26, 20, 7, 0.32);
+      if (!sprClean(ctx, "g6.stall_a", sx - 6, sy - 10, 44, 40)) {
+        tri(ctx, P.ry0, sx + 16, sy - 6, sx + 32, sy + 25, sx, sy + 25);
+        tri(ctx, P.sn0, sx + 16, sy - 6, sx + 27, sy + 14, sx + 5, sy + 14);
+      }
+      drawGlow(ctx, sx + 16, sy + 16, 22, "255,196,98", 0.22 + 0.08 * osc(t, 3.8, 0.5));
+      sprClean(ctx, "g6.crate_a", sx - 4, sy + 16, 14, 14);
     } else if (k === "shield_stand") {
-      drawShadow(ctx, sx + 16, sy + 27, 11, 3.8, 0.28);
-      fr(ctx, P.wd0, sx + 5, sy + 10, 22, 16); fr(ctx, P.wd2, sx + 7, sy + 12, 18, 12);
-      el(ctx, P.gold, sx + 11, sy + 17, 5, 6); el(ctx, P.ry1, sx + 11, sy + 17, 3.8, 4.6);
-      el(ctx, P.gold, sx + 21, sy + 17, 5, 6); el(ctx, P.ry1, sx + 21, sy + 17, 3.8, 4.6);
-      fr(ctx, P.stHi, sx + 10, sy + 1, 2, 10); fr(ctx, P.stHi, sx + 20, sy + 1, 2, 10); fr(ctx, P.sn0, sx + 5, sy + 9, 22, 2);
+      drawShadow(ctx, sx + 16, sy + 27, 13, 4, 0.28);
+      if (!sprClean(ctx, "g6.bs_case_shield", sx, sy + 2, 32, 26) && !sprClean(ctx, "g6.bs_sword_rack", sx, sy + 8, 32, 18)) {
+        fr(ctx, P.wd0, sx + 5, sy + 10, 22, 16); fr(ctx, P.wd2, sx + 7, sy + 12, 18, 12);
+      }
+      fr(ctx, P.sn0, sx + 2, sy + 2, 28, 2);
     }
   }
 
@@ -396,5 +445,5 @@
     ctx.restore();
   }
 
-  WE.GLACIER_BASTION = { VERSION: "V8.0-v79x", drawGroundTile, drawGroundDecal, drawWallTile, drawWallCanopy, drawAtmosphere };
+  WE.GLACIER_BASTION = { VERSION: "V8.0-v80p", drawGroundTile, drawGroundDecal, drawWallTile, drawWallCanopy, drawAtmosphere };
 })();

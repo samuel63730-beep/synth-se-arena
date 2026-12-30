@@ -484,12 +484,12 @@
 
   /* 8. EXPORTS COMPLETS (C1 + C2 + Refuge v79s + Caverne v79t + Crevasses v79u + Pinède v79v + Corniche v79w + Bastion v79x + Pic v79y) */
   WE._glacierBldgHelpers = {
-    VERSION: "V8.0-v80o", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
+    VERSION: "V8.0-v80p", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
     drawChaletWall, drawChaletDoorRelief, getChaletCanvas,
     drawCaveArchWall, drawCavePassage, drawCitadelGateWall, drawCitadelGatePassage
   };
   WE.GLACIER_BUILDINGS = {
-    VERSION: "V8.0-v80o",
+    VERSION: "V8.0-v80p",
     drawGroundTile: (ctx, sx, sy, r, c, tile, nb, rc, th) => Boolean(EXT.drawGroundTile && EXT.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)),
     drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
       const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;

@@ -1,8 +1,8 @@
 /* ============================================================================
-   BIOME 6 — GLACIER : PIC DU GARDIEN POLAIRE (Z9, v79y Grand Arc 10/10)
+   BIOME 6 — GLACIER : PIC DU GARDIEN POLAIRE (Z9, v80p Vraies Tuiles 3/3)
    Arène circulaire grandiose du Boss snow_hare (32×32) suspendue au-dessus
-   de l'Abîme Boréal : Monolithe Couronne Polaire (cache offscreen 80×64),
-   chaussée sacrée à tapis royal & vasques, grand dais runique & anneau animé,
+   de l'Abîme Boréal : Monolithe Couronne Polaire (cache 160×128 vraies tuiles),
+   chaussée sacrée à tapis royal & braseros ardoise, grand dais runique & anneau,
    Grand Portail Sud, pics glacés, props dédiés & aurores boréales vivantes.
    ============================================================================ */
 (() => {
@@ -19,7 +19,16 @@
   const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
   const T_ALTAR = WE.T_ALTAR !== undefined ? WE.T_ALTAR : 7;
   const T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
-  const { spr, sprClean, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawCrystal } = GH;
+  const { spr, sprClean, ready, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawCrystal } = GH;
+
+  const RC_FS = ["g6.rc_fs_0", "g6.rc_fs_1", "g6.rc_fs_2", "g6.rc_fs_3", "g6.rc_fs_4"];
+  const CS_CF = ["g6.cs_cf_0", "g6.cs_cf_1", "g6.cs_cf_2", "g6.cs_cf_3", "g6.cs_cf_4", "g6.cs_cf_5", "g6.cs_cf_6"];
+  const CS_WF = ["g6.cs_wall_f0", "g6.cs_wall_f1", "g6.cs_wall_f2"];
+  const CS_WB = ["g6.cs_wall_b0", "g6.cs_wall_b1", "g6.cs_wall_b2"];
+  const BAN_B = ["g6.rc_ban_b0", "g6.rc_ban_b1", "g6.rc_ban_b2", "g6.rc_ban_b3", "g6.rc_ban_b4"];
+  const CRESTS = ["g6.rc_crest_0", "g6.rc_crest_1", "g6.rc_crest_2", "g6.rc_crest_3", "g6.rc_crest_4"];
+  const SPIRES = ["g6.spire_a", "g6.spire_b", "g6.spire_c", "g6.spire_d", "g6.spire_e", "g6.spire_f"];
+  const DAIS_CRESTS = { "13,11": 0, "17,11": 1, "13,15": 2, "17,15": 3 };
 
   const P = {
     sky0: "#040a1a", sky1: "#0a1e3d", sky2: "#13345c", sky3: "#1c4a78",
@@ -68,101 +77,70 @@
     ctx.restore();
   }
 
-  /* 1. CACHE HORS-ÉCRAN : MONOLITHE COURONNE POLAIRE (80×64, rendu 2× sur 5×4 tuiles) */
+  /* 1. CACHE HORS-ÉCRAN : MONOLITHE COURONNE POLAIRE (160×128 = 5×4 tuiles, vraies tuiles) */
   let _crownCanvas = null;
   function buildCrownCanvas() {
-    if (typeof document === "undefined") return null;
+    if (typeof document === "undefined" || !(ready && ready("g6.spire_a") && ready("g6.cs_wall_f0") && ready("g6.cs_pillar"))) return null;
     const cvs = document.createElement("canvas");
-    cvs.width = 80; cvs.height = 64;
+    cvs.width = 160; cvs.height = 128;
     const g = cvs.getContext("2d");
     if (!g) return null;
     g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, 160, 128);
     const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-    const spire = (cx, topY, baseY, hb, isMain) => {
-      const h = baseY - topY;
-      // Ombre / silhouette droite indigo
-      g.fillStyle = isMain ? P.ic3 : "#122b47";
-      g.beginPath();
-      g.moveTo(cx, topY);
-      g.lineTo(cx + hb * 0.45, topY + h * 0.28);
-      g.lineTo(cx + hb * 0.78, topY + h * 0.56);
-      g.lineTo(cx + hb, baseY);
-      g.lineTo(cx - hb, baseY);
-      g.lineTo(cx - hb * 0.74, topY + h * 0.58);
-      g.lineTo(cx - hb * 0.42, topY + h * 0.26);
-      g.closePath(); g.fill();
-      // Face éclairée gauche
-      g.fillStyle = isMain ? P.ic1 : P.ic2;
-      g.beginPath();
-      g.moveTo(cx, topY + 1);
-      g.lineTo(cx - 1, baseY);
-      g.lineTo(cx - hb + 1, baseY);
-      g.lineTo(cx - hb * 0.68, topY + h * 0.56);
-      g.lineTo(cx - hb * 0.36, topY + h * 0.26);
-      g.closePath(); g.fill();
-      // Facette cristalline claire
-      g.fillStyle = isMain ? P.ic0 : "#7cc4ec";
-      g.beginPath();
-      g.moveTo(cx, topY + 2);
-      g.lineTo(cx - 2, topY + h * 0.64);
-      g.lineTo(cx - hb * 0.52, topY + h * 0.62);
-      g.lineTo(cx - hb * 0.34, topY + h * 0.28);
-      g.closePath(); g.fill();
-      // Arête neige/lumière
-      g.fillStyle = P.icHi;
-      g.beginPath();
-      g.moveTo(cx, topY);
-      g.lineTo(cx - hb * 0.24, topY + h * 0.28);
-      g.lineTo(cx - hb * 0.14, topY + h * 0.30);
-      g.lineTo(cx, topY + 5);
-      g.closePath(); g.fill();
-      // Reflet émeraude boréal discret sur le flanc droit
-      g.fillStyle = "rgba(52,211,153,0.28)";
-      g.fillRect(Math.round(cx + 1), Math.round(topY + h * 0.24), 1, Math.round(h * 0.45));
-    };
 
-    // Socle roche-glace profond
-    px(2, 46, 76, 15, P.st0); px(4, 48, 72, 11, P.st1);
-    px(3, 45, 74, 3, P.sn1); px(5, 45, 70, 1, P.sn0);
-    // 5 flèches cristallines glacées (contreforts -> flèches -> grande aiguille)
-    spire(11, 22, 54, 10, false);
-    spire(69, 22, 54, 10, false);
-    spire(25, 10, 56, 12, false);
-    spire(55, 10, 56, 12, false);
-    spire(40, 1, 58, 15, true);
+    // 5 grandes aiguilles hivernales superposées (contreforts -> flèches -> grande aiguille centrale)
+    sprClean(g, "g6.spire_e", 0, 42, 48, 58);
+    sprClean(g, "g6.spire_f", 112, 42, 48, 58);
+    sprClean(g, "g6.spire_b", 22, 18, 54, 78);
+    sprClean(g, "g6.spire_c", 84, 18, 54, 78);
+    sprClean(g, "g6.spire_a", 46, 4, 68, 92);
 
-    // Corniches de neige & moulures de pierre royale à la base
-    for (let x = 6; x < 74; x += 6) {
-      px(x, 49, 4, 7, P.st2); px(x + 1, 49, 2, 1, P.stHi);
+    // Base maçonnée en vraies tuiles château ardoise (y=86..120)
+    for (let x = 16; x < 144; x += 32) {
+      const i = (x / 32) | 0;
+      spr(g, CS_WF[i % 3], x, 86, 32, 20);
+      spr(g, CS_WB[i % 3], x, 102, 32, 18);
     }
-    px(16, 46, 48, 2, P.goldDk); px(18, 46, 44, 1, P.gold);
-    // Sceau de la couronne dorée encadrant le cœur (centré x=40, y=34..42)
-    px(31, 28, 18, 2, P.goldDk); px(32, 28, 16, 1, P.goldHi);
-    px(33, 25, 2, 4, P.gold); px(39, 22, 2, 7, P.goldHi); px(45, 25, 2, 4, P.gold);
-    px(34, 32, 12, 12, P.st0); px(35, 33, 10, 10, P.goldDk);
-    // Cœur de cristal cyan (lx=2, ly=2)
-    px(36, 34, 8, 8, P.ic2); px(37, 35, 6, 6, P.auC); px(38, 36, 4, 4, P.icHi);
-    px(39, 36, 2, 2, "#ffffff");
-    // Arches runiques latérales
-    px(22, 37, 4, 9, P.st0); px(23, 38, 2, 7, P.auC); px(23, 38, 1, 4, P.icHi);
-    px(54, 37, 4, 9, P.st0); px(55, 38, 2, 7, P.auC); px(55, 38, 1, 4, P.icHi);
-    // Stalactites suspendues sous la base (ly=3)
-    for (let x = 4; x < 76; x += 5) {
-      const len = 3 + ((x * 7) % 5);
-      px(x, 58, 2, len, P.ic0); px(x, 58, 1, Math.max(2, len - 1), P.icHi);
-      if ((x % 10) === 4) px(x + 2, 57, 2, len - 1, P.ic2);
+    g.save(); g.beginPath(); g.rect(12, 78, 136, 12); g.clip();
+    for (let x = 12; x < 148; x += 32) spr(g, "g6.cs_ramp_t", x, 78, 32, 32);
+    g.restore();
+    // Légère patine givrée + liseré d'or + neige fraîche sur la corniche
+    px(12, 78, 136, 42, "rgba(158,218,248,0.12)");
+    px(12, 78, 136, 3, P.sn0);
+    px(20, 88, 120, 2, P.goldDk); px(22, 88, 116, 1, P.gold);
+
+    // 2 vrais piliers cannelés encadrant l'alcôve centrale
+    sprClean(g, "g6.cs_pillar", 44, 52, 20, 62);
+    sprClean(g, "g6.cs_pillar", 96, 52, 20, 62);
+    // Blasons sculptés latéraux
+    sprClean(g, "g6.rc_crest_2", 24, 92, 18, 18);
+    sprClean(g, "g6.rc_crest_2", 118, 92, 18, 18);
+    // Alcôve royale centrale + couronne dorée
+    px(64, 54, 32, 2, P.goldDk); px(66, 54, 28, 1, P.goldHi);
+    px(66, 48, 4, 7, P.gold); px(78, 42, 4, 13, P.goldHi); px(90, 48, 4, 7, P.gold);
+    px(66, 62, 28, 32, P.st0); px(68, 64, 24, 28, P.ic3);
+    px(66, 60, 28, 2, P.gold);
+
+    // Stalactites glacées suspendues sous la base (ly=3)
+    for (let x = 14; x < 146; x += 9) {
+      const len = 4 + ((x * 7) % 7);
+      px(x, 118, 3, len, P.ic0); px(x, 118, 1, Math.max(2, len - 2), P.icHi);
+      if ((x % 18) === 14) px(x + 3, 116, 2, len - 2, P.ic2);
     }
     return (_crownCanvas = cvs);
   }
+  const getCrownCanvas = () => _crownCanvas || buildCrownCanvas();
 
   function drawCrownWallTile(ctx, sx, sy, r, c, t, cr) {
-    const lx = c - cr.x0, ly = r - cr.y0, cvs = _crownCanvas || buildCrownCanvas();
+    const lx = c - cr.x0, ly = r - cr.y0, cvs = getCrownCanvas();
+    const f8 = Math.floor((t || 0) * 5.2) & 7;
     // Fond d'abîme boréal derrière les pointes des flèches
     drawAbyssBg(ctx, sx, sy, r, c, t);
     if (cvs) {
       const prev = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(cvs, lx * 16, ly * 16, 16, 16, sx, sy, T, T);
+      ctx.drawImage(cvs, lx * 32, ly * 32, 32, 32, sx, sy, T, T);
       ctx.imageSmoothingEnabled = prev;
     } else {
       fr(ctx, ly <= 1 ? P.ic2 : P.ic1, sx, sy, T, T);
@@ -170,7 +148,7 @@
     const p = osc(t, 2.3, lx * 0.4 + ly * 0.25);
     if (lx === 2 && ly === 2) {
       drawGlow(ctx, sx + 16, sy + 14, 34 + p * 8, "34,211,238", 0.30 + 0.12 * p);
-      fr(ctx, `rgba(255,255,255,${(0.55 + 0.4 * p).toFixed(2)})`, sx + 14, sy + 10, 4, 4);
+      sprClean(ctx, "g6.fcry_" + f8, sx + 4, sy - 6, 24, 38);
     } else if ((lx === 1 || lx === 3) && ly === 2) {
       drawGlow(ctx, sx + 16, sy + 18, 18 + p * 4, "52,211,153", 0.18 + 0.08 * p);
     }
@@ -256,8 +234,10 @@
   function drawCarpetCenter(ctx, sx, sy, r) {
     fr(ctx, P.goldDk, sx + 4, sy, T - 8, T);
     fr(ctx, P.gold, sx + 5, sy, T - 10, T);
-    fr(ctx, P.ry0, sx + 7, sy, T - 14, T);
-    fr(ctx, P.ry1, sx + 9, sy, T - 18, T);
+    if (!spr(ctx, "g6.int_rug_c", sx + 6, sy, T - 12, T)) {
+      fr(ctx, P.ry0, sx + 6, sy, T - 12, T);
+      fr(ctx, P.ry1, sx + 8, sy, T - 16, T);
+    } else fr(ctx, "rgba(23,60,115,0.32)", sx + 6, sy, T - 12, T);
     if ((r & 1) === 0) {
       tri(ctx, P.goldHi, sx + 16, sy + 10, sx + 20, sy + 16, sx + 16, sy + 22);
       tri(ctx, P.gold, sx + 16, sy + 10, sx + 12, sy + 16, sx + 16, sy + 22);
@@ -269,37 +249,37 @@
 
   function drawCausewayBridgeTile(ctx, sx, sy, r, c, t, s) {
     drawAbyssBg(ctx, sx, sy, r, c, t);
-    if (!spr(ctx, "g6.f_ice_" + (tileHash(r, c, 709) & 3), sx, sy, T, T)) fr(ctx, P.st3, sx, sy, T, T);
-    fr(ctx, "rgba(202,236,255,0.26)", sx, sy, T, T);
-    fr(ctx, "rgba(20,44,76,0.24)", sx, sy + 15, T, 1);
-    fr(ctx, "rgba(20,44,76,0.24)", sx + 15, sy, 1, T);
+    if (!spr(ctx, RC_FS[tileHash(r, c, 709) % 5], sx, sy, T, T)) fr(ctx, P.st3, sx, sy, T, T);
+    fr(ctx, "rgba(198,234,255,0.22)", sx, sy, T, T);
 
     if (c === 15) drawCarpetCenter(ctx, sx, sy, r);
-    else if (c === 14) fr(ctx, "rgba(234,179,8,0.22)", sx + T - 3, sy, 2, T);
-    else if (c === 16) fr(ctx, "rgba(234,179,8,0.22)", sx + 1, sy, 2, T);
+    else if (c === 14) fr(ctx, "rgba(234,179,8,0.24)", sx + T - 3, sy, 2, T);
+    else if (c === 16) fr(ctx, "rgba(234,179,8,0.24)", sx + 1, sy, 2, T);
 
     const wH = isAbyss(s, r, c - 1), eH = isAbyss(s, r, c + 1);
     const vEnd = r === 23 || r === 28;
     const p = osc(t, 5.4, r * 0.9 + c * 1.1);
+    const bf = Math.floor((t || 0) * 7.5 + r + c) & 7;
     const drawSconce = (x, y) => {
-      fr(ctx, P.iron, x - 3, y - 3, 7, 7); fr(ctx, P.gold, x - 2, y - 2, 5, 5);
-      el(ctx, P.wm1, x + 0.5, y - 1, 2.8, 3.2 + p);
-      el(ctx, P.wmHi, x + 0.5, y - 1, 1.5, 2 + p * 0.5);
-      drawGlow(ctx, x + 0.5, y - 1, 18 + p * 4, "255,180,76", 0.24 + 0.08 * p);
+      if (!sprClean(ctx, "g6.rc_braz_s" + bf, x - 8, y - 16, 16, 22)) {
+        fr(ctx, P.iron, x - 3, y - 3, 7, 7); fr(ctx, P.gold, x - 2, y - 2, 5, 5);
+        el(ctx, P.wm1, x + 0.5, y - 1, 2.8, 3.2 + p);
+      }
+      drawGlow(ctx, x, y - 6, 20 + p * 4, "255,180,76", 0.24 + 0.08 * p);
     };
     if (wH) {
       fr(ctx, P.st0, sx, sy, 6, T); fr(ctx, P.st2, sx + 1, sy, 4, T);
       fr(ctx, P.stHi, sx + 1, sy + 2, 2, 10); fr(ctx, P.stHi, sx + 1, sy + 20, 2, 10);
       fr(ctx, P.sn0, sx + 1, sy, 4, 2);
       if (vEnd) drawFinial(ctx, sx, r === 23 ? sy : sy + T - 7);
-      if (r === 24 || r === 26 || r === 28) drawSconce(sx + 3, sy + 14);
+      if (r === 24 || r === 26 || r === 28) drawSconce(sx + 4, sy + 16);
     }
     if (eH) {
       fr(ctx, P.st0, sx + T - 6, sy, 6, T); fr(ctx, P.st2, sx + T - 5, sy, 4, T);
       fr(ctx, P.stHi, sx + T - 3, sy + 2, 2, 10); fr(ctx, P.stHi, sx + T - 3, sy + 20, 2, 10);
       fr(ctx, P.sn0, sx + T - 5, sy, 4, 2);
       if (vEnd) drawFinial(ctx, sx + T - 7, r === 23 ? sy : sy + T - 7);
-      if (r === 24 || r === 26 || r === 28) drawSconce(sx + T - 3, sy + 14);
+      if (r === 24 || r === 26 || r === 28) drawSconce(sx + T - 4, sy + 16);
     }
   }
 
@@ -313,16 +293,15 @@
     const lm = s.landmarks || {}, ba = lm.bossAltar || { x: 15, y: 13 };
     const d = Math.hypot(c - ba.x, r - ba.y);
     const chk = ((r + c) & 1) === 0;
+    const h = tileHash(r, c, 811);
 
-    if (!spr(ctx, chk ? "g6.f_ice_" + (tileHash(r, c, 811) & 3) : "g6.f_snow_" + (tileHash(r, c, 827) & 3), sx, sy, T, T)) {
-      fr(ctx, chk ? "#b9d9f0" : "#d8eefb", sx, sy, T, T);
+    if (!spr(ctx, chk ? RC_FS[h % 5] : CS_CF[h % 7], sx, sy, T, T)) {
+      fr(ctx, chk ? "#9cb6cf" : "#b8d0e6", sx, sy, T, T);
     }
 
     if (tile === T_FLOOR) {
-      fr(ctx, chk ? "rgba(156,208,244,0.22)" : "rgba(226,246,255,0.24)", sx, sy, T, T);
-      fr(ctx, "rgba(20,48,80,0.16)", sx, sy + T - 1, T, 1);
-      fr(ctx, "rgba(20,48,80,0.16)", sx + T - 1, sy, 1, T);
-      if ((tileHash(r, c, 919) % 7) === 0) fr(ctx, "rgba(255,255,255,0.32)", sx + 4, sy + 3, 10, 2);
+      fr(ctx, chk ? "rgba(186,226,252,0.20)" : "rgba(218,242,255,0.18)", sx, sy, T, T);
+      if ((tileHash(r, c, 919) % 7) === 0) fr(ctx, "rgba(255,255,255,0.26)", sx + 4, sy + 3, 10, 2);
       // Bordure sculptée pierre-or-neige soulignant le contour circulaire face à l'abîme
       const nH = isAbyss(s, r - 1, c), sH = isAbyss(s, r + 1, c), wH = isAbyss(s, r, c - 1), eH = isAbyss(s, r, c + 1);
       if (nH) { fr(ctx, P.st0, sx, sy, T, 2); fr(ctx, P.gold, sx, sy + 2, T, 1); fr(ctx, P.sn0, sx, sy + 3, T, 2); }
@@ -338,9 +317,12 @@
     const inDais = tile === T_ALTAR || d <= 4.5;
 
     if (inDais) {
-      fr(ctx, tile === T_ALTAR ? "rgba(186,238,255,0.48)" : "rgba(214,242,255,0.30)", sx, sy, T, T);
-      fr(ctx, "rgba(24,58,96,0.12)", sx, sy + T - 1, T, 1);
-      fr(ctx, "rgba(24,58,96,0.12)", sx + T - 1, sy, 1, T);
+      if (!spr(ctx, chk ? "g6.rc_fs_0" : "g6.cs_cf_0", sx, sy, T, T)) fr(ctx, "#b8d0e6", sx, sy, T, T);
+      fr(ctx, tile === T_ALTAR ? "rgba(186,238,255,0.46)" : "rgba(214,242,255,0.28)", sx, sy, T, T);
+      const dci = DAIS_CRESTS[c + "," + r];
+      if (dci !== undefined) {
+        ctx.save(); ctx.globalAlpha = 0.45; spr(ctx, CRESTS[dci], sx + 2, sy + 2, T - 4, T - 4); ctx.restore();
+      }
       // Anneau doré périphérique du grand dais
       if (d >= 3.4 && d <= 4.35) {
         fr(ctx, "rgba(234,179,8,0.22)", sx + 2, sy + 2, T - 4, T - 4);
@@ -357,8 +339,7 @@
     }
 
     if (inParvis || inAvenue) {
-      fr(ctx, "rgba(224,246,255,0.28)", sx, sy, T, T);
-      fr(ctx, "rgba(20,48,80,0.12)", sx, sy + 15, T, 1);
+      fr(ctx, "rgba(224,246,255,0.22)", sx, sy, T, T);
       if (c === 15) drawCarpetCenter(ctx, sx, sy, r);
       else if (c === 14) { fr(ctx, P.st1, sx, sy, 2, T); fr(ctx, P.gold, sx + 2, sy, 2, T); }
       else if (c === 16) { fr(ctx, P.gold, sx + T - 4, sy, 2, T); fr(ctx, P.st1, sx + T - 2, sy, 2, T); }
@@ -370,27 +351,27 @@
     }
 
     // Allées latérales Ouest/Est & courbe Nord
-    fr(ctx, "rgba(218,242,255,0.28)", sx, sy, T, T);
-    fr(ctx, "rgba(234,179,8,0.18)", sx + 1, sy + 1, T - 2, 1);
-    fr(ctx, "rgba(234,179,8,0.18)", sx + 1, sy + T - 2, T - 2, 1);
+    fr(ctx, "rgba(218,242,255,0.24)", sx, sy, T, T);
+    fr(ctx, "rgba(234,179,8,0.20)", sx + 1, sy + 1, T - 2, 1);
+    fr(ctx, "rgba(234,179,8,0.20)", sx + 1, sy + T - 2, T - 2, 1);
     void nb; return true;
   }
 
   /* 5. GRAND PORTAIL SUD (r=31, c=12..18) & PICS GLACÉS */
   function drawSouthPortalWall(ctx, sx, sy, r, c, t) {
     const off = c - 15, p = osc(t, 2.3, off * 0.45), bf = Math.floor((t || 0) * 7) & 7;
-    fr(ctx, P.st0, sx, sy, T, T);
     if (off === -3 || off === 3) {
-      fr(ctx, P.st1, sx + 2, sy, T - 4, T); fr(ctx, P.st3, sx + 5, sy + 2, 5, T - 4);
-      fr(ctx, P.gold, sx + 12, sy + 4, 8, T - 6); fr(ctx, P.sn0, sx + 1, sy, T - 2, 3);
+      if (!spr(ctx, "g6.cs_wall_f0", sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
+      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy - 12, 20, 44);
       sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 2, 17, 29);
-      return true;
+      fr(ctx, P.sn0, sx, sy, T, 2); return true;
     }
     if (off === -2 || off === 2) {
-      fr(ctx, P.st2, sx + 1, sy, T - 2, T); fr(ctx, P.goldDk, sx + 1, sy, T - 2, 4); fr(ctx, P.sn0, sx, sy, T, 2);
-      sprClean(ctx, "g6.brazier_" + bf, sx + (off < 0 ? 6 : 10), sy + 4, 16, 26);
-      drawGlow(ctx, sx + 16, sy + 12, 24 + p * 4, "255,184,78", 0.24 + 0.08 * p);
-      return true;
+      if (!spr(ctx, "g6.cs_wall_f1", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, T);
+      fr(ctx, P.goldDk, sx + 1, sy, T - 2, 3); fr(ctx, P.sn0, sx, sy, T, 2);
+      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 15), sy + 4, 16, 20);
+      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 12 : 4), sy + 2, 18, 26);
+      drawGlow(ctx, sx + 16, sy + 12, 24 + p * 4, "255,184,78", 0.24 + 0.08 * p); return true;
     }
     // Arche boréale 3 tuiles (c=14..16)
     const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
@@ -399,11 +380,15 @@
     ag.addColorStop(0.78, `rgba(129,140,248,${(0.32 + 0.16 * p).toFixed(2)})`);
     ag.addColorStop(1, "rgba(8,20,40,0.92)");
     fr(ctx, "#071426", sx, sy, T, T); ctx.fillStyle = ag; ctx.fillRect(sx, sy + (off === 0 ? 5 : 9), T, T - (off === 0 ? 5 : 9));
-    fr(ctx, P.st2, sx, sy, T, off === 0 ? 6 : 10); fr(ctx, P.gold, sx, sy + (off === 0 ? 5 : 9), T, 2); fr(ctx, P.icHi, sx, sy + 1, T, 2);
-    if (off === -1) { fr(ctx, P.st1, sx, sy, 7, T); fr(ctx, P.gold, sx + 6, sy + 9, 2, T - 9); }
-    else if (off === 1) { fr(ctx, P.st1, sx + T - 7, sy, 7, T); fr(ctx, P.gold, sx + T - 8, sy + 9, 2, T - 9); }
+    const lh = off === 0 ? 6 : 10;
+    ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, lh); ctx.clip();
+    if (!spr(ctx, "g6.cs_ramp_t", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, lh);
+    ctx.restore();
+    fr(ctx, P.gold, sx, sy + lh - 1, T, 2); fr(ctx, P.sn0, sx, sy, T, 2);
+    if (off === -1) { sprClean(ctx, "g6.rc_pil_sl", sx - 2, sy, 14, T); fr(ctx, P.gold, sx + 10, sy + lh, 2, T - lh); }
+    else if (off === 1) { sprClean(ctx, "g6.rc_pil_sr", sx + T - 12, sy, 14, T); fr(ctx, P.gold, sx + T - 12, sy + lh, 2, T - lh); }
     else {
-      fr(ctx, P.st1, sx + 8, sy, 16, 11); fr(ctx, P.gold, sx + 10, sy + 1, 12, 2);
+      sprClean(ctx, "g6.rc_crest_0", sx + 8, sy - 2, 16, 16);
       ctx.save(); ctx.fillStyle = `rgba(254,240,138,${(0.78 + 0.22 * p).toFixed(2)})`;
       ctx.beginPath(); ctx.moveTo(sx + 16, sy + 1); ctx.lineTo(sx + 21, sy + 7); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx + 11, sy + 7); ctx.closePath(); ctx.fill(); ctx.restore();
       drawGlow(ctx, sx + 16, sy + 12, 28 + p * 5, "52,211,153", 0.28 + 0.1 * p);
@@ -441,10 +426,11 @@
       return false;
     }
     if (!inBox(cr, c, r) && r >= 1 && r <= 28 && !isWall(s, r - 1, c) && ((c % 2) === 0 || (tileHash(r, c, 211) % 3) === 0)) {
-      const sh = 7 + (tileHash(r, c, 223) % 7);
-      tri(ctx, P.ic2, sx + 6, sy + 2, sx + 16, sy - sh, sx + 26, sy + 2);
-      tri(ctx, P.ic0, sx + 9, sy + 2, sx + 16, sy - sh, sx + 17, sy + 2);
-      tri(ctx, P.icHi, sx + 13, sy - sh * 0.45, sx + 16, sy - sh, sx + 16, sy + 2);
+      if (!sprClean(ctx, SPIRES[tileHash(r, c, 223) % 6], sx - 2, sy - 20, 36, 30)) {
+        const sh = 7 + (tileHash(r, c, 223) % 7);
+        tri(ctx, P.ic2, sx + 6, sy + 2, sx + 16, sy - sh, sx + 26, sy + 2);
+        tri(ctx, P.ic0, sx + 9, sy + 2, sx + 16, sy - sh, sx + 17, sy + 2);
+      }
     }
     void nW; void sW; void wW; void eW; return false;
   }
@@ -514,52 +500,46 @@
     return false;
   }
 
-  /* 7. PROPS DÉDIÉS DU PIC */
+  /* 7. PROPS DÉDIÉS DU PIC (100 % vraies tuiles) */
   function drawPeakProp(ctx, sx, sy, r, c, t, it) {
     const k = it && it.kind, p = osc(t, 2.6, c * 0.7 + r * 0.5);
+    const f4 = Math.floor((t || 0) * 4 + c + r) & 3, f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
     if (k === "runic_pillar") {
       const bob = Math.sin((t || 0) * 2.5 + c * 0.9) * 2.2;
       drawShadow(ctx, sx + 16, sy + 29, 14, 5.5, 0.38);
-      fr(ctx, P.st0, sx + 4, sy + 20, 24, 10); fr(ctx, P.st2, sx + 6, sy + 21, 20, 6);
-      fr(ctx, P.gold, sx + 5, sy + 19, 22, 2); fr(ctx, P.icHi, sx + 7, sy + 21, 18, 2);
-      fr(ctx, P.ic3, sx + 7, sy - 20, 18, 40); fr(ctx, P.ic1, sx + 9, sy - 20, 14, 38);
-      fr(ctx, P.ic0, sx + 10, sy - 20, 5, 37); fr(ctx, P.icHi, sx + 11, sy - 20, 2, 35);
-      fr(ctx, P.gold, sx + 7, sy - 5, 18, 3); fr(ctx, P.goldHi, sx + 9, sy - 5, 14, 1);
-      fr(ctx, `rgba(103,232,249,${(0.65 + 0.3 * p).toFixed(2)})`, sx + 14, sy + 2, 4, 9);
-      fr(ctx, P.st1, sx + 4, sy - 24, 24, 5); fr(ctx, P.icHi, sx + 5, sy - 23, 22, 2); fr(ctx, P.gold, sx + 4, sy - 20, 24, 2);
+      if (!sprClean(ctx, "g6.cs_pillar", sx + 4, sy - 26, 24, 56)) {
+        fr(ctx, P.ic3, sx + 7, sy - 20, 18, 40); fr(ctx, P.ic1, sx + 9, sy - 20, 14, 38);
+      }
+      fr(ctx, "rgba(158,218,248,0.16)", sx + 4, sy - 26, 24, 54);
+      fr(ctx, P.gold, sx + 5, sy + 22, 22, 2); fr(ctx, P.gold, sx + 5, sy - 20, 22, 2);
       ctx.fillStyle = P.icHi; ctx.beginPath();
       ctx.moveTo(sx + 16, sy - 37 + bob); ctx.lineTo(sx + 21, sy - 30 + bob); ctx.lineTo(sx + 16, sy - 25 + bob); ctx.lineTo(sx + 11, sy - 30 + bob); ctx.closePath(); ctx.fill();
       drawGlow(ctx, sx + 16, sy - 30 + bob, 18, "52,211,153", 0.24 + 0.1 * p);
     } else if (k === "aurora_brazier") {
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.36);
-      fr(ctx, P.st0, sx + 6, sy + 18, 20, 10); fr(ctx, P.st2, sx + 8, sy + 19, 16, 6); fr(ctx, P.gold, sx + 6, sy + 17, 20, 2);
-      sprClean(ctx, "g6.brazier_" + (Math.floor((t || 0) * 8 + c + r) & 7), sx + 4, sy - 14, 24, 38);
+      if (!sprClean(ctx, "g6.rc_crest_0", sx + 6, sy + 16, 20, 14)) { fr(ctx, P.st0, sx + 6, sy + 18, 20, 10); fr(ctx, P.gold, sx + 6, sy + 17, 20, 2); }
+      const bf = Math.floor((t || 0) * 8 + c + r) & 7;
+      if (!sprClean(ctx, "g6.rc_braz_s" + bf, sx + 4, sy - 10, 24, 34)) sprClean(ctx, "g6.brazier_" + bf, sx + 4, sy - 14, 24, 38);
       drawGlow(ctx, sx + 16, sy + 4, 28 + p * 4, "255,180,74", 0.24 + 0.09 * p);
       drawGlow(ctx, sx + 16, sy + 2, 20, "34,211,238", 0.12 + 0.06 * p);
     } else if (k === "guardian_statue") {
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.36);
-      fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.st2, sx + 9, sy + 21, 14, 6); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2);
-      fr(ctx, P.ic2, sx + 10, sy + 2, 12, 17); fr(ctx, P.ic0, sx + 12, sy + 3, 8, 15);
-      el(ctx, P.icHi, sx + 16, sy, 4.5, 4.5); fr(ctx, P.auC, sx + 14, sy - 6, 4, 4);
-      // Lance de glace + cimier cyan
-      fr(ctx, P.stHi, sx + 6, sy - 8, 2, 27); tri(ctx, P.icHi, sx + 7, sy - 13, sx + 10, sy - 7, sx + 4, sy - 7);
-      fr(ctx, P.gold, sx + 10, sy + 7, 12, 2);
+      if (!sprClean(ctx, "g6.rc_crest_4", sx + 6, sy + 14, 20, 16)) { fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2); }
+      if (!sprClean(ctx, "g6.rc_pil_sr", sx + 8, sy - 4, 16, 26)) fr(ctx, P.ic2, sx + 10, sy + 2, 12, 17);
+      sprClean(ctx, "g6.cry_tall_" + f4, sx + 8, sy - 18, 16, 28);
+      drawGlow(ctx, sx + 16, sy - 4, 18, "56,214,248", 0.20 + 0.08 * p);
     } else if (k === "aurora_banner") {
       const sw = Math.sin((t || 0) * 3.0 + c * 0.8 + r * 0.5) * 2.4;
       drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.28);
       fr(ctx, P.iron, sx + 14, sy - 16, 4, 44); fr(ctx, P.gold, sx + 8, sy - 15, 16, 3);
-      ctx.fillStyle = P.ry0; ctx.beginPath(); ctx.moveTo(sx + 10, sy - 12); ctx.lineTo(sx + 22, sy - 12);
-      ctx.lineTo(sx + 22 + sw, sy + 12); ctx.lineTo(sx + 16 + sw * 0.65, sy + 6); ctx.lineTo(sx + 10 + sw, sy + 12); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = P.gold; ctx.lineWidth = 1.4; ctx.stroke();
-      // Étoile polaire dorée
-      tri(ctx, P.goldHi, sx + 16 + sw * 0.3, sy - 7, sx + 19 + sw * 0.3, sy - 1, sx + 16 + sw * 0.3, sy + 4);
-      tri(ctx, P.icHi, sx + 16 + sw * 0.3, sy - 7, sx + 13 + sw * 0.3, sy - 1, sx + 16 + sw * 0.3, sy + 4);
+      if (!sprClean(ctx, BAN_B[(c + r) % 5], Math.round(sx + 6 + sw * 0.45), sy - 12, 20, 26)) {
+        ctx.fillStyle = P.ry0; ctx.fillRect(sx + 10, sy - 12, 12, 22);
+      }
     } else if (k === "crystal_obelisk") {
       drawShadow(ctx, sx + 16, sy + 28, 10, 4, 0.32);
       fr(ctx, P.st0, sx + 8, sy + 21, 16, 7); fr(ctx, P.gold, sx + 9, sy + 20, 14, 2);
-      tri(ctx, P.ic2, sx + 9, sy + 20, sx + 16, sy - 15, sx + 23, sy + 20);
-      tri(ctx, P.ic0, sx + 12, sy + 19, sx + 16, sy - 15, sx + 19, sy + 19);
-      fr(ctx, `rgba(165,243,252,${(0.68 + 0.30 * p).toFixed(2)})`, sx + 15, sy - 3, 2, 15);
+      if (!sprClean(ctx, SPIRES[(c + r) % 6], sx - 2, sy - 14, 36, 40)) tri(ctx, P.ic2, sx + 9, sy + 20, sx + 16, sy - 15, sx + 23, sy + 20);
+      sprClean(ctx, "g6.fcry_" + f8, sx + 6, sy - 12, 20, 34);
       drawGlow(ctx, sx + 16, sy + 2, 22 + p * 5, "52,211,153", 0.22 + 0.09 * p);
     }
   }
@@ -646,7 +626,7 @@
   }
 
   WE.GLACIER_PIC = {
-    VERSION: "V8.0-v79y",
+    VERSION: "V8.0-v80p",
     drawGroundTile: drawArenaGroundTile,
     drawGroundDecal,
     drawWallTile,
