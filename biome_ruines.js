@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80g Grand Arc 7/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80h Grand Arc 8/11 Cité Solaire)
    Z0 Portique Solaire (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Solaire (40×40)
    Z3 Cloître de Jade (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts d'Ivoire (38×38)
    Z6 Galerie des Engrenages (38×38) | Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -60,8 +60,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Murailles crénelées en calcaire ivoire, bastions à coupoles dorées, douves turquoise, arches fortifiées et Esplanade des Guetteurs",
       hint: "Parcourez les courtines d'ivoire et les bastions vers le Parvis de la Citadelle (N), ou redescendez vers le Cloître de Jade (O) et l'Aqueduc Solaire (SO)." },
     { id: "ruines_engrenages", name: "Galerie des Engrenages", role: "annex", kind: "mecanique", icon: "🔩", hasBoss: false, isAnnex: true,
-      sub: "Couloirs mécaniques rythmés par des roues dentées géantes et des passerelles de bronze",
-      hint: "Traversez la salle des machines vers le Parvis (E) ou l'Antichambre (N)." },
+      sub: "Galerie monumentale d'ivoire et de laiton, bassins de turbines turquoise, Pavillon du Balancier, Tour des Transmissions et Grand Mécanisme Solaire",
+      hint: "Franchissez les ponts des turbines vers le Parvis de la Citadelle (E) ou l'Antichambre (N), ou redescendez vers le Cloître de Jade (S) et les Cryptes (SO)." },
     { id: "ruines_bastion", name: "Parvis du Donjon", role: "overworld", kind: "bastion", icon: "🏰", hasBoss: false, isAnnex: false,
       sub: "Bivouac avancé devant les piliers colossaux et les fosses du bastion antique",
       hint: "Reposez-vous au campement puis franchissez la porte Nord vers l'Antichambre." },
@@ -108,8 +108,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     [ { id: "parvis_aqueduc", name: "Porte de l'Aqueduc", icon: "🏛️", lvOffset: 2, bounds: { x0: 3, y0: 26, x1: 35, y1: 36 } },
       { id: "courtine_ivoire", name: "Courtine d'Ivoire", icon: "⚔️", lvOffset: 3, bounds: { x0: 1, y0: 14, x1: 35, y1: 25 } },
       { id: "chemin_ronde", name: "Chemin de Ronde", icon: "☀️", lvOffset: 3, bounds: { x0: 4, y0: 1, x1: 34, y1: 13 } } ],
-    [ { id: "vestibule_mecanique", name: "Vestibule d'Acier", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
-      { id: "salle_rouages", name: "Chambre des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 4, y0: 4, x1: 34, y1: 22 } } ],
+    [ { id: "vestibule_mecanique", name: "Vestibule de Laiton", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 33, y1: 36 } },
+      { id: "salle_rouages", name: "Chambre des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 4, y0: 11, x1: 36, y1: 24 } },
+      { id: "couloir_arbres", name: "Halle des Transmissions", icon: "☀️", lvOffset: 4, bounds: { x0: 11, y0: 1, x1: 27, y1: 10 } } ],
     [ { id: "bivouac_donjon", name: "Bivouac du Donjon", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
       { id: "esplanade_piliers", name: "Esplanade des Piliers", icon: "🏰", lvOffset: 4, bounds: { x0: 4, y0: 2, x1: 34, y1: 21 } } ],
     [ { id: "seuil_nef", name: "Seuil de la Nef", icon: "🪨", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 32, y1: 34 } },

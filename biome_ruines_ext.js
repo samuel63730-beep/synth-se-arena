@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (EXTENSION Z5..Z10 — v80g Grand Arc 7/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (EXTENSION Z5..Z10 — v80h Grand Arc 8/11 Cité Solaire)
    Remplace les stubs BUILDERS[5..10] de biome_ruines.js via window._WE._ruinesBuildHelpers.
    Z5 Remparts d'Ivoire (38×38) | Z6 Galerie des Engrenages (38×38, annexe)
    Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -35,9 +35,9 @@ window._WE = window._WE || {};
     { id: "chemin_ronde", name: "Chemin de Ronde", icon: "☀️", lvOffset: 3, bounds: { x0: 4, y0: 1, x1: 34, y1: 13 } }
   ];
   SUBZONES[6] = [
-    { id: "vestibule_mecanique", name: "Vestibule d'Acier", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 33, y1: 36 } },
+    { id: "vestibule_mecanique", name: "Vestibule de Laiton", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 33, y1: 36 } },
     { id: "salle_rouages", name: "Chambre des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 4, y0: 11, x1: 36, y1: 24 } },
-    { id: "couloir_arbres", name: "Halle des Transmissions", icon: "🕯️", lvOffset: 4, bounds: { x0: 11, y0: 1, x1: 27, y1: 10 } }
+    { id: "couloir_arbres", name: "Halle des Transmissions", icon: "☀️", lvOffset: 4, bounds: { x0: 11, y0: 1, x1: 27, y1: 10 } }
   ];
   SUBZONES[7] = [
     { id: "bivouac_donjon", name: "Bivouac du Donjon", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
@@ -235,51 +235,61 @@ window._WE = window._WE || {};
     });
   }
 
-  /* === Z6 — GALERIE DES ENGRENAGES (38×38, annexe mécanique) === */
+  /* === Z6 — GALERIE DES ENGRENAGES (38×38, annexe mécanique Cité Solaire) === */
   function buildZ6() {
     const N = SIZES[6], g = createGrid(N, T_WALL), prot = [];
-    // Vestibules Sud (Z4 & Z3) reliés par la galerie transversale basse
-    fillRect(g, 5, 27, 13, 36, T_FLOOR);
-    fillRect(g, 18, 27, 26, 36, T_FLOOR);
-    fillRect(g, 5, 27, 32, 32, T_FLOOR);
-    // Grande Chambre des Rouages centrale & aile Est vers Z7
-    fillRect(g, 5, 11, 32, 24, T_FLOOR);
-    fillRect(g, 5, 23, 12, 28, T_FLOOR);
-    fillRect(g, 26, 23, 32, 28, T_FLOOR);
-    fillRect(g, 16, 23, 22, 28, T_FLOOR);
-    fillRect(g, 29, 16, 36, 22, T_FLOOR);
-    // Halle des Transmissions Nord vers Z8
-    fillRect(g, 12, 3, 26, 12, T_FLOOR);
-    fillRect(g, 16, 1, 22, 4, T_FLOOR);
+    // Vestibule de Laiton Sud (entrées Z4 SO & Z3 S séparées par un massif solide x=13..18)
+    fillRect(g, 5, 26, 32, 32, T_FLOOR);
+    fillRect(g, 6, 32, 12, 36, T_FLOOR);
+    fillRect(g, 19, 32, 25, 36, T_FLOOR);
 
-    // Piliers de machinerie massifs (≥ 2 tuiles)
-    fillRect(g, 14, 33, 17, 36, T_WALL); // Cloison épaisse entre les deux entrées Sud
-    fillRect(g, 12, 25, 15, 26, T_WALL); // Contrefort sud-ouest
-    fillRect(g, 23, 25, 25, 26, T_WALL); // Contrefort sud-est
+    // 3 ouvertures (largeur 3) dans la cloison Sud (y=24..25)
+    fillRect(g, 8, 24, 10, 25, T_FLOOR);
+    fillRect(g, 18, 24, 20, 25, T_FLOOR);
+    fillRect(g, 29, 24, 31, 25, T_FLOOR);
 
-    // Canaux mécaniques sombres (≥ 6 tuiles, bords rectilignes propres)
-    fillRect(g, 8, 15, 15, 21, T_HAZARD);   // Canal Ouest
-    fillRect(g, 22, 15, 27, 22, T_HAZARD);  // Canal Est
+    // Grande Chambre des Rouages centrale & galerie Est vers Z7
+    fillRect(g, 5, 12, 32, 23, T_FLOOR);
+    fillRect(g, 32, 17, 36, 21, T_FLOOR);
 
-    // Mousse sombre clairsemée dans les recoins froids
-    fillEllipse(g, 6, 30, 1.8, 1.6, T_GRASS);
-    fillEllipse(g, 31, 30, 1.8, 1.6, T_GRASS);
+    // Arche centrale dans la cloison Nord (y=10..11) vers la Halle des Transmissions
+    fillRect(g, 18, 10, 20, 11, T_FLOOR);
+    fillRect(g, 12, 4, 26, 9, T_FLOOR);
+    fillRect(g, 17, 1, 21, 4, T_FLOOR);
 
-    // Allées dallées & ponts de pierre strictement alignés
+    // 2 Bassins de turbines turquoise (bords nets)
+    fillRect(g, 6, 15, 14, 21, T_HAZARD);   // Bassin Ouest
+    fillRect(g, 24, 15, 29, 22, T_HAZARD);  // Bassin Est
+
+    // Herbes hautes émeraude (avant les chemins pour préserver T_PATH)
+    fillEllipse(g, 6, 27.5, 1.6, 1.4, T_GRASS);
+    fillEllipse(g, 14, 27.5, 1.9, 1.2, T_GRASS);
+    fillEllipse(g, 25, 27.5, 1.9, 1.2, T_GRASS);
+    fillEllipse(g, 6, 22.5, 1.4, 1.0, T_GRASS);
+    fillEllipse(g, 26, 13, 1.8, 1.1, T_GRASS);
+
+    // Allées dallées, Place de l'Horlogerie (7×7) & 2 ponts droits alignés
     drawPath(g, [[9, 36], [9, 13], [19, 13], [19, 1]], 3, T_PATH, true); // Pont vertical Ouest (x=8..10, y=15..21)
-    drawPath(g, [[22, 36], [22, 29], [19, 29], [19, 13]], 3, T_PATH, true);
-    drawPath(g, [[19, 19], [36, 19]], 3, T_PATH, true);                  // Pont horizontal Est (x=22..27, y=18..20)
-    drawPath(g, [[9, 29], [30, 29]], 2, T_PATH, true);
-    drawPath(g, [[29, 29], [29, 19]], 2, T_PATH, true);
+    drawPath(g, [[22, 36], [22, 30], [19, 30], [19, 13]], 3, T_PATH, true);
+    fillRect(g, 16, 16, 22, 22, T_PATH);                                // Grand Mécanisme Solaire (7×7)
+    drawPath(g, [[19, 19], [36, 19]], 3, T_PATH, true);                 // Pont horizontal Est (x=24..29, y=18..20)
+    drawPath(g, [[9, 30], [30, 30]], 2, T_PATH, true);                  // Galerie basse (y=30..31)
+    drawPath(g, [[30, 30], [30, 19]], 2, T_PATH, true);                 // Quai Est (x=30..31, hors bassin)
+    drawPath(g, [[14, 6], [24, 6]], 2, T_PATH, true);                   // Axe des transmissions Nord (y=6..7)
+    drawPath(g, [[9, 13], [6, 13]], 2, T_PATH, true);                   // Accès coffre NO
 
-    // Protections anti-bavures
+    // Protection stricte contre cleanCliffContours
     protectRect(prot, 7, 33, 11, 37);
     protectRect(prot, 20, 33, 24, 37);
     protectRect(prot, 33, 17, 37, 21);
     protectRect(prot, 17, 1, 21, 5);
-    protectRect(prot, 14, 33, 17, 36);
-    protectRect(prot, 12, 25, 15, 26);
-    protectRect(prot, 23, 25, 25, 26);
+    protectRect(prot, 13, 33, 18, 36);
+    protectRect(prot, 0, 24, 37, 25);
+    protectRect(prot, 0, 10, 37, 11);
+    protectRect(prot, 6, 8, 9, 11);
+    protectRect(prot, 29, 8, 32, 11);
+    protectRect(prot, 6, 15, 14, 21);
+    protectRect(prot, 24, 15, 29, 22);
     cleanCliffContours(g, prot);
     sealBorder(g);
 
@@ -296,7 +306,7 @@ window._WE = window._WE || {};
     });
     ensurePassage(g, passages, {
       id: "r_z6_to_z7", axis: "y", x: Z6_E_TO_Z7.x, y: Z6_E_TO_Z7.y, approachDx: -1,
-      target: 7, dir: "next", kind: "path", label: "🏰 Parvis du Donjon",
+      target: 7, dir: "next", kind: "path", label: "🏰 Parvis de la Citadelle",
       destX: Z7_W_TO_Z6.x + 2, destY: Z7_W_TO_Z6.y, destDir: "right"
     });
     ensurePassage(g, passages, {
@@ -306,63 +316,107 @@ window._WE = window._WE || {};
     });
 
     const chests = [], pois = [];
-    placeChest(chests, 6, 12);
-    placeChest(chests, 31, 29);
-    placeChest(chests, 24, 5, { rare: true });
-    placePoi(pois, 14, 7, "stele");
-    placePoi(pois, 24, 13, "shrine");
+    placeChest(chests, 6, 13);
+    placeChest(chests, 31, 31);
+    placeChest(chests, 25, 5, { rare: true });
+    placePoi(pois, 13, 6, "stele");
+    placePoi(pois, 27, 13, "shrine");
 
     return makeResult(6, g, 22, 33, {
       chestSpots: chests, poiSpots: pois, passages,
       patrolCount: 3, levelShift: 3, sectorProgress: 0.65, allowForgeShard: true,
       landmarks: {
-        cliffHeights: [
-          { x0: 0, y0: 0, x1: 11, y1: 10, h: 3 }, { x0: 27, y0: 0, x1: 37, y1: 10, h: 3 },
-          { x0: 0, y0: 11, x1: 4, y1: 37, h: 3 }, { x0: 33, y0: 11, x1: 37, y1: 15, h: 3 },
-          { x0: 33, y0: 23, x1: 37, y1: 37, h: 3 },
-          { x0: 14, y0: 33, x1: 17, y1: 36, h: 2 },
-          { x0: 12, y0: 25, x1: 15, y1: 26, h: 2 }, { x0: 23, y0: 25, x1: 25, y1: 26, h: 2 }
+        pendulumPavilion: { x0: 6, y0: 8, x1: 9, y1: 11 },
+        turbineTower: { x0: 29, y0: 8, x1: 32, y1: 11 },
+        galleryDividers: [{ y0: 24, y1: 25 }, { y0: 10, y1: 11 }],
+        clockworkArches: [
+          { x0: 16, y0: 24, x1: 22, y1: 25, leftPier: { x0: 16, y0: 24, x1: 17, y1: 25 }, rightPier: { x0: 21, y0: 24, x1: 22, y1: 25 }, style: "south" },
+          { x0: 16, y0: 10, x1: 22, y1: 11, leftPier: { x0: 16, y0: 10, x1: 17, y1: 11 }, rightPier: { x0: 21, y0: 10, x1: 22, y1: 11 }, style: "north" }
+        ],
+        horologyPlaza: { x: 19, y: 19, r: 3.15 },
+        floorGears: [
+          { x: 14.5, y: 6.5, r: 1.65, dir: 1, speed: 0.42 },
+          { x: 23.5, y: 6.5, r: 1.65, dir: -1, speed: 0.42 },
+          { x: 19, y: 29.5, r: 1.45, dir: 1, speed: 0.36 },
+          { x: 14.5, y: 30, r: 1.15, dir: -1, speed: 0.50 },
+          { x: 25.5, y: 30, r: 1.15, dir: -1, speed: 0.50 }
+        ],
+        transmissionShafts: [
+          { x0: 15, y0: 6, x1: 23, y1: 6, orient: "h" },
+          { x0: 14, y0: 30, x1: 26, y1: 30, orient: "h" },
+          { x0: 19, y0: 13, x1: 19, y1: 16, orient: "v" },
+          { x0: 19, y0: 22, x1: 19, y1: 27, orient: "v" }
+        ],
+        waterwheels: [
+          { x: 12.5, y: 18, r: 1.45, dir: 1, speed: 0.72 },
+          { x: 26.5, y: 16, r: 1.25, dir: -1, speed: 0.80 }
+        ],
+        submergedGears: [
+          { x: 12.5, y: 20, r: 1.05 },
+          { x: 6.5, y: 18, r: 0.95 },
+          { x: 26.5, y: 21.5, r: 1.05 }
+        ],
+        turbineSpouts: [
+          { x: 7, y: 15 }, { x: 12, y: 15 }, { x: 14, y: 15 },
+          { x: 25, y: 15 }, { x: 28, y: 15 }
+        ],
+        oculi: [
+          { x: 19, y: 19, r: 3.0 },
+          { x: 19, y: 6.5, r: 2.3 },
+          { x: 9, y: 30, r: 2.1 },
+          { x: 22, y: 30, r: 2.1 }
         ],
         bridges: [
           { x0: 8, y0: 15, x1: 10, y1: 21, orient: "v" },
-          { x0: 22, y0: 18, x1: 27, y1: 20, orient: "h" }
-        ],
-        gears: [
-          { x: 19, y: 19, r: 2, style: "bronze" },
-          { x: 14, y: 9, r: 2, style: "iron" },
-          { x: 24, y: 9, r: 2, style: "iron" },
-          { x: 19, y: 24, r: 1.5, style: "bronze" },
-          { x: 13, y: 30, r: 1.5, style: "iron" },
-          { x: 26, y: 30, r: 1.5, style: "bronze" }
+          { x0: 24, y0: 18, x1: 29, y1: 20, orient: "h" }
         ],
         stairs: [
-          { x0: 8, y0: 33, x1: 10, y1: 34, style: "stone" },
-          { x0: 21, y0: 33, x1: 23, y1: 34, style: "stone" },
-          { x0: 18, y0: 4, x1: 20, y1: 5, style: "stone" }
+          { x0: 8, y0: 34, x1: 10, y1: 35, style: "stone" },
+          { x0: 21, y0: 34, x1: 23, y1: 35, style: "stone" },
+          { x0: 18, y0: 24, x1: 20, y1: 25, style: "stone" },
+          { x0: 18, y0: 10, x1: 20, y1: 11, style: "stone" },
+          { x0: 18, y0: 2, x1: 20, y1: 3, style: "stone" }
         ],
         pillars: [
-          { x: 16, y: 12 }, { x: 22, y: 12 }, { x: 16, y: 22 }, { x: 21, y: 22 },
-          { x: 16, y: 4 }, { x: 22, y: 4 }, { x: 31, y: 16 }, { x: 31, y: 22 }
+          { x: 7, y: 26 }, { x: 11, y: 26 }, { x: 17, y: 26 }, { x: 21, y: 26 },
+          { x: 28, y: 26 }, { x: 32, y: 26 }, { x: 15, y: 15 }, { x: 23, y: 15 },
+          { x: 15, y: 22 }, { x: 23, y: 22 }, { x: 17, y: 4 }, { x: 21, y: 4 },
+          { x: 32, y: 17 }, { x: 32, y: 21 }
         ],
         statues: [
-          { x: 13, y: 4, kind: "automaton" }, { x: 25, y: 11, kind: "automaton" }
+          { x: 15, y: 12, kind: "automaton" }, { x: 23, y: 12, kind: "automaton" },
+          { x: 16, y: 9, kind: "warden" }, { x: 22, y: 9, kind: "warden" }
         ],
         braziers: [
-          { x: 17, y: 15, color: "violet" }, { x: 21, y: 15, color: "violet" },
-          { x: 17, y: 21, color: "violet" }, { x: 21, y: 21, color: "violet" },
-          { x: 17, y: 6, color: "violet" }, { x: 21, y: 6, color: "violet" },
-          { x: 6, y: 27, color: "violet" }, { x: 30, y: 27, color: "violet" }
+          { x: 7, y: 33 }, { x: 11, y: 33 }, { x: 20, y: 33 }, { x: 24, y: 33 },
+          { x: 17, y: 22 }, { x: 21, y: 22 }, { x: 17, y: 16 }, { x: 21, y: 16 },
+          { x: 17, y: 8 }, { x: 21, y: 8 }, { x: 17, y: 3 }, { x: 21, y: 3 }
         ],
         lanterns: [
-          { x: 12, y: 13, color: "violet" }, { x: 12, y: 23, color: "violet" },
-          { x: 30, y: 17, color: "violet" }, { x: 30, y: 21, color: "violet" },
-          { x: 11, y: 31, color: "violet" }, { x: 20, y: 31, color: "violet" }
+          { x: 12, y: 31 }, { x: 25, y: 31 }, { x: 12, y: 14 }, { x: 22, y: 14 },
+          { x: 33, y: 17 }, { x: 33, y: 21 }, { x: 11, y: 23 }
+        ],
+        banners: [
+          { x: 7, y: 27, color: "emerald" }, { x: 28, y: 27, color: "terra" },
+          { x: 15, y: 23, color: "terra" }, { x: 23, y: 23, color: "emerald" },
+          { x: 15, y: 4, color: "emerald" }, { x: 23, y: 4, color: "terra" }
+        ],
+        fences: [
+          { x: 11, y: 22 }, { x: 12, y: 22 }, { x: 13, y: 22 }, { x: 14, y: 22 },
+          { x: 24, y: 23 }, { x: 25, y: 23 }, { x: 26, y: 23 }, { x: 27, y: 23 }, { x: 28, y: 23 }
         ],
         props: [
-          { x: 7, y: 13, kind: "gear_heap" }, { x: 28, y: 13, kind: "gear_heap" },
-          { x: 18, y: 31, kind: "crate_ruin" }, { x: 29, y: 31, kind: "tablet_stack" }
+          { x: 5, y: 29, kind: "clock_bench" }, { x: 16, y: 27, kind: "clock_console" },
+          { x: 23, y: 27, kind: "clock_coil" }, { x: 27, y: 28, kind: "clock_anvil" },
+          { x: 32, y: 27, kind: "gear_heap" }, { x: 5, y: 12, kind: "crate_ruin" },
+          { x: 31, y: 13, kind: "tablet_stack" }, { x: 13, y: 9, kind: "clock_coil" },
+          { x: 25, y: 9, kind: "clock_console" }, { x: 12, y: 4, kind: "gear_heap" },
+          { x: 25, y: 32, kind: "bench" }
         ],
-        signs: [{ x: 24, y: 31, text: "E : Parvis · N : Antichambre" }]
+        signs: [
+          { x: 12, y: 32, text: "O : Cryptes · S : Cloître · E : Parvis · N : Antichambre" },
+          { x: 26, y: 32, text: "N : Chambre des Rouages · E : Parvis de la Citadelle" }
+        ]
       }
     });
   }
