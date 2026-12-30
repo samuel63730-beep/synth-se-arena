@@ -19,7 +19,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   const Z1_W_TO_Z2 = { x: 1, y: 20 },  Z1_N_TO_Z5 = { x: 20, y: 2 }, Z1_CHALET = { x: 12, y: 12 };
   const Z2_W_TO_Z0 = { x: 1, y: 28 },  Z2_E_TO_Z1 = { x: 38, y: 26 }, Z2_N_TO_Z3 = { x: 13, y: 1 };
   const Z3_S_TO_Z2 = { x: 19, y: 38 }, Z3_W_TO_Z4 = { x: 1, y: 20 }, Z3_E_TO_Z5 = { x: 38, y: 18 }, Z3_N_TO_Z7 = { x: 20, y: 2 };
-  const Z4_S_TO_Z0 = { x: 26, y: 34 }, Z4_E_TO_Z3 = { x: 34, y: 18 }, Z4_N_TO_Z7 = { x: 18, y: 1 };
+  const Z4_S_TO_Z0 = { x: 26, y: 33 }, Z4_E_TO_Z3 = { x: 34, y: 18 }, Z4_N_TO_Z7 = { x: 18, y: 1 };
   const Z5_S_TO_Z1 = { x: 10, y: 36 }, Z5_W_TO_Z3 = { x: 1, y: 20 }, Z5_N_TO_Z6 = { x: 14, y: 1 };
   const Z6_S_TO_Z5 = { x: 30, y: 36 }, Z6_W_TO_Z7 = { x: 1, y: 18 };
   const Z7_S_TO_Z3 = { x: 14, y: 36 }, Z7_W_TO_Z4 = { x: 1, y: 19 }, Z7_E_TO_Z6 = { x: 36, y: 19 }, Z7_N_TO_Z9 = { x: 19, y: 1 };
@@ -268,7 +268,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 33, 20, 2.2, 1.7, T_GRASS);
     // Réseau de sentiers en grand arc (0 croix symétrique)
     drawPath(g, [[9, 34], [9, 28], [11, 24], [13, 18], [18, 16], [25, 16], [31, 16], [38, 16]], 3, T_PATH, true);
-    drawPath(g, [[13, 18], [14, 12], [14, 6]], 2, T_PATH, true);
+    drawPath(g, [[14, 18], [14, 6]], 3, T_PATH, true);
     drawPath(g, [[9, 28], [8, 22]], 2, T_PATH, true);
     drawPath(g, [[11, 29], [20, 29]], 2, T_PATH, true);
     drawPath(g, [[24, 29], [29, 29]], 2, T_PATH, true);
@@ -319,13 +319,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 21, y0: 29, x1: 23, y1: 30, orient: "h", style: "wood" }
         ],
         trees: [
-          { x: 6, y: 11, kind: "pine_snow" }, { x: 8, y: 12, kind: "pine_snow" }, { x: 11, y: 9, kind: "pine_snow" },
-          { x: 11, y: 14, kind: "pine_snow" }, { x: 6, y: 20, kind: "pine_snow" }, { x: 6, y: 26, kind: "pine_snow" },
+          { x: 7, y: 13, kind: "pine_snow" }, { x: 9, y: 12, kind: "pine_snow" }, { x: 20, y: 8, kind: "pine_snow" },
+          { x: 11, y: 14, kind: "pine_snow" }, { x: 8, y: 19, kind: "pine_snow" }, { x: 7, y: 26, kind: "pine_snow" },
           { x: 15, y: 20, kind: "pine_snow" }, { x: 26, y: 10, kind: "pine_snow" }, { x: 28, y: 12, kind: "pine_snow" },
-          { x: 34, y: 14, kind: "pine_snow" }, { x: 26, y: 20, kind: "pine_snow" }, { x: 32, y: 29, kind: "pine_snow" }
+          { x: 33, y: 13, kind: "pine_snow" }, { x: 27, y: 19, kind: "pine_snow" }, { x: 26, y: 31, kind: "pine_snow" }
         ],
         crystals: [
-          { x: 12, y: 7 }, { x: 16, y: 7 }, { x: 11, y: 9 }, { x: 17, y: 9 }
+          { x: 11, y: 7 }, { x: 17, y: 7 }, { x: 11, y: 10 }, { x: 17, y: 10 }
         ],
         boulders: [
           { x: 16, y: 11, kind: "ice_rock_a" }, { x: 27, y: 13, kind: "ice_rock_b" },
@@ -490,11 +490,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 10, y: 35, kind: "berg_md" }
         ],
         trees: [
-          { x: 6, y: 7, kind: "pine_snow" }, { x: 7, y: 8, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_snow" },
-          { x: 7, y: 12, kind: "pine_snow" }, { x: 17, y: 7, kind: "pine_snow" }, { x: 24, y: 7, kind: "pine_snow" },
-          { x: 28, y: 7, kind: "pine_snow" }, { x: 34, y: 7, kind: "pine_snow" }, { x: 34, y: 12, kind: "pine_snow" },
-          { x: 31, y: 15, kind: "pine_snow" }, { x: 32, y: 20, kind: "pine_snow" }, { x: 34, y: 24, kind: "pine_snow" },
-          { x: 33, y: 26, kind: "pine_snow" }, { x: 34, y: 29, kind: "pine_snow" }, { x: 33, y: 34, kind: "pine_snow" },
+          { x: 6, y: 8, kind: "pine_snow" }, { x: 7, y: 8, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_snow" },
+          { x: 7, y: 12, kind: "pine_snow" }, { x: 17, y: 7, kind: "pine_snow" }, { x: 24, y: 8, kind: "pine_snow" },
+          { x: 28, y: 8, kind: "pine_snow" }, { x: 33, y: 8, kind: "pine_snow" }, { x: 33, y: 13, kind: "pine_snow" },
+          { x: 31, y: 15, kind: "pine_snow" }, { x: 32, y: 20, kind: "pine_snow" }, { x: 33, y: 24, kind: "pine_snow" },
+          { x: 33, y: 26, kind: "pine_snow" }, { x: 33, y: 29, kind: "pine_snow" }, { x: 33, y: 34, kind: "pine_snow" },
           { x: 10, y: 17, kind: "pine_snow" }, { x: 16, y: 24, kind: "pine_snow" }
         ],
         bushes: [
@@ -506,7 +506,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         crystals: [{ x: 30, y: 8 }, { x: 34, y: 8 }],
         boulders: [
           { x: 5, y: 8, kind: "ice_rock_a" }, { x: 26, y: 12, kind: "ice_rock_b" },
-          { x: 33, y: 26, kind: "ice_rock_a" }, { x: 18, y: 34, kind: "ice_rock_b" }
+          { x: 32, y: 27, kind: "ice_rock_a" }, { x: 18, y: 34, kind: "ice_rock_b" }
         ],
         lanterns: [
           { x: 4, y: 21 }, { x: 10, y: 14 }, { x: 14, y: 14 }, { x: 21, y: 18 }, { x: 25, y: 18 },
@@ -895,7 +895,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 36, y: 22, kind: "tree_ice" }, { x: 31, y: 22, kind: "pine_snow" }
         ],
         crystals: [
-          { x: 5, y: 22 }, { x: 5, y: 17, color: "slate" }, { x: 16, y: 18 }, { x: 24, y: 22 },
+          { x: 5, y: 22 }, { x: 5, y: 17, color: "slate" }, { x: 15, y: 18 }, { x: 24, y: 22 },
           { x: 13, y: 3, color: "gold" }, { x: 27, y: 3 }, { x: 35, y: 10 }, { x: 4, y: 10, color: "slate" }
         ],
         boulders: [
@@ -934,8 +934,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 16, y: 30, kind: "ice_cairn" }, { x: 28, y: 30, kind: "ice_cairn" },
           { x: 13, y: 9, kind: "ice_cairn" }, { x: 27, y: 9, kind: "ice_cairn" },
           { x: 12, y: 33, kind: "sled_snow" },
-          { x: 21, y: 31, kind: "frozen_banner" }, { x: 17, y: 24, kind: "frozen_banner" },
-          { x: 23, y: 24, kind: "frozen_banner" }, { x: 15, y: 3, kind: "frozen_banner" },
+          { x: 21, y: 31, kind: "frozen_banner" }, { x: 16, y: 22, kind: "frozen_banner" },
+          { x: 24, y: 21, kind: "frozen_banner" }, { x: 15, y: 3, kind: "frozen_banner" },
           { x: 25, y: 3, kind: "frozen_banner" },
           { x: 6, y: 23, kind: "icicle_spire" }, { x: 35, y: 23, kind: "icicle_spire" },
           { x: 16, y: 11, kind: "icicle_spire" }, { x: 29, y: 11, kind: "icicle_spire" },
@@ -967,7 +967,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // 2. Chambres & îlots organiques
     // Galerie de la Marée (Sud / SE, arrivée Z0)
     fillEllipse(g, 26.0, 30.2, 6.0, 4.2, T_FLOOR);
-    fillRect(g, 24, 30, 28, 34, T_FLOOR);
+    fillRect(g, 24, 30, 28, 33, T_FLOOR);
     fillEllipse(g, 30.5, 27.5, 3.2, 2.8, T_FLOOR);
     // Îlot des Géodes (SO) & éperon cristallin
     fillEllipse(g, 7.5, 26.2, 4.0, 3.8, T_FLOOR);
@@ -998,8 +998,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillGrass(29, 26, 1.7, 1.2);
 
     // 5. Réseau de chemins & 4 ponts orthogonaux propres (boucles sans pont cassé au Sud)
-    drawPath(g, [[26, 34], [26, 29], [20, 29], [20, 20]], 2, T_PATH, true);
-    drawPath(g, [[26, 34], [26, 29]], 3, T_PATH, true);
+    drawPath(g, [[26, 33], [26, 29], [20, 29], [20, 20]], 2, T_PATH, true);
+    drawPath(g, [[26, 33], [26, 29]], 3, T_PATH, true);
     drawPath(g, [[16, 19], [23, 19]], 2, T_PATH, true);
     drawPath(g, [[16, 14], [23, 14]], 2, T_PATH, true);
     drawPath(g, [[16, 19], [16, 14]], 2, T_PATH, true);
@@ -1018,12 +1018,14 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     protectRect(prot, 22, 1, 24, 4);
     cleanCliffContours(g, prot);
     sealBorder(g);
-    // Re-verrouiller les cascades jumelles et le monolithe après lissage
+    // Re-verrouiller les cascades jumelles, le monolithe et la grande sortie Sud (2 rangées de mur y=34..35)
     fillRect(g, 12, 1, 14, 2, T_WALL);
     fillRect(g, 13, 3, 14, 4, T_HAZARD);
     fillRect(g, 22, 1, 24, 2, T_WALL);
     fillRect(g, 22, 3, 23, 4, T_HAZARD);
     fillRect(g, 19, 16, 20, 17, T_WALL);
+    fillRect(g, 24, 34, 28, 35, T_WALL);
+    fillRect(g, 25, 30, 27, 33, T_PATH);
     // Nettoyer toute tuile T_BRIDGE résiduelle puis estampiller les 4 ponts rectangulaires exacts
     for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (g[y][x] === T_BRIDGE) g[y][x] = T_HAZARD;
     fillRect(g, 16, 10, 16, 12, T_HAZARD); fillRect(g, 20, 10, 20, 12, T_HAZARD);
@@ -1032,16 +1034,22 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 26, 16, 27, 16, T_HAZARD); fillRect(g, 26, 20, 27, 20, T_HAZARD);
     fillRect(g, 26, 17, 27, 19, T_BRIDGE);
     fillRect(g, 25, 17, 25, 19, T_PATH); fillRect(g, 28, 17, 28, 19, T_PATH);
+    // Pont Ouest avec berges solides 4 cases de haut aux deux extrémités
+    fillRect(g, 7, 19, 9, 22, T_FLOOR); fillRect(g, 7, 20, 9, 21, T_PATH);
+    fillRect(g, 14, 19, 15, 22, T_FLOOR); fillRect(g, 14, 20, 14, 21, T_PATH);
     fillRect(g, 10, 19, 13, 19, T_HAZARD); fillRect(g, 10, 22, 13, 22, T_HAZARD);
     fillRect(g, 10, 20, 13, 21, T_BRIDGE);
-    fillRect(g, 9, 20, 9, 21, T_PATH); fillRect(g, 14, 20, 14, 21, T_PATH);
+    // Pont Sud avec berges solides aux deux extrémités
+    fillRect(g, 18, 22, 21, 22, T_FLOOR); fillRect(g, 19, 22, 20, 22, T_PATH);
+    fillRect(g, 18, 29, 21, 29, T_FLOOR); fillRect(g, 19, 29, 20, 29, T_PATH);
     fillRect(g, 18, 23, 18, 28, T_HAZARD); fillRect(g, 21, 23, 21, 28, T_HAZARD);
     fillRect(g, 19, 23, 20, 28, T_BRIDGE);
-    fillRect(g, 19, 22, 20, 22, T_PATH); fillRect(g, 19, 29, 20, 29, T_PATH);
-    // Restaurer proprement la rive/falaise Sud à la place de l'ancien pont cassé
+    // Élargir le mince filet d'eau Ouest (2 cases) et restaurer proprement la rive/falaise Sud-Ouest sans trou isolé
+    fillRect(g, 3, 19, 4, 24, T_HAZARD);
     fillRect(g, 8, 29, 17, 29, T_HAZARD);
-    fillRect(g, 8, 30, 17, 31, T_WALL);
     fillRect(g, 14, 29, 17, 30, T_HAZARD);
+    fillRect(g, 5, 30, 13, 31, T_WALL);
+    fillRect(g, 14, 31, 17, 31, T_WALL);
     // Garantir aucune case d'eau isolée (thinHaz = 0)
     for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
       if (g[y][x] === T_HAZARD) {
@@ -1075,7 +1083,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 29, y0: 30, x1: 35, y1: 35, h: 2 }
         ],
         caveEntries: [
-          { x: 26, y: 34, dir: "S", style: "marine" },
+          { x: 26, y: 33, dir: "S", style: "marine" },
           { x: 34, y: 18, dir: "E", style: "ice" },
           { x: 18, y: 1, dir: "N", style: "aurora" }
         ],
@@ -1120,7 +1128,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 22, y: 20, kind: "stalagmite_ice" },
           { x: 24, y: 16, kind: "stalagmite_ice" },
           { x: 5, y: 21, kind: "stalagmite_ice" },
-          { x: 28, y: 33, kind: "stalagmite_ice" },
+          { x: 29, y: 32, kind: "stalagmite_ice" },
           { x: 9, y: 17, kind: "submerged_crystal" },
           { x: 13, y: 24, kind: "submerged_crystal" },
           { x: 14, y: 11, kind: "submerged_crystal" },

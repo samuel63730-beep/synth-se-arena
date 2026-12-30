@@ -92,6 +92,7 @@
     addCliff(fv, "icliff_b", 21, 20);
     addCliff(fv, "scliff_h", 16, 24);
     addCliff(fv, "icliff_h", 16, 28);
+    fv["g6.icliff_h_fl"] = [16 * 16, 23 * 16, 16, 16];
     addP(fv, {
       "flower_0":[96,0,16,32],"flower_1":[112,0,16,32],"flower_2":[128,0,16,32],
       "flower_3":[144,0,16,32],"flower_4":[160,0,16,32],"flower_5":[176,0,16,32],

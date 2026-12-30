@@ -103,12 +103,14 @@
       if (g[y][x] === T_HAZARD && (y > 24 || x > 27)) g[y][x] = T_FLOOR;
     }
 
-    // 4. Grand Pont de Rondins Enneigé traversant le lac (x=13..27, y=18..20)
+    // 4. Grand Pont de Rondins Enneigé traversant le lac (x=15..25, y=18..20)
     for (let y = 18; y <= 20; y++) {
-      for (let x = 13; x <= 27; x++) {
+      for (let x = 15; x <= 25; x++) {
         if (g[y][x] === T_HAZARD) g[y][x] = T_BRIDGE;
       }
     }
+    fillRect(g, 13, 18, 14, 20, T_PATH);
+    fillRect(g, 26, 18, 27, 20, T_PATH);
     // Sécuriser les 4 berges adjacentes au pont (aucun pixel d'eau orphelin)
     for (const [bx, by] of [[13, 17], [14, 17], [26, 17], [27, 17], [13, 21], [14, 21], [26, 21], [27, 21]]) {
       if (g[by][bx] === T_HAZARD) g[by][bx] = T_FLOOR;
@@ -182,14 +184,14 @@
 
     const trees = [
       // Lisière Ouest & Nord-Ouest
-      { x: 6, y: 11, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_sm" }, { x: 8, y: 6, kind: "pine_snow" },
-      { x: 10, y: 6, kind: "pine_sm" }, { x: 6, y: 6, kind: "tree_bare" }, { x: 7, y: 15, kind: "bush" },
+      { x: 6, y: 11, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_sm" }, { x: 8, y: 7, kind: "pine_snow" },
+      { x: 10, y: 7, kind: "pine_sm" }, { x: 6, y: 7, kind: "tree_bare" }, { x: 7, y: 15, kind: "bush" },
       // Lisière Sud-Ouest & seuil Sud
       { x: 8, y: 26, kind: "pine_snow" }, { x: 8, y: 30, kind: "pine_sm" }, { x: 13, y: 31, kind: "pine_snow" },
-      { x: 16, y: 31, kind: "pine_snow" }, { x: 19, y: 31, kind: "pine_snow" }, { x: 22, y: 32, kind: "pine_sm" },
-      { x: 24, y: 33, kind: "pine_snow" }, { x: 27, y: 33, kind: "pine_snow" }, { x: 30, y: 33, kind: "pine_sm" },
+      { x: 17, y: 28, kind: "pine_snow" }, { x: 20, y: 28, kind: "pine_snow" }, { x: 22, y: 32, kind: "pine_sm" },
+      { x: 24, y: 32, kind: "pine_snow" }, { x: 27, y: 32, kind: "pine_snow" }, { x: 30, y: 32, kind: "pine_sm" },
       // Clairière du Grand Sapin (Nord-Est)
-      { x: 24, y: 6, kind: "pine_snow" }, { x: 25, y: 6, kind: "pine_sm" }, { x: 31, y: 6, kind: "pine_snow" },
+      { x: 24, y: 7, kind: "pine_snow" }, { x: 26, y: 7, kind: "pine_sm" }, { x: 31, y: 7, kind: "pine_snow" },
       { x: 24, y: 12, kind: "bush" }, { x: 32, y: 10, kind: "pine_snow" },
       // Rive Est & abords de l'Abri du Blizzard
       { x: 32, y: 11, kind: "pine_snow" }, { x: 32, y: 16, kind: "pine_sm" }, { x: 32, y: 20, kind: "pine_snow" },
@@ -204,8 +206,8 @@
       passages, patrolCount: 4, levelShift: 3, sectorProgress: 0.58, allowForgeShard: false,
       landmarks: {
         cliffHeights: [
-          { x0: 0, y0: 0, x1: 11, y1: 4, h: 3 },
-          { x0: 17, y0: 0, x1: 37, y1: 4, h: 3 },
+          { x0: 0, y0: 0, x1: 12, y1: 4, h: 3 },
+          { x0: 16, y0: 0, x1: 37, y1: 4, h: 3 },
           { x0: 0, y0: 32, x1: 6, y1: 37, h: 2 }
         ],
         shelterBuilding: {
@@ -215,7 +217,7 @@
         },
         frozenLake: { cx: 20, cy: 19, rx: 6.8, ry: 5.4 },
         bridges: [
-          { x0: 14, y0: 18, x1: 26, y1: 20, orient: "h", style: "pinede_bridge" }
+          { x0: 15, y0: 18, x1: 25, y1: 20, orient: "h", style: "pinede_bridge" }
         ],
         stairs: [
           { x0: 9, y0: 34, x1: 11, y1: 35, style: "snow" }
@@ -227,7 +229,7 @@
           { x: 17, y: 8, kind: "ice_rock_a" }, { x: 21, y: 26, kind: "ice_rock_b" }
         ],
         crystals: [
-          { x: 12, y: 5 }, { x: 16, y: 5 }, { x: 24, y: 6 }, { x: 32, y: 9 }
+          { x: 12, y: 5 }, { x: 16, y: 5 }, { x: 23, y: 5 }, { x: 32, y: 9 }
         ],
         lanterns: [
           { x: 12, y: 17 }, { x: 12, y: 21 }, { x: 28, y: 17 }, { x: 28, y: 21 },
@@ -434,11 +436,11 @@
           { x0: 28, y0: 12, x1: 30, y1: 14, style: "snow" }
         ],
         trees: [
-          { x: 6, y: 27, kind: "pine_snow" }, { x: 17, y: 27, kind: "pine_sm" },
-          { x: 22, y: 27, kind: "pine_snow" }, { x: 32, y: 27, kind: "pine_snow" },
+          { x: 6, y: 28, kind: "pine_snow" }, { x: 17, y: 31, kind: "pine_sm" },
+          { x: 22, y: 31, kind: "pine_snow" }, { x: 32, y: 28, kind: "pine_snow" },
           { x: 14, y: 32, kind: "pine_sm" }, { x: 24, y: 32, kind: "pine_snow" },
           { x: 6, y: 21, kind: "pine_snow" }, { x: 32, y: 21, kind: "pine_sm" },
-          { x: 9, y: 16, kind: "pine_snow" }
+          { x: 10, y: 20, kind: "pine_snow" }
         ],
         crystals: [
           { x: 14, y: 11 }, { x: 23, y: 11 }, { x: 31, y: 10 },

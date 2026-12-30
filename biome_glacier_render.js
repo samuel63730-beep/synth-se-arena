@@ -247,8 +247,9 @@
     if (!spr(ctx, arr[h % arr.length], sx, sy, T, T)) fr(ctx, prof.fc, sx, sy, T, T);
     if (th === "glacier_caverne") fr(ctx, "rgba(56,126,198,0.18)", sx, sy, T, T);
     else if (th === "glacier_sanctuaire") fr(ctx, "rgba(180,224,255,0.08)", sx, sy, T, T);
-    if (th !== "glacier_caverne" && h % 29 === 0) spr(ctx, F_SPECK[(h >>> 4) % 4], sx, sy, T, T);
-    else if ((th === "glacier_foret" || th === "glacier_debarcadere") && h % 37 === 0) spr(ctx, F_DRIFT[(h >>> 4) % 4], sx, sy, T, T);
+    if (th !== "glacier_caverne" && h % 23 === 0) {
+      el(ctx, "rgba(196,224,244,0.22)", sx + 10 + (h % 12), sy + 14 + ((h >>> 4) % 10), 7, 2.5);
+    }
     if (s && isWall(s, r - 1, c)) {
       const sh = (th === "glacier_caverne" || th === "glacier_citadelle") ? 8 : 6, hs = Math.ceil(sh * 0.55);
       fr(ctx, th === "glacier_caverne" ? "rgba(8,16,28,0.36)" : "rgba(32,58,92,0.24)", sx, sy, T, hs);
@@ -854,15 +855,12 @@
     const h = tileHash(r, c, 991);
     if (th === "glacier_caverne") {
       if (h % 29 === 0) sprClean(ctx, F_CROCK[h % 4], sx + 4, sy + 6, 22, 22);
-      else if (h % 43 === 0) sprClean(ctx, "g6.f_snowflake_" + ((h & 1) ? "a" : "b"), sx + 8, sy + 8, 16, 16);
       return;
     }
     if (h % 37 === 0) sprClean(ctx, (h & 1) ? F_SPEB[h % 6] : F_PEB[h % 6], sx + 6, sy + 8, 20, 20);
     else if (h % 53 === 0 && th !== "glacier_citadelle") sprClean(ctx, F_FLOWER[h % 6], sx + 8, sy - 2, 16, 28);
-    else if (h % 61 === 0) sprClean(ctx, "g6.f_snowflake_" + ((h & 1) ? "a" : "b"), sx + 8, sy + 8, 16, 16);
-    else if (h % 79 === 0 && (th === "glacier_foret" || th === "glacier_debarcadere")) sprClean(ctx, "g6.ice_dot", sx + 8, sy + 8, 16, 16);
     else if (h % 97 === 0 && (th === "glacier_banquise" || th === "glacier_sanctuaire")) sprClean(ctx, "g6.ice_circle", sx + 6, sy + 6, 20, 20);
-    else if (idx && s && isWall(s, r - 1, c) && h % 23 === 0) sprClean(ctx, F_DRIFT[h % 4], sx, sy - 2, T, T);
+    void idx;
   }
 
   /* 8. PASSAGE, CONGÈRES VIVANTES, FONTAINE & AUTEL */
@@ -893,8 +891,10 @@
   }
   function drawSnowDriftBase(ctx, sx, sy, r, c, th) {
     if (th === "glacier_caverne") return el(ctx, "rgba(120,198,255,0.22)", sx + 16, sy + 17, 14, 11);
-    if (!spr(ctx, F_DRIFT[tileHash(r, c, 811) % 4], sx, sy, T, T)) el(ctx, "rgba(244,250,255,0.72)", sx + 16, sy + 18, 13, 9);
+    el(ctx, "rgba(220,240,253,0.48)", sx + 16, sy + 20, 14, 9);
+    el(ctx, "rgba(246,251,255,0.72)", sx + 16, sy + 17, 12, 7.5);
     el(ctx, "rgba(175,214,244,0.34)", sx + 16, sy + 22, 12, 5);
+    void r; void c;
   }
   function drawGrassTufts(ctx, sx, sy, r, c, t, th, extra) {
     const pDx = (extra && extra.pDx) || 0, pDy = (extra && extra.pDy) || 0, mov = Boolean(extra && extra.mov);
@@ -1139,7 +1139,7 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v80l", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v80m", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
     traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawWoodDeck, drawGlacierCliffBase,

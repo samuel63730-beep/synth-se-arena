@@ -157,16 +157,23 @@
       fr(ctx, "rgba(8,56,92,0.28)", sx, sy, T, T);
       return;
     }
-    drawCavernFloor(ctx, sx, sy, r, c, s);
+    const isWaterOrWall = (rr, cc) => isWater(s, rr, cc) || isWall(s, rr, cc);
     const nW = s ? isWater(s, r - 1, c) : Boolean(nb && (nb[0] === T_HAZARD || nb[0] === T_BRIDGE));
     const sW = s ? isWater(s, r + 1, c) : Boolean(nb && (nb[1] === T_HAZARD || nb[1] === T_BRIDGE));
     const wW = s ? isWater(s, r, c - 1) : Boolean(nb && (nb[2] === T_HAZARD || nb[2] === T_BRIDGE));
     const eW = s ? isWater(s, r, c + 1) : Boolean(nb && (nb[3] === T_HAZARD || nb[3] === T_BRIDGE));
-    const nwW = s ? isWater(s, r - 1, c - 1) : nW && wW, neW = s ? isWater(s, r - 1, c + 1) : nW && eW;
-    const swW = s ? isWater(s, r + 1, c - 1) : sW && wW, seW = s ? isWater(s, r + 1, c + 1) : sW && eW;
-    const isShore = !nW || !sW || !wW || !eW;
+    const nOpen = s ? isWaterOrWall(r - 1, c) : nW;
+    const sOpen = s ? isWaterOrWall(r + 1, c) : sW;
+    const wOpen = s ? isWaterOrWall(r, c - 1) : wW;
+    const eOpen = s ? isWaterOrWall(r, c + 1) : eW;
+    const nwOpen = s ? isWaterOrWall(r - 1, c - 1) : nOpen && wOpen;
+    const neOpen = s ? isWaterOrWall(r - 1, c + 1) : nOpen && eOpen;
+    const swOpen = s ? isWaterOrWall(r + 1, c - 1) : sOpen && wOpen;
+    const seOpen = s ? isWaterOrWall(r + 1, c + 1) : sOpen && eOpen;
+    const hasLandShore = !nOpen || !sOpen || !wOpen || !eOpen;
+    if (hasLandShore) drawCavernFloor(ctx, sx, sy, r, c, s);
     ctx.save();
-    if (isShore && GH.traceRoundedCell) { GH.traceRoundedCell(ctx, sx, sy, 3, 9, nW, sW, wW, eW); ctx.clip(); }
+    if (hasLandShore && GH.traceRoundedCell) { GH.traceRoundedCell(ctx, sx, sy, 2, 7, nOpen, sOpen, wOpen, eOpen); ctx.clip(); }
     if (!spr(ctx, `g6.water2_c_${f}`, sx, sy, T, T)) fr(ctx, P.sea0, sx, sy, T, T);
     fr(ctx, "rgba(8,56,92,0.28)", sx, sy, T, T);
     const ca = osc(t, 2.2, r * 0.8 + c * 0.6);
@@ -176,23 +183,34 @@
       fr(ctx, `rgba(103,232,249,${a})`, sx + 5 + ox, sy + 7, 13, 2);
       fr(ctx, `rgba(167,243,208,${a})`, sx + 12 - ox * 0.7, sy + 19, 10, 2);
     }
-    if (!nW) fr(ctx, "rgba(10,32,56,0.26)", sx, sy + 3, T, 3);
-    if (s && isWall(s, r - 1, c)) fr(ctx, "rgba(6,16,32,0.44)", sx, sy, T, 8);
+    if (!nOpen) fr(ctx, "rgba(10,32,56,0.26)", sx, sy + 2, T, 3);
+    if (s && isWall(s, r - 1, c)) fr(ctx, "rgba(6,16,32,0.42)", sx, sy, T, 7);
     ctx.restore();
-    if (isShore && GH.strokeShoreEdges) {
-      const foam = (0.42 + 0.16 * osc(t, 2.7, r * 0.5 + c * 0.7)).toFixed(2);
-      ctx.save(); ctx.strokeStyle = `rgba(165,243,252,${foam})`; ctx.lineWidth = 2;
-      GH.strokeShoreEdges(ctx, sx, sy, 3, 9, nW, sW, wW, eW); ctx.restore();
+    if (hasLandShore && GH.strokeShoreEdges) {
+      const foam = (0.44 + 0.14 * osc(t, 2.7, r * 0.5 + c * 0.7)).toFixed(2);
+      ctx.save();
+      ctx.strokeStyle = "rgba(8,26,48,0.44)"; ctx.lineWidth = 2.5;
+      GH.strokeShoreEdges(ctx, sx, sy, 2, 7, nOpen, sOpen, wOpen, eOpen);
+      ctx.strokeStyle = `rgba(165,243,252,${foam})`; ctx.lineWidth = 1.5;
+      GH.strokeShoreEdges(ctx, sx, sy, 2, 7, nOpen, sOpen, wOpen, eOpen);
+      ctx.restore();
     }
-    if (GH.drawInnerCornerCap) {
+    if (s) {
+      const isLand = (rr, cc) => { const v = getCell(s, rr, cc); return v !== T_WALL && v !== T_HAZARD && v !== T_BRIDGE; };
       const cap = (cx, cy, a0, a1) => {
-        GH.drawInnerCornerCap(ctx, "rgba(103,232,249,0.24)", cx, cy, 8, a0, a1);
-        GH.drawInnerCornerCap(ctx, P.fl0, cx, cy, 6.5, a0, a1);
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 6, a0, a1); ctx.closePath(); ctx.clip();
+        drawCavernFloor(ctx, sx, sy, r, c, s);
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = "rgba(148,232,252,0.34)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, 6, a0, a1); ctx.stroke();
+        ctx.restore();
       };
-      if (nW && wW && !nwW) cap(sx, sy, 0, Math.PI * 0.5);
-      if (nW && eW && !neW) cap(sx + T, sy, Math.PI * 0.5, Math.PI);
-      if (sW && eW && !seW) cap(sx + T, sy + T, Math.PI, Math.PI * 1.5);
-      if (sW && wW && !swW) cap(sx, sy + T, Math.PI * 1.5, Math.PI * 2);
+      if (nW && wW && !nwOpen && isLand(r - 1, c - 1) && getCell(s, r - 1, c) !== T_BRIDGE && getCell(s, r, c - 1) !== T_BRIDGE) cap(sx, sy, 0, Math.PI * 0.5);
+      if (nW && eW && !neOpen && isLand(r - 1, c + 1) && getCell(s, r - 1, c) !== T_BRIDGE && getCell(s, r, c + 1) !== T_BRIDGE) cap(sx + T, sy, Math.PI * 0.5, Math.PI);
+      if (sW && eW && !seOpen && isLand(r + 1, c + 1) && getCell(s, r + 1, c) !== T_BRIDGE && getCell(s, r, c + 1) !== T_BRIDGE) cap(sx + T, sy + T, Math.PI, Math.PI * 1.5);
+      if (sW && wW && !swOpen && isLand(r + 1, c - 1) && getCell(s, r + 1, c) !== T_BRIDGE && getCell(s, r, c - 1) !== T_BRIDGE) cap(sx, sy + T, Math.PI * 1.5, Math.PI * 2);
     }
     const idx = getCaveIdx(s && s.landmarks);
     if (idx && idx.wfPool[c + "," + r]) {
@@ -258,10 +276,10 @@
       }
       if (nHaz) { fr(ctx, P.wood0, sx, sy, T, 4); fr(ctx, P.wood3, sx, sy + 1, T, 2); fr(ctx, "rgba(165,243,252,0.42)", sx, sy, T, 1); }
       if (sHaz) { fr(ctx, P.wood0, sx, sy + T - 4, T, 4); fr(ctx, P.wood2, sx, sy + T - 3, T, 2); }
-      if (!wBr && !wHaz) { fr(ctx, P.wood0, sx, sy, 3, T); fr(ctx, P.wood3, sx + 1, sy, 1, T); }
-      if (!eBr && !eHaz) { fr(ctx, P.wood0, sx + T - 3, sy, 3, T); fr(ctx, P.wood3, sx + T - 2, sy, 1, T); }
-      if (!wBr && (nHaz || sHaz)) { if (nHaz) fr(ctx, P.wood0, sx, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx, sy + T - 6, 5, 6); }
-      if (!eBr && (nHaz || sHaz)) { if (nHaz) fr(ctx, P.wood0, sx + T - 5, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx + T - 5, sy + T - 6, 5, 6); }
+      if (!wBr && !wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood3, sx + 1, sy, 2, T); }
+      if (!eBr && !eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood3, sx + T - 3, sy, 2, T); }
+      if (!wBr && (nHaz || sHaz)) { if (nHaz) { fr(ctx, P.wood0, sx, sy, 6, 6); fr(ctx, P.wood3, sx + 1, sy + 1, 4, 4); } if (sHaz) { fr(ctx, P.wood0, sx, sy + T - 6, 6, 6); fr(ctx, P.wood3, sx + 1, sy + T - 5, 4, 4); } }
+      if (!eBr && (nHaz || sHaz)) { if (nHaz) { fr(ctx, P.wood0, sx + T - 6, sy, 6, 6); fr(ctx, P.wood3, sx + T - 5, sy + 1, 4, 4); } if (sHaz) { fr(ctx, P.wood0, sx + T - 6, sy + T - 6, 6, 6); fr(ctx, P.wood3, sx + T - 5, sy + T - 5, 4, 4); } }
     }
   }
 
@@ -399,10 +417,14 @@
     const list = s && s.landmarks && s.landmarks.caveEntries; if (!list) return false;
     for (let i = 0; i < list.length; i++) {
       const e = list[i], d = e.dir;
-      let match = false, off = 0;
-      if (d === "N" || d === "S") {
-        const ty = d === "N" ? e.y - 1 : e.y + 1;
+      let match = false, off = 0, sRow = 0;
+      if (d === "N") {
+        const ty = e.y - 1;
         if (r === ty && c >= e.x - 1 && c <= e.x + 1) { match = true; off = c - e.x; }
+      } else if (d === "S") {
+        if ((r === e.y + 1 || r === e.y + 2) && c >= e.x - 2 && c <= e.x + 2) {
+          match = true; off = c - e.x; sRow = r - (e.y + 1);
+        }
       } else {
         const tx = d === "W" ? e.x - 1 : e.x + 1;
         if (c === tx && r >= e.y - 1 && r <= e.y + 1) { match = true; off = r - e.y; }
@@ -412,6 +434,73 @@
       const isAur = e.style === "aurora", isMar = e.style === "marine";
       const accent = isAur ? P.aur1 : isMar ? "#38bdf8" : "#93c5fd";
       const glow = isAur ? "45,212,191" : isMar ? "56,189,248" : "186,230,253";
+
+      if (d === "S") {
+        const p = osc(t, 2.2, off * 0.4);
+        fr(ctx, "#0d1b2c", sx, sy, T, T);
+        if (off === -2 || off === 2) {
+          const lf = off < 0;
+          spr(ctx, "g6.cwall_f", sx, sy, T, T);
+          fr(ctx, "rgba(12,38,74,0.34)", sx, sy, T, T);
+          fr(ctx, "#162d47", lf ? sx + 14 : sx + 2, sy, 16, T);
+          fr(ctx, "#26486c", lf ? sx + 16 : sx + 2, sy, 12, T);
+          fr(ctx, accent, lf ? sx + 26 : sx + 4, sy + (sRow === 0 ? 4 : 0), 2, sRow === 0 ? 28 : 22);
+          if (sRow === 0) {
+            const lx = lf ? sx + 8 : sx + 10;
+            sprClean(ctx, "g6.lamp_0", lx, sy + 4, 14, 26);
+            drawGlow(ctx, lx + 7, sy + 10, 18, "255,204,112", 0.24 + 0.06 * p);
+          }
+        } else {
+          // Large tunnel marin lumineux (72px x 60px) vers le fjord glacé
+          const lg = ctx.createLinearGradient(sx, sy, sx, sy + T);
+          if (sRow === 0) {
+            lg.addColorStop(0, "rgba(18,52,92,0.88)");
+            lg.addColorStop(0.55, `rgba(56,189,248,${(0.38 + 0.10 * p).toFixed(2)})`);
+            lg.addColorStop(1, `rgba(186,238,255,${(0.56 + 0.10 * p).toFixed(2)})`);
+          } else {
+            lg.addColorStop(0, `rgba(186,238,255,${(0.56 + 0.10 * p).toFixed(2)})`);
+            lg.addColorStop(0.65, `rgba(224,248,255,${(0.76 + 0.10 * p).toFixed(2)})`);
+            lg.addColorStop(1, "rgba(12,30,52,0.92)");
+          }
+          if (off === 0) {
+            if (sRow === 0) {
+              ctx.fillStyle = lg; ctx.fillRect(sx, sy, T, T);
+              fr(ctx, "rgba(224,251,255,0.22)", sx + 6, sy + 16, T - 12, 16);
+            } else {
+              ctx.save();
+              ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + T, sy); ctx.lineTo(sx + T, sy + 28);
+              ctx.quadraticCurveTo(sx + 16, sy + 32, sx, sy + 28); ctx.closePath(); ctx.clip();
+              ctx.fillStyle = lg; ctx.fillRect(sx, sy, T, T);
+              ctx.restore();
+            }
+          } else {
+            const lf = off < 0;
+            const xOpen = lf ? sx + 12 : sx;
+            const wOpen = 20;
+            if (sRow === 0) {
+              ctx.fillStyle = lg; ctx.fillRect(xOpen, sy, wOpen, T);
+              fr(ctx, "#162d47", lf ? sx : sx + 20, sy, 12, T);
+              fr(ctx, "#2c547a", lf ? sx + 4 : sx + 20, sy, 8, T);
+              fr(ctx, accent, lf ? sx + 10 : sx + 20, sy, 2, T);
+            } else {
+              ctx.save();
+              ctx.beginPath();
+              if (lf) { ctx.moveTo(xOpen, sy); ctx.lineTo(sx + T, sy); ctx.lineTo(sx + T, sy + 28); ctx.quadraticCurveTo(xOpen + 4, sy + 28, xOpen, sy + 16); }
+              else { ctx.moveTo(sx, sy); ctx.lineTo(sx + wOpen, sy); ctx.lineTo(sx + wOpen, sy + 16); ctx.quadraticCurveTo(sx + wOpen - 4, sy + 28, sx, sy + 28); }
+              ctx.closePath(); ctx.clip();
+              ctx.fillStyle = lg; ctx.fillRect(xOpen, sy, wOpen, T);
+              ctx.restore();
+              // Piédroit sculpté qui accompagne l'arrondi bas
+              fr(ctx, "#162d47", lf ? sx : sx + 20, sy, 12, 22);
+              fr(ctx, "#2c547a", lf ? sx + 4 : sx + 20, sy, 8, 18);
+              fr(ctx, accent, lf ? sx + 10 : sx + 20, sy, 2, 16);
+              fr(ctx, "#0e1d30", lf ? sx : sx + 12, sy + 26, 20, 6);
+            }
+          }
+        }
+        return true;
+      }
+
       fr(ctx, "#0e1d30", sx, sy, T, T);
       spr(ctx, "g6.cwall_f", sx, sy, T, T);
       fr(ctx, "rgba(12,38,74,0.34)", sx, sy, T, T);
@@ -429,17 +518,6 @@
           fr(ctx, accent, lf ? sx + 15 : sx + 12, sy + 3, 2, T - 4);
           sprClean(ctx, (isAur ? "g6.fcry_" + (Math.floor((t || 0) * 5) & 7) : "g6.cry_tall_" + fc), lf ? sx + 1 : sx + 14, sy + 1, 17, 31);
           sprClean(ctx, "g6.lamp_0", lf ? sx + 12 : sx + 6, sy + 6, 14, 26);
-        }
-      } else if (d === "S") {
-        if (off === 0) {
-          fr(ctx, "#061426", sx, sy, T, 22);
-          fr(ctx, `rgba(${glow},0.36)`, sx + 4, sy, T - 8, 18);
-          fr(ctx, "#2c567d", sx, sy + 21, T, 6); fr(ctx, accent, sx + 4, sy + 20, T - 8, 2);
-        } else {
-          const lf = off < 0;
-          fr(ctx, "#07172b", lf ? sx + 16 : sx, sy, 16, 19);
-          fr(ctx, "#2c567d", sx + 10, sy, 12, 24);
-          sprClean(ctx, "g6.cry_wide_" + fc, lf ? sx + 1 : sx + 11, sy - 4, 20, 28);
         }
       } else {
         const wDir = d === "W";
@@ -468,21 +546,37 @@
     if (drawCustomCaveArch(ctx, sx, sy, r, c, t, s)) return true;
 
     const s2W = s ? isWall(s, r + 2, c) : sW, col = !wW ? "l" : !eW ? "r" : "";
-    fr(ctx, P.void, sx, sy, T, T);
-    const key = !sW ? `g6.cwall_f${col}` : !s2W ? `g6.cwall_b${col}` : !nW ? `g6.cwall_t${col}` : col ? `g6.cwall_${col}` : "g6.cwall_c";
-    if (!spr(ctx, key, sx, sy, T, T)) fr(ctx, !sW ? P.rock2 : P.rock1, sx, sy, T, T);
-    fr(ctx, !sW ? "rgba(32,96,162,0.28)" : "rgba(18,52,102,0.34)", sx, sy, T, T);
+    const ch = tileHash(r, c, 709);
+    fr(ctx, "#0e1d30", sx, sy, T, T);
 
     if (!sW) {
-      fr(ctx, "#0b1a2d", sx, sy + T - 3, T, 3);
-      const ch = tileHash(r, c, 709);
-      if (ch % 5 === 0) fr(ctx, (ch & 1) ? "rgba(103,232,249,0.38)" : "rgba(196,181,253,0.28)", sx + 7 + (ch % 10), sy + 9, 4, 8);
+      if (!spr(ctx, `g6.cwall_f${col}`, sx, sy, T, T)) fr(ctx, P.rock2, sx, sy, T, T);
+      fr(ctx, "rgba(28,74,126,0.28)", sx, sy, T, T);
+      fr(ctx, "rgba(92,142,184,0.30)", sx, sy, T, 2);
+      fr(ctx, "#091626", sx, sy + T - 3, T, 3);
+      if (ch % 5 === 0) fr(ctx, (ch & 1) ? "rgba(103,232,249,0.34)" : "rgba(196,181,253,0.24)", sx + 7 + (ch % 10), sy + 9, 4, 8);
       if (ch % 9 === 0) sprClean(ctx, (ch & 1) ? "g6.cstala_a" : "g6.cstala_b", sx + 4, sy - 6, 20, 34);
       if (s && isWater(s, r + 1, c)) fr(ctx, "rgba(45,212,191,0.22)", sx, sy + T - 7, T, 5);
-    } else if (!s2W) fr(ctx, P.rockHi, sx, sy, T, 2);
-    if (!nW) fr(ctx, P.rockHi, sx, sy, T, 2);
-    if (!wW) fr(ctx, "rgba(125,211,252,0.24)", sx, sy, 2, T);
-    if (!eW) fr(ctx, "rgba(8,20,38,0.44)", sx + T - 2, sy, 2, T);
+    } else if (!s2W) {
+      const rg = ctx.createLinearGradient(sx, sy, sx, sy + T);
+      rg.addColorStop(0, "#0e1d30");
+      rg.addColorStop(0.55, "#152942");
+      rg.addColorStop(1, "#1e3550");
+      ctx.fillStyle = rg; ctx.fillRect(sx, sy, T, T);
+      if (ch % 3 === 0) el(ctx, "rgba(38,68,100,0.36)", sx + 8 + (ch % 14), sy + 20, 8, 4);
+      if (ch % 5 === 0) el(ctx, "rgba(8,20,36,0.32)", sx + 6 + ((ch >>> 3) % 16), sy + 12, 6, 3);
+    } else {
+      if (!nW) {
+        fr(ctx, "#1d344e", sx, sy, T, 5);
+        fr(ctx, "rgba(110,165,210,0.24)", sx, sy, T, 1);
+        const ng = ctx.createLinearGradient(sx, sy + 5, sx, sy + 15);
+        ng.addColorStop(0, "#1d344e"); ng.addColorStop(1, "#0e1d30");
+        ctx.fillStyle = ng; ctx.fillRect(sx, sy + 5, T, 10);
+      }
+      if (!wW) fr(ctx, "#192f48", sx, sy, 4, T);
+      if (!eW) fr(ctx, "#13263d", sx + T - 4, sy, 4, T);
+      if (nW && wW && eW && ch % 11 === 0) el(ctx, "rgba(26,50,76,0.28)", sx + 8 + (ch % 14), sy + 8 + ((ch >>> 3) % 14), 7, 4);
+    }
     return true;
   }
 

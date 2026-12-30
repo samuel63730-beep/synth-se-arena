@@ -275,11 +275,17 @@
     for (let i = 0; i < list.length; i++) {
       const e = list[i], d = e.dir;
       if (d === "N" || d === "S") {
+        if (wallMode && d === "N" && e.y >= 2) {
+          if ((r === e.y - 2 || r === e.y - 1) && c >= e.x - 2 && c <= e.x + 2) {
+            return { e, off: c - e.x, row: r - (e.y - 2), tall: true };
+          }
+          continue;
+        }
         const ty = wallMode ? (d === "N" ? e.y - 1 : e.y + 1) : e.y;
-        if (r === ty && c >= e.x - 1 && c <= e.x + 1) return { e, off: c - e.x };
+        if (r === ty && c >= e.x - 1 && c <= e.x + 1) return { e, off: c - e.x, row: 0, tall: false };
       } else {
         const tx = wallMode ? (d === "W" ? e.x - 1 : e.x + 1) : e.x;
-        if (c === tx && r >= e.y - 1 && r <= e.y + 1) return { e, off: r - e.y };
+        if (c === tx && r >= e.y - 1 && r <= e.y + 1) return { e, off: r - e.y, row: 0, tall: false };
       }
     }
     return null;
@@ -289,6 +295,114 @@
     const m = s && s.landmarks && matchCave(c, r, s.landmarks.caveEntries, true);
     if (!m) return false;
     const { e, off } = m, isCave = th === "glacier_caverne", fc = Math.floor((t || 0) * 4) & 3;
+    if (e.dir === "N" && m.tall) {
+      const profWall = GH.ZONE_PROFILES && GH.ZONE_PROFILES[th] ? GH.ZONE_PROFILES[th].wall : "scliff";
+      const isIceWall = profWall === "icliff" || profWall === "rampart";
+      if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: isIceWall, hC: 3, th });
+      else fr(ctx, "#2d4a66", sx, sy, T, T);
+
+      const p = osc(t, 2.4, off * 0.4), glowA = (0.24 + 0.08 * p).toFixed(2);
+      const stone0 = isIceWall ? "#1d354d" : "#24374a", stone1 = isIceWall ? "#2f5373" : "#3b5269", stone2 = isIceWall ? "#4f7da6" : "#5d7894";
+      const snow0 = "#f3f9ff", snow1 = "#d8eaf6", trim = "#93c5fd";
+
+      if (m.row === 0) {
+        if (off === -2 || off === 2) {
+          const lf = off < 0;
+          fr(ctx, stone0, lf ? sx + 22 : sx, sy + 14, 10, 18);
+          fr(ctx, stone1, lf ? sx + 24 : sx, sy + 16, 8, 16);
+          fr(ctx, snow1, lf ? sx + 22 : sx, sy + 12, 10, 4);
+          fr(ctx, snow0, lf ? sx + 23 : sx, sy + 11, 9, 2);
+        } else if (off === 0) {
+          // Clé de voûte centrale et arc supérieur
+          fr(ctx, stone0, sx, sy + 4, T, 28);
+          fr(ctx, stone1, sx, sy + 6, T, 26);
+          fr(ctx, stone2, sx + 2, sy + 7, T - 4, 8);
+          // Clé de voûte sculptée
+          fr(ctx, stone0, sx + 10, sy + 2, 12, 14);
+          fr(ctx, stone2, sx + 11, sy + 3, 10, 11);
+          fr(ctx, trim, sx + 13, sy + 7, 6, 4);
+          fr(ctx, "#e0f2fe", sx + 15, sy + 8, 2, 2);
+          // Bourrelet de neige sur l'arc
+          fr(ctx, snow1, sx, sy + 2, T, 4);
+          fr(ctx, snow0, sx, sy + 1, T, 2);
+          fr(ctx, snow0, sx + 9, sy, 14, 3);
+          // Début de la cavité sombre en bas de la ligne haute
+          ctx.fillStyle = "#061120";
+          ctx.beginPath(); ctx.moveTo(sx, sy + 32); ctx.lineTo(sx, sy + 19); ctx.quadraticCurveTo(sx + 16, sy + 11, sx + 32, sy + 19); ctx.lineTo(sx + 32, sy + 32); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = trim; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(sx, sy + 19); ctx.quadraticCurveTo(sx + 16, sy + 11, sx + 32, sy + 19); ctx.stroke();
+          // Stalactites suspendues sous l'intrados
+          fr(ctx, "#bae6fd", sx + 5, sy + 17, 2, 6); fr(ctx, "#e0f2fe", sx + 5, sy + 17, 1, 4);
+          fr(ctx, "#bae6fd", sx + 15, sy + 15, 2, 8); fr(ctx, "#e0f2fe", sx + 15, sy + 15, 1, 5);
+          fr(ctx, "#bae6fd", sx + 25, sy + 17, 2, 6); fr(ctx, "#e0f2fe", sx + 25, sy + 17, 1, 4);
+        } else {
+          const lf = off < 0;
+          ctx.fillStyle = stone0;
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 2, sy + 32); ctx.lineTo(sx + 14, sy + 10); ctx.lineTo(sx + 32, sy + 4); ctx.lineTo(sx + 32, sy + 32); }
+          else { ctx.moveTo(sx + 30, sy + 32); ctx.lineTo(sx + 18, sy + 10); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx, sy + 32); }
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = stone1;
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 4, sy + 32); ctx.lineTo(sx + 15, sy + 12); ctx.lineTo(sx + 32, sy + 6); ctx.lineTo(sx + 32, sy + 32); }
+          else { ctx.moveTo(sx + 28, sy + 32); ctx.lineTo(sx + 17, sy + 12); ctx.lineTo(sx, sy + 6); ctx.lineTo(sx, sy + 32); }
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = snow0; ctx.lineWidth = 3;
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 3, sy + 20); ctx.lineTo(sx + 14, sy + 10); ctx.lineTo(sx + 32, sy + 3); }
+          else { ctx.moveTo(sx + 29, sy + 20); ctx.lineTo(sx + 18, sy + 10); ctx.lineTo(sx, sy + 3); }
+          ctx.stroke();
+          // Retombée de la cavité sombre côté intérieur
+          ctx.fillStyle = "#061120";
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 18, sy + 22, sx + 32, sy + 19); ctx.lineTo(sx + 32, sy + 32); }
+          else { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 14, sy + 22, sx, sy + 19); ctx.lineTo(sx, sy + 32); }
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = trim; ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 18, sy + 22, sx + 32, sy + 19); }
+          else { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 14, sy + 22, sx, sy + 19); }
+          ctx.stroke();
+          fr(ctx, "#bae6fd", lf ? sx + 22 : sx + 8, sy + 22, 2, 6);
+        }
+      } else {
+        // Ligne basse (m.row === 1) : ouverture 64px parfaitement centrée sur e.x
+        if (off === -2 || off === 2) {
+          const lf = off < 0;
+          fr(ctx, stone0, lf ? sx + 14 : sx + 2, sy + 4, 16, 28);
+          fr(ctx, stone1, lf ? sx + 16 : sx + 2, sy + 6, 12, 24);
+          fr(ctx, stone2, lf ? sx + 16 : sx + 2, sy + 6, 12, 3);
+          fr(ctx, snow0, lf ? sx + 14 : sx + 2, sy + 3, 15, 2);
+          const lx = lf ? sx + 11 : sx + 7;
+          sprClean(ctx, "g6.lamp_0", lx, sy + 4, 14, 26);
+          drawGlow(ctx, lx + 7, sy + 10, 18, "255,204,112", 0.24 + 0.06 * p);
+        } else if (off === 0) {
+          const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
+          ag.addColorStop(0, "#050e1c");
+          ag.addColorStop(0.55, "#0c2442");
+          ag.addColorStop(1, `rgba(56,189,248,${glowA})`);
+          fr(ctx, "#050e1c", sx, sy, T, T);
+          ctx.fillStyle = ag; ctx.fillRect(sx, sy, T, T);
+          fr(ctx, "rgba(186,230,253,0.16)", sx + 4, sy + 24, T - 8, 8);
+        } else {
+          const lf = off < 0;
+          const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
+          ag.addColorStop(0, "#050e1c");
+          ag.addColorStop(0.55, "#0c2442");
+          ag.addColorStop(1, `rgba(56,189,248,${glowA})`);
+          fr(ctx, "#050e1c", lf ? sx + 16 : sx, sy, 16, T);
+          ctx.fillStyle = ag; ctx.fillRect(lf ? sx + 16 : sx, sy, 16, T);
+          // Piédroit rocheux symétrique
+          fr(ctx, stone0, lf ? sx + 2 : sx + 16, sy, 14, T);
+          fr(ctx, stone1, lf ? sx + 4 : sx + 16, sy, 10, T);
+          fr(ctx, stone2, lf ? sx + 12 : sx + 18, sy, 2, T);
+          fr(ctx, trim, lf ? sx + 14 : sx + 16, sy, 2, T);
+          sprClean(ctx, "g6.cry_tall_" + fc, lf ? sx + 1 : sx + 16, sy + 2, 15, 29);
+        }
+      }
+      return true;
+    }
+
     fr(ctx, isCave ? "#16283e" : "#2d4a66", sx, sy, T, T);
     spr(ctx, isCave ? "g6.cwall_f" : "g6.icliff_f", sx, sy, T, T);
     fr(ctx, isCave ? "rgba(18,52,96,0.34)" : "rgba(52,118,186,0.22)", sx, sy, T, T);
