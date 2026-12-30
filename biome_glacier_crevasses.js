@@ -145,68 +145,9 @@
 
   /* 2. PONTS : PASSERELLE SUSPENDUE ALPINE & ARCHE DE GLACE SCULPTÉE */
   function drawRopeBridge(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
-    if (!horiz) {
-      fr(ctx, "rgba(4,12,24,0.48)", sx + 4, sy, T - 4, T);
-      fr(ctx, P.wood0, sx + 4, sy, 3, T);
-      fr(ctx, P.wood0, sx + T - 7, sy, 3, T);
-      for (let py = 0; py < T; py += 6) {
-        const wob = ((r * 3 + py) & 1);
-        fr(ctx, P.wood0, sx + 2, sy + py, T - 4, 5);
-        fr(ctx, ((py / 6 + r) & 1) ? P.wood2 : P.wood1, sx + 3, sy + py + 1, T - 6, 3);
-        fr(ctx, P.wood3, sx + 4, sy + py + 1, T - 8 - wob, 1);
-        if ((tileHash(r, c + py, 509) % 3) === 0) fr(ctx, P.snow0, sx + 3 + (wob * 3), sy + py + 1, 7, 1);
-      }
-      if (!nBr && !nHaz) { fr(ctx, P.wood0, sx, sy, T, 4); fr(ctx, P.wood2, sx + 1, sy + 1, T - 2, 2); fr(ctx, P.snow0, sx + 2, sy, T - 4, 1); }
-      if (!sBr && !sHaz) { fr(ctx, P.wood0, sx, sy + T - 4, T, 4); fr(ctx, P.wood2, sx + 1, sy + T - 3, T - 2, 2); fr(ctx, P.snow0, sx + 2, sy + T - 1, T - 4, 1); }
-      if (wHaz) {
-        fr(ctx, P.rope0, sx, sy, 3, T);
-        fr(ctx, P.rope1, sx + 1, sy, 1, T);
-        for (let ky = 4; ky < T; ky += 10) fr(ctx, P.ropeHi, sx, sy + ky, 3, 2);
-        if (!nBr || !sBr) {
-          const py = !nBr ? sy : sy + T - 7;
-          fr(ctx, P.wood0, sx, py, 6, 7); fr(ctx, P.wood2, sx + 1, py + 1, 4, 5); fr(ctx, P.snow0, sx + 1, py, 4, 2);
-        }
-      }
-      if (eHaz) {
-        fr(ctx, P.rope0, sx + T - 3, sy, 3, T);
-        fr(ctx, P.rope1, sx + T - 2, sy, 1, T);
-        for (let ky = 4; ky < T; ky += 10) fr(ctx, P.ropeHi, sx + T - 3, sy + ky, 3, 2);
-        if (!nBr || !sBr) {
-          const py = !nBr ? sy : sy + T - 7;
-          fr(ctx, P.wood0, sx + T - 6, py, 6, 7); fr(ctx, P.wood2, sx + T - 5, py + 1, 4, 5); fr(ctx, P.snow0, sx + T - 5, py, 4, 2);
-        }
-      }
-    } else {
-      fr(ctx, "rgba(4,12,24,0.48)", sx, sy + 5, T, T - 4);
-      fr(ctx, P.wood0, sx, sy + 4, T, 3);
-      fr(ctx, P.wood0, sx, sy + T - 7, T, 3);
-      for (let px = 0; px < T; px += 6) {
-        fr(ctx, P.wood0, sx + px, sy + 2, 5, T - 4);
-        fr(ctx, ((px / 6 + c) & 1) ? P.wood2 : P.wood1, sx + px + 1, sy + 3, 3, T - 6);
-        fr(ctx, P.wood3, sx + px + 1, sy + 3, 1, T - 8);
-        if ((tileHash(r + px, c, 521) % 3) === 0) fr(ctx, P.snow0, sx + px + 1, sy + 3, 3, 4);
-      }
-      if (!wBr && !wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood2, sx + 1, sy + 1, 2, T - 2); fr(ctx, P.snow0, sx, sy + 2, 1, T - 4); }
-      if (!eBr && !eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood2, sx + T - 3, sy + 1, 2, T - 2); fr(ctx, P.snow0, sx + T - 1, sy + 2, 1, T - 4); }
-      if (nHaz) {
-        fr(ctx, P.rope0, sx, sy, T, 3);
-        fr(ctx, P.rope1, sx, sy + 1, T, 1);
-        for (let kx = 4; kx < T; kx += 10) fr(ctx, P.ropeHi, sx + kx, sy, 2, 3);
-        if (!wBr || !eBr) {
-          const px = !wBr ? sx : sx + T - 7;
-          fr(ctx, P.wood0, px, sy, 7, 6); fr(ctx, P.wood2, px + 1, sy + 1, 5, 4); fr(ctx, P.snow0, px, sy, 7, 2);
-        }
-      }
-      if (sHaz) {
-        fr(ctx, P.rope0, sx, sy + T - 3, T, 3);
-        fr(ctx, P.rope1, sx, sy + T - 2, T, 1);
-        for (let kx = 4; kx < T; kx += 10) fr(ctx, P.ropeHi, sx + kx, sy + T - 3, 2, 3);
-        if (!wBr || !eBr) {
-          const px = !wBr ? sx : sx + T - 7;
-          fr(ctx, P.wood0, px, sy + T - 6, 7, 6); fr(ctx, P.wood2, px + 1, sy + T - 5, 5, 4); fr(ctx, P.snow0, px, sy + T - 6, 7, 2);
-        }
-      }
-    }
+    fr(ctx, "rgba(4,12,24,0.44)", horiz ? sx : sx + 4, horiz ? sy + 5 : sy, horiz ? T : T - 4, horiz ? T - 4 : T);
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, rope: true });
+    else fr(ctx, P.wood2, sx, sy, T, T);
   }
 
   function drawIceArchBridge(ctx, sx, sy, r, c, t, horiz, nHaz, sHaz, wHaz, eHaz) {
@@ -501,7 +442,7 @@
   }
 
   WE.GLACIER_CREVASSES = {
-    VERSION: "V8.0-v79u",
+    VERSION: "V8.0-v80o",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

@@ -255,32 +255,8 @@
       return;
     }
 
-    fr(ctx, P.wood0, sx, sy, T, T);
-    if (!horiz) {
-      for (let py = 0; py < T; py += 8) {
-        fr(ctx, ((py / 8 + r) & 1) ? P.wood3 : P.wood2, sx, sy + py + 1, T, 6);
-        fr(ctx, "rgba(186,230,253,0.22)", sx, sy + py + 1, T, 2);
-        fr(ctx, P.iron, sx + 6, sy + py + 3, 2, 2); fr(ctx, P.iron, sx + T - 8, sy + py + 3, 2, 2);
-      }
-      if (wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood3, sx + 1, sy, 2, T); fr(ctx, "rgba(165,243,252,0.42)", sx, sy, 1, T); }
-      if (eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood2, sx + T - 3, sy, 2, T); }
-      if (!nBr && !nHaz) { fr(ctx, P.wood0, sx, sy, T, 3); fr(ctx, P.wood3, sx, sy + 1, T, 1); }
-      if (!sBr && !sHaz) { fr(ctx, P.wood0, sx, sy + T - 3, T, 3); fr(ctx, P.wood3, sx, sy + T - 2, T, 1); }
-      if (!nBr && (wHaz || eHaz)) { if (wHaz) fr(ctx, P.wood0, sx, sy, 5, 6); if (eHaz) fr(ctx, P.wood0, sx + T - 5, sy, 5, 6); }
-      if (!sBr && (wHaz || eHaz)) { if (wHaz) fr(ctx, P.wood0, sx, sy + T - 6, 5, 6); if (eHaz) fr(ctx, P.wood0, sx + T - 5, sy + T - 6, 5, 6); }
-    } else {
-      for (let px = 0; px < T; px += 8) {
-        fr(ctx, ((px / 8 + c) & 1) ? P.wood3 : P.wood2, sx + px + 1, sy, 6, T);
-        fr(ctx, "rgba(186,230,253,0.22)", sx + px + 1, sy, 6, 2);
-        fr(ctx, P.iron, sx + px + 3, sy + 6, 2, 2); fr(ctx, P.iron, sx + px + 3, sy + T - 8, 2, 2);
-      }
-      if (nHaz) { fr(ctx, P.wood0, sx, sy, T, 4); fr(ctx, P.wood3, sx, sy + 1, T, 2); fr(ctx, "rgba(165,243,252,0.42)", sx, sy, T, 1); }
-      if (sHaz) { fr(ctx, P.wood0, sx, sy + T - 4, T, 4); fr(ctx, P.wood2, sx, sy + T - 3, T, 2); }
-      if (!wBr && !wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood3, sx + 1, sy, 2, T); }
-      if (!eBr && !eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood3, sx + T - 3, sy, 2, T); }
-      if (!wBr && (nHaz || sHaz)) { if (nHaz) { fr(ctx, P.wood0, sx, sy, 6, 6); fr(ctx, P.wood3, sx + 1, sy + 1, 4, 4); } if (sHaz) { fr(ctx, P.wood0, sx, sy + T - 6, 6, 6); fr(ctx, P.wood3, sx + 1, sy + T - 5, 4, 4); } }
-      if (!eBr && (nHaz || sHaz)) { if (nHaz) { fr(ctx, P.wood0, sx + T - 6, sy, 6, 6); fr(ctx, P.wood3, sx + T - 5, sy + 1, 4, 4); } if (sHaz) { fr(ctx, P.wood0, sx + T - 6, sy + T - 6, 6, 6); fr(ctx, P.wood3, sx + T - 5, sy + T - 5, 4, 4); } }
-    }
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: true });
+    else fr(ctx, P.wood2, sx, sy, T, T);
   }
 
   function drawCavernFloor(ctx, sx, sy, r, c, s) {
@@ -709,7 +685,7 @@
   }
 
   WE.GLACIER_CAVERNE = {
-    VERSION: "V8.0-v79t",
+    VERSION: "V8.0-v80o",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

@@ -18,7 +18,7 @@
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
 
-  const { spr, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawCrystal } = GH;
+  const { spr, ready, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawCrystal } = GH;
 
   const P = {
     // Ciel & Gouffre Boréal
@@ -172,77 +172,25 @@
     return true;
   }
 
-  /* 2. PAVILLON DU BIVOUAC DES AURORES (canvas offscreen 64×32 = 4×2 tuiles) */
+  /* 2. PAVILLON DU BIVOUAC DES AURORES (128×88 = 4×2 tuiles + toit 24px, vraie tuile g6.chalet_gold_e) */
   let _pavCanvas = null;
   function buildPavilionCanvas() {
-    if (typeof document === "undefined") return null;
+    if (typeof document === "undefined" || !(ready && ready("g6.chalet_gold_e"))) return null;
     const cvs = document.createElement("canvas");
-    cvs.width = 64; cvs.height = 32;
+    cvs.width = 128; cvs.height = 88;
     const g = cvs.getContext("2d");
     if (!g) return null;
     g.imageSmoothingEnabled = false;
-    const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+    g.clearRect(0, 0, 128, 88);
 
-    // Ombre portée au sol & plancher bois surélevé
-    px(2, 28, 60, 4, P.snSh);
-    px(4, 25, 56, 5, P.wd0);
-    px(5, 26, 54, 3, P.wd2);
-    px(5, 26, 54, 1, P.wdHi);
-
-    // Tuyau de poêle métallique fumant côté droit
-    px(46, 0, 5, 11, P.iron);
-    px(47, 0, 2, 10, "#475569");
-    px(45, 0, 7, 2, "#334155");
-
-    // Auvent de réserve bois & toile côté gauche
-    px(4, 13, 12, 14, P.wd0);
-    px(5, 14, 10, 12, P.wd1);
-    for (let y = 17; y < 25; y += 3) for (let x = 6; x < 14; x += 3) px(x, y, 2, 2, ((x + y) & 1) ? P.wd3 : P.wd2);
-    px(3, 11, 14, 3, P.sn0);
-    px(3, 14, 14, 1, P.cv0);
-
-    // Grand corps de tente d'expédition en charpente A & toile sarcelle/crème
-    px(14, 11, 38, 16, P.cv0);
-    px(15, 12, 36, 14, P.cv1);
-    for (let y = 2; y <= 14; y++) {
-      const hw = Math.round(11 + ((y - 2) / 12) * 18);
-      const lx = 33 - hw, rx = 33 + hw;
-      px(lx - 1, y, rx - lx + 2, 1, P.cv0);
-      if (y <= 8) {
-        px(lx, y, rx - lx, 1, y < 5 ? P.sn0 : P.sn1);
-        px(lx, y, 3, 1, P.sn2); px(rx - 3, y, 3, 1, P.sn2);
-      } else {
-        px(lx, y, rx - lx, 1, (y & 1) ? P.cvCr : P.cv2);
-        if (y === 11) px(lx + 1, y, rx - lx - 2, 1, P.auG);
-      }
-    }
-    // Neige ondulante sur le bord du toit + faîtage bois
-    px(21, 1, 24, 2, P.wd2); px(22, 0, 22, 1, P.sn0);
-    for (let x = 14; x < 52; x++) {
-      const d = ((x * 7) % 3 === 0) ? 2 : 1;
-      px(x, 8, 1, d, P.sn0);
-    }
-
-    // Poutres d'angle en bois de cèdre & cordages d'ancrage
-    px(15, 12, 2, 15, P.wd2); px(49, 12, 2, 15, P.wd2);
-    px(51, 16, 6, 1, P.cvCr2); px(56, 20, 2, 6, P.wd0);
-    px(55, 17, 1, 3, P.cvCr2); px(57, 23, 2, 3, P.sn0);
-
-    // Ouverture cintrée lumineuse chaleureuse au centre
-    px(27, 15, 12, 12, P.wd0);
-    px(28, 16, 10, 11, P.wm0);
-    px(29, 17, 8, 10, P.wm1);
-    px(30, 18, 6, 8, P.wm2);
-    px(31, 19, 4, 5, P.wmHi);
-    // Pans de toile relevés sur les côtés de la porte
-    px(26, 15, 3, 7, P.cvCr); px(37, 15, 3, 7, P.cvCr);
-    // Petite fenêtre ronde hublot côté droit
-    px(42, 17, 6, 6, P.wd0); px(43, 18, 4, 4, P.wm2); px(43, 18, 2, 2, P.wmHi);
-    // Lanterne suspendue à gauche de la porte
-    px(23, 16, 3, 4, P.iron); px(24, 17, 1, 2, P.wmHi);
-    // Congères douces aux coins
-    px(4, 26, 11, 4, P.sn1); px(6, 25, 7, 2, P.sn0);
-    px(48, 26, 11, 4, P.sn1); px(50, 25, 7, 2, P.sn0);
+    // Ombre douce au sol
+    g.fillStyle = P.snSh;
+    g.beginPath(); g.ellipse(64, 85, 60, 3.5, 0, 0, Math.PI * 2); g.fill();
+    // Vrai refuge alpin pierre & bois à toit doré enneigé (fd_winter_village)
+    if (!spr(g, "g6.chalet_gold_e", 0, 0, 128, 86)) return null;
+    // Léger glacis ambré chaud sur la fenêtre gauche
+    g.fillStyle = "rgba(255,198,84,0.34)";
+    g.fillRect(16, 66, 16, 14);
 
     return (_pavCanvas = cvs);
   }
@@ -256,27 +204,28 @@
     if (cvs) {
       const prev = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(cvs, lx * 16, ly * 16, 16, 16, sx, sy, T, T);
+      if (ly === 0) ctx.drawImage(cvs, lx * 32, 0, 32, 56, sx, sy - 24, T, 56);
+      else ctx.drawImage(cvs, lx * 32, 56, 32, 32, sx, sy, T, T);
       ctx.imageSmoothingEnabled = prev;
     } else {
       fr(ctx, ly === 0 ? P.cv2 : P.cv1, sx, sy, T, T);
     }
     const p = osc(t, 4.0, 0.3);
-    // Halo ambré de l'entrée (tuiles lx=1..2, ly=1) & fenêtre hublot (lx=2..3, ly=1)
-    if (lx === 1 && ly === 1) drawGlow(ctx, sx + 28, sy + 16, 22 + p * 3, "255,190,82", 0.24 + 0.08 * p);
-    if (lx === 2 && ly === 1) drawGlow(ctx, sx + 20, sy + 12, 16 + p * 2, "255,212,108", 0.20 + 0.06 * p);
-    // Fanion d'aurore flottant au vent au sommet gauche (lx=0, ly=0)
-    if (lx === 0 && ly === 0) {
-      const fl = Math.sin((t || 0) * 4.5) * 2;
-      fr(ctx, P.wd0, sx + 20, sy - 10, 2, 16);
-      tri(ctx, P.auG, sx + 22, sy - 9, sx + 34 + fl, sy - 6, sx + 22, sy - 3);
-    }
-    // Volutes de fumée au-dessus du poêle (lx=3, ly=0)
+    // Halos ambrés sur la fenêtre (lx=0, ly=1) & la porte (lx=2, ly=1)
+    if (lx === 0 && ly === 1) drawGlow(ctx, sx + 24, sy + 16, 20 + p * 3, "255,190,82", 0.24 + 0.08 * p);
+    if (lx === 2 && ly === 1) drawGlow(ctx, sx + 16, sy + 18, 18 + p * 2, "255,212,108", 0.20 + 0.06 * p);
+    // Fanion d'aurore flottant au vent au sommet droit (lx=3, ly=0)
     if (lx === 3 && ly === 0) {
+      const fl = Math.sin((t || 0) * 4.5) * 2;
+      fr(ctx, P.wd0, sx + 22, sy - 24, 2, 18);
+      tri(ctx, P.auG, sx + 24, sy - 23, sx + 36 + fl, sy - 20, sx + 24, sy - 17);
+    }
+    // Volutes de fumée au-dessus de la double cheminée gauche (lx=0, ly=0)
+    if (lx === 0 && ly === 0) {
       for (let i = 0; i < 4; i++) {
         const ph = ((t || 0) * 0.62 + i * 0.25) % 1;
-        const fx = sx + 3 + ph * 20 + Math.sin(ph * 5 + i) * 3;
-        const fy = sy - 2 - ph * 22;
+        const fx = sx + 22 + ph * 20 + Math.sin(ph * 5 + i) * 3;
+        const fy = sy - 6 - ph * 22;
         el(ctx, `rgba(226,240,250,${((1 - ph) * 0.44).toFixed(2)})`, fx, fy, 3.5 + ph * 4.5, 2.5 + ph * 3);
       }
     }
@@ -327,8 +276,15 @@
     const lm = s.landmarks || {}, pav = lm.bivouacPavilion;
     // Crête enneigée supérieure quand le joueur passe derrière le Pavillon
     if (pav && c >= pav.x0 && c <= pav.x1 && r === pav.y0) {
-      fr(ctx, P.sn0, sx + 1, sy - 3, T - 2, 4);
-      fr(ctx, P.auG, sx + 2, sy + 1, T - 4, 1);
+      const cvs = getPavilionCanvas();
+      if (cvs) {
+        const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(cvs, (c - pav.x0) * 32, 0, 32, 26, sx, sy - 24, T, 26);
+        ctx.imageSmoothingEnabled = prev;
+      } else {
+        fr(ctx, P.sn0, sx + 1, sy - 3, T - 2, 4);
+        fr(ctx, P.auG, sx + 2, sy + 1, T - 4, 1);
+      }
       return false;
     }
     // Lèvre de neige givrée surplombant la crête des falaises intérieures
@@ -565,7 +521,7 @@
   }
 
   WE.GLACIER_CORNICHE = {
-    VERSION: "V8.0-v79w",
+    VERSION: "V8.0-v80o",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

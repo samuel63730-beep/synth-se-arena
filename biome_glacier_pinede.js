@@ -19,7 +19,7 @@
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
   const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
 
-  const { spr, sprClean, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawLantern } = GH;
+  const { spr, sprClean, ready, drawGlow, drawShadow, osc, tileHash, isWall, getCell, drawLantern } = GH;
 
   const P = {
     // Glace du Grand Lac Gelé
@@ -145,45 +145,13 @@
     }
   }
 
-  /* 2. GRAND PONT DE RONDINS ENNEIGÉ (T_BRIDGE) */
+  /* 2. GRAND PONT DE RONDINS ENNEIGÉ (T_BRIDGE — vraies tuiles d'hiver) */
   function drawPinedeBridge(ctx, sx, sy, r, c, t, s) {
-    const nHaz = getCell(s, r - 1, c) === T_HAZARD, sHaz = getCell(s, r + 1, c) === T_HAZARD;
+    const nBr = getCell(s, r - 1, c) === T_BRIDGE, sBr = getCell(s, r + 1, c) === T_BRIDGE;
     const wBr = getCell(s, r, c - 1) === T_BRIDGE, eBr = getCell(s, r, c + 1) === T_BRIDGE;
-    const h = tileHash(r, c, 541);
-
-    fr(ctx, P.wd0, sx, sy, T, T);
-    for (let px = 0; px < T; px += 8) {
-      const alt = ((px / 8 + c) & 1);
-      fr(ctx, P.wd0, sx + px, sy, 8, T);
-      fr(ctx, alt ? P.wd3 : P.wd2, sx + px + 1, sy + 1, 6, T - 2);
-      fr(ctx, P.wdHi, sx + px + 1, sy + 1, 2, T - 4);
-      fr(ctx, P.iron, sx + px + 3, sy + 7, 2, 2);
-      fr(ctx, P.iron, sx + px + 3, sy + T - 9, 2, 2);
-      if (((h + px) % 3) !== 0) fr(ctx, P.sn0, sx + px + 1, sy + 2, 6, 3);
-      if (sHaz && ((h + px) & 1)) fr(ctx, P.sn1, sx + px + 1, sy + T - 6, 5, 2);
-    }
-    if (!wBr) { fr(ctx, P.wd0, sx, sy, 3, T); fr(ctx, P.wd2, sx + 1, sy, 1, T); fr(ctx, P.sn0, sx, sy + 2, 1, T - 4); }
-    if (!eBr) { fr(ctx, P.wd0, sx + T - 3, sy, 3, T); fr(ctx, P.wd2, sx + T - 2, sy, 1, T); fr(ctx, P.sn0, sx + T - 1, sy + 2, 1, T - 4); }
-    if (nHaz) {
-      fr(ctx, P.wd0, sx, sy, T, 5);
-      fr(ctx, P.wd2, sx, sy + 1, T, 3);
-      fr(ctx, P.sn0, sx, sy, T, 2);
-    }
-    if (sHaz) {
-      fr(ctx, P.wd0, sx, sy + T - 5, T, 5);
-      fr(ctx, P.wd2, sx, sy + T - 4, T, 3);
-      fr(ctx, P.sn1, sx, sy + T - 5, T, 1);
-    }
-    const drawPost = (px, py) => {
-      fr(ctx, "rgba(186,232,255,0.34)", px - 1, py + 5, 9, 3);
-      fr(ctx, P.wd0, px, py, 7, 8);
-      fr(ctx, P.wd3, px + 1, py + 1, 5, 6);
-      fr(ctx, P.sn0, px + 1, py, 5, 2);
-    };
-    if (nHaz && (!wBr || c % 4 === 0)) drawPost(sx, sy);
-    if (nHaz && (!eBr || (c + 1) % 4 === 0)) drawPost(sx + T - 7, sy);
-    if (sHaz && (!wBr || c % 4 === 0)) drawPost(sx, sy + T - 8);
-    if (sHaz && (!eBr || (c + 1) % 4 === 0)) drawPost(sx + T - 7, sy + T - 8);
+    const nHaz = getCell(s, r - 1, c) === T_HAZARD, sHaz = getCell(s, r + 1, c) === T_HAZARD;
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz: true, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz: false, eHaz: false });
+    else fr(ctx, P.wd2, sx, sy, T, T);
     const idx = GH.getLmIndex && GH.getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) {
       for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, "glacier_foret");
@@ -199,100 +167,25 @@
     return true;
   }
 
-  /* 3. ABRI DU BLIZZARD (canvas offscreen pixel-art 64×48 = 4×3 tuiles) */
+  /* 3. ABRI DU BLIZZARD (128×112 = 4×3 tuiles + faîte 16px, vraie tuile g6.cabin_slate_e) */
   let _shelterCanvas = null;
   function buildShelterCanvas() {
-    if (typeof document === "undefined") return null;
+    if (typeof document === "undefined" || !(ready && ready("g6.cabin_slate_e"))) return null;
     const cvs = document.createElement("canvas");
-    cvs.width = 64; cvs.height = 48;
+    cvs.width = 128; cvs.height = 112;
     const g = cvs.getContext("2d");
     if (!g) return null;
     g.imageSmoothingEnabled = false;
-    const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+    g.clearRect(0, 0, 128, 112);
 
-    // Ombre au sol & soubassement en pierre
-    px(2, 43, 60, 5, P.snSh);
-    px(4, 38, 56, 8, P.st0);
-    px(5, 39, 54, 6, P.st1);
-    for (let x = 6; x < 58; x += 7) px(x, 39, 5, 2, P.st2);
-
-    // Murs en rondins horizontaux crantés
-    px(5, 21, 54, 18, P.wd1);
-    for (let y = 21; y < 39; y += 4) {
-      px(5, y, 54, 1, P.wd0);
-      px(5, y + 1, 54, 1, P.wd3);
-      px(5, y + 2, 54, 1, P.wd2);
-      // Encoches d'angle
-      px(3, y + 1, 3, 2, P.wd2);
-      px(58, y + 1, 3, 2, P.wd2);
-    }
-
-    // Cheminée de pierre à droite
-    px(47, 1, 9, 20, P.st0);
-    px(48, 2, 7, 18, P.st1);
-    for (let y = 4; y < 19; y += 4) px(48, y, 7, 1, P.st2);
-    px(46, 0, 11, 3, P.sn0);
-    px(48, 0, 7, 2, "#1c222a");
-
-    // Grand toit pentu enneigé avec bardeaux ardoise sous l'avant-toit
-    for (let y = 3; y <= 23; y++) {
-      const hw = Math.round(9 + ((y - 3) / 20) * 23);
-      const lx = 32 - hw, rx = 32 + hw;
-      px(lx - 1, y, rx - lx + 2, 1, P.wd0);
-      if (y > 19) {
-        px(lx, y, rx - lx, 1, P.rf0);
-        for (let sx = lx + 1; sx < rx - 2; sx += 5) px(sx, y, 3, 1, (y & 1) ? P.rf2 : P.rf1);
-      } else {
-        px(lx, y, rx - lx, 1, y < 10 ? P.sn0 : y < 16 ? P.sn1 : P.sn2);
-        px(lx, y, 4, 1, P.sn2);
-        px(rx - 4, y, 4, 1, P.sn2);
-        if (y % 4 === 0) px(lx + 5, y, Math.max(4, rx - lx - 10), 1, P.sn0);
-      }
-    }
-    // Poutre faîtière & liseré de neige ondulant + stalactites
-    px(28, 1, 8, 3, P.wd2); px(29, 0, 6, 2, P.sn0);
-    for (let x = 2; x < 62; x++) {
-      const d = (x * 5 + (x >> 2)) % 4 === 0 ? 2 : (x % 6 < 3 ? 1 : 0);
-      px(x, 18, 1, 3 + d, P.sn0);
-      if ((x % 8) === 2) { px(x, 21 + d, 2, 1, P.cryHi); px(x, 22 + d, 1, 2 + (x & 1), "#9bd8f7"); }
-    }
-
-    // Fenêtre ambrée chaleureuse à gauche
-    px(10, 26, 11, 10, P.wd0);
-    px(11, 27, 9, 8, P.wm0);
-    px(12, 28, 7, 6, P.wm1);
-    px(13, 29, 5, 4, P.wm2);
-    px(13, 29, 3, 2, P.wmHi);
-    px(15, 27, 1, 8, P.wd0);
-    px(11, 31, 9, 1, P.wd0);
-    px(9, 36, 13, 2, P.sn0);
-
-    // Porche abrité & porte centrale en cèdre
-    px(25, 23, 14, 5, P.rf0);
-    px(24, 22, 16, 2, P.sn0);
-    px(27, 28, 10, 18, P.wd0);
-    px(28, 29, 8, 16, P.wd2);
-    px(29, 30, 6, 6, P.wd3);
-    px(29, 38, 6, 6, P.wd3);
-    px(30, 31, 4, 3, P.wm2);
-    px(30, 31, 2, 2, P.wmHi);
-    px(34, 37, 2, 2, P.wmHi);
-    px(26, 44, 12, 3, P.st2);
-    // Lanterne suspendue à gauche du porche
-    px(24, 28, 3, 4, P.iron);
-    px(25, 29, 1, 2, P.wmHi);
-
-    // Petit bûcher de bois rangé sous l'auvent droit
-    px(44, 32, 12, 12, P.wd0);
-    for (let y = 33; y < 43; y += 3) {
-      for (let x = 45; x < 55; x += 3) {
-        px(x, y, 2, 2, ((x + y) & 1) ? P.wd3 : P.wd2);
-      }
-    }
-    px(43, 31, 14, 2, P.sn0);
-    // Congères aux coins du soubassement
-    px(4, 42, 12, 4, P.sn1); px(6, 41, 8, 2, P.sn0);
-    px(48, 42, 12, 4, P.sn1); px(50, 41, 8, 2, P.sn0);
+    // Ombre douce au sol
+    g.fillStyle = P.snSh;
+    g.beginPath(); g.ellipse(64, 108, 60, 4, 0, 0, Math.PI * 2); g.fill();
+    // Vrai chalet en rondins enneigé à toit ardoise (fd_winter_village)
+    if (!spr(g, "g6.cabin_slate_e", 0, 0, 128, 110)) return null;
+    // Léger glacis ambré chaud sur la fenêtre droite
+    g.fillStyle = "rgba(255,196,82,0.34)";
+    g.fillRect(106, 86, 14, 14);
 
     return (_shelterCanvas = cvs);
   }
@@ -307,21 +200,23 @@
     if (cvs) {
       const prev = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(cvs, lx * 16, ly * 16, 16, 16, sx, sy, T, T);
+      if (ly === 0) ctx.drawImage(cvs, lx * 32, 0, 32, 48, sx, sy - 16, T, 48);
+      else if (ly === 1) ctx.drawImage(cvs, lx * 32, 48, 32, 32, sx, sy, T, T);
+      else ctx.drawImage(cvs, lx * 32, 80, 32, 32, sx, sy, T, T);
       ctx.imageSmoothingEnabled = prev;
     } else {
       fr(ctx, ly === 0 ? P.sn0 : P.wd2, sx, sy, T, T);
     }
-    // Halo ambré fenêtre (tuile lx=0..1, ly=1..2) & lanterne porche (lx=1, ly=1..2)
+    // Halos ambrés fenêtre droite (lx=3, ly=2) & seuil (lx=1, ly=2)
     const p = osc(t, 4.2, 0.5);
-    if (lx === 0 && ly === 2) drawGlow(ctx, sx + 28, sy + 12, 18 + p * 3, "255,190,78", 0.24 + 0.08 * p);
-    if (lx === 1 && ly === 1) drawGlow(ctx, sx + 16, sy + 26, 14 + p * 2, "255,210,104", 0.20 + 0.07 * p);
-    // Volutes de fumée diagonales au vent au-dessus de la cheminée (lx=3, ly=0)
+    if (lx === 3 && ly === 2) drawGlow(ctx, sx + 16, sy + 14, 18 + p * 3, "255,190,78", 0.24 + 0.08 * p);
+    if (lx === 1 && ly === 2) drawGlow(ctx, sx + 24, sy + 18, 15 + p * 2, "255,210,104", 0.20 + 0.07 * p);
+    // Volutes de fumée diagonales au-dessus de la double cheminée droite (lx=3, ly=0)
     if (lx === 3 && ly === 0) {
       for (let i = 0; i < 4; i++) {
         const ph = ((t || 0) * 0.65 + i * 0.25) % 1;
-        const fx = sx + 6 + ph * 22 + Math.sin(ph * 5 + i) * 3;
-        const fy = sy - 2 - ph * 24;
+        const fx = sx + 12 + ph * 22 + Math.sin(ph * 5 + i) * 3;
+        const fy = sy + 4 - ph * 24;
         const a = (1 - ph) * 0.42;
         el(ctx, `rgba(232,240,248,${a.toFixed(2)})`, fx, fy, 4 + ph * 5, 3 + ph * 3.5);
       }
@@ -389,8 +284,15 @@
     const sh = lm.shelterBuilding;
     // Crête neigeuse supérieure quand le joueur passe juste derrière l'Abri du Blizzard
     if (sh && c >= sh.x0 && c <= sh.x1 && r === sh.y0) {
-      fr(ctx, P.sn0, sx + 1, sy - 3, T - 2, 5);
-      fr(ctx, P.sn1, sx, sy + 2, T, 2);
+      const cvs = getShelterCanvas();
+      if (cvs) {
+        const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(cvs, (c - sh.x0) * 32, 0, 32, 20, sx, sy - 16, T, 20);
+        ctx.imageSmoothingEnabled = prev;
+      } else {
+        fr(ctx, P.sn0, sx + 1, sy - 3, T - 2, 5);
+        fr(ctx, P.sn1, sx, sy + 2, T, 2);
+      }
       return false;
     }
     // Sommets de sapins enneigés sur les falaises hautes (h >= 3)
@@ -581,7 +483,7 @@
   }
 
   WE.GLACIER_PINEDE = {
-    VERSION: "V8.0-v79v",
+    VERSION: "V8.0-v80o",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

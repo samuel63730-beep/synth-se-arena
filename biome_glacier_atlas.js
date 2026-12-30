@@ -147,18 +147,22 @@
       "f_snowflake_a":[7,5],"f_snowflake_b":[8,5],
       "lwall_0":[0,6],"lwall_1":[1,6],"lwall_2":[2,6],"lwall_3":[3,6],"lwall_4":[10,6],"lwall_5":[11,6],
       "bush_snow_0":[4,8],"bush_snow_1":[5,8],"bush_snow_2":[6,8],"bush_snow_3":[7,8],
-      "wfence2_h":[1,10],"wfence2_p":[2,10],"wfence2_v":[0,11],"wfence2_e":[3,10],
-      "door_wood_c":[28,4],"door_wood_o":[28,6],"door_arch_c":[30,4],"door_arch_o":[30,6]
+      "wfence2_h":[1,10],"wfence2_p":[2,10],"wfence2_v":[0,11],"wfence2_e":[3,10]
     });
     addP(fw, {
+      "door_wood_c":[448,60,16,19],"door_wood_o":[448,92,16,19],
+      "door_arch_c":[475,54,26,26],"door_arch_o":[475,86,26,26],"door_arch_open":[475,150,26,26],
+      "win_dark":[144,264,16,16],"win_blue":[160,264,16,16],"win_glass":[176,264,16,16],
+      "win_wide":[192,264,16,16],"win_round":[224,264,16,16],
+      "chimney_a":[136,385,16,31],"chimney_b":[168,385,16,31],
       "fountain_lg":[256,48,64,64],"fountain_statue":[320,64,32,48],
       "fountain_sm":[352,64,48,48],"fountain_sm_st":[400,64,48,48],
-      "well_a":[416,0,32,32],"well_b":[448,0,32,32],"well_ice":[480,0,32,32],"ladder_snow":[400,0,16,32],
+      "well_a":[400,0,32,32],"well_b":[432,0,32,32],"well_ice":[464,0,32,32],"ladder_snow":[0,208,32,48],
       "stall_a":[32,208,32,32],"stall_b":[64,208,32,32],"firewood":[96,208,32,48],
       "hpost_l":[128,192,32,32],"hpost_r":[160,192,32,32],"hsign_a":[192,224,32,32],"hsign_b":[224,224,32,32],
       "tree_ice_a":[424,178,32,37],"tree_ice_b":[424,224,32,26],"tree_bare_a":[472,190,32,32],"tree_bare_b":[472,224,32,32],
-      "vh_red_lg":[0,288,128,112],"vh_red_sm":[176,416,64,96],
-      "vh_blue_lg":[256,256,128,96],"vh_blue_sm":[432,352,64,64],
+      "vh_red_lg":[0,272,128,128],"vh_red_sm":[176,416,64,96],
+      "vh_blue_lg":[256,256,128,96],"vh_blue_sm":[432,336,64,80],
       "vh_grey_lg":[384,256,128,96],"vh_grey_sm":[432,416,64,80]
     });
 
@@ -168,6 +172,8 @@
 
     // 5. fdr_caves (512x512, 32x32)
     var fc = d.fdr_caves;
+    add3(fc, "mbridge_v", 16, 7);
+    add3(fc, "mbridge_h", 19, 7);
     addG(fc, {
       "cfloor_0":[16,24],"cfloor_1":[17,24],"cfloor_2":[18,24],
       "cfloor_p0":[19,24],"cfloor_p1":[20,24],"cfloor_p2":[21,24],
@@ -311,7 +317,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v80n", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    VERSION: "V8.0-v80o", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
     COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
     register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
   });

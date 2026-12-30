@@ -464,35 +464,33 @@
     const horiz = meta && meta.orient ? meta.orient === "h" : (vB === 2 && hB < 2 ? false : hB === 2 && vB < 2 ? true : rB - rT > cR - cL ? false : cR - cL > rB - rT ? true : (wHaz || eHaz) && !(nHaz || sHaz) ? false : (nHaz || sHaz) && !(wHaz || eHaz) ? true : hB > vB);
     return { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta };
   }
-  function drawWoodDeck(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
-    fr(ctx, "#5e3c24", sx, sy, T, T);
-    if (!horiz) {
-      for (let py = 0; py < T; py += 8) {
-        fr(ctx, ((py / 8 + r) & 1) ? "#966944" : "#855b39", sx, sy + py + 1, T, 6);
-        fr(ctx, "#d6eaf8", sx, sy + py + 1, T, 1);
-        fr(ctx, "#3d2516", sx + 6, sy + py + 3, 2, 2); ctx.fillRect(sx + T - 8, sy + py + 3, 2, 2);
-      }
-      if (wHaz) { fr(ctx, "#362013", sx, sy, 4, T); fr(ctx, "#b08256", sx + 1, sy, 2, T); fr(ctx, "#e2f2ff", sx, sy, 1, T); }
-      if (eHaz) { fr(ctx, "#362013", sx + T - 4, sy, 4, T); fr(ctx, "#8a5c38", sx + T - 3, sy, 2, T); fr(ctx, "#cfe6f7", sx + T - 1, sy, 1, T); }
-      if (!nBr && !nHaz) { fr(ctx, "#4a2e1a", sx, sy, T, 3); fr(ctx, "#8a5e3b", sx, sy + 1, T, 1); fr(ctx, "#e6f4ff", sx + 2, sy, T - 4, 1); }
-      if (!sBr && !sHaz) { fr(ctx, "#4a2e1a", sx, sy + T - 3, T, 3); fr(ctx, "#8a5e3b", sx, sy + T - 2, T, 1); fr(ctx, "#e6f4ff", sx + 2, sy + T - 1, T - 4, 1); }
-      const post = (py) => { if (wHaz) { fr(ctx, "#362013", sx, py, 6, 6); fr(ctx, "#b08256", sx + 1, py + 1, 4, 4); fr(ctx, "#e6f4ff", sx + 1, py, 4, 1); } if (eHaz) { fr(ctx, "#362013", sx + T - 6, py, 6, 6); fr(ctx, "#9c7048", sx + T - 5, py + 1, 4, 4); fr(ctx, "#e6f4ff", sx + T - 5, py, 4, 1); } };
-      if (!nBr && (wHaz || eHaz)) post(sy);
-      if (!sBr && (wHaz || eHaz)) post(sy + T - 6);
-    } else {
-      for (let px = 0; px < T; px += 8) {
-        fr(ctx, ((px / 8 + c) & 1) ? "#966944" : "#855b39", sx + px + 1, sy, 6, T);
-        fr(ctx, "#d6eaf8", sx + px + 1, sy, 6, 1);
-        fr(ctx, "#3d2516", sx + px + 3, sy + 6, 2, 2); ctx.fillRect(sx + px + 3, sy + T - 8, 2, 2);
-      }
-      if (nHaz) { fr(ctx, "#362013", sx, sy, T, 4); fr(ctx, "#b08256", sx, sy + 1, T, 2); fr(ctx, "#e2f2ff", sx, sy, T, 1); }
-      if (sHaz) { fr(ctx, "#362013", sx, sy + T - 4, T, 4); fr(ctx, "#8a5c38", sx, sy + T - 3, T, 2); fr(ctx, "#cfe6f7", sx, sy + T - 1, T, 1); }
-      if (!wBr && !wHaz) { fr(ctx, "#4a2e1a", sx, sy, 3, T); fr(ctx, "#8a5e3b", sx + 1, sy, 1, T); fr(ctx, "#e6f4ff", sx, sy + 2, 1, T - 4); }
-      if (!eBr && !eHaz) { fr(ctx, "#4a2e1a", sx + T - 3, sy, 3, T); fr(ctx, "#8a5e3b", sx + T - 2, sy, 1, T); fr(ctx, "#e6f4ff", sx + T - 1, sy + 2, 1, T - 4); }
-      const post = (px) => { if (nHaz) { fr(ctx, "#362013", px, sy, 6, 6); fr(ctx, "#b08256", px + 1, sy + 1, 4, 4); fr(ctx, "#e6f4ff", px + 1, sy, 4, 1); } if (sHaz) { fr(ctx, "#362013", px, sy + T - 6, 6, 6); fr(ctx, "#9c7048", px + 1, sy + T - 5, 4, 4); fr(ctx, "#e6f4ff", px + 1, sy + T - 1, 4, 1); } };
-      if (!wBr && (nHaz || sHaz)) post(sx);
-      if (!eBr && (nHaz || sHaz)) post(sx + T - 6);
+  function drawTileBridge(ctx, sx, sy, r, c, opts) {
+    const o = opts || {};
+    const { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine, rope } = o;
+    const pref = horiz ? (mine ? "g6.mbridge_h_" : "g6.bridge_") : "g6.mbridge_v_";
+    const ry = horiz ? (nHaz ? "t" : sHaz ? "b" : "") : ((!nBr && !nHaz) ? "t" : (!sBr && !sHaz) ? "b" : "");
+    const rx = horiz ? ((!wBr && !wHaz) ? "l" : (!eBr && !eHaz) ? "r" : "") : (wHaz ? "l" : eHaz ? "r" : "");
+    const pos = (ry + rx) || "c";
+    if (!spr(ctx, pref + pos, sx, sy, T, T)) fr(ctx, "#7a5638", sx, sy, T, T);
+    if (mine) fr(ctx, "rgba(110,185,240,0.12)", sx, sy, T, T);
+    else if (!horiz) {
+      fr(ctx, "rgba(190,226,248,0.16)", sx, sy, T, T);
+      if (wHaz) { fr(ctx, "#f1f8fe", sx + 1, sy + 2, 3, 2); fr(ctx, "#f1f8fe", sx + 1, sy + 18, 3, 2); }
+      if (eHaz) { fr(ctx, "#f1f8fe", sx + T - 4, sy + 2, 3, 2); fr(ctx, "#f1f8fe", sx + T - 4, sy + 18, 3, 2); }
     }
+    if (rope) {
+      if (horiz) {
+        if (nHaz) { fr(ctx, "#c79e6b", sx, sy + 1, T, 2); fr(ctx, "#ebd0a4", sx, sy + 1, T, 1); }
+        if (sHaz) { fr(ctx, "#c79e6b", sx, sy + T - 3, T, 2); fr(ctx, "#ebd0a4", sx, sy + T - 3, T, 1); }
+      } else {
+        if (wHaz) { fr(ctx, "#c79e6b", sx + 1, sy, 2, T); fr(ctx, "#ebd0a4", sx + 1, sy, 1, T); }
+        if (eHaz) { fr(ctx, "#c79e6b", sx + T - 3, sy, 2, T); fr(ctx, "#ebd0a4", sx + T - 3, sy, 1, T); }
+      }
+    }
+    void r; void c;
+  }
+  function drawWoodDeck(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
+    drawTileBridge(ctx, sx, sy, r, c, { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: false, rope: false });
   }
   function drawGlacierBridge(ctx, sx, sy, r, c, t, nb, th, s) {
     drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s, true);
@@ -791,12 +789,12 @@
     ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 4 + p * 3.5, 2.2 + p * 2, 0, 0, Math.PI * 2); ctx.stroke();
   }
   function drawDockTile(ctx, sx, sy, r, c, dock) {
-    fr(ctx, "#69452a", sx, sy, T, T);
-    for (let py = 0; py < T; py += 8) { fr(ctx, ((py / 8 + r) & 1) ? "#8f6340" : "#7f5636", sx + 1, sy + py + 1, T - 2, 6); fr(ctx, "#b8d6ed", sx + 1, sy + py + 1, T - 2, 1); }
-    if (r === dock.y0) { fr(ctx, "#4a2e1a", sx, sy, T, 3); fr(ctx, "#8a5e3b", sx, sy + 1, T, 1); fr(ctx, "#e6f4ff", sx + 2, sy, T - 4, 1); }
-    if (c === dock.x0) { fr(ctx, "#402817", sx, sy, 3, T); if (r === dock.y0 || r === dock.y1) fr(ctx, "#5c3b22", sx - 1, sy + 6, 7, 10); }
-    if (c === dock.x1) { fr(ctx, "#402817", sx + T - 3, sy, 3, T); if (r === dock.y0 || r === dock.y1) fr(ctx, "#5c3b22", sx + T - 6, sy + 6, 7, 10); }
-    if (r === dock.y1) fr(ctx, "#331e11", sx, sy + T - 3, T, 3);
+    const rx = c === dock.x0 ? "l" : c === dock.x1 ? "r" : "";
+    const ry = r === dock.y1 ? "b" : "";
+    const pos = (ry + rx) || "c";
+    if (!spr(ctx, "g6.mbridge_v_" + pos, sx, sy, T, T)) fr(ctx, "#7a5638", sx, sy, T, T);
+    fr(ctx, "rgba(190,226,248,0.16)", sx, sy, T, T);
+    if (r === dock.y0) fr(ctx, "rgba(232,248,255,0.48)", sx + 2, sy, T - 4, 2);
   }
   function drawProp(ctx, sx, sy, r, c, t, it, th) {
     const h = tileHash(r, c, 557), k = (it && it.kind) || "";
@@ -926,10 +924,21 @@
     }
     return true;
   }
-  function drawFrozenFountain(ctx, sx, sy, t) {
-    drawGlow(ctx, sx + 16, sy + 14, 28, "165,232,255", 0.16 + 0.06 * osc(t, 2.2, 0));
-    ctx.strokeStyle = "rgba(218,242,255,0.38)"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 19, 18, 12, 0, 0, Math.PI * 2); ctx.stroke();
+  function drawFrozenFountain(ctx, sx, sy, t, extra) {
+    const used = Boolean(extra && extra.used);
+    drawShadow(ctx, sx + 16, sy + 24, 21, 8.5, 0.30);
+    if (!sprClean(ctx, "g6.fountain_sm_st", sx - 12, sy - 16, 56, 56) && !sprClean(ctx, "g6.fountain_sm", sx - 12, sy - 16, 56, 56)) {
+      ctx.strokeStyle = "rgba(218,242,255,0.45)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(sx + 16, sy + 19, 18, 12, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (!used) {
+      drawGlow(ctx, sx + 16, sy + 6, 30, "125,224,255", 0.22 + 0.08 * osc(t, 2.4, 0));
+      for (let i = 0; i < 3; i++) {
+        const ph = ((t || 0) * 0.9 + i * 0.33) % 1;
+        const fx = sx + 12 + i * 4 + Math.sin(ph * 5 + i) * 2.5, fy = sy - 2 - ph * 14;
+        fr(ctx, `rgba(224,247,255,${((1 - ph) * 0.85).toFixed(2)})`, Math.round(fx), Math.round(fy), 2, 2);
+      }
+    } else fr(ctx, "rgba(186,230,253,0.10)", sx - 4, sy - 4, 40, 34);
     return true;
   }
   function drawBossAltar(ctx, sx, sy, t, extra) {
@@ -979,7 +988,7 @@
     if (tile === T_CAMP) {
       ctx.save(); ctx.strokeStyle = "rgba(255,226,168,0.36)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.ellipse(sx + 16, sy + 20, 15, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    } else if (tile === T_FOUNTAIN && th === "glacier_village") drawFrozenFountain(ctx, sx, sy, t);
+    }
     if (lm && lm.dock && inBox(lm.dock, c, r, 0)) drawDockTile(ctx, sx, sy, r, c, lm.dock);
     const list = idx && idx.byKey[c + "," + r];
     if (list) {
@@ -1103,7 +1112,7 @@
         setContext(th, s);
         if (gb && gb.drawReliefTile && gb.drawReliefTile(ctx, sx, sy, r, c, tile, rc, th, extra)) return true;
         if (tile === T_GRASS) return drawGrassTufts(ctx, sx, sy, r, c, t, th, extra);
-        if (tile === T_FOUNTAIN) return drawFrozenFountain(ctx, sx, sy, t);
+        if (tile === T_FOUNTAIN) return drawFrozenFountain(ctx, sx, sy, t, extra);
         if (tile === T_ALTAR) return drawBossAltar(ctx, sx, sy, t, extra);
         if (tile === T_PASSAGE) return drawPassageMarker(ctx, sx, sy, r, c, t, s, extra);
         return false;
@@ -1139,10 +1148,10 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v80m", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v80o", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
-    traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawWoodDeck, drawGlacierCliffBase,
+    traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawTileBridge, drawWoodDeck, drawGlacierCliffBase,
     drawGlacierFloor, drawGlacierPath, drawGlacierWater, drawGlacierBridge,
     drawGlacierWall, drawPassageMarker, drawRock, drawTree, drawCrystal,
     drawLantern, drawBrazier, drawSign, drawFence, drawPillar, drawProp

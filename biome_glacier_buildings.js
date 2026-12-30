@@ -9,7 +9,7 @@
 
   const T = WE.TILE_PX || 32, T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2, T_ALTAR = WE.T_ALTAR !== undefined ? WE.T_ALTAR : 7;
-  const { spr, sprClean, drawGlow, drawShadow, osc } = GH;
+  const { spr, sprClean, ready, drawGlow, drawShadow, osc } = GH;
   const inRect = (c, r, b) => Boolean(b && c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1);
   const fr = (ctx, col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
 
@@ -98,139 +98,47 @@
     }
   }
 
-  /* 2. Z1 — GRAND CHALET / REFUGE BORÉAL (112×128 natif = 7×8 tuiles) */
+  /* 2. Z1 — GRAND CHALET / REFUGE BORÉAL (224×256 = 7×8 tuiles, 100 % vraies tuiles) */
   let _chaletStaticCanvas = null;
-  const CP = {
-    out: "#1b1412", w0: "#311e16", w1: "#4a2e20", w2: "#6b442d", w3: "#8a5a3a", wHi: "#ab744c", tD: "#56341f",
-    r0: "#243b55", r1: "#335375", r2: "#4b7196", s0: "#b8d6ee", s1: "#d8ebf8", s2: "#f1f8fe", sHi: "#fff",
-    st0: "#2e3f52", st1: "#465d75", st2: "#668099", stHi: "#98b4cc", i0: "#7dd3fc", i1: "#bae6fd", iHi: "#f0f9ff",
-    wn0: "#78350f", wn1: "#d97706", wn2: "#fbbf24", wnHi: "#fef08a", iron: "#1e2530", brass: "#eab308", shd: "rgba(18,32,52,0.42)"
-  };
-
   function buildChaletStaticCanvas() {
-    if (typeof document === "undefined") return null;
-    const cvs = document.createElement("canvas"); cvs.width = 112; cvs.height = 128;
+    if (typeof document === "undefined" || !(ready && ready("g6.vh_red_lg"))) return null;
+    const cvs = document.createElement("canvas"); cvs.width = 224; cvs.height = 256;
     const g = cvs.getContext("2d"); if (!g) return null;
-    g.imageSmoothingEnabled = false; g.clearRect(0, 0, 112, 128);
-    const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
-    const pxM = (x, y, w, h, c) => { px(x, y, w, h, c); px(112 - x - w, y, w, h, c); };
+    g.imageSmoothingEnabled = false; g.clearRect(0, 0, 224, 256);
 
-    const logs = (x0, y0, x1, y1) => {
-      px(x0, y0, x1 - x0 + 1, y1 - y0 + 1, CP.w1);
-      for (let y = y0; y <= y1; y += 5) {
-        const rh = Math.min(5, y1 - y + 1), sh = (((y - y0) / 5) & 1) * 9;
-        px(x0, y, x1 - x0 + 1, 1, CP.out);
-        if (rh >= 2) px(x0, y + 1, x1 - x0 + 1, 1, CP.w3);
-        if (rh >= 3) px(x0, y + 2, x1 - x0 + 1, 1, CP.w2);
-        if (rh >= 4) px(x0, y + 3, x1 - x0 + 1, rh - 3, CP.w1);
-        for (let bx = x0 + 10 + sh; bx < x1 - 4; bx += 20) px(bx, y + 1, 1, rh - 1, CP.w0);
-      }
-    };
-    const notch = (x, y0, y1, lf) => {
-      for (let y = y0; y <= y1; y += 5) {
-        px(x, y, 5, 5, CP.out); px(x + 1, y + 1, 3, 3, CP.w2); px(x + 1, y + 1, 3, 1, CP.wHi);
-        px(lf ? x - 1 : x + 5, y + 1, 1, 3, CP.w0); if ((y - y0) % 10 === 0) px(x + 1, y, 3, 1, CP.s1);
-      }
-    };
-    const stone = (x0, y0, x1, y1) => {
-      px(x0, y0, x1 - x0 + 1, y1 - y0 + 1, CP.st1);
-      for (let y = y0, row = 0; y <= y1; y += 5, row++) {
-        const rh = Math.min(5, y1 - y + 1), sh = (row & 1) * 4;
-        px(x0, y, x1 - x0 + 1, 1, CP.out);
-        for (let x = x0 - sh; x <= x1; x += 8) {
-          const bx0 = Math.max(x0, x), bx1 = Math.min(x1, x + 7); if (bx1 <= bx0) continue;
-          const h = (row * 17 + Math.floor((x + 12) / 8) * 11) & 3;
-          px(bx0, y + 1, bx1 - bx0, rh - 1, h === 0 ? CP.st2 : h === 1 ? CP.st1 : CP.st0);
-          px(bx0, y + 1, bx1 - bx0, 1, h === 0 ? CP.stHi : CP.st2); if (bx0 > x0) px(bx0, y + 1, 1, rh - 1, CP.out);
-        }
-      }
-    };
-    const win = (x, y, w, h) => {
-      px(x - 3, y - 1, 3, h + 2, CP.r0); px(x + w, y - 1, 3, h + 2, CP.r0);
-      px(x - 2, y, 1, h, CP.r2); px(x + w + 1, y, 1, h, CP.r2); px(x - 1, y - 1, w + 2, h + 2, CP.out);
-      px(x, y, w, h, CP.wn0); px(x + 1, y + 1, w - 2, h - 2, CP.wn1); px(x + 2, y + 2, w - 4, h - 4, CP.wn2);
-      px(x + 2, y + 2, Math.max(2, w - 6), 2, CP.wnHi);
-      px(x + (w >> 1), y, 1, h, CP.w0); px(x, y + (h >> 1), w, 1, CP.w0);
-      px(x - 3, y + h, w + 6, 3, CP.out); px(x - 2, y + h, w + 4, 2, CP.s2); px(x - 2, y + h + 2, w + 4, 1, CP.s0);
-    };
-    const icicle = (x, y, len) => {
-      px(x, y, 2, 1, CP.iHi);
-      for (let i = 1; i < len; i++) px(x + (i > len * 0.55 ? 1 : 0), y + i, i === 1 ? 2 : 1, 1, i & 1 ? CP.i0 : CP.i1);
-    };
-
-    px(6, 121, 100, 6, CP.shd);
-    stone(8, 109, 103, 123); px(8, 109, 96, 2, CP.s1);
-    logs(10, 56, 101, 108); pxM(10, 56, 4, 53, CP.tD); pxM(30, 56, 3, 53, CP.w0);
-    notch(7, 57, 106, true); notch(100, 57, 106, false);
-
-    // Cheminée en pierre givrée droite + conduit
-    stone(81, 6, 94, 48); px(79, 4, 18, 4, CP.out); px(80, 5, 16, 2, CP.st2); px(80, 4, 16, 2, CP.s2); px(83, 4, 10, 2, "#20242c");
-
-    // Grand toit enneigé en pente + épis faîtiers nordiques
-    px(4, 54, 104, 4, CP.shd);
-    for (let y = 8; y <= 55; y++) {
-      const hw = Math.round(10 + ((y - 8) / 47) * 44), lx = 56 - hw, rx = 56 + hw;
-      px(lx - 1, y, rx - lx + 2, 1, CP.out); px(lx, y, rx - lx, 1, CP.r0);
-      if (y > 46) { for (let sx = lx + 2; sx < rx - 2; sx += 6) px(sx, y, 4, 1, y & 1 ? CP.r1 : CP.r2); }
-      else {
-        px(lx + 1, y, rx - lx - 2, 1, y < 18 ? CP.sHi : y < 36 ? CP.s2 : CP.s1);
-        px(lx + 1, y, 7, 1, CP.s0); px(rx - 8, y, 7, 1, CP.s0);
-        if (y % 5 === 0) px(lx + 8 + ((Math.sin(y * 0.45) * 2) | 0), y, Math.max(4, rx - lx - 16), 1, CP.sHi);
-        if (y % 7 === 0) px(lx + 14, y, Math.max(4, rx - lx - 28), 1, CP.s0);
-      }
-    }
-    px(52, 4, 8, 5, CP.w2); px(50, 2, 3, 5, CP.wHi); px(59, 2, 3, 5, CP.wHi); px(53, 6, 6, 2, CP.sHi);
-    for (let y = 9; y <= 52; y += 2) {
-      const hw = Math.round(10 + ((y - 8) / 47) * 44);
-      px(56 - hw - 1, y, 2, 3, CP.w1); px(56 + hw - 1, y, 2, 3, CP.w1);
-      px(56 - hw + 1, y, 3, 2, CP.s2); px(56 + hw - 4, y, 3, 2, CP.s2);
-    }
-    for (let x = 4; x < 108; x++) {
-      const wv = ((x * 7 + (x >> 2) * 3) % 5 === 0) ? 2 : (x % 9 < 4 ? 1 : 0);
-      px(x, 48, 1, 5 + wv, CP.s1); px(x, 48, 1, 3, CP.sHi); px(x, 53 + wv, 1, 1, CP.out);
-    }
-
-    // Lucarne centrale + 2 fenêtres d'étage
-    for (let y = 24; y <= 46; y++) {
-      const hw = Math.round(4 + ((y - 24) / 22) * 19);
-      px(56 - hw, y, hw * 2, 1, CP.w2); px(56 - hw, y, 2, 1, CP.out); px(56 + hw - 2, y, 2, 1, CP.out);
-    }
-    logs(38, 42, 73, 64); pxM(36, 41, 3, 24, CP.w0);
-    for (let y = 21; y <= 42; y++) {
-      const hw = Math.round(3 + ((y - 21) / 21) * 22);
-      px(56 - hw, y, 5, 2, CP.sHi); px(56 + hw - 5, y, 5, 2, CP.sHi);
-      px(56 - hw - 1, y + 2, 4, 1, CP.out); px(56 + hw - 3, y + 2, 4, 1, CP.out);
-    }
-    win(43, 45, 9, 10); win(60, 45, 9, 10);
-
-    // Porche couvert & Grande double porte centrée (tuiles 11..13)
-    px(29, 76, 54, 13, CP.out); px(30, 77, 52, 6, CP.s2); px(30, 77, 52, 3, CP.sHi);
-    px(30, 83, 52, 2, CP.s0); px(30, 85, 52, 3, CP.r0);
-    px(51, 70, 10, 9, CP.out); px(52, 71, 8, 7, CP.r1); px(55, 72, 2, 5, CP.iHi); px(53, 74, 6, 1, CP.iHi);
-    pxM(34, 88, 5, 36, CP.out); pxM(35, 88, 3, 35, CP.w2); pxM(35, 88, 1, 35, CP.wHi); pxM(33, 118, 7, 6, CP.st1);
-    px(39, 88, 34, 36, CP.w0); px(42, 91, 28, 33, CP.out); px(43, 92, 26, 32, CP.w1);
-    px(44, 93, 11, 30, CP.w2); px(57, 93, 11, 30, CP.w2);
-    px(45, 94, 9, 10, CP.w3); px(58, 94, 9, 10, CP.w3); px(45, 107, 9, 13, CP.w3); px(58, 107, 9, 13, CP.w3);
-    px(47, 96, 5, 6, CP.wn1); px(48, 97, 3, 4, CP.wnHi); px(60, 96, 5, 6, CP.wn1); px(61, 97, 3, 4, CP.wnHi);
-    px(55, 92, 2, 32, CP.out); pxM(43, 105, 8, 2, CP.iron); pxM(43, 118, 8, 2, CP.iron); pxM(52, 109, 2, 3, CP.brass);
-    px(38, 123, 36, 4, CP.out); px(39, 123, 34, 2, CP.st2); px(40, 125, 32, 2, CP.w3);
-
-    // Fenêtres rez-de-chaussée, congères bas, stalactites & lanternes
-    win(17, 74, 10, 13); win(17, 94, 10, 10); win(85, 74, 10, 13); win(85, 94, 10, 10);
-    pxM(11, 120, 20, 4, CP.s1); pxM(13, 119, 14, 2, CP.sHi);
-    [[10,55,6],[19,54,4],[26,55,5],[33,88,5],[41,88,3],[49,88,4],[62,88,4],[70,88,3],[78,88,5],[86,55,5],[94,54,4],[102,55,6]]
-      .forEach(a => icicle(a[0], a[1], a[2]));
-    pxM(30, 92, 4, 6, CP.iron); pxM(31, 93, 2, 4, CP.wn2); pxM(31, 93, 1, 2, CP.wnHi);
+    // Ombre douce sous le chalet
+    g.fillStyle = "rgba(18,32,52,0.40)";
+    g.beginPath(); g.ellipse(112, 248, 104, 8, 0, 0, Math.PI * 2); g.fill();
+    // Cheminée pierre enneigée derrière le versant droit du toit
+    spr(g, "g6.chimney_a", 152, 26, 28, 54);
+    // Corps du Grand Chalet hivernal (échelle uniforme 1.75×)
+    if (!spr(g, "g6.vh_red_lg", 0, 26, 224, 224)) return null;
+    // Porte centrale voûtée en pierre + fenêtres hivernales
+    spr(g, "g6.door_arch_c", 89, 200, 46, 46);
+    spr(g, "g6.win_round", 99, 122, 26, 26);
+    spr(g, "g6.win_blue", 16, 176, 26, 26);
+    spr(g, "g6.win_blue", 182, 176, 26, 26);
+    spr(g, "g6.win_blue", 64, 212, 22, 22);
+    spr(g, "g6.win_blue", 138, 212, 22, 22);
+    // Léger glacis ambré chaud sur les carreaux
+    g.fillStyle = "rgba(255,196,82,0.34)";
+    g.fillRect(103, 126, 18, 18);
+    g.fillRect(20, 180, 18, 18);
+    g.fillRect(186, 180, 18, 18);
+    g.fillRect(67, 215, 16, 16);
+    g.fillRect(141, 215, 16, 16);
 
     return (_chaletStaticCanvas = cvs);
   }
   const getChaletCanvas = () => _chaletStaticCanvas || buildChaletStaticCanvas();
 
   const CHALET_LIGHTS = [
-    { x: 47.5, y: 50, r: 10, rgb: "255,192,72" }, { x: 64.5, y: 50, r: 10, rgb: "255,192,72" },
-    { x: 22, y: 80, r: 12, rgb: "255,186,68" },   { x: 22, y: 99, r: 10, rgb: "255,176,62" },
-    { x: 90, y: 80, r: 12, rgb: "255,186,68" },   { x: 90, y: 99, r: 10, rgb: "255,176,62" },
-    { x: 32, y: 95, r: 9, rgb: "255,214,108" },   { x: 80, y: 95, r: 9, rgb: "255,214,108" }
+    { x: 112, y: 135, r: 16, rgb: "255,192,72" },
+    { x: 29, y: 189, r: 18, rgb: "255,186,68" },
+    { x: 195, y: 189, r: 18, rgb: "255,186,68" },
+    { x: 75, y: 223, r: 14, rgb: "255,178,64" },
+    { x: 149, y: 223, r: 14, rgb: "255,178,64" },
+    { x: 112, y: 224, r: 18, rgb: "255,204,96" }
   ];
 
   function drawChaletWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
@@ -244,13 +152,13 @@
     const cvs = getChaletCanvas();
     if (cvs) {
       const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(cvs, lx * 16, ly * 16, 16, 16, sx, sy, T, T); ctx.imageSmoothingEnabled = prev;
-    } else fr(ctx, ly <= 3 ? CP.s1 : CP.w2, sx, sy, T, T);
-    const x0n = lx * 16, y0n = ly * 16;
+      ctx.drawImage(cvs, lx * 32, ly * 32, 32, 32, sx, sy, T, T); ctx.imageSmoothingEnabled = prev;
+    } else fr(ctx, ly <= 3 ? "#d8ebf8" : "#6b442d", sx, sy, T, T);
+    const x0n = lx * 32, y0n = ly * 32;
     for (let i = 0; i < CHALET_LIGHTS.length; i++) {
       const L = CHALET_LIGHTS[i];
-      if (L.x >= x0n - 6 && L.x <= x0n + 22 && L.y >= y0n - 6 && L.y <= y0n + 22)
-        drawGlow(ctx, sx + (L.x - x0n) * 2, sy + (L.y - y0n) * 2, L.r * 1.8, L.rgb, 0.16 + 0.08 * osc(t, 4.2, i * 1.1));
+      if (L.x >= x0n - 12 && L.x <= x0n + 44 && L.y >= y0n - 12 && L.y <= y0n + 44)
+        drawGlow(ctx, sx + (L.x - x0n), sy + (L.y - y0n), L.r, L.rgb, 0.16 + 0.08 * osc(t, 4.2, i * 1.1));
     }
     void nW; void sW; void wW; void eW; return true;
   }
@@ -527,7 +435,7 @@
     const t = rc.t || 0, lm = session.landmarks || {};
 
     if (theme === "glacier_village" && lm.chaletBuilding) {
-      const ch = lm.chaletBuilding, chx = (ch.x0 + 5.45) * T - camX, chy = (ch.y0 - 0.8) * T - camY;
+      const ch = lm.chaletBuilding, chx = (ch.x0 + 5.18) * T - camX, chy = (ch.y0 - 0.15) * T - camY;
       if (chx > -60 && chy > -90 && chx < W + 60 && chy < H + 60) {
         for (let i = 0; i < 6; i++) {
           const cyc = (t * 0.30 + i / 6) % 1;
@@ -576,12 +484,12 @@
 
   /* 8. EXPORTS COMPLETS (C1 + C2 + Refuge v79s + Caverne v79t + Crevasses v79u + Pinède v79v + Corniche v79w + Bastion v79x + Pic v79y) */
   WE._glacierBldgHelpers = {
-    VERSION: "V8.0-v79y", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
+    VERSION: "V8.0-v80o", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
     drawChaletWall, drawChaletDoorRelief, getChaletCanvas,
     drawCaveArchWall, drawCavePassage, drawCitadelGateWall, drawCitadelGatePassage
   };
   WE.GLACIER_BUILDINGS = {
-    VERSION: "V8.0-v79y",
+    VERSION: "V8.0-v80o",
     drawGroundTile: (ctx, sx, sy, r, c, tile, nb, rc, th) => Boolean(EXT.drawGroundTile && EXT.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)),
     drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
       const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
