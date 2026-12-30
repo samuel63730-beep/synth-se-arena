@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80h Grand Arc 8/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80i Grand Arc 9/11 Cité Solaire)
    Z0 Portique Solaire (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Solaire (40×40)
    Z3 Cloître de Jade (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts d'Ivoire (38×38)
    Z6 Galerie des Engrenages (38×38) | Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -62,9 +62,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     { id: "ruines_engrenages", name: "Galerie des Engrenages", role: "annex", kind: "mecanique", icon: "🔩", hasBoss: false, isAnnex: true,
       sub: "Galerie monumentale d'ivoire et de laiton, bassins de turbines turquoise, Pavillon du Balancier, Tour des Transmissions et Grand Mécanisme Solaire",
       hint: "Franchissez les ponts des turbines vers le Parvis de la Citadelle (E) ou l'Antichambre (N), ou redescendez vers le Cloître de Jade (S) et les Cryptes (SO)." },
-    { id: "ruines_bastion", name: "Parvis du Donjon", role: "overworld", kind: "bastion", icon: "🏰", hasBoss: false, isAnnex: false,
-      sub: "Bivouac avancé devant les piliers colossaux et les fosses du bastion antique",
-      hint: "Reposez-vous au campement puis franchissez la porte Nord vers l'Antichambre." },
+    { id: "ruines_bastion", name: "Parvis de la Citadelle", role: "overworld", kind: "bastion", icon: "🏰", hasBoss: false, isAnnex: false,
+      sub: "Parvis monumental en calcaire ivoire, bassins miroirs turquoise, Tours de la Citadelle à coupoles dorées, Rosace Impériale et bivouac avancé",
+      hint: "Reposez-vous au bivouac du Parvis, explorez les terrasses puis franchissez le Grand Portail Nord vers l'Antichambre du Souverain." },
     { id: "ruines_antichambre", name: "Antichambre du Souverain", role: "overworld", kind: "nef", icon: "👑", hasBoss: false, isAnnex: false,
       sub: "Grande nef dallée flanquée de statues monumentales et grand portail Nord vers le Trône",
       hint: "Préparez votre équipe et avancez par le portail Nord vers le Souverain Déchu." },
@@ -111,8 +111,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     [ { id: "vestibule_mecanique", name: "Vestibule de Laiton", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 33, y1: 36 } },
       { id: "salle_rouages", name: "Chambre des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 4, y0: 11, x1: 36, y1: 24 } },
       { id: "couloir_arbres", name: "Halle des Transmissions", icon: "☀️", lvOffset: 4, bounds: { x0: 11, y0: 1, x1: 27, y1: 10 } } ],
-    [ { id: "bivouac_donjon", name: "Bivouac du Donjon", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
-      { id: "esplanade_piliers", name: "Esplanade des Piliers", icon: "🏰", lvOffset: 4, bounds: { x0: 4, y0: 2, x1: 34, y1: 21 } } ],
+    [ { id: "bivouac_citadelle", name: "Terrasse du Bivouac", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 24, x1: 34, y1: 36 } },
+      { id: "esplanade_citadelle", name: "Esplanade du Soleil", icon: "☀️", lvOffset: 4, bounds: { x0: 1, y0: 12, x1: 34, y1: 23 } },
+      { id: "porte_citadelle", name: "Porte de la Citadelle", icon: "🏰", lvOffset: 4, bounds: { x0: 4, y0: 1, x1: 34, y1: 11 } } ],
     [ { id: "seuil_nef", name: "Seuil de la Nef", icon: "🪨", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 32, y1: 34 } },
       { id: "nef_souverain", name: "Portail du Souverain", icon: "👑", lvOffset: 5, bounds: { x0: 6, y0: 1, x1: 30, y1: 20 } } ],
     [ { id: "salle_manuscrits", name: "Rayonnages Anciens", icon: "📜", lvOffset: 1, bounds: { x0: 2, y0: 2, x1: 11, y1: 19 } },
@@ -927,7 +928,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     drawPath(g, [[24, 34], [24, 22], [18, 22]], 3, T_PATH, true);
     sealBorder(g);
     ensurePassage(g, passages, { id: "r_z8_to_z6", axis: "x", x: Z8_SW_TO_Z6.x, y: Z8_SW_TO_Z6.y, approachDy: -1, target: 6, dir: "prev", kind: "path", label: "🔩 Galerie des Engrenages", destX: Z6_N_TO_Z8.x, destY: Z6_N_TO_Z8.y + 2, destDir: "down" });
-    ensurePassage(g, passages, { id: "r_z8_to_z7", axis: "x", x: Z8_S_TO_Z7.x, y: Z8_S_TO_Z7.y, approachDy: -1, target: 7, dir: "prev", kind: "path", label: "🏰 Parvis du Donjon", destX: Z7_N_TO_Z8.x, destY: Z7_N_TO_Z8.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z8_to_z7", axis: "x", x: Z8_S_TO_Z7.x, y: Z8_S_TO_Z7.y, approachDy: -1, target: 7, dir: "prev", kind: "path", label: "🏰 Parvis de la Citadelle", destX: Z7_N_TO_Z8.x, destY: Z7_N_TO_Z8.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "r_z8_to_z10", axis: "x", x: Z8_N_TO_Z10.x, y: Z8_N_TO_Z10.y, approachDy: 1, target: 10, dir: "next", kind: "boss_gate", label: "⚔️ Salle du Souverain Déchu", destX: Z10_S_TO_Z8.x, destY: Z10_S_TO_Z8.y - 2, destDir: "up" });
     return makeResult(8, g, 18, 30, { chestSpots: [{ x: 6, y: 12 }, { x: 29, y: 12 }], poiSpots: [{ x: 18, y: 12, type: "shrine" }], passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.88, allowForgeShard: true, landmarks: { stub: true } });
   }
