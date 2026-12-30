@@ -127,7 +127,7 @@ window._WE = window._WE || {};
     });
     ensurePassage(g, passages, {
       id: "r_z5_to_z3", axis: "y", x: Z5_W_TO_Z3.x, y: Z5_W_TO_Z3.y, approachDx: 1,
-      target: 3, dir: "prev", kind: "path", label: "🕯️ Cloître des Ombres",
+      target: 3, dir: "prev", kind: "path", label: "🌿 Cloître de Jade",
       destX: Z3_E_TO_Z5.x - 2, destY: Z3_E_TO_Z5.y, destDir: "left"
     });
     ensurePassage(g, passages, {
@@ -251,7 +251,7 @@ window._WE = window._WE || {};
     });
     ensurePassage(g, passages, {
       id: "r_z6_to_z3", axis: "x", x: Z6_S_TO_Z3.x, y: Z6_S_TO_Z3.y, approachDy: -1,
-      target: 3, dir: "prev", kind: "stair_down", label: "🕯️ Cloître des Ombres",
+      target: 3, dir: "prev", kind: "stair_down", label: "🌿 Cloître de Jade",
       destX: Z3_N_TO_Z6.x, destY: Z3_N_TO_Z6.y + 2, destDir: "down"
     });
     ensurePassage(g, passages, {
