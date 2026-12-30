@@ -926,8 +926,8 @@ window._WE = window._WE || {};
     const chests = [], pois = [];
     placeChest(chests, 8, 13, { rare: true });
     placeChest(chests, 22, 13, { rare: true });
-    placePoi(pois, 12, 19, "stele");
-    placePoi(pois, 18, 19, "shrine");
+    placePoi(pois, 11, 17, "stele");
+    placePoi(pois, 19, 17, "shrine");
 
     return makeResult(10, g, 15, 28, {
       hasBoss: true, bossX: 15, bossY: 13,
@@ -991,9 +991,8 @@ window._WE = window._WE || {};
           { x: 8, y: 15 }, { x: 22, y: 15 }
         ],
         banners: [
-          { x: 12, y: 7, color: "emerald" }, { x: 18, y: 7, color: "terra" },
-          { x: 11, y: 21, color: "terra" }, { x: 19, y: 21, color: "emerald" },
-          { x: 12, y: 29, color: "emerald" }, { x: 18, y: 29, color: "terra" }
+          { x: 10, y: 8, color: "emerald" }, { x: 20, y: 8, color: "terra" },
+          { x: 11, y: 21, color: "terra" }, { x: 19, y: 21, color: "emerald" }
         ],
         fences: [
           { x: 11, y: 8 }, { x: 12, y: 8 }, { x: 13, y: 8 },
@@ -1001,7 +1000,7 @@ window._WE = window._WE || {};
         ],
         trees: [
           { x: 6, y: 12 }, { x: 24, y: 12 },
-          { x: 6, y: 16 }, { x: 24, y: 16 },
+          { x: 6, y: 14 }, { x: 24, y: 14 },
           { x: 11, y: 29 }, { x: 19, y: 29 }
         ],
         props: [

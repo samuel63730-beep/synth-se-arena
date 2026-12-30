@@ -345,7 +345,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         trees: [
           { x: 6, y: 8 }, { x: 10, y: 8 }, { x: 6, y: 16 }, { x: 13, y: 15 },
-          { x: 31, y: 8 }, { x: 34, y: 11 }, { x: 24, y: 27 }, { x: 14, y: 29 }
+          { x: 31, y: 8 }, { x: 34, y: 11 }, { x: 24, y: 27 }, { x: 15, y: 26 }
         ],
         props: [
           { x: 12, y: 26, kind: "crate_ruin" }, { x: 13, y: 28, kind: "bench" },

@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v80z` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v81a` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v80z — Ruines Vraies Tuiles 6/7 ✅)
+## 4. État actuel (V8.0-v81a — Ruines Vraies Tuiles 7/7 ✅)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -46,20 +46,20 @@
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
 - **Biome 6 Glacier (`v79p→v80t`, Clos 10/10) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), Refuge Z8, chalets/ponts/fontaine Z0..Z6, Bastion Z7 & Pic Z9 **100 % vraies tuiles**. **`v80t` ✅ :** polish final Z3/Z6/Z7, herbe retirée sous tous les décors (`Z0..Z9`), audit `10/10` `0` anomalie.
-- **Biome 7 Ruines (`v77a→v80z`, Grand Arc 11/11 + Vraies Tuiles 6/7) :** **`11/11`** (BFS `11/11`, `17` paires/`34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, modules `solar`/`cour`/`archives`/`aqueduc`/`cloitre`/`cryptes`/`remparts`/`engrenages`/`parvis`/`antichambre`/`trone` ; **`v80u→v80y` ✅ (1/7→5/7)** Z0..Z6 & Z9 ; **`v80z` ✅ (6/7) :** Parvis de la Citadelle Z7 (`27,1 Ko`, 2 Tours-Portes, courtine, 2 arches, Rosace Impériale, bivouac, 6 obélisques, 8 déversoirs) & Antichambre du Souverain Z8 (`31,2 Ko`, 2 Tours Souveraines, 2 Chapelles-Reliquaires, 2 arches, Sceau Solaire, 4 Gardiens, 6 obélisques, 8 déversoirs) en vraies tuiles `r7.*`, `0` herbe sous décor, `0` chevauchement, `0` clé manquante, BFS `11/11`.
+- **Biome 7 Ruines (`v77a→v81a`, Clos 11/11) ✅ :** `11/11` (BFS `11/11`, `34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, modules `solar`/`cour`/`archives`/`aqueduc`/`cloitre`/`cryptes`/`remparts`/`engrenages`/`parvis`/`antichambre`/`trone` **100 % vraies tuiles** ; **`v81a` ✅ (7/7) :** Salle du Souverain Déchu Z10 (`37,6 Ko`, Grand Trône Solaire `160×128`, 4 Tours d'angle, Arche du Seuil, Grand Sceau `r=4.2`, tapis royal, autel Boss, 4 Gardiens, 4 obélisques, 6 déversoirs) + correctifs décors Z0/Z10, audit `11/11` `0` herbe sous décor / `0` chevauchement / `0` clé manquante / BFS `11/11`.
 - **Biome 8 Sanctuaire (`v78a→v79f`) ✅ :** `12` zones (BFS `12/12`, Boss `solar_eye`), bleu nuit & or + parallaxe vide.
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
 
-### Grand Arc — Ruines Oubliées (*Cité Solaire Engloutie*) : Passage en Vraies Tuiles (`6/7` ✅)
+### Grand Arc — Ruines Oubliées (*Cité Solaire Engloutie*) : Passage en Vraies Tuiles (`7/7` ✅ — Clos)
 - **`1/7` (`v80u`) ✅ :** Socle solaire, Portique Solaire (`Z0`) & Cour des Automates (`Z1`) en vraies tuiles + Kael en vrai sprite.
 - **`2/7` (`v80v`) ✅ :** Salle des Archives & Horlogerie (`Z9`, + Solène & Orin en vrais sprites) & Aqueduc Solaire (`Z2`).
 - **`3/7` (`v80w`) ✅ :** Cloître de Jade (`Z3`) en vraies tuiles + nettoyage complet des décors et herbes (`0` chevauchement, `11/11` BFS).
 - **`4/7` (`v80x`) ✅ :** Cryptes Englouties (`Z4`) en vraies tuiles + grilles du Puits des Rouages & nettoyage des décors (`0` chevauchement, `11/11` BFS).
 - **`5/7` (`v80y`) ✅ :** Remparts d'Ivoire (`Z5`) & Galerie des Engrenages (`Z6`) en vraies tuiles + nettoyage complet herbes & décors (`0` chevauchement, `11/11` BFS).
 - **`6/7` (`v80z`) ✅ :** Parvis de la Citadelle (`Z7`) & Antichambre du Souverain (`Z8`) en vraies tuiles + nettoyage complet des décors (`0` chevauchement, `0` herbe sous décor, `11/11` BFS).
-- **`7/7` (à faire) :** Salle du Souverain Déchu (`Z10`) & contrôle final `11/11`.
+- **`7/7` (`v81a`) ✅ :** Salle du Souverain Déchu (`Z10`) en vraies tuiles + correctifs décors Z0/Z10 & audit final `11/11` (`0` anomalie).
 
-- **Prochaine étape :** **Ruines Vraies Tuiles 7/7 (`v81a`) — Salle du Souverain Déchu (`Z10`) & contrôle final `11/11`**.
+- **Prochaine étape :** **Biome 8 Sanctuaire — Passe de correction / vraies tuiles (début du grand polish Sanctuaire)**.
 
 ---
 
