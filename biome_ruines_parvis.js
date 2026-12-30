@@ -1,5 +1,5 @@
-/* BIOME 7 — RUINES OUBLIÉES : Z7 PARVIS DE LA CITADELLE (v80i — Grand Arc 9/11 Cité Solaire)
-   2 Tours-Portes de la Citadelle à coupoles dorées/turquoise, courtine crénelée en calcaire ivoire,
+/* BIOME 7 — RUINES OUBLIÉES : Z7 PARVIS DE LA CITADELLE (v80z — Vraies Tuiles 6/7)
+   2 Tours-Portes de la Citadelle en 100 % vraies tuiles r7.*, courtine crénelée,
    Arche Triomphale médiane & Grand Portail de la Citadelle surplombants, Rosace Impériale (7×7),
    6 obélisques solaires, 8 déversoirs turquoise, bivouac lumineux, halos & poussières d'or/émeraude. */
 (() => {
@@ -24,73 +24,10 @@
   const el = RS.el || ((ctx, col, cx, cy, rx, ry) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(Math.round(cx), Math.round(cy), rx, ry, 0, 0, 6.2832); ctx.fill(); });
   const inBox = RS.inBox || ((b, c, r, pad) => Boolean(b && c >= b.x0 - (pad || 0) && c <= b.x1 + (pad || 0) && r >= b.y0 - (pad || 0) && r <= b.y1 + (pad || 0)));
   const isPathTile = t => t === T_PATH || t === T_CAMP || t === T_ALTAR || t === T_BRIDGE || t === T_FOUNTAIN || t === T_PASSAGE;
+  const K_CBRZ = Array.from({ length: 8 }, (_, i) => "r7.c_brazier_w_" + i);
+  const watKey = t => "r7.cwat_l_c_" + (Math.floor((t || 0) * 4) & 3);
 
-  /* === 1. UTILITAIRES LOCAUX : BANNIÈRE ROYALE, PILASTRE & LANCETTE SOLAIRE === */
-  function drawRoyalBanner(ctx, x, y, w, h, t, ph, pri, trim, emb) {
-    const w1 = Math.sin((t || 0) * 2.3 + (ph || 0)) * 1.4;
-    const w2 = Math.sin((t || 0) * 2.3 + (ph || 0) + 1.1) * 2.2;
-    fr(ctx, P.brDk, x - 1, y - 1, w + 2, 2);
-    fr(ctx, trim || P.brLt, x - 2, y - 1, 2, 2);
-    fr(ctx, trim || P.brLt, x + w, y - 1, 2, 2);
-    ctx.save();
-    ctx.fillStyle = pri || P.em;
-    ctx.beginPath();
-    ctx.moveTo(x, y + 1); ctx.lineTo(x + w, y + 1);
-    ctx.lineTo(x + w + w1, y + h * 0.60); ctx.lineTo(x + w + w2, y + h);
-    ctx.lineTo(x + w * 0.5 + w2 * 0.72, y + h - 4);
-    ctx.lineTo(x + w2, y + h); ctx.lineTo(x + w1, y + h * 0.60);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = trim || P.brLt; ctx.lineWidth = 1.1; ctx.stroke();
-    // Emblème solaire losangé en laiton clair
-    const cx = x + w * 0.5 + w1 * 0.45, cy = y + h * 0.40;
-    ctx.fillStyle = emb || P.brHi;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - 3.2); ctx.lineTo(cx + 2.6, cy);
-    ctx.lineTo(cx, cy + 3.2); ctx.lineTo(cx - 2.6, cy);
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-  }
-
-  function drawIvoryPilaster(o, x, y, w, h) {
-    fr(o, P.ivorySh, x - 1, y - 2, w + 2, 4);
-    fr(o, P.ivoryHi, x - 1, y - 1, w + 2, 2);
-    fr(o, P.brLt, x - 1, y + 2, w + 2, 2);
-    fr(o, P.ivoryDk, x, y + 4, w, h - 8);
-    fr(o, P.ivory, x + 1, y + 4, w - 2, h - 8);
-    for (let fx = 2; fx < w - 2; fx += 3) fr(o, P.ivoryMid, x + fx, y + 5, 1, h - 10);
-    fr(o, "#fbf6e6", x + 1, y + 4, 1, h - 9);
-    fr(o, P.br, x - 1, y + Math.floor(h * 0.50), w + 2, 2);
-    fr(o, P.brLt, x - 1, y + h - 5, w + 2, 2);
-    fr(o, P.ivorySh, x - 2, y + h - 3, w + 4, 3);
-  }
-
-  function drawCitadelLancet(o, x, y, w, h, goldTone) {
-    fr(o, P.ivorySh, x - 2, y + 1, w + 4, h + 1);
-    fr(o, P.ivoryHi, x - 1, y, w + 2, h);
-    fr(o, P.brLt, x - 2, y + h, w + 4, 2);
-    o.save();
-    o.fillStyle = P.brDk;
-    o.beginPath();
-    o.arc(x + w * 0.5, y + w * 0.5, w * 0.5 + 1, Math.PI, 0);
-    o.lineTo(x + w + 1, y + h); o.lineTo(x - 1, y + h); o.closePath(); o.fill();
-    const g = o.createLinearGradient(x, y, x, y + h);
-    if (goldTone) {
-      g.addColorStop(0, "#fffbe0"); g.addColorStop(0.45, P.brHi); g.addColorStop(1, P.br);
-    } else {
-      g.addColorStop(0, P.watHi); g.addColorStop(0.48, P.watLt); g.addColorStop(1, P.watDeep);
-    }
-    o.fillStyle = g;
-    o.beginPath();
-    o.arc(x + w * 0.5, y + w * 0.5, Math.max(1, w * 0.5 - 1), Math.PI, 0);
-    o.lineTo(x + w - 1, y + h - 1); o.lineTo(x + 1, y + h - 1); o.closePath(); o.fill();
-    const mx = Math.round(x + w * 0.5);
-    fr(o, P.brDk, mx - 1, y + 3, 2, Math.max(6, h - 5));
-    fr(o, P.brDk, x + 2, y + Math.floor(h * 0.44), Math.max(4, w - 4), 2);
-    fr(o, "rgba(255,254,242,0.52)", x + 3, y + 5, 2, Math.max(4, h - 10));
-    o.restore();
-  }
-
-  /* === 2. DÉVERSOIRS TURQUOISE DES BASSINS MIROIRS === */
+  /* === 1. DÉVERSOIRS TURQUOISE DES BASSINS MIROIRS (VRAIES TUILES) === */
   function drawMoatSpoutsInTile(ctx, sx, sy, r, c, t, spouts) {
     if (!spouts || !spouts.length) return;
     for (let i = 0; i < spouts.length; i++) {
@@ -98,15 +35,22 @@
       if (sp.x !== c || sp.y !== r) continue;
       const p = osc(t, 3.3, i * 1.05);
       const flow = ((t || 0) * 30 + i * 7) % 16;
-      // Gargouille bronze & collerette calcaire ivoire
-      fr(ctx, P.ivorySh, sx + 5, sy, 22, 9);
-      fr(ctx, P.ivoryHi, sx + 6, sy, 20, 4);
-      fr(ctx, P.brLt, sx + 9, sy + 1, 14, 6);
-      fr(ctx, P.brDk, sx + 11, sy + 3, 10, 4);
-      // Chute d'eau turquoise limpide
-      fr(ctx, P.wat, sx + 11, sy + 5, 10, 19);
-      fr(ctx, "rgba(168,240,247,0.86)", sx + 13, sy + 5, 6, 19);
-      fr(ctx, "rgba(255,255,255,0.92)", sx + 14, sy + 5 + flow * 0.85, 4, 5);
+      // Bouche de déversoir sur la margelle Nord (grille sculptée + blason)
+      ctx.save(); ctx.beginPath(); ctx.rect(sx + 4, sy, 24, 11); ctx.clip();
+      if (!sprClean(ctx, "r7.cgrate_w_1", sx + 3, sy - 2, 26, 14)) {
+        fr(ctx, P.ivorySh, sx + 6, sy, 20, 9);
+        fr(ctx, P.brLt, sx + 8, sy, 16, 6);
+      }
+      sprClean(ctx, "r7.crest_w_1", sx + 10, sy - 1, 12, 10);
+      ctx.restore();
+      // Chute d'eau turquoise animée en vraie tuile défilante
+      const wk = watKey(t);
+      ctx.save(); ctx.beginPath(); ctx.rect(sx + 10, sy + 5, 12, 19); ctx.clip();
+      if (!spr(ctx, wk, sx, sy + 5 + flow - 16, T, T)) fr(ctx, P.wat, sx + 10, sy + 5, 12, 19);
+      spr(ctx, wk, sx, sy + 5 + flow, T, T);
+      fr(ctx, "rgba(168,240,247,0.52)", sx + 12, sy + 5, 8, 19);
+      fr(ctx, "rgba(255,255,255,0.88)", sx + 14, sy + 5 + flow * 0.82, 4, 5);
+      ctx.restore();
       // Écume & ondes concentriques
       el(ctx, `rgba(224,252,255,${(0.65 + 0.25 * p).toFixed(2)})`, sx + 16, sy + 24, 9 + p * 2, 4 + p);
       el(ctx, "#ffffff", sx + 16, sy + 23, 4.5, 2.2);
@@ -116,7 +60,7 @@
     }
   }
 
-  /* === 3. SOL : EAU TURQUOISE DES BASSINS MIROIRS & OMBRES SOUS PONTS === */
+  /* === 2. SOL : EAU TURQUOISE DES BASSINS MIROIRS & OMBRES SOUS PONTS === */
   function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th) {
     if (tile !== T_HAZARD) return false;
     const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
@@ -129,7 +73,6 @@
       fr(ctx, "rgba(168,240,247,0.28)", sx + drift, ly, Math.min(10, T - drift), 1.5);
       if (h % 3 === 0) fr(ctx, "rgba(255,244,192,0.26)", sx + ((drift + 11) % 27), ly - 2, 4, 1);
     }
-    // Ombre portée douce sous les ponts droits
     if (s && getCell(s, r - 1, c) === T_BRIDGE) {
       fr(ctx, "rgba(8,40,54,0.42)", sx, sy, T, 8);
       fr(ctx, "rgba(15,109,130,0.22)", sx, sy + 8, T, 4);
@@ -145,39 +88,49 @@
     return true;
   }
 
-  /* === 4. ROSACE IMPÉRIALE DE LA CITADELLE (7×7) === */
+  /* === 3. ROSACE IMPÉRIALE DE LA CITADELLE (7×7, VRAIES TUILES) === */
   function drawCitadelPlazaInTile(ctx, sx, sy, r, c, t, cp) {
     const rPx = (cp.r || 3.3) * T;
     if (Math.hypot(c - cp.x, r - cp.y) * T > rPx + T) return;
     const cx = sx + (cp.x - c) * T + 16, cy = sy + (cp.y - r) * T + 16;
-    const p = osc(t, 1.9, 0.25);
+    const p = osc(t, 1.9, 0.25), rf = Math.floor((t || 0) * 4) & 3;
     ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
-    // Dalle circulaire calcaire ivoire + double anneau bronze/laiton
-    el(ctx, P.ivoryHi, cx, cy, rPx, rPx);
-    ctx.strokeStyle = P.ivoryDk; ctx.lineWidth = 4.6;
-    ctx.beginPath(); ctx.arc(cx, cy, rPx - 2, 0, 6.2832); ctx.stroke();
+    // Dalle sculptée r7.sol_dais_lg clippée sur le disque
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
+    if (!sprClean(ctx, "r7.sol_dais_lg", cx - rPx, cy - rPx, rPx * 2, rPx * 2)) el(ctx, P.ivoryHi, cx, cy, rPx, rPx);
+    fr(ctx, "rgba(255,244,212,0.16)", cx - rPx, cy - rPx, rPx * 2, rPx * 2);
+    ctx.restore();
+    // Double anneau bronze & laiton
     ctx.strokeStyle = P.brDk; ctx.lineWidth = 4.2;
-    ctx.beginPath(); ctx.arc(cx, cy, rPx - 7, 0, 6.2832); ctx.stroke();
-    ctx.strokeStyle = P.brLt; ctx.lineWidth = 2.0;
-    ctx.beginPath(); ctx.arc(cx, cy, rPx - 7, 0, 6.2832); ctx.stroke();
-    // Anneau incrusté turquoise lumineux
+    ctx.beginPath(); ctx.arc(cx, cy, rPx - 4, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = P.brLt; ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.arc(cx, cy, rPx - 4, 0, 6.2832); ctx.stroke();
+    // Rigole circulaire turquoise animée en vraie tuile
     ctx.strokeStyle = P.watDeep; ctx.lineWidth = 8.5;
     ctx.beginPath(); ctx.arc(cx, cy, rPx * 0.74, 0, 6.2832); ctx.stroke();
-    ctx.strokeStyle = `rgba(66,198,217,${(0.58 + 0.26 * p).toFixed(2)})`; ctx.lineWidth = 4.8;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, rPx * 0.74 + 2.6, 0, 6.2832);
+    ctx.arc(cx, cy, rPx * 0.74 - 2.6, 0, 6.2832, true);
+    ctx.clip();
+    const wk = watKey(t), off = ((t || 0) * 16) % T;
+    spr(ctx, wk, sx, sy + off - T, T, T);
+    spr(ctx, wk, sx, sy + off, T, T);
+    ctx.restore();
+    ctx.strokeStyle = `rgba(66,198,217,${(0.48 + 0.24 * p).toFixed(2)})`; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(cx, cy, rPx * 0.74, 0, 6.2832); ctx.stroke();
-    // Étoile impériale à 12 pointes alternées laiton/or
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * 6.2832, maj = (i % 3 === 0);
-      ctx.fillStyle = maj ? P.brHi : (i % 2 === 0 ? P.brLt : P.br);
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * rPx * (maj ? 0.92 : 0.70), cy + Math.sin(a) * rPx * (maj ? 0.92 : 0.70));
-      ctx.lineTo(cx + Math.cos(a + 0.19) * rPx * 0.28, cy + Math.sin(a + 0.19) * rPx * 0.28);
-      ctx.lineTo(cx + Math.cos(a - 0.19) * rPx * 0.28, cy + Math.sin(a - 0.19) * rPx * 0.28);
-      ctx.closePath(); ctx.fill();
+    // 4 blasons cardinaux & 4 rosaces diagonales en vraies tuiles
+    const card = [[0, -1, "r7.crest_w_0"], [1, 0, "r7.crest_w_1"], [0, 1, "r7.crest_w_2"], [-1, 0, "r7.crest_w_3"]];
+    for (let i = 0; i < 4; i++) {
+      sprClean(ctx, card[i][2], cx + card[i][0] * rPx * 0.74 - 11, cy + card[i][1] * rPx * 0.74 - 11, 22, 22);
     }
-    // Bague d'astrolabe tournante en laiton avec 8 cabochons émeraude/or
+    const diag = [[1, -1], [1, 1], [-1, 1], [-1, -1]];
+    for (let i = 0; i < 4; i++) {
+      const dx = cx + diag[i][0] * rPx * 0.66 * 0.707, dy = cy + diag[i][1] * rPx * 0.66 * 0.707;
+      sprClean(ctx, "r7.sol_rose_win", dx - 7, dy - 7, 14, 14);
+    }
+    // Fine bague d'astrolabe tournante en laiton avec 8 cabochons émeraude/or
     ctx.save(); ctx.translate(cx, cy); ctx.rotate((t || 0) * 0.20);
-    ctx.strokeStyle = P.brLt; ctx.lineWidth = 2.2;
+    ctx.strokeStyle = P.brLt; ctx.lineWidth = 2.1;
     ctx.setLineDash([7, 5]);
     ctx.beginPath(); ctx.arc(0, 0, rPx * 0.50, 0, 6.2832); ctx.stroke();
     ctx.setLineDash([]);
@@ -187,31 +140,36 @@
       el(ctx, (i & 1) ? P.emLt : P.brHi, px, py, 2.0, 2.0);
     }
     ctx.restore();
-    // Médaillon solaire émeraude & or au cœur de la Rosace
-    el(ctx, P.ivory, cx, cy, rPx * 0.29, rPx * 0.29);
-    ctx.strokeStyle = P.brLt; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.arc(cx, cy, rPx * 0.29, 0, 6.2832); ctx.stroke();
-    el(ctx, P.emDk, cx, cy, rPx * 0.19, rPx * 0.19);
-    el(ctx, P.em, cx, cy, rPx * 0.15, rPx * 0.15);
-    el(ctx, `rgba(255,244,186,${(0.78 + 0.22 * p).toFixed(2)})`, cx, cy, rPx * 0.10, rPx * 0.10);
+    // Médaillon central clippé r7.sol_dais_sm + rune animée r7.rune_arch_lit_*
+    const cr = rPx * 0.30;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.2832); ctx.clip();
+    if (!sprClean(ctx, "r7.sol_dais_sm", cx - cr, cy - cr, cr * 2, cr * 2)) el(ctx, P.ivory, cx, cy, cr, cr);
+    fr(ctx, "rgba(255,244,208,0.18)", cx - cr, cy - cr, cr * 2, cr * 2);
+    ctx.restore();
+    ctx.strokeStyle = P.brLt; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.2832); ctx.stroke();
+    if (!sprClean(ctx, "r7.rune_arch_lit_" + rf, cx - 14, cy - 14, 28, 28)) {
+      el(ctx, P.em, cx, cy, rPx * 0.14, rPx * 0.14);
+    }
     drawGlow(ctx, cx, cy, rPx * 0.50, P.sunRgb, 0.14 + 0.06 * p);
     drawGlow(ctx, cx, cy, rPx * 0.34, "66,198,217", 0.10 + 0.04 * p);
     ctx.restore();
   }
 
-  /* === 5. FOYER DU BIVOUAC & OBÉLISQUES SOLAIRES === */
+  /* === 4. FOYER DU BIVOUAC & OBÉLISQUES SOLAIRES (VRAIES TUILES) === */
   function drawBivouacHearth(ctx, sx, sy, t) {
     const p = osc(t, 4.0, 0.6);
     drawShadow(ctx, sx + 16, sy + 20, 18, 12, 0.22);
-    // Couronne de pierres calcaires ivoire & laiton autour du campement
-    el(ctx, P.ivorySh, sx + 16, sy + 20, 17, 11.5);
-    el(ctx, P.ivoryHi, sx + 16, sy + 19, 15.5, 10.2);
-    ctx.strokeStyle = P.br; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 19, 15.5, 10.2, 0, 0, 6.2832); ctx.stroke();
-    // Foyer central doux et braises dorées (garde une excellente lisibilité joueur/UI)
-    el(ctx, "rgba(122,90,43,0.45)", sx + 16, sy + 19, 8.5, 5.5);
-    el(ctx, `rgba(255,204,96,${(0.45 + 0.28 * p).toFixed(2)})`, sx + 16, sy + 18, 6.2 + p * 0.8, 3.8 + p * 0.5);
-    el(ctx, "rgba(255,248,214,0.88)", sx + 16, sy + 17, 2.8, 1.8);
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 17, 11.5, 0, 0, 6.2832); ctx.clip();
+    if (!sprClean(ctx, "r7.sol_dais_sm", sx - 2, sy + 4, 36, 26)) el(ctx, P.ivoryHi, sx + 16, sy + 18, 17, 11.5);
+    fr(ctx, "rgba(255,244,214,0.18)", sx - 2, sy + 4, 36, 26);
+    ctx.restore();
+    ctx.strokeStyle = P.brLt; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 16.5, 11, 0, 0, 6.2832); ctx.stroke();
+    el(ctx, "rgba(122,90,43,0.42)", sx + 16, sy + 19, 8.2, 5.2);
+    el(ctx, `rgba(255,204,96,${(0.45 + 0.28 * p).toFixed(2)})`, sx + 16, sy + 18, 6 + p * 0.8, 3.6 + p * 0.5);
+    el(ctx, "rgba(255,248,214,0.88)", sx + 16, sy + 17, 2.6, 1.7);
     drawGlow(ctx, sx + 16, sy + 18, 32 + p * 5, "255,212,112", 0.20 + 0.08 * p);
   }
 
@@ -219,179 +177,122 @@
     const p = osc(t, 2.8, c * 0.7 + r * 0.5);
     const fl = Math.sin((t || 0) * 3.1 + c + r) * 1.4;
     drawShadow(ctx, sx + 16, sy + 28, 11, 4.8, 0.30);
-    // Socle étagé en calcaire ivoire & bronze
-    fr(ctx, P.ivorySh, sx + 6, sy + 23, 20, 6);
-    fr(ctx, P.ivoryDk, sx + 8, sy + 18, 16, 6);
-    fr(ctx, P.ivoryHi, sx + 7, sy + 17, 18, 2);
-    fr(ctx, P.br, sx + 9, sy + 15, 14, 3);
-    // Fût effilé cannelé ivoire avec incrustations turquoise
-    ctx.save();
-    ctx.fillStyle = P.ivorySh;
-    ctx.beginPath();
-    ctx.moveTo(sx + 10, sy + 16); ctx.lineTo(sx + 22, sy + 16);
-    ctx.lineTo(sx + 19, sy - 6); ctx.lineTo(sx + 13, sy - 6);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = P.ivory;
-    ctx.beginPath();
-    ctx.moveTo(sx + 11, sy + 15); ctx.lineTo(sx + 21, sy + 15);
-    ctx.lineTo(sx + 18, sy - 5); ctx.lineTo(sx + 14, sy - 5);
-    ctx.closePath(); ctx.fill();
-    // Arête éclairée
-    ctx.fillStyle = "#fbf6e6";
-    ctx.beginPath();
-    ctx.moveTo(sx + 11, sy + 15); ctx.lineTo(sx + 15, sy + 15);
-    ctx.lineTo(sx + 15.5, sy - 5); ctx.lineTo(sx + 14, sy - 5);
-    ctx.closePath(); ctx.fill();
-    // Bandes laiton & cabochons turquoise
-    fr(ctx, P.brLt, sx + 12, sy + 8, 8, 2);
-    fr(ctx, P.brLt, sx + 13, sy + 1, 6, 2);
-    el(ctx, `rgba(66,198,217,${(0.75 + 0.25 * p).toFixed(2)})`, sx + 16, sy + 5, 2.0, 2.4);
-    el(ctx, `rgba(66,198,217,${(0.65 + 0.25 * p).toFixed(2)})`, sx + 16, sy + 12, 2.2, 2.0);
-    // Pyramidion doré au sommet
-    ctx.fillStyle = P.brDk;
-    ctx.beginPath(); ctx.moveTo(sx + 12, sy - 5); ctx.lineTo(sx + 20, sy - 5); ctx.lineTo(sx + 16, sy - 14); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = P.brLt;
-    ctx.beginPath(); ctx.moveTo(sx + 13, sy - 6); ctx.lineTo(sx + 19, sy - 6); ctx.lineTo(sx + 16, sy - 13); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = P.brHi;
-    ctx.beginPath(); ctx.moveTo(sx + 13, sy - 6); ctx.lineTo(sx + 16, sy - 6); ctx.lineTo(sx + 16, sy - 13); ctx.closePath(); ctx.fill();
-    ctx.restore();
-    // Étincelle solaire flottante au-dessus du pyramidion
-    el(ctx, `rgba(255,232,148,${(0.72 + 0.28 * p).toFixed(2)})`, sx + 16, sy - 16 + fl, 2.8 + p * 0.6, 2.8 + p * 0.6);
-    el(ctx, "#fffbe6", sx + 16, sy - 16 + fl, 1.3, 1.3);
+    // Socle sculpté + fût cannelé + fleuron cristallin solaire en vraies tuiles
+    if (!sprClean(ctx, "r7.pil_w_1", sx + 4, sy + 14, 24, 16)) {
+      fr(ctx, P.ivorySh, sx + 6, sy + 22, 20, 7);
+      fr(ctx, P.ivoryHi, sx + 7, sy + 17, 18, 5);
+    }
+    if (!sprClean(ctx, "r7.pil_w_5", sx + 6, sy - 14, 20, 38)) {
+      fr(ctx, P.ivory, sx + 11, sy - 6, 10, 24);
+      fr(ctx, P.brLt, sx + 11, sy + 6, 10, 2);
+    }
+    if (!sprClean(ctx, "r7.rd_orb_b", sx + 9, sy - 22, 14, 18)) {
+      el(ctx, P.watHi, sx + 16, sy - 12, 4, 5);
+    }
+    el(ctx, `rgba(255,232,148,${(0.72 + 0.28 * p).toFixed(2)})`, sx + 16, sy - 19 + fl, 2.8 + p * 0.6, 2.8 + p * 0.6);
+    el(ctx, "#fffbe6", sx + 16, sy - 19 + fl, 1.3, 1.3);
     drawGlow(ctx, sx + 16, sy - 14, 24 + p * 5, P.sunRgb, 0.20 + 0.08 * p);
   }
 
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
     const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
+    let handled = false;
     if (lm) {
       if (lm.citadelPlaza && isPathTile(tile)) drawCitadelPlazaInTile(ctx, sx, sy, r, c, t, lm.citadelPlaza);
       if (tile === T_CAMP && lm.bivouacSpot && lm.bivouacSpot.x === c && lm.bivouacSpot.y === r) {
         drawBivouacHearth(ctx, sx, sy, t);
+        handled = true;
       }
       if (lm.citadelObelisks) {
         for (let i = 0; i < lm.citadelObelisks.length; i++) {
           const ob = lm.citadelObelisks[i];
-          if (ob && ob.x === c && ob.y === r) drawCitadelObelisk(ctx, sx, sy, r, c, t);
+          if (ob && ob.x === c && ob.y === r) { drawCitadelObelisk(ctx, sx, sy, r, c, t); handled = true; }
         }
       }
     }
     void th;
-    // Laisse biome_ruines_solar.js dessiner arbres, DECAL_MAP, anneau camp et scatter
-    return false;
+    return handled;
   }
 
-  /* === 6. TOURS-PORTES DE LA CITADELLE (OFFSCREEN 128×128) === */
+  /* === 5. TOURS-PORTES DE LA CITADELLE (OFFSCREEN 128×128, VRAIES TUILES) === */
   const _towerCache = Object.create(null);
+  function drawTintedTower(o, key, x, y, tw, th, tint) {
+    const tc = document.createElement("canvas"); tc.width = tw; tc.height = th;
+    const to = tc.getContext("2d");
+    if (to) {
+      to.imageSmoothingEnabled = false;
+      sprClean(to, key, 0, 0, tw, th);
+      if (tint) {
+        to.globalCompositeOperation = "source-atop";
+        to.fillStyle = tint;
+        to.fillRect(0, 0, tw, Math.floor(th * 0.52));
+        to.globalCompositeOperation = "source-over";
+      }
+      o.drawImage(tc, x, y);
+    } else {
+      sprClean(o, key, x, y, tw, th);
+    }
+  }
+
   function getCitadelTowerCanvas(b, side) {
     if (!b || typeof document === "undefined") return null;
     const w = (b.x1 - b.x0 + 1) * T, h = (b.y1 - b.y0 + 1) * T;
-    const rdy = ready("r7.w_wall_f0") ? 1 : 0;
-    const sig = `ct_${side}_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
+    const rdy = (ready("r7.w_wall_f0") && ready("r7.w_wall_b0") && ready("r7.w_ramp_t") && ready("r7.w_tower_full") &&
+      ready("r7.w_cpillar_v") && ready("r7.w_cgate_c") && ready("r7.sol_pav_red_sm") && ready("r7.sol_pav_blue_sm") &&
+      ready("r7.sol_bal_t") && ready("r7.sol_win_t0") && ready("r7.sol_rose_win") && ready("r7.em_vine_l")) ? 1 : 0;
+    const sig = `ct_vt_${side}_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
     if (_towerCache[side] && _towerCache[side].sig === sig) return _towerCache[side].canvas;
+    if (!rdy) return null;
 
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const o = cv.getContext("2d"); if (!o) return null;
     o.imageSmoothingEnabled = false;
-    const cx = Math.floor(w * 0.5), rBot = 52, fTop = 62;
+    const cx = Math.floor(w * 0.5), fTop = 62;
     const isWest = side === "west";
 
-    // Corps maçonnerie calcaire ivoire
-    fr(o, P.ivoryMid, 0, rBot, w, h - rBot);
-    for (let ty = rBot; ty < h; ty += 32) {
+    // 1. Maçonnerie basse calcaire ivoire
+    for (let ty = 52; ty < h; ty += 32) {
       for (let tx = 0; tx < w; tx += 32) {
         const ki = ((tx / 32 | 0) + (ty / 32 | 0)) % 3;
-        if (!spr(o, "r7.w_wall_f" + ki, tx, ty, 32, 32)) fr(o, ki & 1 ? P.ivory : P.ivoryHi, tx, ty, 32, 32);
+        spr(o, ty < 84 ? "r7.w_wall_b" + ki : "r7.w_wall_f" + ki, tx, ty, 32, 32);
       }
     }
-    fr(o, "rgba(255,246,222,0.42)", 0, rBot, w, h - rBot);
-    for (let ry = rBot + 10; ry < h; ry += 10) fr(o, "rgba(159,143,116,0.34)", 0, ry, w, 1);
+    fr(o, "rgba(255,246,220,0.18)", 0, 52, w, h - 52);
 
-    // Terrasse en tuiles terre cuite & créneaux ivoire/laiton
-    fr(o, P.ivoryDk, 0, 14, w, rBot - 12);
-    fr(o, P.terraDk, 2, 18, w - 4, rBot - 18);
-    fr(o, P.terra, 4, 20, w - 8, rBot - 22);
-    for (let ry = 23; ry < rBot - 4; ry += 7) {
-      fr(o, ry % 14 === 0 ? "#cf8250" : P.terra, 4, ry, w - 8, 5);
-      fr(o, P.terraDk, 4, ry + 5, w - 8, 2);
+    // 2. Couronne crénelée & toiture pavillon réelle
+    for (let tx = 0; tx < w; tx += 32) {
+      const k = tx === 0 ? "r7.w_ramp_tl" : tx + 32 >= w ? "r7.w_ramp_tr" : "r7.w_ramp_t";
+      spr(o, k, tx, 18, 32, 32);
+      sprClean(o, "r7.sol_bal_t", tx, 6, 32, 16);
     }
-    // Touches de mousse émeraude sur le toit
-    fr(o, "rgba(45,138,94,0.44)", 10, 29, 20, 6); fr(o, "rgba(140,227,168,0.28)", 12, 30, 9, 3);
-    fr(o, "rgba(45,138,94,0.40)", w - 30, 35, 18, 5);
+    sprClean(o, isWest ? "r7.sol_pav_blue_sm" : "r7.sol_pav_red_sm", 4, 14, w - 8, 56);
+    sprClean(o, "r7.em_bush_0", 8, 30, 18, 16);
+    sprClean(o, "r7.em_bush_1", w - 26, 32, 18, 16);
 
-    // Merlons crénelés coiffés de laiton
-    for (let mx = 2; mx < w - 6; mx += 16) {
-      fr(o, P.ivorySh, mx, 6, 12, 12);
-      fr(o, P.ivoryHi, mx + 1, 7, 10, 8);
-      fr(o, P.brLt, mx, 6, 12, 2);
-    }
-    fr(o, P.br, 0, 17, w, 3); fr(o, P.brHi, 0, 17, w, 1);
-    fr(o, P.ivorySh, 0, rBot - 2, w, 4); fr(o, P.ivoryHi, 2, rBot - 1, w - 4, 2);
-    fr(o, P.br, 0, rBot + 2, w, 3); fr(o, P.brHi, 0, rBot + 2, w, 1);
+    // 3. Tourelle-coupole centrale (glacis émeraude/turquoise Ouest ou or solaire Est)
+    drawTintedTower(o, "r7.w_tower_full", cx - 30, 0, 60, 68,
+      isWest ? "rgba(32,174,158,0.34)" : "rgba(232,196,88,0.32)");
+    sprClean(o, "r7.sol_rose_win", cx - 9, 20, 18, 18);
+    sprClean(o, "r7.crest_w_0", cx - 9, 2, 18, 18);
 
-    // Grande coupole côtelée turquoise/émeraude (Ouest) ou turquoise/or (Est) à flèche solaire
-    const dW = 72, dH = 38, dB = 47;
-    o.save();
-    o.fillStyle = P.brDk; o.beginPath(); o.ellipse(cx, dB, dW * 0.5 + 3, dH + 2, 0, Math.PI, 0); o.fill();
-    const dg = o.createRadialGradient(cx - 10, dB - 20, 4, cx, dB - 6, 44);
-    if (isWest) {
-      dg.addColorStop(0, P.emHi); dg.addColorStop(0.32, P.watLt); dg.addColorStop(0.72, P.wat); dg.addColorStop(1, P.watDeep);
-    } else {
-      dg.addColorStop(0, "#fff2c2"); dg.addColorStop(0.30, P.watHi); dg.addColorStop(0.68, P.wat); dg.addColorStop(1, P.watDeep);
-    }
-    o.fillStyle = dg; o.beginPath(); o.ellipse(cx, dB, dW * 0.5, dH, 0, Math.PI, 0); o.fill();
-    [-0.74, -0.38, 0, 0.38, 0.74].forEach(f => {
-      o.strokeStyle = f === 0 ? P.brHi : P.brLt;
-      o.lineWidth = f === 0 ? 2.4 : 1.5;
-      o.beginPath(); o.moveTo(cx, dB - dH);
-      o.quadraticCurveTo(cx + f * dW * 0.56, dB - dH * 0.50, cx + f * dW * 0.46, dB);
-      o.stroke();
-    });
-    // Tambour de coupole en ivoire & anneau or
-    fr(o, P.ivory, cx - dW * 0.5 - 3, dB - 2, dW + 6, 8);
-    fr(o, P.br, cx - dW * 0.5 - 4, dB - 3, dW + 8, 2);
-    fr(o, P.brLt, cx - dW * 0.5 - 4, dB + 5, dW + 8, 2);
-    // Flèche & disque solaire dorés
-    fr(o, P.brLt, cx - 2, dB - dH - 9, 4, 9);
-    el(o, P.brDk, cx, dB - dH - 8, 5.2, 5.2);
-    el(o, P.brHi, cx, dB - dH - 8, 3.0, 3.0);
-    o.restore();
+    // 4. Façade : 4 colonnes cannelées, 2 lancettes, portail fortifié & blason
+    [2, 34, w - 50, w - 18].forEach(px => sprClean(o, "r7.w_cpillar_v", px, fTop, 16, h - fTop));
+    sprClean(o, "r7.sol_win_t0", 17, fTop + 12, 16, 30);
+    sprClean(o, "r7.sol_win_t1", w - 33, fTop + 12, 16, 30);
+    sprClean(o, "r7.w_cgate_c", cx - 21, h - 52, 42, 52);
+    sprClean(o, isWest ? "r7.crest_w_1" : "r7.crest_w_2", cx - 11, h - 65, 22, 22);
+    sprClean(o, "r7.sol_rose_win", cx - 7, h - 61, 14, 14);
 
-    // Frise géométrique, 4 pilastres cannelés & 2 lancettes vitrées
-    fr(o, P.ivoryDk, 0, rBot + 5, w, 6);
-    for (let gx = 6; gx < w - 8; gx += 14) {
-      fr(o, isWest ? P.em : P.terra, gx, rBot + 6, 8, 4);
-      fr(o, P.brHi, gx + 2, rBot + 7, 4, 2);
-    }
-    [4, 34, w - 44, w - 14].forEach(px => drawIvoryPilaster(o, px, fTop - 2, 10, h - fTop));
-    drawCitadelLancet(o, 18, fTop + 10, 12, 26, true);
-    drawCitadelLancet(o, w - 30, fTop + 10, 12, 26, false);
-
-    // Niche centrale en bronze avec emblème solaire rayonnant
-    const dx = cx - 14, dw = 28, dy = fTop + 18;
-    o.save();
-    o.fillStyle = P.ivorySh; o.beginPath(); o.arc(cx, dy + 10, dw * 0.5 + 3, Math.PI, 0);
-    o.lineTo(dx + dw + 3, h); o.lineTo(dx - 3, h); o.closePath(); o.fill();
-    o.fillStyle = P.brLt; o.beginPath(); o.arc(cx, dy + 10, dw * 0.5 + 1, Math.PI, 0);
-    o.lineTo(dx + dw + 1, h); o.lineTo(dx - 1, h); o.closePath(); o.fill();
-    o.fillStyle = "#3f2e22"; o.beginPath(); o.arc(cx, dy + 10, dw * 0.5 - 2, Math.PI, 0);
-    o.lineTo(dx + dw - 2, h); o.lineTo(dx + 2, h); o.closePath(); o.fill();
-    fr(o, P.br, cx - 1, dy + 2, 2, h - dy - 2);
-    fr(o, P.brLt, dx + 4, dy + 19, dw - 8, 2);
-    fr(o, P.brLt, dx + 4, dy + 30, dw - 8, 2);
-    el(o, P.brDk, cx, dy - 2, 6.2, 6.2);
-    el(o, P.brHi, cx, dy - 2, 3.6, 3.6);
-    o.restore();
-
-    // Lierre émeraude tombant sur la maçonnerie
-    [[12, rBot + 6, 7, 18], [w - 19, rBot + 6, 7, 21]].forEach(([vx, vy, vw, vh]) => {
-      fr(o, P.emDk, vx, vy, vw, vh); fr(o, P.emLt, vx + 2, vy + 2, vw - 4, vh - 5);
-    });
-    fr(o, P.ivorySh, 0, h - 3, w, 3);
+    // 5. Lierre émeraude tombant & filet laiton final
+    sprClean(o, "r7.em_vine_l", 10, 54, 18, 22);
+    sprClean(o, "r7.em_vine_d", w - 28, 54, 18, 22);
+    fr(o, P.brLt, 0, h - 3, w, 1);
+    fr(o, P.ivorySh, 0, h - 2, w, 2);
     _towerCache[side] = { sig, canvas: cv };
     return cv;
   }
 
-  /* === 7. PILIERS D'ARCHE TRIOMPHALE & COURTINE CRÉNELÉE === */
+  /* === 6. PILIERS D'ARCHE TRIOMPHALE & COURTINE CRÉNELÉE (VRAIES TUILES) === */
   function findArchPier(s, r, c) {
     const ar = s && s.landmarks && s.landmarks.citadelArches;
     if (!ar) return null;
@@ -406,25 +307,25 @@
     const b = pr.box, isBot = r === b.y1, isTop = r === b.y0, isOut = pr.side === "L" ? c === b.x0 : c === b.x1;
     fr(ctx, P.ivoryDk, sx, sy, T, T);
     if (!spr(ctx, isBot ? "r7.w_wall_f1" : isTop ? "r7.w_ramp_t" : "r7.w_wall_b1", sx, sy, T, T)) fr(ctx, P.ivory, sx, sy, T, T);
-    fr(ctx, "rgba(255,244,218,0.34)", sx, sy, T, T);
-    for (let x = 5; x < T - 4; x += 6) {
-      fr(ctx, "rgba(159,143,116,0.38)", sx + x, sy + 2, 2, T - 4);
-      fr(ctx, "rgba(255,248,228,0.45)", sx + x + 2, sy + 2, 1, T - 4);
+    fr(ctx, "rgba(255,244,218,0.18)", sx, sy, T, T);
+    if (!isTop) {
+      const colX = isOut ? (pr.side === "L" ? sx + 2 : sx + 10) : (pr.side === "L" ? sx + 10 : sx + 2);
+      sprClean(ctx, "r7.w_cpillar_v", colX, sy - (isBot ? 6 : 0), 20, T + (isBot ? 6 : 2));
     }
     if (isOut) fr(ctx, P.ivorySh, pr.side === "L" ? sx : sx + T - 3, sy, 3, T);
     else fr(ctx, P.br, pr.side === "L" ? sx + T - 3 : sx, sy, 3, T);
     if (isTop) {
-      fr(ctx, P.terra, sx, sy + 2, T, 5);
-      fr(ctx, P.brLt, sx, sy + 7, T, 3);
-      fr(ctx, P.brHi, sx, sy + 7, T, 1);
+      sprClean(ctx, (c & 1) ? "r7.em_bush_0" : "r7.em_bush_1", sx + 4, sy + 2, 24, 18);
+      fr(ctx, P.brLt, sx, sy + T - 3, T, 2);
+      fr(ctx, P.brHi, sx, sy + T - 3, T, 1);
     } else if (isBot) {
-      fr(ctx, P.br, sx, sy + 18, T, 3);
-      fr(ctx, P.ivorySh, sx, sy + T - 4, T, 4);
-      if (!isOut) {
+      fr(ctx, P.ivorySh, sx, sy + T - 3, T, 3);
+      if (isOut) {
+        sprClean(ctx, pr.side === "L" ? "r7.em_vine_l" : "r7.em_vine_d", sx + 5, sy + 2, 22, 26);
+      } else {
         const p = osc(t, 2.3, pr.side === "L" ? 0 : 1.5);
-        el(ctx, P.brDk, sx + 16, sy + 11, 7, 7);
-        el(ctx, P.brLt, sx + 16, sy + 11, 5.2, 5.2);
-        el(ctx, `rgba(255,242,176,${(0.76 + 0.24 * p).toFixed(2)})`, sx + 16, sy + 11, 2.8, 2.8);
+        sprClean(ctx, "r7.crest_w_2", sx + 6, sy + 2, 20, 20);
+        drawGlow(ctx, sx + 16, sy + 12, 18 + p * 3, P.sunRgb, 0.22 + 0.08 * p);
       }
     }
     return true;
@@ -435,32 +336,26 @@
     if (r === cw.y0) {
       fr(ctx, P.ivoryMid, sx, sy, T, T);
       spr(ctx, "r7.w_ramp_t", sx, sy, T, T);
-      fr(ctx, "rgba(255,246,222,0.34)", sx, sy, T, T);
-      fr(ctx, "#fbf5e4", sx, sy, T, 2);
-      // 2 merlons crénelés coiffés de laiton
-      fr(ctx, P.ivorySh, sx + 2, sy + 3, 12, 10);
-      fr(ctx, P.ivoryHi, sx + 3, sy + 4, 10, 7);
-      fr(ctx, P.brLt, sx + 2, sy + 3, 12, 2);
-      fr(ctx, P.ivorySh, sx + 18, sy + 3, 12, 10);
-      fr(ctx, P.ivoryHi, sx + 19, sy + 4, 10, 7);
-      fr(ctx, P.brLt, sx + 18, sy + 3, 12, 2);
+      fr(ctx, "rgba(255,246,222,0.18)", sx, sy, T, T);
+      if (!sprClean(ctx, "r7.sol_bal_t", sx, sy, T, 18)) {
+        sprClean(ctx, "r7.sol_rwall_a", sx, sy + 2, T, 14);
+      }
       fr(ctx, P.br, sx, sy + T - 3, T, 3);
       fr(ctx, P.brHi, sx, sy + T - 3, T, 1);
-      if (h % 5 === 0) sprClean(ctx, "r7.em_bush_0", sx + 6, sy + 10, 20, 16);
+      if (h % 5 === 0) sprClean(ctx, (h & 1) ? "r7.em_bush_0" : "r7.em_bush_1", sx + 6, sy + 10, 20, 14);
     } else {
       fr(ctx, P.ivorySh, sx, sy, T, T);
       if (!spr(ctx, "r7.w_wall_f" + (h % 3), sx, sy, T, T)) fr(ctx, P.ivoryMid, sx, sy, T, T);
-      fr(ctx, "rgba(250,240,214,0.34)", sx, sy, T, T);
-      fr(ctx, "rgba(92,80,64,0.22)", sx, sy + 10, T, 1);
-      fr(ctx, "rgba(92,80,64,0.22)", sx, sy + 21, T, 1);
+      fr(ctx, "rgba(250,240,214,0.18)", sx, sy, T, T);
       fr(ctx, P.brLt, sx, sy, T, 2);
       fr(ctx, P.ivorySh, sx, sy + T - 3, T, 3);
-      if (c % 2 === 0) {
-        drawCitadelLancet(ctx, sx + 11, sy + 6, 10, 18, c % 4 === 0);
+      if (c % 3 === 1) {
+        sprClean(ctx, (c % 6 === 1) ? "r7.w_cwin_0" : "r7.w_cwin_2", sx + 8, sy + 3, 16, 24);
+        if (c % 6 === 1) drawGlow(ctx, sx + 16, sy + 13, 14, P.sunRgb, 0.14);
+      } else if (c % 6 === 4) {
+        sprClean(ctx, "r7.crest_w_1", sx + 8, sy + 7, 16, 16);
       } else if (h % 3 === 0) {
-        if (!sprClean(ctx, (h & 1) ? "r7.em_vine_l" : "r7.em_vine_d", sx + (h % 6), sy - 2, 22, 26)) {
-          fr(ctx, P.em, sx + 10, sy, 6, 17); fr(ctx, P.emLt, sx + 11, sy + 2, 4, 11);
-        }
+        sprClean(ctx, (h & 1) ? "r7.em_vine_l" : "r7.em_vine_d", sx + (h % 6), sy - 2, 22, 26);
       }
     }
     return true;
@@ -470,8 +365,8 @@
     const lm = s && s.landmarks;
     if (!lm) return false;
     const towers = [
-      { b: lm.westCitadelTower, side: "west", pri: P.em },
-      { b: lm.eastCitadelTower, side: "east", pri: P.terra }
+      { b: lm.westCitadelTower, side: "west", ban: "r7.rc_banner_g_2" },
+      { b: lm.eastCitadelTower, side: "east", ban: "r7.rc_banner_r_2" }
     ];
     for (let i = 0; i < towers.length; i++) {
       const it = towers[i];
@@ -480,10 +375,14 @@
         if (cv) {
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(cv, (c - b.x0) * T, (r - b.y0) * T, T, T, Math.round(sx), Math.round(sy), T, T);
-        } else { fr(ctx, P.ivory, sx, sy, T, T); fr(ctx, P.brLt, sx, sy, T, 2); }
-        // Bannières royales flottantes en temps réel sur les angles bas
+        } else {
+          spr(ctx, "r7.w_wall_f" + ((r + c) % 3), sx, sy, T, T);
+          fr(ctx, "rgba(255,244,218,0.18)", sx, sy, T, T);
+        }
+        // Bannières réelles ondulantes sur les angles bas
         if (r === b.y1 - 1 && (c === b.x0 || c === b.x1)) {
-          drawRoyalBanner(ctx, sx + 10, sy + 4, 12, 21, t, c * 0.7 + i, it.pri, P.brLt, P.brHi);
+          const sw = Math.round(Math.sin((t || 0) * 2.3 + c * 0.8 + i) * 1.0);
+          sprClean(ctx, it.ban, sx + 6 + sw, sy + 4, 20, 28);
         }
         // Scintillement solaire vivant à la pointe de chaque coupole
         if (r === b.y0 && (c === b.x0 + 1 || c === b.x0 + 2)) {
@@ -507,7 +406,7 @@
     return false;
   }
 
-  /* === 8. RELIEF : HALOS DISCRETS SUR LES PASSAGES & ESCALIERS === */
+  /* === 7. RELIEF : HALOS DISCRETS SUR LES PASSAGES & ESCALIERS === */
   function drawReliefTile(ctx, sx, sy, r, c, tile, rc, th, ex) {
     if (tile === T_PASSAGE && ex && ex.psgInfo) {
       const t = (rc && rc.t) || 0, p = osc(t, 2.6, r * 0.5 + c * 0.6);
@@ -515,10 +414,10 @@
       else drawGlow(ctx, sx + 16, sy + 16, 18, "66,198,217", 0.12 + 0.05 * p);
     }
     void th;
-    return false; // Laisse biome_ruines_solar.js dessiner herbes interactives et chevrons dorés
+    return false;
   }
 
-  /* === 9. ARCHES SURPLOMBANTES : ARCHE TRIOMPHALE & GRAND PORTAIL DE LA CITADELLE === */
+  /* === 8. ARCHES SURPLOMBANTES : ARCHE TRIOMPHALE & GRAND PORTAIL (VRAIES TUILES) === */
   function drawCitadelArch(ctx, ar, camX, camY, t, viewW) {
     const x0 = ar.x0 * T - camX, x1 = (ar.x1 + 1) * T - camX, pw = x1 - x0;
     const isGate = ar.style === "citadel_gate";
@@ -526,35 +425,35 @@
     const ah = isGate ? 44 : 38, cx = (x0 + x1) * 0.5;
     if (x1 < -40 || x0 > (viewW || 448) + 40) return;
 
-    // Ombre portée douce sous l'arche
     fr(ctx, "rgba(64,54,36,0.24)", x0 + 60, ay + ah + 14, pw - 120, 12);
-    // Merlons crénelés couronnant l'arche
-    for (let mx = x0 + 4; mx < x1 - 12; mx += 18) {
-      fr(ctx, P.ivorySh, mx, ay - 9, 12, 10);
-      fr(ctx, P.ivoryHi, mx + 1, ay - 8, 10, 7);
-      fr(ctx, P.brLt, mx, ay - 9, 12, 2);
+    // Architrave tuile par tuile + parapet sculpté
+    let drewAny = false;
+    for (let tx = x0, i = 0; tx < x1; tx += T, i++) {
+      const tw = Math.min(T, x1 - tx);
+      ctx.save(); ctx.beginPath(); ctx.rect(tx, ay, tw, ah); ctx.clip();
+      const topOk = spr(ctx, "r7.w_ramp_t", tx, ay - 2, T, 16);
+      const midOk = spr(ctx, "r7.w_wall_f" + (i % 3), tx, ay + 10, T, ah - 8);
+      if (topOk || midOk) drewAny = true;
+      ctx.restore();
+      sprClean(ctx, "r7.sol_bal_t", tx, ay - 10, tw, 14);
     }
-    // Architrave calcaire ivoire & double corniche laiton
-    fr(ctx, P.ivorySh, x0 - 4, ay - 2, pw + 8, ah + 4);
-    fr(ctx, P.ivory, x0, ay, pw, ah - 2);
-    fr(ctx, P.ivoryHi, x0, ay, pw, 6);
-    fr(ctx, P.br, x0 - 3, ay - 2, pw + 6, 3);
-    fr(ctx, P.brHi, x0, ay - 2, pw, 1);
-
-    // Frise impériale terre cuite / turquoise / laiton
-    fr(ctx, isGate ? P.watDeep : P.terra, x0 + 4, ay + 10, pw - 8, isGate ? 10 : 8);
-    for (let x = x0 + 10; x < x1 - 12; x += 18) {
-      fr(ctx, isGate ? P.watHi : P.emLt, x, ay + 12, 10, isGate ? 5 : 4);
-      fr(ctx, P.brHi, x + 3, ay + 13, 4, 2);
+    if (!drewAny) fr(ctx, P.ivory, x0, ay, pw, ah);
+    else fr(ctx, "rgba(255,244,218,0.16)", x0, ay, pw, ah);
+    // Mousses & blasons latéraux
+    for (let bx = x0 + 8, i = 0; bx < x1 - 18; bx += 30, i++) {
+      if (Math.abs(bx + 10 - cx) < 30) continue;
+      sprClean(ctx, (i & 1) ? "r7.em_bush_0" : "r7.em_bush_1", bx, ay - 8, 18, 14);
     }
-    fr(ctx, P.br, x0 - 2, ay + (isGate ? 22 : 19), pw + 4, 4);
-    fr(ctx, P.brHi, x0, ay + (isGate ? 22 : 19), pw, 1);
-    fr(ctx, P.ivoryDk, x0, ay + (isGate ? 26 : 23), pw, isGate ? 16 : 13);
-    for (let x = x0 + 6; x < x1 - 8; x += 10) fr(ctx, P.ivoryHi, x, ay + (isGate ? 30 : 26), 5, 5);
+    sprClean(ctx, "r7.crest_w_1", x0 + 36, ay + 9, 18, 18);
+    sprClean(ctx, "r7.crest_w_1", x1 - 54, ay + 9, 18, 18);
+    // Liserés laiton de finition
+    fr(ctx, P.brLt, x0, ay, pw, 2);
+    fr(ctx, P.brHi, x0, ay, pw, 1);
+    fr(ctx, P.br, x0, ay + ah - 3, pw, 2);
+    fr(ctx, P.ivorySh, x0, ay + ah - 1, pw, 2);
 
-    // Emblème central : Couronne solaire rayonnante (Portail) ou Bouclier solaire (Arche Triomphale)
-    const p = osc(t, 1.9, isGate ? 0.6 : 0);
-    const cy = ay + (isGate ? 11 : 13), rO = isGate ? 22 : 18;
+    // Médaillon solaire central : couronne dorée tournante sur citadel_gate + vraies tuiles
+    const p = osc(t, 1.9, isGate ? 0.6 : 0), cy = ay + (isGate ? 16 : 15);
     if (isGate) {
       ctx.save();
       ctx.translate(cx, cy);
@@ -563,44 +462,43 @@
         const a = (i / 12) * 6.2832;
         ctx.fillStyle = (i & 1) ? P.brLt : P.brHi;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (rO + 9), Math.sin(a) * (rO + 9));
-        ctx.lineTo(Math.cos(a + 0.18) * (rO - 2), Math.sin(a + 0.18) * (rO - 2));
-        ctx.lineTo(Math.cos(a - 0.18) * (rO - 2), Math.sin(a - 0.18) * (rO - 2));
+        ctx.moveTo(Math.cos(a) * 29, Math.sin(a) * 29);
+        ctx.lineTo(Math.cos(a + 0.18) * 18, Math.sin(a + 0.18) * 18);
+        ctx.lineTo(Math.cos(a - 0.18) * 18, Math.sin(a - 0.18) * 18);
         ctx.closePath(); ctx.fill();
       }
       ctx.restore();
+      if (!sprClean(ctx, "r7.crest_w_0", cx - 20, cy - 20, 40, 40)) el(ctx, P.brLt, cx, cy, 18, 18);
+      sprClean(ctx, "r7.sol_win_r1", cx - 11, cy - 11, 22, 22);
+      drawGlow(ctx, cx, cy, 58 + p * 7, P.sunRgb, 0.24 + 0.06 * p);
+      drawGlow(ctx, cx, cy, 30 + p * 4, "66,198,217", 0.14 + 0.05 * p);
+    } else {
+      if (!sprClean(ctx, "r7.crest_w_0", cx - 18, cy - 18, 36, 36)) el(ctx, P.brLt, cx, cy, 16, 16);
+      sprClean(ctx, "r7.sol_rose_win", cx - 10, cy - 10, 20, 20);
+      drawGlow(ctx, cx, cy, 42 + p * 6, P.sunRgb, 0.18 + 0.06 * p);
     }
-    el(ctx, P.ivorySh, cx, cy, rO, rO);
-    el(ctx, P.brDk, cx, cy, rO - 2.5, rO - 2.5);
-    el(ctx, P.brLt, cx, cy, rO - 5.5, rO - 5.5);
-    el(ctx, `rgba(255,232,148,${(0.76 + 0.24 * p).toFixed(2)})`, cx, cy, (isGate ? 11 : 8) + p, (isGate ? 11 : 8) + p);
-    el(ctx, isGate ? P.watHi : "#fffbe6", cx, cy, isGate ? 5.2 : 3.6, isGate ? 5.2 : 3.6);
-    drawGlow(ctx, cx, cy, (isGate ? 58 : 42) + p * 7, P.sunRgb, (isGate ? 0.24 : 0.18) + 0.06 * p);
 
-    // Guirlandes de lierre émeraude & bannières royales flottantes
-    [x0 + 14, x1 - 24].forEach((vx, i) => {
-      const vh = 13 + i * 5;
-      fr(ctx, P.emDk, vx, ay + ah - 2, 9, vh);
-      fr(ctx, P.emLt, vx + 2, ay + ah, 5, vh - 4);
+    // Lierres émeraude & bannières flottantes réelles
+    [x0 + 12, x1 - 30].forEach((vx, i) => {
+      sprClean(ctx, i & 1 ? "r7.em_vine_d" : "r7.em_vine_l", vx, ay + ah - 7, 20, 24);
     });
-    drawRoyalBanner(ctx, x0 + 38, ay + ah - 4, 10, 18, t, 0.2, P.em, P.brLt, P.brHi);
-    drawRoyalBanner(ctx, x1 - 48, ay + ah - 4, 10, 18, t, 1.4, P.terra, P.brLt, P.brHi);
+    const sw = Math.round(Math.sin((t || 0) * 2.4) * 1.0);
+    sprClean(ctx, "r7.rc_banner_g_2", x0 + 36 + sw, ay + ah - 6, 18, 26);
+    sprClean(ctx, "r7.rc_banner_r_2", x1 - 54 - sw, ay + ah - 6, 18, 26);
   }
 
-  /* === 10. AMBIANCE : ARCHES, HALOS & POUSSIÈRES D'OR / ÉMERAUDE === */
+  /* === 9. AMBIANCE : ARCHES, HALOS & POUSSIÈRES D'OR / ÉMERAUDE === */
   function drawAtmosphere(rc, th) {
     if (!rc || !rc.ctx) return;
     const ctx = rc.ctx, s = rc.session, lm = s && s.landmarks;
     const w = rc.viewW || rc.VIEW_W || 448, h = rc.viewH || rc.VIEW_H || 352;
     const cx = rc.camX || 0, cy = rc.camY || 0, t = rc.t || 0;
     const p = osc(t, 2.0, 0.3);
-    // 1. Arche Triomphale & Grand Portail de la Citadelle
     if (lm && lm.citadelArches) {
       for (let i = 0; i < lm.citadelArches.length; i++) {
         drawCitadelArch(ctx, lm.citadelArches[i], cx, cy, t, w);
       }
     }
-    // 2. Halos des 2 Tours-Portes de la Citadelle
     if (lm && lm.westCitadelTower) {
       const b = lm.westCitadelTower;
       drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, (b.y0 + 0.9) * T - cy, 86 + p * 8, "74,184,125", 0.16 + 0.05 * p);
@@ -611,7 +509,6 @@
       drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, (b.y0 + 0.9) * T - cy, 86 + p * 8, "66,198,217", 0.16 + 0.05 * p);
       drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, b.y0 * T - cy, 46 + p * 5, P.sunRgb, 0.18 + 0.06 * p);
     }
-    // 3. Rosace Impériale, foyer du Bivouac, 6 obélisques & 8 déversoirs
     if (lm && lm.citadelPlaza) {
       drawGlow(ctx, (lm.citadelPlaza.x + 0.5) * T - cx, (lm.citadelPlaza.y + 0.5) * T - cy, 84 + p * 8, P.sunRgb, 0.13 + 0.05 * p);
     }
@@ -630,7 +527,6 @@
         drawGlow(ctx, (sp.x + 0.5) * T - cx, (sp.y + 0.7) * T - cy, 34 + p * 4, "168,240,247", 0.10 + 0.04 * p);
       }
     }
-    // 4. 16 particules dérivantes (poussières d'or solaire & feuilles émeraude)
     for (let i = 0; i < 16; i++) {
       const sd = (i * 2654435761) >>> 0, tw = osc(t, 1.5 + (i % 4) * 0.35, sd & 63);
       if (tw < 0.24) continue;
@@ -647,7 +543,7 @@
   RS.registerZone("ruines_bastion", { drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere });
 
   WE.RUINES_PARVIS = {
-    VERSION: "V8.0-v80i",
+    VERSION: "V8.0-v80z",
     drawMoatSpoutsInTile, drawCitadelPlazaInTile, drawBivouacHearth, drawCitadelObelisk,
     getCitadelTowerCanvas, drawArchPierTile, drawCurtainWallTile, drawCitadelArch,
     drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere

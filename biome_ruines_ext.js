@@ -541,7 +541,7 @@ window._WE = window._WE || {};
         ],
         citadelObelisks: [
           { x: 16, y: 32 }, { x: 22, y: 32 },
-          { x: 15, y: 12 }, { x: 23, y: 12 },
+          { x: 14, y: 12 }, { x: 24, y: 12 },
           { x: 10, y: 6 }, { x: 28, y: 6 }
         ],
         stairs: [
@@ -553,10 +553,9 @@ window._WE = window._WE || {};
         ],
         pillars: [
           { x: 17, y: 31 }, { x: 21, y: 31 },
-          { x: 17, y: 24 }, { x: 21, y: 24 },
-          { x: 16, y: 21 }, { x: 22, y: 21 },
+          { x: 14, y: 24 }, { x: 17, y: 24 }, { x: 21, y: 24 }, { x: 24, y: 24 },
           { x: 16, y: 11 }, { x: 22, y: 11 },
-          { x: 16, y: 9 }, { x: 22, y: 9 },
+          { x: 14, y: 10 }, { x: 24, y: 10 },
           { x: 17, y: 3 }, { x: 21, y: 3 }
         ],
         brokenColumns: [
@@ -565,15 +564,15 @@ window._WE = window._WE || {};
           { x: 33, y: 24 }
         ],
         statues: [
-          { x: 16, y: 13, kind: "automaton" }, { x: 22, y: 13, kind: "automaton" },
+          { x: 15, y: 13, kind: "automaton" }, { x: 23, y: 13, kind: "automaton" },
           { x: 16, y: 8, kind: "warden" }, { x: 22, y: 8, kind: "warden" }
         ],
         braziers: [
-          { x: 18, y: 33 }, { x: 22, y: 33 },
+          { x: 17, y: 33 }, { x: 22, y: 33 },
           { x: 17, y: 27 }, { x: 21, y: 27 },
-          { x: 17, y: 17 }, { x: 21, y: 17 },
-          { x: 17, y: 13 }, { x: 21, y: 13 },
-          { x: 17, y: 4 }, { x: 21, y: 4 }
+          { x: 15, y: 17 }, { x: 23, y: 17 },
+          { x: 15, y: 11 }, { x: 23, y: 11 },
+          { x: 17, y: 7 }, { x: 21, y: 7 }
         ],
         lanterns: [
           { x: 13, y: 27 }, { x: 16, y: 27 },
@@ -582,9 +581,9 @@ window._WE = window._WE || {};
           { x: 7, y: 4 }, { x: 31, y: 4 }
         ],
         banners: [
-          { x: 16, y: 33, color: "emerald" }, { x: 23, y: 33, color: "terra" },
-          { x: 15, y: 21, color: "terra" }, { x: 23, y: 21, color: "emerald" },
-          { x: 17, y: 6, color: "emerald" }, { x: 21, y: 6, color: "terra" }
+          { x: 15, y: 33, color: "emerald" }, { x: 24, y: 33, color: "terra" },
+          { x: 13, y: 21, color: "terra" }, { x: 25, y: 21, color: "emerald" },
+          { x: 16, y: 6, color: "emerald" }, { x: 22, y: 6, color: "terra" }
         ],
         fences: [
           { x: 6, y: 27 }, { x: 7, y: 27 }, { x: 10, y: 27 }, { x: 11, y: 27 },
@@ -599,14 +598,14 @@ window._WE = window._WE || {};
           { x: 5, y: 14 }, { x: 33, y: 14 }
         ],
         props: [
-          { x: 13, y: 26, kind: "crate_ruin" }, { x: 14, y: 27, kind: "bench" },
-          { x: 24, y: 27, kind: "tablet_stack" }, { x: 25, y: 26, kind: "gear_heap" },
+          { x: 12, y: 27, kind: "crate_ruin" }, { x: 14, y: 27, kind: "bench" },
+          { x: 24, y: 27, kind: "tablet_stack" }, { x: 25, y: 27, kind: "gear_heap" },
           { x: 6, y: 24, kind: "monolith" }, { x: 32, y: 24, kind: "monolith" },
           { x: 11, y: 16, kind: "bench" }, { x: 27, y: 16, kind: "bench" },
           { x: 5, y: 7, kind: "tablet_stack" }, { x: 33, y: 7, kind: "gear_heap" }
         ],
         signs: [
-          { x: 22, y: 34, text: "O : Engrenages · S : Remparts d'Ivoire · N : Antichambre" },
+          { x: 23, y: 33, text: "O : Engrenages · S : Remparts d'Ivoire · N : Antichambre" },
           { x: 14, y: 21, text: "N : Grand Portail de la Citadelle · O : Galerie des Engrenages" }
         ]
       }
@@ -749,7 +748,7 @@ window._WE = window._WE || {};
         ],
         pillars: [
           { x: 11, y: 26 }, { x: 16, y: 26 }, { x: 20, y: 26 }, { x: 25, y: 26 },
-          { x: 12, y: 11 }, { x: 24, y: 11 },
+          { x: 11, y: 11 }, { x: 25, y: 11 },
           { x: 12, y: 18 }, { x: 24, y: 18 },
           { x: 16, y: 4 }, { x: 20, y: 4 },
           { x: 5, y: 14 }, { x: 8, y: 14 }, { x: 28, y: 14 }, { x: 31, y: 14 }
@@ -766,10 +765,10 @@ window._WE = window._WE || {};
           { x: 8, y: 32 }, { x: 12, y: 32 },
           { x: 22, y: 32 }, { x: 26, y: 32 },
           { x: 16, y: 27 }, { x: 20, y: 27 },
-          { x: 16, y: 20 }, { x: 20, y: 20 },
+          { x: 14, y: 18 }, { x: 22, y: 18 },
           { x: 16, y: 11 }, { x: 20, y: 11 },
           { x: 16, y: 6 }, { x: 20, y: 6 },
-          { x: 16, y: 3 }, { x: 20, y: 3 }
+          { x: 16, y: 2 }, { x: 20, y: 2 }
         ],
         lanterns: [
           { x: 15, y: 32 }, { x: 21, y: 32 },
@@ -780,7 +779,7 @@ window._WE = window._WE || {};
         banners: [
           { x: 9, y: 26, color: "emerald" }, { x: 26, y: 26, color: "terra" },
           { x: 14, y: 21, color: "terra" }, { x: 22, y: 21, color: "emerald" },
-          { x: 15, y: 4, color: "emerald" }, { x: 21, y: 4, color: "terra" }
+          { x: 14, y: 4, color: "emerald" }, { x: 22, y: 4, color: "terra" }
         ],
         fences: [
           { x: 6, y: 26 }, { x: 7, y: 26 }, { x: 8, y: 26 },
@@ -804,7 +803,7 @@ window._WE = window._WE || {};
         ],
         signs: [
           { x: 13, y: 32, text: "SO : Galerie des Engrenages · S : Parvis de la Citadelle · N : Portail du Souverain" },
-          { x: 22, y: 20, text: "N : Salle du Souverain Déchu · O/E : Chapelles-Reliquaires" }
+          { x: 23, y: 14, text: "N : Salle du Souverain Déchu · O/E : Chapelles-Reliquaires" }
         ]
       }
     });
