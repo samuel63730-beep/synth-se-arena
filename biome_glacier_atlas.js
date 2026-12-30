@@ -18,7 +18,7 @@
     fd_caves_minerals_medium: { url: "assets/tiles/fdr/fd_caves_minerals_medium.png", tile: 16, cols: 20, rows: 12 },
     fd_castle:                { url: "assets/tiles/fdr/fd_castle.png",                tile: 16, cols: 32, rows: 16 }
   });
-  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior", "fdr_blacksmith", "fdr_castle"]);
+  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior", "fdr_blacksmith", "fdr_castle", "fdr_dungeon"]);
   var POS9 = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
 
   function addG(dst, tbl) {
@@ -58,7 +58,7 @@
   function buildGlacierCoords() {
     var d = {
       fd_winter_village: {}, fd_caves_minerals_medium: {}, fd_castle: {},
-      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}, fdr_blacksmith: {}, fdr_castle: {}
+      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}, fdr_blacksmith: {}, fdr_castle: {}, fdr_dungeon: {}
     };
 
     // 1. fd_winter_village (512x560, 32x35)
@@ -105,6 +105,7 @@
       "pine_round_a":[96,32,32,32],"pine_round_b":[96,64,32,32],"pine_round_c":[448,256,32,32],
       "pine_round_d":[480,256,32,32],"pine_round_e":[96,32,32,32],"pine_round_f":[480,256,32,32],
       "pine_lg_a":[416,416,48,48],"pine_lg_b":[464,416,48,48],"pine_lg_c":[416,464,48,48],"pine_lg_d":[464,464,48,48],
+      "fcanopy_a":[128,32,32,16],"fcanopy_b":[192,32,32,16],
       "lamp_0":[96,96,16,32],"lamp_1":[112,96,16,32],"lamp_2":[128,96,16,32],
       "lamp_3":[144,96,16,32],"lamp_4":[160,96,16,32],"lamp_5":[176,96,16,32],
       "lamp_tall_0":[192,192,16,32],"lamp_tall_1":[208,192,16,32],"lamp_tall_2":[224,192,16,32],"lamp_tall_3":[240,192,16,32],
@@ -195,12 +196,14 @@
       "carch_a":[0,480,48,32],"carch_open":[96,480,32,32],"cstair_w":[0,416,64,48],
       "cpillar_a":[320,272,16,32],"cpillar_b":[336,272,16,32],
       "cstala_a":[384,336,16,32],"cstala_b":[400,336,16,32],
+      "crys_shard":[400,336,16,32],"crys_obelisk":[416,336,16,32],
       "mine_arch":[400,128,48,32],"mine_open":[448,160,48,32]
     });
     for (var bf = 0; bf < 8; bf++) {
       fc["g6.brazier_" + bf] = [256 + bf * 16, 416, 16, 32];
       fc["g6.brazier_sm_" + bf] = [256 + bf * 16, 464, 16, 16];
       fc["g6.fcry_" + bf] = [384 + bf * 16, 480, 16, 32];
+      fc["g6.runestone_" + bf] = [384 + bf * 16, 416, 16, 16];
     }
 
     // 6. fdr_interior (768x512, 48x32)
@@ -300,6 +303,11 @@
       rca["g6.rc_braz_s" + cbf] = [48 + cbf * 16, 288, 16, 24];
     }
 
+    // 10. fdr_dungeon (512x512, 32x32) — stèles runiques violettes
+    addP(d.fdr_dungeon, {
+      "stele_rune_lit":[448,304,16,16],"stele_rune_off":[384,304,16,16]
+    });
+
     return d;
   }
 
@@ -359,7 +367,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v80r", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    VERSION: "V8.0-v80s", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
     COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
     register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
   });

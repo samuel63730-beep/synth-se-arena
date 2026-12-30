@@ -817,6 +817,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillGrass(34, 21, 2.0, 1.4);
     fillGrass(10, 9, 2.2, 1.4);
     fillGrass(29, 9, 2.2, 1.4);
+    g[31][9] = T_FLOOR; g[31][8] = T_FLOOR;
 
     // 5. Sentiers sur terre uniquement (0 débordement sur les failles)
     paintLandPath([[19, 38], [19, 29]], 3);
@@ -888,7 +889,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 36, y: 22, kind: "tree_ice" }, { x: 31, y: 22, kind: "pine_snow" }
         ],
         crystals: [
-          { x: 5, y: 22 }, { x: 5, y: 17, color: "slate" }, { x: 15, y: 18 }, { x: 24, y: 22 },
+          { x: 3, y: 23 }, { x: 2, y: 18, color: "slate" }, { x: 16, y: 22 }, { x: 24, y: 22 },
           { x: 13, y: 3, color: "gold" }, { x: 27, y: 3 }, { x: 35, y: 10 }, { x: 4, y: 10, color: "slate" }
         ],
         boulders: [
@@ -899,7 +900,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         lanterns: [
           { x: 6, y: 29 }, { x: 9, y: 29 }, { x: 17, y: 29 }, { x: 21, y: 29 }, { x: 32, y: 29 }, { x: 35, y: 29 },
           { x: 6, y: 11 }, { x: 9, y: 11 }, { x: 18, y: 11 }, { x: 22, y: 11 }, { x: 32, y: 11 }, { x: 35, y: 11 },
-          { x: 4, y: 19 }, { x: 4, y: 21 }, { x: 18, y: 3 }, { x: 22, y: 3 }, { x: 11, y: 30 }
+          { x: 4, y: 19 }, { x: 4, y: 21 }, { x: 18, y: 3 }, { x: 22, y: 3 }
         ],
         braziers: [
           { x: 17, y: 17 }, { x: 23, y: 17 }, { x: 17, y: 23 }, { x: 23, y: 23 },
@@ -925,7 +926,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 18, y: 16, kind: "rope_anchor" }, { x: 32, y: 15, kind: "rope_anchor" },
           { x: 10, y: 18, kind: "rope_anchor" }, { x: 30, y: 17, kind: "rope_anchor" },
           { x: 12, y: 33, kind: "sled_snow" },
-          { x: 6, y: 23, kind: "icicle_spire" }, { x: 35, y: 23, kind: "icicle_spire" },
+          { x: 6, y: 23, kind: "icicle_spire" }, { x: 37, y: 23, kind: "icicle_spire" },
           { x: 16, y: 11, kind: "icicle_spire" }, { x: 29, y: 11, kind: "icicle_spire" },
           { x: 14, y: 32, kind: "crevasse_crack" }, { x: 22, y: 31, kind: "crevasse_crack" },
           { x: 19, y: 10, kind: "crevasse_crack" }, { x: 21, y: 9, kind: "crevasse_crack" },
@@ -1082,9 +1083,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 19, y0: 23, x1: 20, y1: 28, orient: "v", style: "mine" }
         ],
         crystals: [
-          { x: 14, y: 15 }, { x: 24, y: 15 }, { x: 14, y: 18 }, { x: 24, y: 20 },
+          { x: 14, y: 15 }, { x: 24, y: 20 },
           { x: 18, y: 21 }, { x: 15, y: 5 }, { x: 21, y: 5, color: "gold" },
-          { x: 30, y: 15 }, { x: 32, y: 20, color: "slate" }, { x: 30, y: 25 },
+          { x: 29, y: 20 }, { x: 32, y: 20, color: "slate" }, { x: 30, y: 25 },
           { x: 23, y: 32 }, { x: 29, y: 31, color: "slate" }, { x: 5, y: 23 },
           { x: 10, y: 24, color: "gold" }, { x: 12, y: 8, color: "slate" }
         ],
@@ -1094,8 +1095,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 15, y: 7, kind: "ice_pillar" }, { x: 21, y: 7, kind: "ice_pillar" }
         ],
         lanterns: [
-          { x: 24, y: 32 }, { x: 28, y: 32 }, { x: 24, y: 28 }, { x: 31, y: 16 },
-          { x: 31, y: 20 }, { x: 16, y: 13 }, { x: 20, y: 13 }, { x: 16, y: 3 },
+          { x: 24, y: 32 }, { x: 28, y: 32 }, { x: 24, y: 28 }, { x: 30, y: 17 },
+          { x: 30, y: 20 }, { x: 16, y: 13 }, { x: 20, y: 13 }, { x: 16, y: 3 },
           { x: 20, y: 3 }, { x: 14, y: 19 }, { x: 6, y: 25 }, { x: 13, y: 6 }
         ],
         signs: [{ x: 24, y: 31, text: "N : Bastion · E : Crevasses · O : Bassin des Géodes" }],
@@ -1106,14 +1107,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         caverneProps: [
           { x: 5, y: 26, kind: "geode_giant" },
-          { x: 8, y: 5, kind: "geode_giant" },
-          { x: 32, y: 16, kind: "geode_giant" },
+          { x: 8, y: 6, kind: "geode_giant" },
+          { x: 32, y: 17, kind: "geode_giant" },
           { x: 14, y: 17, kind: "tide_pool" },
-          { x: 18, y: 20, kind: "tide_pool" },
+          { x: 16, y: 21, kind: "tide_pool" },
           { x: 30, y: 27, kind: "tide_pool" },
           { x: 23, y: 7, kind: "tide_pool" },
           { x: 22, y: 20, kind: "stalagmite_ice" },
-          { x: 24, y: 16, kind: "stalagmite_ice" },
           { x: 5, y: 21, kind: "stalagmite_ice" },
           { x: 29, y: 32, kind: "stalagmite_ice" },
           { x: 9, y: 17, kind: "submerged_crystal" },

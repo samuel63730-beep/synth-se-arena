@@ -587,7 +587,6 @@
       fr(ctx, pal.rim, sx, sy + T - 3, T, 3);
       const ch = tileHash(r, c, 709);
       if (ch % 7 === 0) fr(ctx, "rgba(150,220,255,0.30)", sx + 8, sy + 10, 6, 3);
-      if (ch % 11 === 0) sprClean(ctx, (ch & 1) ? "g6.cstala_a" : "g6.cstala_b", sx + 4, sy - 6, 20, 36);
     } else if (!s2W) fr(ctx, pal.hi, sx, sy, T, 2);
     if (!nW) fr(ctx, pal.hi, sx, sy, T, 2);
     if (!wW) fr(ctx, "rgba(148,212,255,0.24)", sx, sy, 2, T);
@@ -768,8 +767,7 @@
   const tri = (ctx, col, x1, y1, x2, y2, x3, y3) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill(); };
   function drawPillar(ctx, sx, sy, r, c, th) {
     drawShadow(ctx, sx + 16, sy + 28, 13, 5, 0.34);
-    if (th === "glacier_caverne" && sprClean(ctx, (tileHash(r, c, 907) & 1) ? "g6.cpillar_a" : "g6.cpillar_b", sx + 4, sy - 16, 24, 46)) return;
-    if (th !== "glacier_caverne" && sprClean(ctx, "g6.cs_pillar", sx + 4, sy - 24, 24, 54)) {
+    if (sprClean(ctx, "g6.cs_pillar", sx + 4, sy - 24, 24, 54)) {
       drawGlow(ctx, sx + 16, sy + 18, 20, "120,210,255", 0.12); return;
     }
     drawGlow(ctx, sx + 16, sy + 18, 22, "120,210,255", 0.14);
@@ -846,6 +844,8 @@
     if (ch && (inBox(ch, c, r, 1) || (c >= ch.parvisX0 && c <= ch.parvisX1 && r >= ch.parvisY0 && r <= ch.parvisY1))) return;
     const h = tileHash(r, c, 991);
     if (th === "glacier_caverne") {
+      const mh = s && s.landmarks && s.landmarks.crystalHeart;
+      if (mh && c >= mh.x0 - 2 && c <= mh.x1 + 2 && r >= mh.y0 - 2 && r <= mh.y1 + 2) return;
       if (h % 29 === 0) sprClean(ctx, F_CROCK[h % 4], sx + 4, sy + 6, 22, 22);
       return;
     }
@@ -1131,6 +1131,10 @@
         if (gb && gb.drawWallCanopy) gb.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, _activeTheme, _activeSession);
         return true;
       },
+      drawPoiEntity(ctx, poi, sx, sy, t, s) {
+        const gb = WE.GLACIER_BUILDINGS;
+        return Boolean(gb && gb.drawPoiEntity && gb.drawPoiEntity(ctx, poi, sx, sy, t, resolveTheme(id, s), s));
+      },
       drawAtmosphere(rc) { drawAtmosphere(rc, resolveTheme(id, rc && rc.session)); }
     };
   }
@@ -1138,10 +1142,11 @@
 
   const R = { id: "glacier", skipWallCastShadow: true, zones: ZONE_IDS, ensureLoaded,
     resolve: s => WE.BIOME_RENDERERS[resolveTheme(null, s)] || WE.BIOME_RENDERERS.glacier_debarcadere };
-  ["drawGroundTile","drawGroundDecal","drawReliefTile","drawTallGrassForeground","drawWallTile","drawWallCanopy","drawAtmosphere"].forEach(m => {
+  ["drawGroundTile","drawGroundDecal","drawReliefTile","drawTallGrassForeground","drawWallTile","drawWallCanopy","drawPoiEntity","drawAtmosphere"].forEach(m => {
     R[m] = function () {
       const s = m === "drawGroundTile" ? arguments[7] && arguments[7].session
               : m === "drawGroundDecal" || m === "drawReliefTile" ? arguments[6] && arguments[6].session
+              : m === "drawPoiEntity" ? (arguments[5] || _activeSession)
               : m === "drawAtmosphere" ? arguments[0] && arguments[0].session : _activeSession;
       const fn = R.resolve(s)[m];
       return fn ? fn.apply(null, arguments) : false;
@@ -1150,7 +1155,7 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v80r", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v80s", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
     traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawTileBridge, drawWoodDeck, drawGlacierCliffBase,

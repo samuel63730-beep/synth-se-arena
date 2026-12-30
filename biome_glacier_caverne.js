@@ -75,47 +75,40 @@
     return out;
   }
 
-  /* 1. CANVAS HORS-ÉCRAN : GRAND MONOLITHE DE CRISTAL (2×2 = 64×64) */
+  /* 1. CANVAS HORS-ÉCRAN : GRAND MONOLITHE DE CRISTAL (2×2 = 64×64, 100 % vraies tuiles pack) */
   function getMonolithCv() {
     if (_monolithCv) return _monolithCv;
     if (typeof document === "undefined") return null;
+    if (!(GH.ready && GH.ready("g6.fountain_sm") && GH.ready("g6.spire_e") && GH.ready("g6.crys_obelisk"))) return null;
     const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64;
     const g = cv.getContext("2d"); if (!g) return null;
     g.imageSmoothingEnabled = false;
-    const px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 
-    // Socle runique en basalte humide
-    g.fillStyle = P.rock0; g.beginPath(); g.ellipse(32, 50, 29, 13, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = P.rock2; g.beginPath(); g.ellipse(32, 47, 25, 10, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = P.cry2; g.lineWidth = 1.5; g.beginPath(); g.ellipse(32, 47, 21, 8, 0, 0, Math.PI * 2); g.stroke();
-    px(16, 44, 32, 4, P.rock1);
-
-    // Cristaux satellites gauche & droite (cyan & améthyste)
-    const poly = (pts, col) => {
-      g.fillStyle = col; g.beginPath();
-      for (let i = 0; i < pts.length; i++) g[i ? "lineTo" : "moveTo"](pts[i][0], pts[i][1]);
-      g.closePath(); g.fill();
-    };
-    poly([[8, 48], [6, 30], [13, 21], [20, 32], [19, 48]], P.amy0);
-    poly([[10, 47], [8, 32], [13, 23], [16, 33], [16, 47]], P.amy1);
-    poly([[11, 44], [10, 33], [13, 25], [13, 44]], P.amy2);
-
-    poly([[44, 48], [45, 29], [52, 20], [58, 32], [55, 48]], P.cry0);
-    poly([[46, 47], [47, 31], [52, 22], [55, 33], [53, 47]], P.cry1);
-    poly([[48, 44], [49, 32], [52, 24], [52, 44]], P.cry2);
-
-    // Prisme central massif (fendillé et taillé en facettes)
-    poly([[18, 49], [14, 22], [24, 4], [40, 4], [50, 22], [46, 49]], P.cry0);
-    poly([[20, 48], [17, 23], [26, 6], [33, 6], [33, 48]], P.cry1);
-    poly([[33, 48], [33, 6], [38, 6], [47, 23], [44, 48]], "#0f7ea8");
-    poly([[22, 44], [20, 24], [28, 9], [32, 9], [32, 44]], P.cry2);
-    poly([[24, 38], [23, 25], [29, 12], [31, 12], [30, 38]], P.cryHi);
-    // Reflet améthyste sur le flanc droit
-    poly([[36, 42], [36, 16], [42, 24], [40, 42]], P.amy1);
-    poly([[37, 38], [37, 20], [40, 25], [39, 38]], P.amy2);
-    // Bandeaux runiques d'or/glace gravés à la base
-    px(21, 39, 22, 2, P.cryHi); px(25, 41, 14, 1, P.cry2);
-    px(29, 22, 6, 12, P.cryHi); px(31, 18, 2, 20, "#ffffff");
+    // Ombre douce au sol + socle octogonal pierre & glace (fdr_winter_village)
+    g.fillStyle = "rgba(8,20,36,0.42)";
+    g.beginPath(); g.ellipse(32, 54, 29, 10, 0, 0, Math.PI * 2); g.fill();
+    spr(g, "g6.fountain_sm", 2, 8, 60, 54);
+    // Glacis bleu-saphir profond pour contraster le cœur cristallin
+    el(g, "rgba(12,42,84,0.44)", 32, 34, 21, 16);
+    // Flancs de flèches glacées du pack (fd_winter_village), plus bas & écartés
+    sprClean(g, "g6.spire_e", 0, 22, 24, 26);
+    sprClean(g, "g6.spire_f", 40, 22, 24, 26);
+    // Ombre douce juste derrière l'obélisque central pour détacher sa silhouette
+    el(g, "rgba(8,18,44,0.45)", 32, 32, 13, 18);
+    // Cœur cristallin central : obélisque du pack grotte en glacis indigo-cyan
+    const ob = document.createElement("canvas"); ob.width = 26; ob.height = 48;
+    const og = ob.getContext("2d");
+    if (og) {
+      og.imageSmoothingEnabled = false;
+      sprClean(og, "g6.crys_obelisk", 0, 0, 26, 48);
+      og.globalCompositeOperation = "source-atop";
+      const cg = og.createLinearGradient(0, 0, 0, 48);
+      cg.addColorStop(0, "rgba(56,189,248,0.28)");
+      cg.addColorStop(1, "rgba(99,102,241,0.34)");
+      og.fillStyle = cg; og.fillRect(0, 0, 26, 48);
+      og.globalCompositeOperation = "source-over";
+      g.drawImage(ob, 19, 4);
+    }
 
     return (_monolithCv = cv);
   }
@@ -342,6 +335,13 @@
     } else fr(ctx, P.cry1, sx + 2, sy + 2, T - 4, T - 4);
     const p = osc(t, 2.8, 0.4);
     drawGlow(ctx, sx + (lx === 0 ? T : 0), sy + (ly === 0 ? T : 0), 34 + p * 8, "103,232,249", 0.14 + 0.08 * p);
+    if (lx === 1 && ly === 1) {
+      const bob = Math.sin((t || 0) * 2.2) * 1.8;
+      const f = Math.floor((t || 0) * 5.2) & 7;
+      drawGlow(ctx, sx, sy - 16 + bob, 32 + p * 6, "103,232,249", 0.28 + 0.08 * p);
+      drawGlow(ctx, sx, sy - 18 + bob, 20, "168,85,247", 0.16 + 0.06 * p);
+      sprClean(ctx, "g6.fcry_" + f, sx - 12, sy - 38 + bob, 24, 46);
+    }
     return true;
   }
 
@@ -458,32 +458,45 @@
 
       if (d === "N") {
         if (off === 0) {
-          sprClean(ctx, "g6.carch_open", sx - 6, sy, T + 12, T);
           fr(ctx, "#061120", sx + 1, sy + 7, T - 2, T - 7);
           fr(ctx, `rgba(${glow},0.34)`, sx + 4, sy + 10, T - 8, T - 10);
-          fr(ctx, accent, sx + 2, sy + 5, T - 4, 2);
-          sprClean(ctx, "g6.cstala_a", sx + 2, sy + 1, 14, 16); sprClean(ctx, "g6.cstala_b", sx + 16, sy + 1, 14, 15);
+          fr(ctx, "#2c5072", sx, sy + 2, T, 5);
+          fr(ctx, accent, sx + 2, sy + 6, T - 4, 2);
         } else {
           const lf = off < 0;
           fr(ctx, "#0a1b30", lf ? sx + 18 : sx, sy + 9, 14, T - 9);
-          fr(ctx, accent, lf ? sx + 15 : sx + 12, sy + 3, 2, T - 4);
-          sprClean(ctx, (isAur ? "g6.fcry_" + (Math.floor((t || 0) * 5) & 7) : "g6.cry_tall_" + fc), lf ? sx + 1 : sx + 14, sy + 1, 17, 31);
-          sprClean(ctx, "g6.lamp_0", lf ? sx + 12 : sx + 6, sy + 6, 14, 26);
+          fr(ctx, "#2c5072", lf ? sx + 10 : sx + 10, sy + 2, 10, T - 2);
+          fr(ctx, accent, lf ? sx + 16 : sx + 12, sy + 3, 2, T - 4);
+          sprClean(ctx, "g6.lamp_0", lf ? sx + 6 : sx + 14, sy + 6, 14, 26);
         }
       } else {
         const wDir = d === "W";
+        const p = osc(t, 2.4, off * 0.4), glowA = (0.24 + 0.08 * p).toFixed(2);
+        const ag = ctx.createLinearGradient(wDir ? sx : sx + T, sy, wDir ? sx + T : sx, sy);
+        ag.addColorStop(0, "#050e1c"); ag.addColorStop(0.6, "#0c2442"); ag.addColorStop(1, `rgba(${glow},${glowA})`);
+        const cavX = wDir ? sx : sx + 6, cavW = T - 6, pilX = wDir ? sx + 22 : sx + 2, rimX = wDir ? sx + 21 : sx + 9;
         if (off === 0) {
-          fr(ctx, "#061222", wDir ? sx : sx + 5, sy, T - 5, T);
-          fr(ctx, `rgba(${glow},0.28)`, wDir ? sx : sx + 10, sy + 4, T - 10, T - 8);
-          fr(ctx, "#2f577e", wDir ? sx + 22 : sx + 2, sy, 7, T);
-          fr(ctx, accent, wDir ? sx + 22 : sx + 7, sy, 2, T);
-          sprClean(ctx, "g6.cstala_a", wDir ? sx + 8 : sx + 10, sy - 2, 14, 18);
+          ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, T);
+          fr(ctx, "#2c5072", pilX, sy, 8, T);
+          fr(ctx, accent, rimX, sy, 2, T);
+        } else if (off < 0) {
+          ctx.fillStyle = "#050e1c"; ctx.beginPath();
+          if (wDir) { ctx.moveTo(sx, sy + 12); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 22, sy + T); ctx.lineTo(sx, sy + T); }
+          else { ctx.moveTo(sx + T, sy + 12); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + 10, sy + T); ctx.lineTo(sx + T, sy + T); }
+          ctx.closePath(); ctx.fill();
+          ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy + 12, cavW, 20); ctx.restore();
+          fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 6, 22, 6);
+          fr(ctx, "#2c5072", pilX, sy + 10, 8, 22);
+          fr(ctx, accent, rimX, sy + 12, 2, 20);
         } else {
-          const top = off < 0;
-          fr(ctx, "#09192e", wDir ? sx : sx + 6, top ? sy + 12 : sy, T - 6, 20);
-          fr(ctx, "#355e86", wDir ? sx + 20 : sx + 2, top ? sy + 4 : sy, 9, top ? 28 : 24);
-          fr(ctx, "#dbeafe", wDir ? sx + 19 : sx + 2, top ? sy + 6 : sy + 20, 10, 2);
-          sprClean(ctx, "g6.cry_tall_" + fc, wDir ? sx + 2 : sx + 14, top ? sy + 2 : sy, 16, 28);
+          ctx.fillStyle = "#050e1c"; ctx.beginPath();
+          if (wDir) { ctx.moveTo(sx, sy); ctx.lineTo(sx + 22, sy); ctx.quadraticCurveTo(sx + 20, sy + 20, sx, sy + 22); }
+          else { ctx.moveTo(sx + T, sy); ctx.lineTo(sx + 10, sy); ctx.quadraticCurveTo(sx + 12, sy + 20, sx + T, sy + 22); }
+          ctx.closePath(); ctx.fill();
+          ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, 22); ctx.restore();
+          fr(ctx, "#2c5072", pilX, sy, 8, 22);
+          fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 20, 22, 5);
+          fr(ctx, accent, rimX, sy, 2, 20);
         }
       }
       return true;
@@ -506,7 +519,6 @@
       fr(ctx, "rgba(92,142,184,0.30)", sx, sy, T, 2);
       fr(ctx, "#091626", sx, sy + T - 3, T, 3);
       if (ch % 5 === 0) fr(ctx, (ch & 1) ? "rgba(103,232,249,0.34)" : "rgba(196,181,253,0.24)", sx + 7 + (ch % 10), sy + 9, 4, 8);
-      if (ch % 9 === 0) sprClean(ctx, (ch & 1) ? "g6.cstala_a" : "g6.cstala_b", sx + 4, sy - 6, 20, 34);
       if (s && isWater(s, r + 1, c)) fr(ctx, "rgba(45,212,191,0.22)", sx, sy + T - 7, T, 5);
     } else if (!s2W) {
       const rg = ctx.createLinearGradient(sx, sy, sx, sy + T);
@@ -534,13 +546,12 @@
   function drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
     const ch = s && s.landmarks && s.landmarks.crystalHeart;
     if (!ch || r !== ch.y0 || c !== ch.x0) return false;
-    const p = osc(t, 2.5, 0.3), bob = Math.sin((t || 0) * 2.2) * 1.6;
-    const cx = sx + T, topY = sy - 20 + bob;
-    drawGlow(ctx, cx, topY + 14, 34 + p * 8, "103,232,249", 0.24 + 0.10 * p);
-    ctx.fillStyle = P.cry2;
-    ctx.beginPath(); ctx.moveTo(cx, topY - 4); ctx.lineTo(cx + 11, topY + 14); ctx.lineTo(cx, topY + 24); ctx.lineTo(cx - 11, topY + 14); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = P.cryHi;
-    ctx.beginPath(); ctx.moveTo(cx, topY - 2); ctx.lineTo(cx + 4, topY + 13); ctx.lineTo(cx - 5, topY + 13); ctx.closePath(); ctx.fill();
+    const p = osc(t, 2.5, 0.3), bob = Math.sin((t || 0) * 2.2) * 1.8;
+    const f = Math.floor((t || 0) * 5.2) & 7;
+    const cx = sx + T;
+    drawGlow(ctx, cx, sy + 16 + bob, 32 + p * 6, "103,232,249", 0.28 + 0.08 * p);
+    drawGlow(ctx, cx, sy + 14 + bob, 20, "168,85,247", 0.16 + 0.06 * p);
+    sprClean(ctx, "g6.fcry_" + f, cx - 12, sy - 6 + bob, 24, 46);
     void nW; void sW; void wW; void eW;
     return true;
   }
@@ -659,13 +670,36 @@
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }
 
+  function drawPoiEntity(ctx, poi, sx, sy, t, s) {
+    void s;
+    if (!poi || poi.type !== "stele") return false;
+    if (!(GH.ready && GH.ready("g6.stele_rune_lit"))) return false;
+    const used = Boolean(poi.used), p = osc(t, 3.2, poi.x * 0.7);
+    drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, used ? 0.24 : 0.36);
+    sprClean(ctx, used ? "g6.stele_rune_off" : "g6.stele_rune_lit", sx + 3, sy + 4, 26, 26);
+    if (!used) {
+      const bob = Math.sin((t || 0) * 2.6 + poi.x) * 1.6;
+      const f = Math.floor((t || 0) * 5.2 + poi.x) & 7;
+      drawGlow(ctx, sx + 16, sy + 2, 24 + p * 5, "168,85,247", 0.24 + 0.10 * p);
+      sprClean(ctx, "g6.fcry_" + f, sx + 8, sy - 14 + bob, 16, 28);
+      const sy1 = Math.round(sy - 2 + Math.sin((t || 0) * 4.2 + poi.x) * 2);
+      const sy2 = Math.round(sy + 8 - Math.sin((t || 0) * 4.2 + poi.y) * 2);
+      fr(ctx, "#e879f9", sx + 5, sy1, 2, 2);
+      fr(ctx, "#d8b4fe", sx + 25, sy2, 2, 2);
+    } else {
+      sprClean(ctx, "g6.crys_shard", sx + 9, sy - 8, 14, 22);
+    }
+    return true;
+  }
+
   WE.GLACIER_CAVERNE = {
-    VERSION: "V8.0-v80r",
+    VERSION: "V8.0-v80s",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,
     drawWallCanopy,
     drawReliefTile,
+    drawPoiEntity,
     drawAtmosphere
   };
 })();

@@ -121,7 +121,7 @@
     fillGrass(7, 25, 1.8, 1.6);
     fillGrass(15, 27, 2.4, 1.6);
     fillGrass(25, 8, 2.4, 1.6);
-    fillGrass(32, 14, 1.6, 2.0);
+    fillGrass(32, 14, 1.4, 1.5);
 
     // 6. Réseau de sentiers lisibles sur terre uniquement
     paintLandPath([[10, 36], [10, 20]], 3);                     // Axe Sud -> Carrefour
@@ -184,17 +184,16 @@
 
     const trees = [
       // Lisière Ouest & Nord-Ouest
-      { x: 6, y: 11, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_sm" }, { x: 8, y: 7, kind: "pine_snow" },
+      { x: 8, y: 14, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_sm" }, { x: 8, y: 7, kind: "pine_snow" },
       { x: 10, y: 7, kind: "pine_sm" }, { x: 6, y: 7, kind: "tree_bare" }, { x: 7, y: 15, kind: "bush" },
       // Lisière Sud-Ouest & seuil Sud
       { x: 8, y: 26, kind: "pine_snow" }, { x: 8, y: 30, kind: "pine_sm" }, { x: 13, y: 31, kind: "pine_snow" },
       { x: 17, y: 28, kind: "pine_snow" }, { x: 20, y: 28, kind: "pine_snow" }, { x: 22, y: 32, kind: "pine_sm" },
-      { x: 24, y: 32, kind: "pine_snow" }, { x: 27, y: 32, kind: "pine_snow" }, { x: 30, y: 32, kind: "pine_sm" },
       // Clairière du Grand Sapin (Nord-Est)
-      { x: 24, y: 7, kind: "pine_snow" }, { x: 26, y: 7, kind: "pine_sm" }, { x: 31, y: 7, kind: "pine_snow" },
-      { x: 24, y: 12, kind: "bush" }, { x: 32, y: 10, kind: "pine_snow" },
+      { x: 24, y: 7, kind: "pine_snow" }, { x: 26, y: 7, kind: "pine_sm" },
+      { x: 28, y: 14, kind: "bush" },
       // Rive Est & abords de l'Abri du Blizzard
-      { x: 32, y: 11, kind: "pine_snow" }, { x: 32, y: 16, kind: "pine_sm" }, { x: 32, y: 20, kind: "pine_snow" },
+      { x: 32, y: 11, kind: "pine_sm" }, { x: 32, y: 16, kind: "pine_sm" }, { x: 32, y: 20, kind: "pine_snow" },
       { x: 32, y: 23, kind: "pine_snow" }, { x: 32, y: 26, kind: "pine_sm" }, { x: 32, y: 28, kind: "tree_bare" },
       // Sentinelles autour du Grand Lac Gelé
       { x: 12, y: 13, kind: "pine_snow" }, { x: 13, y: 24, kind: "pine_sm" }, { x: 19, y: 26, kind: "pine_snow" },
@@ -208,7 +207,7 @@
         cliffHeights: [
           { x0: 0, y0: 0, x1: 12, y1: 4, h: 3 },
           { x0: 16, y0: 0, x1: 37, y1: 4, h: 3 },
-          { x0: 0, y0: 32, x1: 6, y1: 37, h: 2 }
+          { x0: 0, y0: 32, x1: 8, y1: 37, h: 2 }
         ],
         shelterBuilding: {
           x0: 26, y0: 25, x1: 29, y1: 27,
@@ -226,10 +225,10 @@
         boulders: [
           { x: 15, y: 12, kind: "ice_rock_a" }, { x: 25, y: 12, kind: "ice_rock_b" },
           { x: 12, y: 26, kind: "ice_rock_b" }, { x: 32, y: 18, kind: "ice_rock_a" },
-          { x: 17, y: 8, kind: "ice_rock_a" }, { x: 21, y: 26, kind: "ice_rock_b" }
+          { x: 16, y: 9, kind: "ice_rock_a" }, { x: 21, y: 26, kind: "ice_rock_b" }
         ],
         crystals: [
-          { x: 12, y: 5 }, { x: 16, y: 5 }, { x: 23, y: 5 }, { x: 32, y: 9 }
+          { x: 8, y: 9 }, { x: 23, y: 9 }, { x: 32, y: 9 }, { x: 7, y: 17 }
         ],
         lanterns: [
           { x: 12, y: 17 }, { x: 12, y: 21 }, { x: 28, y: 17 }, { x: 28, y: 21 },
@@ -242,18 +241,18 @@
           { x: 25, y: 31 }, { x: 26, y: 31 }, { x: 29, y: 31 }, { x: 30, y: 31 }
         ],
         props: [
-          { x: 25, y: 27, kind: "firewood" }, { x: 31, y: 27, kind: "crate_snow" },
-          { x: 30, y: 26, kind: "barrel_ice" },
-          { x: 24, y: 11, kind: "stump" }, { x: 13, y: 27, kind: "stump" }
+          { x: 25, y: 26, kind: "firewood" }, { x: 31, y: 27, kind: "crate_snow" },
+          { x: 30, y: 25, kind: "barrel_ice" },
+          { x: 21, y: 12, kind: "stump" }, { x: 13, y: 27, kind: "stump" }
         ],
-        signs: [{ x: 12, y: 22, text: "S : Hameau Boréal · O : Crevasses · N : Corniche · E : Lac & Abri" }],
+        signs: [{ x: 12, y: 23, text: "S : Hameau Boréal · O : Crevasses · N : Corniche · E : Lac & Abri" }],
         pinedeProps: [
           { x: 28, y: 7, kind: "giant_pine" },
           { x: 25, y: 29, kind: "wood_chop" },
-          { x: 30, y: 27, kind: "skis_rack" },
+          { x: 31, y: 25, kind: "skis_rack" },
           { x: 24, y: 30, kind: "snow_sled" },
           { x: 14, y: 15, kind: "frozen_reed" },
-          { x: 25, y: 13, kind: "frozen_reed" },
+          { x: 26, y: 14, kind: "frozen_reed" },
           { x: 15, y: 24, kind: "frozen_reed" },
           { x: 24, y: 24, kind: "frozen_reed" }
         ]

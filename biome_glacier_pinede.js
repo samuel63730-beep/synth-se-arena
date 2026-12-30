@@ -229,36 +229,38 @@
     const h = tileHash(r, c, 761);
     const wn = isWall(s, r - 1, c), ws = isWall(s, r + 1, c);
     const ww = isWall(s, r, c - 1), we = isWall(s, r, c + 1);
+    const isInner = wn && ws && ww && we;
 
-    // Sous-bois neigeux ombragé
-    fr(ctx, P.pn0, sx, sy, T, T);
-    if (!ws) {
-      fr(ctx, P.sn2, sx, sy + T - 10, T, 10);
-      fr(ctx, P.sn1, sx, sy + T - 5, T, 5);
-      // Troncs de cèdre ancrés dans la neige
-      fr(ctx, P.wd0, sx + 6, sy + T - 14, 5, 11);
-      fr(ctx, P.wd2, sx + 7, sy + T - 14, 3, 10);
-      fr(ctx, P.wd0, sx + 21, sy + T - 13, 5, 10);
-      fr(ctx, P.wd2, sx + 22, sy + T - 13, 3, 9);
-      fr(ctx, P.sn0, sx + 2, sy + T - 4, 12, 3);
-      fr(ctx, P.sn0, sx + 18, sy + T - 4, 12, 3);
+    if (!isInner) {
+      // Lisière forestière sur vraie neige propre (0 carré sombre en grille)
+      if (!spr(ctx, "g6.snow_0", sx, sy, T, T)) fr(ctx, P.sn1, sx, sy, T, T);
+      const ox = ((r & 1) ? 4 : -4) + ((h % 5) - 2);
+      const oy = (((h >>> 3) % 5) - 2);
+      if (!ws && h % 13 === 0) {
+        drawShadow(ctx, sx + 16 + ox * 0.4, sy + 26, 13, 5, 0.24);
+        sprClean(ctx, "g6.pine_round_" + "abcd"[h & 3], sx - 6 + ox, sy - 14 + oy, 44, 44);
+        sprClean(ctx, "g6.bush_snow_" + (h & 3), sx + 2 + ox, sy + 6 + oy, 28, 28);
+        return true;
+      }
+      if (!ws && h % 5 === 0) {
+        drawShadow(ctx, sx + 16 + ox * 0.4, sy + 27, 9, 4, 0.24);
+        sprClean(ctx, "g6.pine_sm_" + ((h & 1) ? "a" : "b"), sx + 2 + ox, sy - 8 + oy, 28, 40);
+      } else if (h % 3 === 0) {
+        drawShadow(ctx, sx + 16 + ox * 0.4, sy + 28, 15, 5.5, 0.26);
+        sprClean(ctx, "g6.pine_lg_" + "abcd"[h & 3], sx - 8 + ox, sy - 16 + oy, 48, 48);
+      } else {
+        drawShadow(ctx, sx + 16 + ox * 0.4, sy + 28, 14, 5, 0.25);
+        sprClean(ctx, "g6.pine_round_" + "abcd"[h & 3], sx - 6 + ox, sy - 12 + oy, 44, 44);
+      }
+      return true;
     }
 
-    // Couche de sapins dense avec sprite atlas ou silhouette vectorielle riche
-    const sprKey = ((h % 3) === 0) ? ("g6.pine_lg_" + "abcd"[h % 4]) : ("g6.pine_round_" + "abcdef"[h % 6]);
-    const ox = ((h >>> 2) % 7) - 3, oy = ((h >>> 5) % 5) - 2;
-    if (!sprClean(ctx, sprKey, sx - 6 + ox, sy - 10 + oy, 44, 44)) {
-      tri(ctx, P.pn1, sx + 16, sy - 6, sx + 30, sy + 20, sx + 2, sy + 20);
-      tri(ctx, P.pn2, sx + 16, sy - 2, sx + 26, sy + 14, sx + 6, sy + 14);
-      tri(ctx, P.sn1, sx + 16, sy - 6, sx + 23, sy + 6, sx + 9, sy + 6);
-    }
-    // Touches supplémentaires d'ombre pour fondre le sous-bois sans couture
-    if (wn && ws && ww && we) {
-      fr(ctx, "rgba(10,30,36,0.28)", sx, sy, T, T);
-    }
-    if (!wn) fr(ctx, "rgba(235,248,255,0.24)", sx, sy, T, 2);
-    if (!ww) fr(ctx, "rgba(220,240,255,0.20)", sx, sy, 2, T);
-    if (!we) fr(ctx, "rgba(10,26,34,0.38)", sx + T - 2, sy, 2, T);
+    // Intérieur profond : fond bleu-sapin uni + grand sapin entier en quinconce organique sur chaque tuile
+    fr(ctx, "#2a648c", sx, sy, T, T);
+    const ox = ((r & 1) ? 10 : -10) + ((h % 9) - 4);
+    const oy = ((h >>> 3) % 9) - 7;
+    if ((h & 1) === 0) sprClean(ctx, "g6.pine_lg_" + "abcd"[h & 3], sx - 11 + ox, sy - 18 + oy, 54, 54);
+    else sprClean(ctx, "g6.pine_round_" + "abcd"[h & 3], sx - 8 + ox, sy - 14 + oy, 48, 48);
     return true;
   }
 
@@ -289,13 +291,6 @@
         fr(ctx, P.sn1, sx, sy + 2, T, 2);
       }
       return false;
-    }
-    // Sommets de sapins enneigés sur la lisière Nord (vraies tuiles)
-    const cb = findBox(lm.cliffHeights, r, c);
-    if (cb) return false;
-    if (!isWall(s, r - 1, c) && isWall(s, r + 1, c)) {
-      const h = tileHash(r, c, 797);
-      sprClean(ctx, "g6.pine_sm_" + ((h & 1) ? "a" : "b"), sx + 4, sy - 14, 24, 34);
     }
     void t; void nW; void sW; void wW; void eW;
     return false;
@@ -388,7 +383,7 @@
   }
 
   WE.GLACIER_PINEDE = {
-    VERSION: "V8.0-v80r",
+    VERSION: "V8.0-v80s",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

@@ -912,7 +912,9 @@
             Boolean(m & 16), Boolean(m & 32), Boolean(m & 64), Boolean(m & 128));
         }
       } else if (k === 2) {
-        drawPoiEntity(ctx, it.ref, it.a, it.b, t);
+        if (!(biomeRenderer && biomeRenderer.drawPoiEntity && biomeRenderer.drawPoiEntity(ctx, it.ref, it.a, it.b, t, session))) {
+          drawPoiEntity(ctx, it.ref, it.a, it.b, t);
+        }
       } else if (k === 3) {
         drawChestEntity(ctx, it.ref, it.a, it.b, isTower, t, session);
       } else if (k === 4) {

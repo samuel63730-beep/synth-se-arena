@@ -176,11 +176,12 @@
     }
     if (!horiz && wHaz) { fr(ctx, P.ice3, sx, sy, 5, T); fr(ctx, P.ice0, sx + 1, sy, 2, T); }
     if (!horiz && eHaz) { fr(ctx, P.ice3, sx + T - 5, sy, 5, T); fr(ctx, P.ice0, sx + T - 3, sy, 2, T); }
-    // Petits cristaux de balustrade aux extrémités
+    // Biseaux de glace discrets harmonisés avec les parapets aux extrémités
     if ((horiz && nHaz && (c === 11 || c === 14 || c === 26 || c === 29)) ||
         (horiz && sHaz && (c === 11 || c === 14 || c === 26 || c === 29))) {
-      fr(ctx, P.cry, sx + 13, sy + (nHaz ? 0 : T - 7), 6, 7);
-      fr(ctx, P.cryHi, sx + 15, sy + (nHaz ? 1 : T - 6), 2, 4);
+      const py = nHaz ? sy + 1 : sy + T - 5;
+      fr(ctx, "rgba(186,238,255,0.52)", sx + 12, py, 8, 4);
+      fr(ctx, "rgba(232,251,255,0.68)", sx + 14, py, 4, 2);
     }
   }
 
@@ -254,7 +255,7 @@
     const k = it && it.kind;
     if (k === "crevasse_crack") {
       const h = tileHash(r, c, 811);
-      ctx.strokeStyle = "rgba(38,88,136,0.48)"; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = "rgba(38,88,136,0.30)"; ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(sx + 4, sy + 8 + (h % 6));
       ctx.lineTo(sx + 14, sy + 16);
@@ -262,7 +263,7 @@
       ctx.moveTo(sx + 14, sy + 16);
       ctx.lineTo(sx + 18, sy + 26);
       ctx.stroke();
-      ctx.strokeStyle = "rgba(232,248,255,0.46)"; ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(232,248,255,0.28)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(sx + 5, sy + 7 + (h % 6)); ctx.lineTo(sx + 14, sy + 15); ctx.stroke();
     } else if (k === "rope_anchor") {
       drawShadow(ctx, sx + 16, sy + 27, 6, 3, 0.25);
@@ -375,7 +376,7 @@
   }
 
   WE.GLACIER_CREVASSES = {
-    VERSION: "V8.0-v80r",
+    VERSION: "V8.0-v80s",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,
