@@ -280,6 +280,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Massifs d'herbe émeraude de rencontre
     fillEllipse(g, 8, 18, 2.3, 1.9, T_GRASS);  fillEllipse(g, 13, 12, 2.3, 1.7, T_GRASS);
     fillEllipse(g, 27, 13, 2.4, 1.8, T_GRASS); fillEllipse(g, 26, 28, 2.1, 1.5, T_GRASS);
+    g[12][15] = T_FLOOR;
     // Chaussées cérémonielles, Place du Cadran Solaire & ponts de calcaire/laiton
     drawPath(g, [[20, 36], [20, 2]], 3, T_PATH, true);
     drawPath(g, [[23, 20], [38, 20]], 3, T_PATH, true);
@@ -381,6 +382,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 8, 25, 2.3, 1.7, T_GRASS);
     fillEllipse(g, 30, 25, 2.5, 1.8, T_GRASS);
     fillEllipse(g, 10, 34, 2.0, 1.1, T_GRASS);
+    g[26][28] = T_FLOOR;
     // Chaussées cérémonielles, Place des Automates & Grand Pont Central
     drawPath(g, [[20, 38], [20, 2]], 3, T_PATH, true);
     drawPath(g, [[1, 20], [38, 20]], 3, T_PATH, true);
@@ -395,6 +397,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     protectRect(prot, 35, 17, 39, 23);
     protectRect(prot, 15, 33, 25, 39);
     cleanCliffContours(g, prot); sealBorder(g);
+    g[14][16] = T_WALL; // Veilleur Kael solide (Y-sorté)
 
     const passages = [];
     ensurePassage(g, passages, { id: "r_z1_to_z0", axis: "x", x: Z1_S_TO_Z0.x, y: Z1_S_TO_Z0.y, approachDy: -1, target: 0, dir: "prev", kind: "stair_down", label: "🏛️ Portique Solaire", destX: Z0_N_TO_Z1.x, destY: Z0_N_TO_Z1.y + 2, destDir: "down" });
@@ -413,7 +416,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     return makeResult(1, g, 20, 35, {
       fountainSpot: { x: 20, y: 20 }, chestSpots: chests, poiSpots: pois,
-      passages, patrolCount: 2, levelShift: 1, sectorProgress: 0.14, allowForgeShard: false,
+      passages, patrolCount: 2, levelShift: 1, sectorProgress: 0.14, allowForgeShard: false, solidNpcs: true,
       landmarks: {
         cliffHeights: [
           { x0: 0, y0: 0, x1: 15, y1: 4, h: 3 }, { x0: 25, y0: 0, x1: 39, y1: 4, h: 3 },
@@ -487,6 +490,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 24, 17, 2.1, 1.5, T_GRASS);
     fillEllipse(g, 33, 21, 2.2, 1.6, T_GRASS);
     fillEllipse(g, 32, 7, 2.0, 1.4, T_GRASS);
+    g[16][7] = T_FLOOR;
     // Chaussées cérémonielles & 6 ponts droits de calcaire/laiton (zéro croisement)
     drawPath(g, [[1, 28], [20, 28], [20, 20]], 3, T_PATH, true);             // Pont Sud (x=11..14, y=27..29)
     drawPath(g, [[1, 14], [20, 14], [20, 20]], 3, T_PATH, true);             // Pont Ouest (x=11..14, y=13..15)
@@ -623,6 +627,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 28, 30, 2.2, 1.6, T_GRASS);
     fillEllipse(g, 13, 8, 2.3, 1.6, T_GRASS);
     fillEllipse(g, 27, 8, 2.3, 1.6, T_GRASS);
+    g[7][14] = T_FLOOR; g[7][26] = T_FLOOR;
     // Chaussées cérémonielles & 4 ponts droits cardinaux (zéro croisement)
     drawPath(g, [[19, 38], [19, 20]], 3, T_PATH, true);
     drawPath(g, [[20, 20], [20, 2]], 3, T_PATH, true);

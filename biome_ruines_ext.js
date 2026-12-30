@@ -93,6 +93,7 @@ window._WE = window._WE || {};
     fillEllipse(g, 13, 16, 2.1, 1.4, T_GRASS);
     fillEllipse(g, 14, 22, 2.0, 1.2, T_GRASS);
     fillEllipse(g, 25, 7, 2.3, 1.7, T_GRASS);
+    g[33][14] = T_FLOOR; g[22][13] = T_FLOOR; g[7][23] = T_FLOOR;
 
     // Allées dallées, Esplanade des Guetteurs & 2 ponts droits alignés
     drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);       // Axe Ouest (Z2 ↔ Z3)
@@ -268,7 +269,8 @@ window._WE = window._WE || {};
     fillEllipse(g, 14, 27.5, 1.9, 1.2, T_GRASS);
     fillEllipse(g, 25, 27.5, 1.9, 1.2, T_GRASS);
     fillEllipse(g, 6, 22.5, 1.4, 1.0, T_GRASS);
-    fillEllipse(g, 26, 13, 1.8, 1.1, T_GRASS);
+    fillEllipse(g, 25, 13, 1.4, 1.0, T_GRASS);
+    g[13][27] = T_FLOOR; g[27][7] = T_FLOOR;
 
     // Allées dallées, Place de l'Horlogerie (7×7) & 2 ponts droits alignés
     drawPath(g, [[9, 36], [9, 13], [19, 13], [19, 1]], 3, T_PATH, true); // Pont vertical Ouest (x=8..10, y=15..21)
@@ -323,6 +325,7 @@ window._WE = window._WE || {};
     placeChest(chests, 25, 5, { rare: true });
     placePoi(pois, 13, 6, "stele");
     placePoi(pois, 27, 13, "shrine");
+    g[13][27] = T_FLOOR;
 
     return makeResult(6, g, 22, 33, {
       chestSpots: chests, poiSpots: pois, passages,
@@ -862,6 +865,7 @@ window._WE = window._WE || {};
     placeChest(chests, 3, 6);
     placeChest(chests, 18, 6);
     placePoi(pois, 10, 6, "stele");
+    placePoi(pois, 14, 6, "shrine");
 
     return makeResult(9, g, 10, 17, {
       chestSpots: chests, poiSpots: pois, passages,
@@ -922,6 +926,7 @@ window._WE = window._WE || {};
     placeChest(chests, 8, 13, { rare: true });
     placeChest(chests, 22, 13, { rare: true });
     placePoi(pois, 12, 19, "stele");
+    placePoi(pois, 18, 19, "shrine");
 
     return makeResult(10, g, 15, 28, {
       hasBoss: true, bossX: 15, bossY: 13,

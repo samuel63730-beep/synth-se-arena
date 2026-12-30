@@ -476,17 +476,31 @@
   }
 
   /* === 8. HOOKS ENREGISTRÉS POUR ruines_cour === */
+  function findKaelNpc(s, r, c) {
+    const list = s && s.landmarks && s.landmarks.npcSpots;
+    if (!list) return null;
+    for (let i = 0; i < list.length; i++) {
+      const npc = list[i];
+      if (npc && npc.x === c && npc.y === r) return npc;
+    }
+    return null;
+  }
+
+  function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th) {
+    const s = rc && rc.session;
+    if (tile === T_WALL && findKaelNpc(s, r, c)) {
+      RS.drawSolarFloor(ctx, sx, sy, r, c, th, s, (rc && rc.t) || 0);
+      return true;
+    }
+    void nb;
+    return false;
+  }
+
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
     const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
     if (lm) {
       if (lm.automatonPlaza && isPathTile(tile)) drawAutomatonPlazaInTile(ctx, sx, sy, r, c, t, lm.automatonPlaza);
       if (lm.gears && (tile === T_FLOOR || isPathTile(tile))) drawFloorGearsInTile(ctx, sx, sy, r, c, t, lm.gears);
-      if (lm.npcSpots) {
-        for (let i = 0; i < lm.npcSpots.length; i++) {
-          const npc = lm.npcSpots[i];
-          if (npc && npc.x === c && npc.y === r) drawSolarKaelNpc(ctx, sx, sy, npc, t);
-        }
-      }
     }
     void th;
     // Retourne false pour laisser biome_ruines_solar.js dessiner arbres, DECAL_MAP (piliers, statues, barrières, props...) et scatter
@@ -496,6 +510,8 @@
   function drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
     if (drawSolarArchivesWall(ctx, sx, sy, r, c, t, s)) return true;
     if (drawSolarCryptArchWall(ctx, sx, sy, r, c, t, s)) return true;
+    const npc = findKaelNpc(s, r, c);
+    if (npc) { drawSolarKaelNpc(ctx, sx, sy, npc, t); return true; }
     void nW; void sW; void wW; void eW; void th;
     return false;
   }
@@ -538,7 +554,7 @@
     void th;
   }
 
-  RS.registerZone("ruines_cour", { drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere });
+  RS.registerZone("ruines_cour", { drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere });
 
   WE.RUINES_COUR = {
     VERSION: "V8.0-v80b",
@@ -546,6 +562,6 @@
     drawSolarArchivesWall, drawSolarArchivesDoorRelief,
     drawSolarCryptArchWall, drawSolarCryptPassage,
     drawSolarAutomatonFountain, drawSolarKaelNpc,
-    drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere
+    drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere
   };
 })();
