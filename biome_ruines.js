@@ -811,7 +811,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     for (let fx = 7; fx <= 8; fx++) fences.push({ x: fx, y: 21 });
     for (let fx = 23; fx <= 24; fx++) { fences.push({ x: fx, y: 12 }); fences.push({ x: fx, y: 21 }); }
     for (let fx = 28; fx <= 29; fx++) fences.push({ x: fx, y: 12 });
-    for (let fx = 28; fx <= 30; fx++) fences.push({ x: fx, y: 21 });
+    for (let fx = 28; fx <= 29; fx++) fences.push({ x: fx, y: 21 });
 
     return makeResult(4, g, 31, 24, {
       chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 2, sectorProgress: 0.44, allowForgeShard: false,
@@ -864,28 +864,28 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 15, y: 3 },  { x: 21, y: 3 },  { x: 30, y: 8 },  { x: 30, y: 12 },
           { x: 30, y: 22 }, { x: 30, y: 26 }
         ],
-        brokenColumns: [{ x: 3, y: 11 }, { x: 3, y: 26 }, { x: 16, y: 29 }, { x: 30, y: 32 }],
+        brokenColumns: [{ x: 3, y: 11 }, { x: 3, y: 26 }, { x: 22, y: 32 }, { x: 30, y: 32 }],
         statues: [
-          { x: 16, y: 6, kind: "solar_automaton" }, { x: 20, y: 6, kind: "solar_automaton" },
+          { x: 15, y: 5, kind: "solar_automaton" }, { x: 21, y: 5, kind: "solar_automaton" },
           { x: 16, y: 28, kind: "solar_automaton" }, { x: 20, y: 28, kind: "solar_automaton" }
         ],
         braziers: [
           { x: 16, y: 14 }, { x: 20, y: 14 }, { x: 16, y: 21 }, { x: 20, y: 21 },
-          { x: 16, y: 4 },  { x: 20, y: 4 },  { x: 23, y: 8 },  { x: 29, y: 8 }
+          { x: 16, y: 4 },  { x: 20, y: 4 },  { x: 24, y: 8 },  { x: 28, y: 8 }
         ],
         lanterns: [
-          { x: 6, y: 7 },   { x: 8, y: 7 },   { x: 32, y: 12 }, { x: 29, y: 22 },
-          { x: 13, y: 17 }, { x: 22, y: 22 }, { x: 8, y: 29 },  { x: 12, y: 29 }
+          { x: 6, y: 7 },   { x: 8, y: 7 },   { x: 32, y: 12 }, { x: 32, y: 22 },
+          { x: 13, y: 12 }, { x: 25, y: 29 }, { x: 8, y: 29 },  { x: 12, y: 29 }
         ],
         banners: [
           { x: 15, y: 9, color: "sun" },      { x: 21, y: 9, color: "sun" },
-          { x: 15, y: 25, color: "emerald" }, { x: 21, y: 25, color: "emerald" },
-          { x: 31, y: 8, color: "emerald" },  { x: 31, y: 26, color: "sun" }
+          { x: 16, y: 32, color: "emerald" }, { x: 20, y: 32, color: "emerald" },
+          { x: 32, y: 8, color: "emerald" },  { x: 32, y: 26, color: "sun" }
         ],
         props: [
           { x: 10, y: 7, kind: "tablet_stack" },  { x: 13, y: 10, kind: "bench" },
           { x: 22, y: 7, kind: "clock_console" }, { x: 29, y: 7, kind: "clock_coil" },
-          { x: 23, y: 22, kind: "gear_heap" },    { x: 14, y: 29, kind: "monolith" },
+          { x: 24, y: 26, kind: "gear_heap" },    { x: 14, y: 29, kind: "monolith" },
           { x: 6, y: 29, kind: "crate_ruin" },    { x: 28, y: 26, kind: "bench" }
         ],
         signs: [{ x: 22, y: 26, text: "N : Engrenages · NE : Cloître · E : Cour des Automates" }]
