@@ -42,6 +42,10 @@
     for (var r = 0; r < 4; r++) {
       for (var c = 0; c < 3; c++) dst["g6." + p + "_" + nm[r][c]] = [(c0 + c) * 16, rows[r] * 16, 16, 16];
     }
+    dst["g6." + p + "_iml"] = [(c0 + 3) * 16, (r0 + 2) * 16, 16, 16];
+    dst["g6." + p + "_imr"] = [(c0 + 4) * 16, (r0 + 2) * 16, 16, 16];
+    dst["g6." + p + "_ifl"] = [(c0 + 3) * 16, (r0 + 3) * 16, 16, 16];
+    dst["g6." + p + "_ifr"] = [(c0 + 4) * 16, (r0 + 3) * 16, 16, 16];
   }
   function addPool(dst, p, by, fr) {
     for (var f = 0; f < fr; f++) {
@@ -73,7 +77,7 @@
       "wfence_tl":[21,0],"wfence_h":[22,0],"wfence_tr":[23,0],"wfence_v":[21,1],"wfence_bl":[21,2],"wfence_br":[23,2],
       "ssfence_tl":[16,3],"ssfence_h":[17,3],"ssfence_tr":[18,3],"ssfence_v":[16,4],"ssfence_bl":[16,5],"ssfence_br":[18,5],
       "swfence_tl":[21,3],"swfence_h":[22,3],"swfence_tr":[23,3],"swfence_v":[21,4],"swfence_bl":[21,5],"swfence_br":[23,5],
-      "sign_w":[12,8],"sign_post":[12,10],"stump_snow":[13,10],"pot_snow":[15,10],
+      "sign_w":[12,8],"sign_post":[12,10],"pot_snow":[15,10],
       "chest_0":[12,27],"chest_1":[13,27],"chest_2":[14,27],"chest_3":[15,27],
       "chest_open_0":[12,28],"chest_open_1":[13,28],"chest_open_2":[14,28],"chest_open_3":[15,28],
       "wcliff_c_tl":[26,0],"wcliff_c_t":[27,0],"wcliff_c_tr":[28,0],
@@ -113,8 +117,9 @@
       "logs_a":[416,128,32,16],"logs_b":[448,128,32,16],"logs_c":[480,128,32,16],
       "logs_stack_a":[416,144,32,32],"logs_stack_b":[464,144,32,32],
       "barrel_a":[192,256,16,16],"barrel_b":[208,256,16,16],"barrel_c":[224,256,16,16],
+      "stump_snow":[208,176,32,16],
       "crate_a":[192,352,16,16],"crate_b":[208,352,16,16],"crate_c":[224,352,16,16],
-      "crate_snow_a":[224,368,32,32],"crate_snow_b":[224,400,32,32],
+      "crate_snow_a":[224,360,32,24],"crate_snow_b":[224,392,32,24],
       "chalet_red_s":[256,96,64,80],"chalet_red_e":[320,112,64,64],
       "chalet_slate_s":[256,176,64,80],"chalet_slate_e":[320,192,64,64],
       "chalet_gold_s":[384,176,64,80],"chalet_gold_e":[448,192,64,64],
@@ -159,7 +164,7 @@
       "fountain_lg":[256,48,64,64],"fountain_statue":[320,64,32,48],
       "fountain_sm":[352,64,48,48],"fountain_sm_st":[400,64,48,48],
       "well_a":[400,0,32,32],"well_b":[432,0,32,32],"well_ice":[464,0,32,32],"ladder_snow":[0,208,32,48],
-      "stall_a":[32,208,32,32],"stall_b":[64,208,32,32],"firewood":[96,208,32,48],
+      "stall_a":[32,210,32,44],"stall_b":[64,210,32,44],"firewood":[96,208,32,48],
       "hpost_l":[128,192,32,32],"hpost_r":[160,192,32,32],"hsign_a":[192,224,32,32],"hsign_b":[224,224,32,32],
       "tree_ice_a":[424,178,32,37],"tree_ice_b":[424,224,32,26],"tree_bare_a":[472,190,32,32],"tree_bare_b":[472,224,32,32],
       "vh_red_lg":[0,272,128,128],"vh_red_sm":[176,416,64,96],
@@ -188,7 +193,7 @@
     });
     addP(fc, {
       "carch_a":[0,480,48,32],"carch_open":[96,480,32,32],"cstair_w":[0,416,64,48],
-      "cpillar_a":[288,288,32,32],"cpillar_b":[320,288,32,32],
+      "cpillar_a":[320,272,16,32],"cpillar_b":[336,272,16,32],
       "cstala_a":[384,336,16,32],"cstala_b":[400,336,16,32],
       "mine_arch":[400,128,48,32],"mine_open":[448,160,48,32]
     });
@@ -354,7 +359,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v80p", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    VERSION: "V8.0-v80r", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
     COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
     register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
   });

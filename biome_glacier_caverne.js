@@ -14,7 +14,7 @@
   const GH = WE._glacierRenderHelpers;
   if (!GH) return;
 
-  const T = WE.TILE_PX || 32;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32;
   const T_FLOOR = WE.T_FLOOR !== undefined ? WE.T_FLOOR : 0;
   const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
@@ -120,24 +120,7 @@
     return (_monolithCv = cv);
   }
 
-  /* 2. DÉCORS AQUATIQUES : ÉPAVE DE BARQUE & CRISTAUX IMMERGÉS */
-  function drawBoatWreck(ctx, sx, sy, t) {
-    const bob = Math.sin((t || 0) * 1.6) * 1.1;
-    el(ctx, "rgba(103,232,249,0.20)", sx + 16, sy + 20 + bob, 18, 8);
-    el(ctx, "rgba(6,22,40,0.46)", sx + 16, sy + 19 + bob, 15, 7);
-    ctx.save(); ctx.translate(sx + 16, sy + 16 + bob); ctx.rotate(-0.26);
-    ctx.fillStyle = P.wood0; ctx.beginPath(); ctx.ellipse(0, 2, 16, 7.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.wood2; ctx.beginPath(); ctx.ellipse(0, 1, 13.5, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.wood1; ctx.beginPath(); ctx.ellipse(0, 1.5, 10, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-    fr(ctx, P.wood3, -9, -1, 3, 4); fr(ctx, P.wood3, 2, -1, 3, 4);
-    // Mât brisé & cordage
-    fr(ctx, P.wood0, -2, -11, 3, 12); fr(ctx, P.wood3, -1, -11, 1, 10);
-    fr(ctx, "#cbd5e1", 1, -9, 6, 4); fr(ctx, "#94a3b8", 2, -6, 4, 2);
-    // Petite lanterne à la proue toujours allumée
-    fr(ctx, "#1e293b", 10, -2, 4, 5); fr(ctx, "#fde68a", 11, -1, 2, 3);
-    ctx.restore();
-    drawGlow(ctx, sx + 26, sy + 12 + bob, 18, "253,224,71", 0.18 + 0.08 * osc(t, 3.4, 0.5));
-  }
+  /* 2. DÉCORS AQUATIQUES : CRISTAUX IMMERGÉS */
 
   function drawSubmergedCrystal(ctx, sx, sy, r, c, t) {
     const p = osc(t, 2.1, r * 0.7 + c * 1.1);
@@ -221,8 +204,7 @@
     }
     const list = idx && idx.props[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) {
-      if (list[i].kind === "boat_wreck") drawBoatWreck(ctx, sx, sy, t);
-      else if (list[i].kind === "submerged_crystal") drawSubmergedCrystal(ctx, sx, sy, r, c, t);
+      if (list[i].kind === "submerged_crystal") drawSubmergedCrystal(ctx, sx, sy, r, c, t);
     }
   }
 
@@ -239,13 +221,13 @@
     if (style === "crystal") {
       const p = osc(t, 2.4, r * 0.6 + c * 0.5);
       if (!spr(ctx, F_FICE[(r + c) & 3], sx, sy, T, T)) fr(ctx, "#3898c9", sx, sy, T, T);
-      fr(ctx, `rgba(103,232,249,${(0.28 + 0.10 * p).toFixed(2)})`, sx, sy, T, T);
+      fr(ctx, `rgba(103,232,249,${(0.26 + 0.10 * p).toFixed(2)})`, sx, sy, T, T);
       fr(ctx, "rgba(224,251,255,0.28)", sx + 2, sy + 2, T - 4, 3);
-      fr(ctx, "rgba(12,62,102,0.24)", sx, sy + 15, T, 1); fr(ctx, "rgba(12,62,102,0.18)", sx + 15, sy, 1, T);
-      if (wHaz) { fr(ctx, P.cry0, sx, sy, 5, T); fr(ctx, P.cry2, sx + 1, sy, 2, T); fr(ctx, P.cryHi, sx + 2, sy + 4, 1, 10); }
-      if (eHaz) { fr(ctx, P.cry0, sx + T - 5, sy, 5, T); fr(ctx, P.cry2, sx + T - 3, sy, 2, T); fr(ctx, P.cryHi, sx + T - 3, sy + 14, 1, 10); }
-      if (nHaz) { fr(ctx, P.cry0, sx, sy, T, 4); fr(ctx, P.cry2, sx, sy + 1, T, 2); }
-      if (sHaz) { fr(ctx, P.cry0, sx, sy + T - 4, T, 4); fr(ctx, P.cry2, sx, sy + T - 3, T, 2); }
+      fr(ctx, "rgba(24,92,138,0.16)", sx, sy + 15, T, 1); fr(ctx, "rgba(24,92,138,0.14)", sx + 15, sy, 1, T);
+      if (wHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx, sy, 1, T); fr(ctx, "#67e8f9", sx + 1, sy, 2, T); fr(ctx, "#e0fbff", sx + 1, sy + 4, 1, 10); }
+      if (eHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx + T - 1, sy, 1, T); fr(ctx, "#67e8f9", sx + T - 3, sy, 2, T); fr(ctx, "#e0fbff", sx + T - 2, sy + 14, 1, 10); }
+      if (nHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx, sy, T, 1); fr(ctx, "#67e8f9", sx, sy + 1, T, 2); fr(ctx, "#e0fbff", sx + 4, sy + 1, 10, 1); }
+      if (sHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx, sy + T - 1, T, 1); fr(ctx, "#67e8f9", sx, sy + T - 3, T, 2); fr(ctx, "#e0fbff", sx + 14, sy + T - 2, 10, 1); }
       if (!nBr && !nHaz) fr(ctx, "rgba(224,251,255,0.48)", sx, sy, T, 2);
       if (!sBr && !sHaz) fr(ctx, "rgba(224,251,255,0.42)", sx, sy + T - 2, T, 2);
       if (c === 18 && (r & 1) === 0) {
@@ -305,18 +287,11 @@
 
   /* 4. DÉCALS DE SOL : GÉODES GÉANTES, MARES LUMINEUSES, STALAGMITES */
   function drawGeodeGiant(ctx, sx, sy, r, c, t) {
-    const p = osc(t, 2.3, r * 0.7 + c * 0.9);
-    drawShadow(ctx, sx + 16, sy + 28, 16, 6, 0.38);
+    const p = osc(t, 2.3, r * 0.7 + c * 0.9), f8 = Math.floor((t || 0) * 5.2 + r + c) & 7;
+    drawShadow(ctx, sx + 16, sy + 28, 14, 5, 0.36);
     drawGlow(ctx, sx + 16, sy + 14, 28, (r + c) & 1 ? "167,139,250" : "56,189,248", 0.22 + 0.10 * p);
-    // Coque rocheuse ouverte
-    ctx.fillStyle = P.rock0; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 15, 13, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.rock2; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 15, 13, 11, 0, 0, Math.PI * 2); ctx.fill();
-    // Cavité cristalline améthyste & cyan
-    ctx.fillStyle = P.amy0; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = P.amy1; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 16, 8, 6, 0, 0, Math.PI * 2); ctx.fill();
-    fr(ctx, P.cry2, sx + 11, sy + 12, 3, 6); fr(ctx, P.cryHi, sx + 12, sy + 13, 1, 3);
-    fr(ctx, P.amy2, sx + 16, sy + 11, 4, 7); fr(ctx, "#ffffff", sx + 17, sy + 12, 2, 2);
-    fr(ctx, P.cry1, sx + 20, sy + 14, 3, 5);
+    sprClean(ctx, "g6.crock_" + ((r + c) & 3), sx + 2, sy + 6, 26, 24);
+    sprClean(ctx, "g6.fcry_" + f8, sx + 5, sy - 14, 22, 42);
   }
 
   function drawTidePool(ctx, sx, sy, r, c, t) {
@@ -685,7 +660,7 @@
   }
 
   WE.GLACIER_CAVERNE = {
-    VERSION: "V8.0-v80o",
+    VERSION: "V8.0-v80r",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

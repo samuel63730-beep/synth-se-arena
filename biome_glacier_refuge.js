@@ -14,7 +14,7 @@
   if (!GH) return;
 
   const T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
-  const T = WE.TILE_PX || 32;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32;
   const { spr, sprClean, drawGlow, drawShadow, osc, tileHash } = GH;
 
   const P = {
@@ -135,43 +135,17 @@
     void tile; void rcArg; return true;
   }
 
-  /* 3. HABITANTS DU REFUGE (3 PNJ Y-SORTÉS : Freya, Torvald, Halvar) */
+  /* 3. HABITANTS DU REFUGE (3 PNJ Y-SORTÉS : Freya, Torvald, Halvar — vrais sprites char.*) */
+  const REFUGE_CHAR_IDS = { keeper: "npc_enclosure", scholar: "scholar", trapper: "veteran" };
   function drawNpc(ctx, sx, sy, np, t) {
-    const bob = Math.sin((t || 0) * 2.6 + np.x * 1.4 + np.y) > 0.38 ? -1 : 0;
-    const x = Math.round(sx + 6), y = Math.round(sy - 4 + bob);
-    const f = (c, ox, oy, w, h) => fr(ctx, c, x + ox, y + oy, w, h);
-    drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.38);
-    f("#221714", 3, 25, 5, 5); f("#221714", 12, 25, 5, 5);
-    if (np.role === "keeper") {
-      // Gardienne Freya : robe bordeaux/or, tablier crème, tresse, tasse fumante
-      const st = ((t || 0) * 1.35) % 1;
-      f(P.red0, 2, 12, 16, 14); f(P.red2, 4, 13, 12, 11);
-      f(P.crm, 5, 15, 10, 10); f(P.crm2, 6, 16, 8, 1); f(P.br3, 9, 13, 2, 2);
-      f("#e8edf2", 2, 11, 16, 3); f(P.w1, 2, 19, 16, 2);
-      f("#f5d0b5", 5, 4, 10, 8); f("#1e293b", 6, 7, 2, 2); f("#1e293b", 12, 7, 2, 2);
-      f("#f29a92", 5, 9, 2, 1); f("#f29a92", 13, 9, 2, 1);
-      f("#783f1d", 3, 0, 14, 5); f("#9a562c", 5, 1, 10, 2); f(P.ice2, 3, 4, 3, 2);
-      f("#693416", 14, 6, 3, 8); f("#4a2c1c", -2, 15, 5, 5); f(P.crm, -1, 16, 3, 1);
-      fr(ctx, `rgba(255,250,240,${((1 - st) * 0.65).toFixed(2)})`, Math.round(x - 1 + Math.sin(st * 5) * 1.4), Math.round(y + 13 - st * 6), 2, 2);
-    } else if (np.role === "scholar") {
-      // Cartographe Torvald : manteau bleu nuit, lunettes cyan, barbe, rouleau de carte
-      f(P.nav0, 2, 12, 16, 14); f(P.nav2, 4, 13, 12, 11);
-      f("#cbd5e1", 2, 11, 16, 3); f(P.w2, 3, 18, 14, 2); f(P.br3, 9, 15, 2, 2); f(P.br3, 9, 21, 2, 2);
-      f("#f1c29b", 5, 4, 10, 8); f("#1e293b", 7, 7, 2, 2); f("#1e293b", 12, 7, 2, 2);
-      f(P.ice2, 6, 6, 4, 1); f(P.ice2, 11, 6, 4, 1);
-      f("#64748b", 5, 10, 10, 3); f("#94a3b8", 6, 10, 8, 2);
-      f(P.ice0, 3, 0, 14, 5); f("#3b82b6", 3, 3, 14, 2); f(P.br4, 13, 1, 2, 2);
-      f(P.crm, 16, 14, 5, 8); f("#bfa775", 17, 15, 3, 6); f(P.ice1, 16, 17, 5, 2);
-    } else {
-      // Trappeur Halvar : parka fourrée vert sapin, bonnet laine, barbe rousse, lanterne
-      f(P.pine0, 1, 12, 18, 14); f(P.pine1, 3, 13, 14, 11); f(P.pine2, 5, 14, 10, 8);
-      f("#e8edf2", 1, 11, 18, 3); f("#e8edf2", 3, 24, 14, 2); f(P.w1, 2, 19, 16, 2);
-      f("#ebb896", 5, 4, 10, 8); f("#1e293b", 5, 7, 2, 2); f("#1e293b", 11, 7, 2, 2);
-      f("#9a3412", 4, 9, 12, 5); f("#c2410c", 5, 10, 10, 3);
-      f("#7c2d12", 3, 0, 14, 5); f("#e2e8f0", 3, 3, 14, 2); f(P.crm, 8, -2, 4, 2);
-      f(P.iron, -2, 17, 4, 6); f(P.br4, -1, 19, 2, 3);
-      drawGlow(ctx, x, y + 20, 12, "255,196,88", 0.22 + 0.08 * osc(t, 4.4, 1.3));
-    }
+    const MR = window.MapRenderer, TA = window.TileAtlas;
+    if (!MR || typeof MR.drawNpc !== "function") return;
+    const charId = REFUGE_CHAR_IDS[np.role] || "veteran";
+    const dir = np.dir || "down";
+    const atlasKey = (TA && typeof TA.getCharKey === "function") ? TA.getCharKey(charId, dir, 1) : ("char." + charId + "." + dir + ".1");
+    MR.drawNpc(ctx, sx + T * 0.5, sy + T * 0.5, np, {
+      coordMode: "center", tilePx: T, atlasKey, t: t || 0, idleBob: true
+    });
   }
 
   /* 4. PETITE FLAMME ANIMÉE (bougies, lampe à huile, âtre) */
@@ -473,7 +447,7 @@
   }
 
   WE.GLACIER_REFUGE = {
-    VERSION: "V8.0-v80n",
+    VERSION: "V8.0-v80r",
     drawGroundTile,
     drawGroundDecal() { return false; },
     drawWallTile,

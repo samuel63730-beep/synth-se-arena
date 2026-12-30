@@ -11,7 +11,7 @@
   const GH = WE._glacierRenderHelpers;
   if (!GH) return;
 
-  const T = WE.TILE_PX || 32;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
   const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
@@ -354,16 +354,6 @@
     el(ctx, P.icHi, cx, cy, 6, 4.5); el(ctx, P.goldHi, cx, cy, 2.8, 2.1); ctx.restore();
   }
 
-  function drawGuardHearth(ctx, sx, sy, t) {
-    const cx = sx + 16, cy = sy + 18, p = osc(t, 6.2, 0.4), fh = 9 + p * 4;
-    el(ctx, "rgba(56,48,44,0.42)", cx, cy, 17, 11);
-    for (let i = 0; i < 8; i++) { const a = i * (Math.PI / 4); el(ctx, (i & 1) ? P.st1 : P.st2, cx + Math.cos(a) * 10, cy + Math.sin(a) * 6.5, 3, 2.2); }
-    if (!sprClean(ctx, "g6.logs_a", cx - 12, cy - 6, 24, 12)) { fr(ctx, P.wd0, cx - 7, cy - 2, 14, 4); fr(ctx, "#7c2d12", cx - 5, cy - 2, 10, 3); }
-    tri(ctx, "#f97316", cx - 6, cy, cx + Math.sin(t * 9) * 1.4, cy - fh, cx + 6, cy);
-    tri(ctx, "#fde047", cx - 3.5, cy - 1, cx - Math.sin(t * 11), cy - fh * 0.65, cx + 3.5, cy - 1);
-    drawGlow(ctx, cx, cy - 4, 44 + p * 8, "255,176,78", 0.28 + 0.08 * p);
-  }
-
   function drawBastionProp(ctx, sx, sy, r, c, t, it) {
     const k = it && it.kind, f4 = Math.floor((t || 0) * 4 + c + r) & 3, f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
     if (k === "frost_statue") {
@@ -388,7 +378,7 @@
       drawGlow(ctx, sx + 16, sy + 2, 18 + p * 4, "56,214,248", 0.20 + 0.08 * p);
     } else if (k === "guard_tent") {
       drawShadow(ctx, sx + 16, sy + 26, 20, 7, 0.32);
-      if (!sprClean(ctx, "g6.stall_a", sx - 6, sy - 10, 44, 40)) {
+      if (!sprClean(ctx, "g6.stall_a", sx - 2, sy - 18, 36, 48)) {
         tri(ctx, P.ry0, sx + 16, sy - 6, sx + 32, sy + 25, sx, sy + 25);
         tri(ctx, P.sn0, sx + 16, sy - 6, sx + 27, sy + 14, sx + 5, sy + 14);
       }
@@ -407,7 +397,6 @@
     if (!s || tile === T_WALL || tile === T_HAZARD) return false;
     const t = (rc && rc.t) || 0, lm = s.landmarks || {};
     if (lm.bastionCrest && c === lm.bastionCrest.x && r === lm.bastionCrest.y) drawPolarRose(ctx, sx, sy, t);
-    if (lm.guardCamp && c === lm.guardCamp.hearthX && r === lm.guardCamp.hearthY) drawGuardHearth(ctx, sx, sy, t);
     const idx = getBastionIdx(lm), list = idx && idx.props[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) drawBastionProp(ctx, sx, sy, r, c, t, list[i]);
     return false;
@@ -445,5 +434,5 @@
     ctx.restore();
   }
 
-  WE.GLACIER_BASTION = { VERSION: "V8.0-v80p", drawGroundTile, drawGroundDecal, drawWallTile, drawWallCanopy, drawAtmosphere };
+  WE.GLACIER_BASTION = { VERSION: "V8.0-v80r", drawGroundTile, drawGroundDecal, drawWallTile, drawWallCanopy, drawAtmosphere };
 })();

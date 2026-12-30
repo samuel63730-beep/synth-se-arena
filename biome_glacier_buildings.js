@@ -7,7 +7,7 @@
   const GH = WE._glacierRenderHelpers;
   if (!GH) return;
 
-  const T = WE.TILE_PX || 32, T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32, T_PASSAGE = WE.T_PASSAGE !== undefined ? WE.T_PASSAGE : 9;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2, T_ALTAR = WE.T_ALTAR !== undefined ? WE.T_ALTAR : 7;
   const { spr, sprClean, ready, drawGlow, drawShadow, osc } = GH;
   const inRect = (c, r, b) => Boolean(b && c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1);
@@ -39,63 +39,6 @@
     ctx.fillStyle = accent || "#e0f2fe"; ctx.beginPath();
     ctx.moveTo(cx, cy - 3); ctx.lineTo(cx + 2.5, cy); ctx.lineTo(cx, cy + 3); ctx.lineTo(cx - 2.5, cy); ctx.closePath(); ctx.fill();
     ctx.restore();
-  }
-
-  function drawGlacierNpc(ctx, sx, sy, npc, t) {
-    if (!npc) return;
-    const bob = Math.sin((t || 0) * 2.9 + npc.x * 1.7 + npc.y * 0.9) > 0.35 ? -1 : 0;
-    const breath = Math.sin((t || 0) * 2.2 + npc.x * 1.3), x = Math.round(sx + 6), y = Math.round(sy - 4 + bob);
-    drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.36);
-    const boot = c => { fr(ctx, c, x + 3, y + 25, 5, 5); fr(ctx, c, x + 12, y + 25, 5, 5); };
-    const eyes = c => { fr(ctx, c, x + 6, y + 7, 2, 2); fr(ctx, c, x + 12, y + 7, 2, 2); };
-
-    if (npc.role === "guide") {
-      // Éclaireuse Astrid (Z1) : cape rouge boréale + fourrure + bâton-lanterne cyan
-      boot("#1e1b26"); fr(ctx, "#7f1d2f", x + 2, y + 12, 16, 14); fr(ctx, "#b91c3c", x + 4, y + 13, 12, 11);
-      fr(ctx, "#e2e8f0", x + 2, y + 11, 16, 3); fr(ctx, "#f1f5f9", x + 8, y + 14, 4, 11); fr(ctx, "#5c3422", x + 2, y + 19, 16, 2);
-      fr(ctx, "#f5d0b5", x + 5, y + 4, 10, 8); eyes("#1e293b");
-      fr(ctx, "#9f1239", x + 3, y, 14, 5); fr(ctx, "#f1f5f9", x + 3, y + 3, 14, 2);
-      fr(ctx, "#6b3e26", x + 18, y + 6, 2, 24); fr(ctx, "#334155", x + 16, y + 3, 6, 5); fr(ctx, "#7dd3fc", x + 17, y + 4, 4, 3);
-      if (breath > 0.25) fr(ctx, `rgba(224,242,254,${((breath - 0.25) * 0.6).toFixed(2)})`, x + 10, y + 9, 3, 2);
-    } else if (npc.role === "fisher") {
-      // Vieux Pêcheur Bjorn (Z1) : ciré marin, barbe blanche, bonnet laine, canne à pêche
-      boot("#17202e"); fr(ctx, "#1e3a5f", x + 2, y + 12, 16, 14); fr(ctx, "#2c5282", x + 4, y + 13, 12, 11);
-      fr(ctx, "#d4d8de", x + 2, y + 11, 16, 3); fr(ctx, "#8b5a2b", x + 2, y + 20, 16, 2);
-      fr(ctx, "#efc3a4", x + 4, y + 4, 12, 8); eyes("#0f172a"); fr(ctx, "#f1f5f9", x + 4, y + 9, 12, 5);
-      fr(ctx, "#b45309", x + 3, y, 14, 4); fr(ctx, "#d97706", x + 3, y + 3, 14, 2);
-      ctx.save(); ctx.strokeStyle = "#7c4a26"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 17, y + 18); ctx.lineTo(x + 25, y + 1); ctx.stroke();
-      ctx.strokeStyle = "rgba(226,242,255,0.75)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 25, y + 1); ctx.lineTo(x + 25, y + 15 + Math.sin((t || 0) * 2.4) * 1.5); ctx.stroke(); ctx.restore();
-    } else if (npc.role === "keeper") {
-      // Gardienne Freya (Z8) : robe laine bordeaux/dorée, tablier crème, châle fourrure, tresse, tasse fumante
-      const sway = Math.sin((t || 0) * 2.1) > 0.2 ? 1 : 0;
-      boot("#291c18"); fr(ctx, "#6e1f2d", x + 2, y + 12, 16, 14); fr(ctx, "#932c3d", x + 4, y + 13, 12, 12);
-      fr(ctx, "#f5ebe0", x + 5, y + 15, 10, 10); fr(ctx, "#d8cab8", x + 6, y + 16, 8, 1); fr(ctx, "#eab308", x + 9, y + 13, 2, 2);
-      fr(ctx, "#e8edf2", x + 2, y + 11, 16, 3); fr(ctx, "#5c3422", x + 2, y + 19, 16, 2);
-      fr(ctx, "#f5d0b5", x + 5, y + 4, 10, 8); eyes("#1e293b"); fr(ctx, "#f29a92", x + 5, y + 9, 2, 1); fr(ctx, "#f29a92", x + 13, y + 9, 2, 1);
-      fr(ctx, "#783f1d", x + 3, y, 14, 5); fr(ctx, "#9a562c", x + 5, y + 1, 10, 2); fr(ctx, "#38bdf8", x + 3, y + 4, 3, 2);
-      fr(ctx, "#693416", x + 14, y + 6, 3, 8); fr(ctx, "#9a562c", x + 15, y + 7, 1, 6);
-      fr(ctx, "#4a2c1c", x - 2, y + 15 + sway, 5, 5); fr(ctx, "#7a4e32", x - 1, y + 16 + sway, 3, 3); fr(ctx, "#fef3c7", x - 1, y + 16 + sway, 3, 1);
-      const st = ((t || 0) * 1.4) % 1;
-      fr(ctx, `rgba(255,250,240,${((1 - st) * 0.65).toFixed(2)})`, Math.round(x - 1 + Math.sin(st * 5) * 1.5), Math.round(y + 13 - st * 6), 2, 2);
-    } else if (npc.role === "scholar") {
-      // Cartographe Torvald (Z8) : manteau bleu nuit érudit, lunettes, barbe soignée, rouleau de carte (dir="right")
-      const rgt = npc.dir === "right";
-      boot("#151c28"); fr(ctx, "#162d4c", x + 2, y + 12, 16, 14); fr(ctx, "#234674", x + 4, y + 13, 12, 12);
-      fr(ctx, "#cbd5e1", x + 2, y + 11, 16, 3); fr(ctx, "#7c4a26", x + 3, y + 18, 14, 2); fr(ctx, "#eab308", x + 9, y + 15, 2, 2);
-      fr(ctx, "#eab308", x + 9, y + 18, 2, 2); fr(ctx, "#eab308", x + 9, y + 22, 2, 2);
-      fr(ctx, "#f1c29b", x + 5, y + 4, 10, 8);
-      const ex = rgt ? 1 : 0;
-      fr(ctx, "#1e293b", x + 6 + ex, y + 7, 2, 2); fr(ctx, "#1e293b", x + 11 + ex, y + 7, 2, 2);
-      fr(ctx, "#7dd3fc", x + 5 + ex, y + 6, 4, 1); fr(ctx, "#7dd3fc", x + 10 + ex, y + 6, 4, 1);
-      fr(ctx, "#64748b", x + 5, y + 10, 10, 3); fr(ctx, "#94a3b8", x + 6, y + 10, 8, 2);
-      fr(ctx, "#1e3a5f", x + 3, y, 14, 5); fr(ctx, "#3b82f6", x + 3, y + 3, 14, 2); fr(ctx, "#fbbf24", x + 13, y + 1, 2, 2);
-      const mx = rgt ? x + 16 : x - 2;
-      fr(ctx, "#e5d5b0", mx, y + 14, 5, 8); fr(ctx, "#bfa775", mx + 1, y + 15, 3, 6); fr(ctx, "#0ea5e9", mx, y + 17, 5, 2);
-      if (osc(t, 2.2, 0.8) > 0.72) fr(ctx, "rgba(224,242,254,0.85)", x + 6 + ex, y + 6, 1, 2);
-    } else {
-      boot("#1e293b"); fr(ctx, "#334155", x + 2, y + 12, 16, 14); fr(ctx, "#475569", x + 4, y + 13, 12, 10);
-      fr(ctx, "#f1c29b", x + 5, y + 4, 10, 8); eyes("#0f172a"); fr(ctx, "#64748b", x + 3, y + 1, 14, 4);
-    }
   }
 
   /* 2. Z1 — GRAND CHALET / REFUGE BORÉAL (224×256 = 7×8 tuiles, 100 % vraies tuiles) */
@@ -484,17 +427,15 @@
 
   /* 8. EXPORTS COMPLETS (C1 + C2 + Refuge v79s + Caverne v79t + Crevasses v79u + Pinède v79v + Corniche v79w + Bastion v79x + Pic v79y) */
   WE._glacierBldgHelpers = {
-    VERSION: "V8.0-v80p", EXT, inRect, drawChevron, drawBannerCloth, drawGlacierNpc,
+    VERSION: "V8.0-v80r", EXT, inRect, drawChevron, drawBannerCloth,
     drawChaletWall, drawChaletDoorRelief, getChaletCanvas,
     drawCaveArchWall, drawCavePassage, drawCitadelGateWall, drawCitadelGatePassage
   };
   WE.GLACIER_BUILDINGS = {
-    VERSION: "V8.0-v80p",
+    VERSION: "V8.0-v80r",
     drawGroundTile: (ctx, sx, sy, r, c, tile, nb, rc, th) => Boolean(EXT.drawGroundTile && EXT.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)),
     drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
-      const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
       if (EXT.drawGroundDecal) EXT.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th);
-      if (th !== "glacier_chalet" && lm && lm.npcSpots) for (let i = 0; i < lm.npcSpots.length; i++) if (lm.npcSpots[i].x === c && lm.npcSpots[i].y === r) drawGlacierNpc(ctx, sx, sy, lm.npcSpots[i], t);
       return false;
     },
     drawWallTile: (ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) =>

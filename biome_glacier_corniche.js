@@ -14,7 +14,7 @@
   const GH = WE._glacierRenderHelpers;
   if (!GH) return;
 
-  const T = WE.TILE_PX || 32;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
 
@@ -214,12 +214,6 @@
     // Halos ambrés sur la fenêtre (lx=0, ly=1) & la porte (lx=2, ly=1)
     if (lx === 0 && ly === 1) drawGlow(ctx, sx + 24, sy + 16, 20 + p * 3, "255,190,82", 0.24 + 0.08 * p);
     if (lx === 2 && ly === 1) drawGlow(ctx, sx + 16, sy + 18, 18 + p * 2, "255,212,108", 0.20 + 0.06 * p);
-    // Fanion d'aurore flottant au vent au sommet droit (lx=3, ly=0)
-    if (lx === 3 && ly === 0) {
-      const fl = Math.sin((t || 0) * 4.5) * 2;
-      fr(ctx, P.wd0, sx + 22, sy - 24, 2, 18);
-      tri(ctx, P.auG, sx + 24, sy - 23, sx + 36 + fl, sy - 20, sx + 24, sy - 17);
-    }
     // Volutes de fumée au-dessus de la double cheminée gauche (lx=0, ly=0)
     if (lx === 0 && ly === 0) {
       for (let i = 0; i < 4; i++) {
@@ -296,33 +290,7 @@
     return false;
   }
 
-  /* 4. FOYER DU BIVOUAC, CADRAN DES AURORES & PROPS DÉDIÉS */
-  function drawBivouacHearth(ctx, sx, sy, t) {
-    const cx = sx + 16, cy = sy + 18, p = osc(t, 6.2, 0.25);
-    el(ctx, "rgba(74,60,52,0.40)", cx, cy, 18, 12);
-    el(ctx, "rgba(42,30,24,0.46)", cx, cy, 12, 8);
-    // Bancs de rondins chaleureux à gauche et à droite (100% marchables)
-    fr(ctx, P.wd0, sx - 12, sy + 14, 12, 6); fr(ctx, P.wd2, sx - 11, sy + 15, 10, 4); fr(ctx, P.sn0, sx - 11, sy + 14, 10, 1);
-    fr(ctx, P.wd0, sx + 32, sy + 14, 12, 6); fr(ctx, P.wd2, sx + 33, sy + 15, 10, 4); fr(ctx, P.sn0, sx + 33, sy + 14, 10, 1);
-    // Cercle de pierres plates givrées
-    for (let i = 0; i < 8; i++) {
-      const a = i * (Math.PI / 4);
-      el(ctx, (i & 1) ? P.st1 : P.st2, cx + Math.cos(a) * 10, cy + Math.sin(a) * 6.5, 3, 2.2);
-    }
-    // Bûches & braises + trépied marmite fumante
-    fr(ctx, P.wd0, cx - 7, cy - 2, 14, 4);
-    fr(ctx, "#7c2d12", cx - 5, cy - 2, 10, 3);
-    const fh = 9 + p * 4;
-    tri(ctx, "#f97316", cx - 6, cy, cx + Math.sin(t * 9) * 1.4, cy - fh, cx + 6, cy);
-    tri(ctx, "#fde047", cx - 3.5, cy - 1, cx - Math.sin(t * 11), cy - fh * 0.66, cx + 3.5, cy - 1);
-    ctx.save(); ctx.strokeStyle = P.iron; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(cx - 8, cy + 4); ctx.lineTo(cx, cy - 14); ctx.lineTo(cx + 8, cy + 4); ctx.stroke();
-    ctx.restore();
-    el(ctx, P.iron, cx, cy - 6, 4.5, 3.2);
-    fr(ctx, "#64748b", cx - 2, cy - 8, 2, 1);
-    drawGlow(ctx, cx, cy - 4, 42 + p * 8, "255,176,78", 0.26 + 0.08 * p);
-  }
-
+  /* 4. CADRAN DES AURORES & PROPS DÉDIÉS */
   function drawAuroraCompass(ctx, sx, sy, t) {
     // Grande rose des aurores gravée au sol (centrée entre x=18 et x=19, y=8)
     const cx = sx + 32, cy = sy + 16, p = osc(t, 1.8, 0.4);
@@ -363,90 +331,33 @@
 
   function drawCornicheProp(ctx, sx, sy, r, c, t, it) {
     const k = it && it.kind;
-    if (k === "telescope") {
-      drawShadow(ctx, sx + 16, sy + 26, 9, 3.5, 0.28);
-      // Trépied bois + longue-vue en laiton pointée vers les aurores au Nord
-      ctx.save(); ctx.strokeStyle = P.wd0; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(sx + 10, sy + 26); ctx.lineTo(sx + 16, sy + 12); ctx.lineTo(sx + 22, sy + 26); ctx.stroke();
-      ctx.strokeStyle = P.wd2; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(sx + 11, sy + 25); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx + 21, sy + 25); ctx.stroke();
-      ctx.restore();
-      fr(ctx, P.iron, sx + 13, sy + 8, 6, 4);
-      ctx.save(); ctx.strokeStyle = P.brass; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(sx + 11, sy + 11); ctx.lineTo(sx + 23, sy + 1); ctx.stroke();
-      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(sx + 12, sy + 10); ctx.lineTo(sx + 22, sy + 2); ctx.stroke();
-      ctx.restore();
-      fr(ctx, P.auC, sx + 22, sy, 3, 3);
-    } else if (k === "aurora_banner") {
-      const sw = Math.sin((t || 0) * 3.0 + c * 0.9 + r * 0.4) * 2.5;
-      drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.26);
-      fr(ctx, P.st0, sx + 14, sy - 16, 4, 44);
-      fr(ctx, P.brass, sx + 8, sy - 15, 16, 3);
-      ctx.fillStyle = "#0e5a6b";
-      ctx.beginPath(); ctx.moveTo(sx + 10, sy - 12); ctx.lineTo(sx + 22, sy - 12);
-      ctx.lineTo(sx + 22 + sw, sy + 12); ctx.lineTo(sx + 16 + sw * 0.65, sy + 6); ctx.lineTo(sx + 10 + sw, sy + 12); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = P.auG; ctx.lineWidth = 1.4; ctx.stroke();
-      tri(ctx, P.auC, sx + 16 + sw * 0.3, sy - 7, sx + 19 + sw * 0.3, sy - 1, sx + 16 + sw * 0.3, sy + 4);
-      tri(ctx, P.auG, sx + 16 + sw * 0.3, sy - 7, sx + 13 + sw * 0.3, sy - 1, sx + 16 + sw * 0.3, sy + 4);
-    } else if (k === "aurora_cairn") {
-      const p = osc(t, 2.4, c * 0.8 + r);
-      drawShadow(ctx, sx + 16, sy + 27, 8, 3.2, 0.26);
-      el(ctx, P.st0, sx + 16, sy + 23, 7, 4); el(ctx, P.st2, sx + 15, sy + 22, 5.5, 2.8);
-      el(ctx, P.st1, sx + 16, sy + 17, 5, 3); el(ctx, P.sn0, sx + 15, sy + 14, 4, 2);
-      fr(ctx, P.auG, sx + 14, sy + 9, 4, 5);
-      fr(ctx, "#d1fae5", sx + 15, sy + 10, 2, 3);
-      drawGlow(ctx, sx + 16, sy + 11, 14 + p * 3, "52,211,153", 0.20 + 0.08 * p);
-    } else if (k === "bivouac_sled") {
-      drawShadow(ctx, sx + 16, sy + 26, 14, 4.5, 0.28);
-      fr(ctx, P.wd0, sx + 3, sy + 23, 25, 3);
-      fr(ctx, P.wd3, sx + 3, sy + 22, 22, 2);
-      fr(ctx, P.wd0, sx + 25, sy + 19, 3, 5);
-      fr(ctx, P.wd2, sx + 5, sy + 15, 19, 8);
-      fr(ctx, P.cv1, sx + 6, sy + 11, 9, 5);
-      fr(ctx, "#d97706", sx + 16, sy + 12, 6, 4);
-      fr(ctx, P.sn0, sx + 6, sy + 10, 9, 2);
+    if (k === "bivouac_sled") {
+      drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.28);
+      GH.sprClean(ctx, "g6.crate_snow_a", sx, sy + 6, 32, 24);
     } else if (k === "supply_rack") {
-      drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.26);
-      fr(ctx, P.wd0, sx + 5, sy + 8, 22, 19);
-      fr(ctx, P.wd2, sx + 7, sy + 10, 18, 15);
-      fr(ctx, P.wd0, sx + 7, sy + 17, 18, 2);
-      // Sacs de couchage roulés & lanterne de réserve
-      el(ctx, "#0e7490", sx + 11, sy + 14, 4, 2.5);
-      el(ctx, "#b45309", sx + 20, sy + 14, 4, 2.5);
-      fr(ctx, P.cvCr, sx + 9, sy + 20, 6, 4);
-      fr(ctx, P.wm2, sx + 19, sy + 20, 3, 4);
-      fr(ctx, P.sn0, sx + 4, sy + 7, 24, 2);
+      drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.26);
+      GH.sprClean(ctx, "g6.logs_stack_a", sx + 2, sy + 2, 28, 28);
     } else if (k === "aurora_spire") {
-      const p = osc(t, 2.0, c * 0.6 + r * 0.5);
+      const p = osc(t, 2.0, c * 0.6 + r * 0.5), f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.30);
       drawGlow(ctx, sx + 16, sy + 4, 28, "52,211,153", 0.16 + 0.08 * p);
-      tri(ctx, P.ic2, sx + 7, sy + 26, sx + 16, sy - 14, sx + 25, sy + 26);
-      tri(ctx, P.auC, sx + 11, sy + 24, sx + 16, sy - 14, sx + 18, sy + 24);
-      tri(ctx, P.auG, sx + 13, sy + 12, sx + 16, sy - 14, sx + 19, sy + 12);
-      fr(ctx, P.icHi, sx + 15, sy - 12, 2, 22);
+      GH.sprClean(ctx, "g6.spire_" + "abcdef"[(r + c) % 6], sx - 2, sy - 12, 36, 38);
+      GH.sprClean(ctx, "g6.fcry_" + f8, sx + 6, sy - 16, 20, 36);
     } else if (k === "warm_brazier") {
-      const p = osc(t, 5.8, c * 0.9 + r);
+      const p = osc(t, 5.8, c * 0.9 + r), bf = Math.floor((t || 0) * 8 + c + r) & 7;
       drawShadow(ctx, sx + 16, sy + 27, 9, 3.5, 0.28);
-      fr(ctx, P.iron, sx + 9, sy + 16, 14, 11);
-      fr(ctx, "#334155", sx + 10, sy + 13, 12, 4);
-      fr(ctx, P.brass, sx + 9, sy + 16, 14, 2);
-      const fh = 8 + p * 3.5;
-      tri(ctx, "#f97316", sx + 10, sy + 14, sx + 16 + Math.sin(t * 8 + c), sy + 14 - fh, sx + 22, sy + 14);
-      tri(ctx, "#fef08a", sx + 12, sy + 13, sx + 16, sy + 13 - fh * 0.62, sx + 20, sy + 13);
+      GH.sprClean(ctx, "g6.brazier_" + bf, sx + 5, sy - 10, 22, 38);
       drawGlow(ctx, sx + 16, sy + 10, 30 + p * 6, "255,180,78", 0.24 + 0.08 * p);
     }
   }
 
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s) {
     if (!s || tile === T_WALL || tile === T_HAZARD) return false;
-    const t = (rc && rc.t) || 0, lm = s.landmarks || {}, pav = lm.bivouacPavilion;
+    const t = (rc && rc.t) || 0, lm = s.landmarks || {};
     // Parapet panoramique givré le long du Gouffre Boréal au Nord
     if (getCell(s, r - 1, c) === T_HAZARD) drawScenicParapet(ctx, sx, sy, c, s);
     // Cadran des Aurores gravé au centre du Grand Belvédère
     if (lm.auroraCompass && c === lm.auroraCompass.x && r === lm.auroraCompass.y) drawAuroraCompass(ctx, sx, sy, t);
-    // Foyer chaleureux du Bivouac des Aurores
-    if (pav && c === pav.hearthX && r === pav.hearthY) drawBivouacHearth(ctx, sx, sy, t);
     // Props dédiés
     const idx = getCornicheIdx(lm), list = idx && idx.props[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) drawCornicheProp(ctx, sx, sy, r, c, t, list[i]);
@@ -521,7 +432,7 @@
   }
 
   WE.GLACIER_CORNICHE = {
-    VERSION: "V8.0-v80o",
+    VERSION: "V8.0-v80r",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

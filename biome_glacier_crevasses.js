@@ -15,7 +15,7 @@
   const GH = WE._glacierRenderHelpers;
   if (!GH) return;
 
-  const T = WE.TILE_PX || 32;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32;
   const T_FLOOR = WE.T_FLOOR !== undefined ? WE.T_FLOOR : 0;
   const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
@@ -245,21 +245,7 @@
   }
 
   function drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
-    if (!s || isEdgeOpening(s, r, c)) return false;
-    const cb = findBox(s.landmarks && s.landmarks.cliffHeights, r, c);
-    const hC = cb ? cb.h : 2;
-    const wn = isWall(s, r - 1, c), ws = isWall(s, r + 1, c);
-    // Pointes de crêtes enneigées sur les falaises hautes (effet relief 2.5D)
-    if (hC >= 3 && !wn && ws) {
-      const h = tileHash(r, c, 733);
-      if (h % 3 === 0) {
-        ctx.fillStyle = P.ice1;
-        ctx.beginPath(); ctx.moveTo(sx + 4, sy + 2); ctx.lineTo(sx + 16, sy - 9 - (h % 4)); ctx.lineTo(sx + 28, sy + 2); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = P.snow0;
-        ctx.beginPath(); ctx.moveTo(sx + 7, sy + 2); ctx.lineTo(sx + 16, sy - 9 - (h % 4)); ctx.lineTo(sx + 19, sy + 2); ctx.closePath(); ctx.fill();
-      }
-    }
-    void t; void nW; void sW; void wW; void eW;
+    void ctx; void sx; void sy; void r; void c; void t; void nW; void sW; void wW; void eW; void s;
     return false;
   }
 
@@ -278,74 +264,21 @@
       ctx.stroke();
       ctx.strokeStyle = "rgba(232,248,255,0.46)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(sx + 5, sy + 7 + (h % 6)); ctx.lineTo(sx + 14, sy + 15); ctx.stroke();
-    } else if (k === "ice_cairn") {
-      drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.28);
-      el(ctx, "#4f6d8a", sx + 16, sy + 23, 8, 4.5); el(ctx, "#8cb3d1", sx + 15, sy + 22, 6, 3.2);
-      el(ctx, "#5b7d9e", sx + 16, sy + 17, 6, 3.8); el(ctx, "#b8d9f0", sx + 15, sy + 16, 4.5, 2.5);
-      el(ctx, "#7fa4c2", sx + 16, sy + 12, 4, 3); fr(ctx, P.snow0, sx + 13, sy + 9, 6, 2);
-      // Fanion bleu alpin
-      const fl = Math.sin((t || 0) * 4.2 + c) * 2;
-      fr(ctx, P.wood0, sx + 15, sy + 1, 2, 10);
-      ctx.fillStyle = "#0ea5e9"; ctx.beginPath();
-      ctx.moveTo(sx + 17, sy + 1); ctx.lineTo(sx + 25 + fl, sy + 3); ctx.lineTo(sx + 17, sy + 6); ctx.closePath(); ctx.fill();
     } else if (k === "rope_anchor") {
-      drawShadow(ctx, sx + 16, sy + 27, 8, 3.2, 0.28);
-      fr(ctx, P.wood0, sx + 12, sy + 10, 7, 17);
-      fr(ctx, P.wood2, sx + 13, sy + 11, 5, 15);
-      fr(ctx, P.snow0, sx + 12, sy + 9, 7, 2);
-      fr(ctx, P.rope0, sx + 11, sy + 16, 9, 3);
-      fr(ctx, P.rope1, sx + 11, sy + 17, 9, 1);
-      el(ctx, P.rope1, sx + 21, sy + 24, 5, 3);
-      el(ctx, P.rope0, sx + 21, sy + 24, 2.5, 1.5);
+      drawShadow(ctx, sx + 16, sy + 27, 6, 3, 0.25);
+      GH.sprClean(ctx, (c & 1) ? "g6.hpost_l" : "g6.hpost_r", sx + 2, sy - 2, 28, 30);
     } else if (k === "icicle_spire") {
-      drawShadow(ctx, sx + 16, sy + 28, 10, 4, 0.26);
-      ctx.fillStyle = P.ice2;
-      ctx.beginPath(); ctx.moveTo(sx + 16, sy - 10); ctx.lineTo(sx + 24, sy + 26); ctx.lineTo(sx + 8, sy + 26); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = P.ice0;
-      ctx.beginPath(); ctx.moveTo(sx + 16, sy - 10); ctx.lineTo(sx + 17, sy + 26); ctx.lineTo(sx + 9, sy + 26); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = P.iceHi;
-      ctx.beginPath(); ctx.moveTo(sx + 16, sy - 10); ctx.lineTo(sx + 14, sy + 14); ctx.lineTo(sx + 11, sy + 18); ctx.closePath(); ctx.fill();
-    } else if (k === "frozen_banner") {
-      const sw = Math.sin((t || 0) * 3.8 + c * 0.8 + r * 0.5) * 2.6;
-      drawShadow(ctx, sx + 16, sy + 28, 7, 3, 0.28);
-      fr(ctx, "#33475c", sx + 14, sy - 14, 4, 42);
-      fr(ctx, P.iceHi, sx + 8, sy - 12, 16, 3);
-      ctx.fillStyle = "#1d4ed8";
-      ctx.beginPath();
-      ctx.moveTo(sx + 10, sy - 9); ctx.lineTo(sx + 22, sy - 9);
-      ctx.lineTo(sx + 22 + sw, sy + 12); ctx.lineTo(sx + 16 + sw * 0.7, sy + 6); ctx.lineTo(sx + 10 + sw, sy + 12);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.4; ctx.stroke();
-      fr(ctx, P.cryHi, Math.round(sx + 15 + sw * 0.35), sy - 3, 2, 7);
+      drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.26);
+      GH.sprClean(ctx, "g6.spire_" + "abcdef"[(r + c) % 6], sx - 2, sy - 10, 36, 38);
     } else if (k === "sled_snow") {
-      drawShadow(ctx, sx + 16, sy + 26, 15, 5, 0.30);
-      // Patins recourbés
-      fr(ctx, P.wood0, sx + 2, sy + 23, 27, 3);
-      fr(ctx, P.wood3, sx + 2, sy + 22, 24, 2);
-      fr(ctx, P.wood0, sx + 26, sy + 19, 3, 5);
-      // Caisse de chargement & ballots
-      fr(ctx, P.wood1, sx + 4, sy + 14, 21, 9);
-      fr(ctx, P.wood2, sx + 5, sy + 15, 19, 6);
-      fr(ctx, "#0ea5e9", sx + 6, sy + 10, 9, 6);
-      fr(ctx, "#b45309", sx + 16, sy + 11, 7, 5);
-      fr(ctx, P.snow0, sx + 6, sy + 9, 9, 2);
-      fr(ctx, P.ropeHi, sx + 10, sy + 10, 2, 11);
-      fr(ctx, P.ropeHi, sx + 18, sy + 11, 2, 10);
+      drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.28);
+      GH.sprClean(ctx, "g6.crate_snow_a", sx, sy + 6, 32, 24);
     } else if (k === "ice_monolith") {
-      const p = osc(t, 2.5, r * 0.7 + c * 0.9);
-      drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.34);
-      drawGlow(ctx, sx + 16, sy + 4, 24, "103,232,249", 0.22 + 0.12 * p);
-      // Socle givré
-      fr(ctx, P.ice3, sx + 6, sy + 22, 20, 7);
-      fr(ctx, P.ice0, sx + 8, sy + 22, 16, 2);
-      // Obélisque sculpté
-      ctx.fillStyle = P.cryDark;
-      ctx.beginPath(); ctx.moveTo(sx + 16, sy - 22); ctx.lineTo(sx + 25, sy + 22); ctx.lineTo(sx + 7, sy + 22); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = P.ice1;
-      ctx.beginPath(); ctx.moveTo(sx + 16, sy - 22); ctx.lineTo(sx + 17, sy + 22); ctx.lineTo(sx + 9, sy + 22); ctx.closePath(); ctx.fill();
-      // Cœur runique cyan pulsant
-      fr(ctx, `rgba(103,232,249,${(0.65 + 0.32 * p).toFixed(2)})`, sx + 14, sy - 4, 4, 14);
-      fr(ctx, P.cryHi, sx + 15, sy - 2, 2, 10);
+      const p = osc(t, 2.5, r * 0.7 + c * 0.9), f8 = Math.floor((t || 0) * 5.2 + r + c) & 7;
+      drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.32);
+      drawGlow(ctx, sx + 16, sy + 4, 24, "103,232,249", 0.20 + 0.10 * p);
+      GH.sprClean(ctx, "g6.spire_" + "abcdef"[(r + c) % 6], sx - 2, sy - 12, 36, 38);
+      GH.sprClean(ctx, "g6.fcry_" + f8, sx + 6, sy - 16, 20, 36);
     }
   }
 
@@ -442,7 +375,7 @@
   }
 
   WE.GLACIER_CREVASSES = {
-    VERSION: "V8.0-v80o",
+    VERSION: "V8.0-v80r",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

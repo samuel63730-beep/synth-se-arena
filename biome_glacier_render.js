@@ -9,7 +9,7 @@
   const T_FLOOR = def(WE.T_FLOOR, 0), T_PATH = def(WE.T_PATH, 1), T_WALL = def(WE.T_WALL, 2);
   const T_GRASS = def(WE.T_GRASS, 3), T_HAZARD = def(WE.T_HAZARD, 4), T_BRIDGE = def(WE.T_BRIDGE, 5);
   const T_CAMP = def(WE.T_CAMP, 6), T_ALTAR = def(WE.T_ALTAR, 7), T_FOUNTAIN = def(WE.T_FOUNTAIN, 8), T_PASSAGE = def(WE.T_PASSAGE, 9);
-  const T = WE.TILE_PX || 32, TH = WE._terrainHelpers || {};
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32, TH = WE._terrainHelpers || {};
 
   const tileHash = TH.tileHash || ((r, c, salt) => {
     let h = ((r * 374761393) ^ (c * 668265263) ^ ((salt || 0) * 1442695041)) >>> 0;
@@ -177,7 +177,7 @@
   const LM_ARRAYS = [
     "trees","pines","bushes","snowFlowers","boulders","rocks","iceBlocks","pebbles","snowdrifts","spikes",
     "crystals","minerals","lanterns","braziers","signs","fences","guardrails","logs","crates","barrels",
-    "stalls","banners","pillars","icebergs","igloos","auroraViewpoints","props","interiorProps"
+    "stalls","banners","pillars","icebergs","auroraViewpoints","props","interiorProps"
   ];
   function getLmIndex(s) {
     const lm = s && s.landmarks;
@@ -207,15 +207,12 @@
         else if (type === "braziers") lights.push({ x: it.x, y: it.y, kind: "fire" });
         else if (type === "crystals" || type === "minerals") lights.push({ x: it.x, y: it.y, kind: it.color === "gold" ? "gold" : "cry" });
         else if (type === "auroraViewpoints") lights.push({ x: it.x, y: it.y, kind: "aurora" });
-        else if (type === "igloos") lights.push({ x: it.x, y: it.y, kind: "lamp" });
         else if (type === "props" && it.kind === "crystal_cluster") lights.push({ x: it.x, y: it.y, kind: "cry" });
         else if (type === "props" && it.kind === "tent_snow") lights.push({ x: it.x, y: it.y, kind: "camp" });
         else if (type === "interiorProps" && it.kind === "fireplace_lit") lights.push({ x: it.x + 1, y: it.y + 1, kind: "fire" });
       }
     }
-    if (lm.fishingCamp && Number.isFinite(lm.fishingCamp.holeX)) push(lm.fishingCamp.holeX, lm.fishingCamp.holeY, "fishingHole", lm.fishingCamp);
     if (lm.well && Number.isFinite(lm.well.x)) { push(lm.well.x, lm.well.y, "well", lm.well); }
-    if (lm.snowman && Number.isFinite(lm.snowman.x)) push(lm.snowman.x, lm.snowman.y, "props", { x: lm.snowman.x, y: lm.snowman.y, kind: "snowman" });
     if (lm.campSpot && Number.isFinite(lm.campSpot.x)) { push(lm.campSpot.x, lm.campSpot.y, "campSpot", lm.campSpot); lights.push({ x: lm.campSpot.x, y: lm.campSpot.y, kind: "camp" }); }
     if (lm.bossAltar && Number.isFinite(lm.bossAltar.x)) lights.push({ x: lm.bossAltar.x, y: lm.bossAltar.y, kind: "altar" });
     else if (lm.altarSpot && Number.isFinite(lm.altarSpot.x)) lights.push({ x: lm.altarSpot.x, y: lm.altarSpot.y, kind: "altar" });
@@ -468,10 +465,13 @@
     const o = opts || {};
     const { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine, rope } = o;
     const pref = horiz ? (mine ? "g6.mbridge_h_" : "g6.bridge_") : "g6.mbridge_v_";
-    const ry = horiz ? (nHaz ? "t" : sHaz ? "b" : "") : ((!nBr && !nHaz) ? "t" : (!sBr && !sHaz) ? "b" : "");
+    const ry = horiz ? (nHaz ? "t" : sHaz ? "b" : "") : ((!sBr && !sHaz) ? "b" : "");
     const rx = horiz ? ((!wBr && !wHaz) ? "l" : (!eBr && !eHaz) ? "r" : "") : (wHaz ? "l" : eHaz ? "r" : "");
     const pos = (ry + rx) || "c";
     if (!spr(ctx, pref + pos, sx, sy, T, T)) fr(ctx, "#7a5638", sx, sy, T, T);
+    if (!horiz && !nBr && !nHaz) {
+      fr(ctx, mine ? "rgba(42,30,22,0.42)" : "rgba(232,248,255,0.52)", sx + (wHaz ? 4 : 0), sy, T - (wHaz ? 4 : 0) - (eHaz ? 4 : 0), 2);
+    }
     if (mine) fr(ctx, "rgba(110,185,240,0.12)", sx, sy, T, T);
     else if (!horiz) {
       fr(ctx, "rgba(190,226,248,0.16)", sx, sy, T, T);
@@ -499,10 +499,18 @@
     if (style === "ice_stone" || style === "stone") {
       if (!spr(ctx, F_FICE[(r + c) % 4], sx, sy, T, T)) fr(ctx, "#8ab4d6", sx, sy, T, T);
       fr(ctx, "rgba(218,240,255,0.22)", sx, sy, T, T);
-      fr(ctx, "rgba(28,56,88,0.20)", sx, sy + 15, T, 1); ctx.fillRect(sx + 15, sy, 1, T);
-      const pH = (y, top) => { fr(ctx, "#203b57", sx, y, T, 5); fr(ctx, "#6e9dc2", sx, top ? y + 1 : y, T, 2); fr(ctx, "#d2ecff", sx + 2, top ? y + 1 : y, 10, 1); ctx.fillRect(sx + 20, top ? y + 1 : y, 10, 1); };
-      const pV = (x, lf) => { fr(ctx, "#203b57", x, sy, 5, T); fr(ctx, "#6e9dc2", lf ? x + 1 : x, sy, 2, T); fr(ctx, "#d2ecff", lf ? x + 1 : x, sy + 2, 1, 10); ctx.fillRect(lf ? x + 1 : x, sy + 20, 1, 10); };
-      if (nHaz) pH(sy, true); if (sHaz) pH(sy + T - 5, false); if (wHaz) pV(sx, true); if (eHaz) pV(sx + T - 5, false);
+      fr(ctx, "rgba(44,96,138,0.14)", sx, sy + 15, T, 1); ctx.fillRect(sx + 15, sy, 1, T);
+      const pH = (y, top) => {
+        fr(ctx, "rgba(48,104,148,0.52)", sx, top ? y : y + 2, T, 1);
+        fr(ctx, "#a8dcf5", sx, top ? y + 1 : y, T, 2);
+        fr(ctx, "#eef9ff", sx + 3, top ? y + 1 : y, 10, 1); ctx.fillRect(sx + 19, top ? y + 1 : y, 10, 1);
+      };
+      const pV = (x, lf) => {
+        fr(ctx, "rgba(48,104,148,0.52)", lf ? x : x + 2, sy, 1, T);
+        fr(ctx, "#a8dcf5", lf ? x + 1 : x, sy, 2, T);
+        fr(ctx, "#eef9ff", lf ? x + 1 : x, sy + 3, 1, 10); ctx.fillRect(lf ? x + 1 : x, sy + 19, 1, 10);
+      };
+      if (nHaz) pH(sy, true); if (sHaz) pH(sy + T - 3, false); if (wHaz) pV(sx, true); if (eHaz) pV(sx + T - 3, false);
       if (!nBr && !nHaz) fr(ctx, "rgba(232,248,255,0.48)", sx, sy, T, 2);
       if (!sBr && !sHaz) fr(ctx, "rgba(232,248,255,0.42)", sx, sy + T - 2, T, 2);
       if (!wBr && !wHaz) fr(ctx, "rgba(232,248,255,0.48)", sx, sy, 2, T);
@@ -513,23 +521,45 @@
   }
 
   /* 6. FALAISES PROPRES (SOMMET UNI, PAROI EN BAS), GROTTE BLEUE, REMPARTS & CHALET */
+  function drawCliffInnerCorner(ctx, corner, sx, sy, pal) {
+    const rx = corner === "se" || corner === "ne" ? sx + T - 6 : sx;
+    const ry = corner === "se" || corner === "sw" ? sy + T - 6 : sy;
+    const px = corner === "se" || corner === "ne" ? sx + T - 4 : sx;
+    const py = corner === "se" || corner === "sw" ? sy + T - 4 : sy;
+    const dx = corner === "se" || corner === "ne" ? sx + T - 2 : sx;
+    const dy = corner === "se" || corner === "sw" ? sy + T - 2 : sy;
+    fr(ctx, "rgba(182,232,252,0.9)", rx, ry, 6, 6);
+    fr(ctx, pal.face2, px, py, 4, 4);
+    fr(ctx, pal.rim, dx, dy, 2, 2);
+  }
   function drawGlacierCliffBase(ctx, sx, sy, r, c, s, opts) {
     const o = opts || {}, th = o.th || _activeTheme, isIce = Boolean(o.isIce), hC = o.hC || 2;
     const pal = o.pal || CLIFF_PAL[isIce ? (o.isRampart ? "rampart" : "icliff") : "scliff"];
     const nW = s ? isWall(s, r - 1, c) : true, sW = s ? isWall(s, r + 1, c) : true;
     const wW = s ? isWall(s, r, c - 1) : true, eW = s ? isWall(s, r, c + 1) : true;
+    const nwW = s ? isWall(s, r - 1, c - 1) : true, neW = s ? isWall(s, r - 1, c + 1) : true;
+    const swW = s ? isWall(s, r + 1, c - 1) : true, seW = s ? isWall(s, r + 1, c + 1) : true;
     if (!nW || !sW || !wW || !eW) drawGlacierFloor(ctx, sx, sy, r, c, th, s);
     else fr(ctx, pal.top, sx, sy, T, T);
     const pref = isIce ? (hC >= 4 ? "g6.icliff_h" : "g6.icliff") : (hC >= 4 ? "g6.scliff_h" : "g6.scliff");
-    const row = !sW ? "f" : !nW ? "t" : "m", col = !wW ? "l" : !eW ? "r" : "";
-    if (!spr(ctx, `${pref}_${row}${col}`, sx, sy, T, T) && !spr(ctx, `${pref}_${row}`, sx, sy, T, T)) {
-      fr(ctx, !sW ? pal.face : pal.top, sx, sy, T, T);
+    let key;
+    if (!sW) key = !wW ? pref + "_fl" : !eW ? pref + "_fr" : swW ? pref + "_ifl" : seW ? pref + "_ifr" : pref + "_f";
+    else if (!nW) key = !wW ? pref + "_tl" : !eW ? pref + "_tr" : pref + "_t";
+    else key = !wW ? pref + "_ml" : !eW ? pref + "_mr" : pref + "_m";
+    if (!nW || !sW || !wW || !eW) {
+      if (!spr(ctx, key, sx, sy, T, T) && !spr(ctx, `${pref}_${!sW ? "f" : !nW ? "t" : "m"}`, sx, sy, T, T)) {
+        fr(ctx, !sW ? pal.face : pal.top, sx, sy, T, T);
+      }
+    } else {
+      if (!seW) drawCliffInnerCorner(ctx, "se", sx, sy, pal);
+      if (!swW) drawCliffInnerCorner(ctx, "sw", sx, sy, pal);
+      if (!neW) drawCliffInnerCorner(ctx, "ne", sx, sy, pal);
+      if (!nwW) drawCliffInnerCorner(ctx, "nw", sx, sy, pal);
     }
     if (!nW && !sW) fr(ctx, pal.hi, sx, sy, T, 3);
-    if (nW && sW && wW && eW && tileHash(r, c, 739) % 11 === 0) {
+    if (nW && sW && wW && eW && nwW && neW && swW && seW && tileHash(r, c, 739) % 11 === 0) {
       fr(ctx, "rgba(255,255,255,0.28)", sx + 8 + (tileHash(r, c, 19) % 12), sy + 9 + (tileHash(r, c, 31) % 12), 4, 2);
     }
-    if (!wW) fr(ctx, "rgba(235,248,255,0.28)", sx, sy, 2, T);
     if (!eW) fr(ctx, pal.edge, sx + T - 2, sy, 2, T);
     if (!sW) fr(ctx, pal.rim, sx, sy + T - 2, T, 2);
     return { nW, sW, wW, eW, pal };
@@ -703,7 +733,7 @@
     drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.32);
     const isCit = th === "glacier_citadelle" || th === "glacier_sanctuaire";
     const isSm = th === "glacier_sanctuaire" && ((r + c) & 1);
-    const drawn = (isCit && sprClean(ctx, "g6.rc_braz_s" + f, sx + 4, sy - 10, 24, 34))
+    const drawn = (isCit && sprClean(ctx, "g6.rc_braz_s" + f, sx + 4, sy - 2, 24, 34))
       || sprClean(ctx, isSm ? "g6.brazier_sm_" + f : "g6.brazier_" + f, sx + (isSm ? 5 : 4), sy + (isSm ? 6 : -14), isSm ? 22 : 24, isSm ? 22 : 42);
     if (!drawn) {
       fr(ctx, "#334155", sx + 10, sy + 14, 12, 12); fr(ctx, "#fb923c", sx + 12, sy + 6, 8, 10); fr(ctx, "#fef08a", sx + 14, sy + 8, 4, 6);
@@ -738,7 +768,7 @@
   const tri = (ctx, col, x1, y1, x2, y2, x3, y3) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill(); };
   function drawPillar(ctx, sx, sy, r, c, th) {
     drawShadow(ctx, sx + 16, sy + 28, 13, 5, 0.34);
-    if (th === "glacier_caverne" && sprClean(ctx, (tileHash(r, c, 907) & 1) ? "g6.cpillar_a" : "g6.cpillar_b", sx - 2, sy - 16, 36, 46)) return;
+    if (th === "glacier_caverne" && sprClean(ctx, (tileHash(r, c, 907) & 1) ? "g6.cpillar_a" : "g6.cpillar_b", sx + 4, sy - 16, 24, 46)) return;
     if (th !== "glacier_caverne" && sprClean(ctx, "g6.cs_pillar", sx + 4, sy - 24, 24, 54)) {
       drawGlow(ctx, sx + 16, sy + 18, 20, "120,210,255", 0.12); return;
     }
@@ -746,26 +776,6 @@
     fr(ctx, "#2c4c6b", sx + 6, sy - 18, 20, 44); fr(ctx, "#6aa8d4", sx + 8, sy - 18, 16, 42);
     fr(ctx, "#bfe6ff", sx + 9, sy - 18, 5, 40); fr(ctx, "#e2f5ff", sx + 4, sy - 20, 24, 5);
     fr(ctx, "#3d6b91", sx + 4, sy + 22, 24, 6); fr(ctx, "#d8f0ff", sx + 4, sy + 22, 24, 2);
-  }
-  function drawSnowman(ctx, sx, sy) {
-    drawShadow(ctx, sx + 16, sy + 27, 10, 4, 0.25);
-    fr(ctx, "#5c3b24", sx + 4, sy + 12, 6, 2); ctx.fillRect(sx + 22, sy + 12, 6, 2);
-    el(ctx, "#cde4f5", sx + 16, sy + 20, 8.5, 8.5); el(ctx, "#f2f9ff", sx + 15.5, sy + 19.5, 7.5, 7.5);
-    fr(ctx, "#dc2626", sx + 10, sy + 11, 12, 3); ctx.fillRect(sx + 18, sy + 13, 3, 5);
-    el(ctx, "#cde4f5", sx + 16, sy + 7, 6, 6); el(ctx, "#f6fbff", sx + 15.5, sy + 6.5, 5.2, 5.2);
-    fr(ctx, "#1e293b", sx + 13, sy + 5, 2, 2); ctx.fillRect(sx + 17, sy + 5, 2, 2); ctx.fillRect(sx + 15, sy + 16, 2, 2); ctx.fillRect(sx + 15, sy + 20, 2, 2);
-    fr(ctx, "#f97316", sx + 16, sy + 7, 5, 2);
-    fr(ctx, "#1e293b", sx + 10, sy + 1, 12, 2); ctx.fillRect(sx + 12, sy - 4, 8, 5);
-    fr(ctx, "#38bdf8", sx + 12, sy - 1, 8, 2);
-  }
-  function drawTent(ctx, sx, sy, t) {
-    drawShadow(ctx, sx + 16, sy + 26, 20, 7, 0.30);
-    tri(ctx, "#2c4c6b", sx + 16, sy - 6, sx + 34, sy + 25, sx - 2, sy + 25);
-    tri(ctx, "#d9ecfb", sx + 16, sy - 6, sx + 29, sy + 18, sx + 3, sy + 18);
-    tri(ctx, "#3b82b8", sx + 16, sy - 2, sx + 25, sy + 25, sx + 7, sy + 25);
-    tri(ctx, "#2b1c14", sx + 16, sy + 8, sx + 22, sy + 25, sx + 10, sy + 25);
-    tri(ctx, `rgba(255,198,108,${(0.22 + 0.1 * osc(t, 3.8, 0.4)).toFixed(2)})`, sx + 16, sy + 11, sx + 20, sy + 25, sx + 12, sy + 25);
-    fr(ctx, "#8c5b32", sx + 15, sy - 8, 2, 4);
   }
   function drawBanner(ctx, sx, sy, r, c, t) {
     const sw = Math.sin((t || 0) * 2.5 + c * 0.9 + r * 0.4) * 2.2;
@@ -778,22 +788,6 @@
     ctx.strokeStyle = "#bae6fd"; ctx.lineWidth = 1.5; ctx.stroke();
     fr(ctx, "#f0f9ff", Math.round(sx + 15 + sw * 0.3), sy - 5, 2, 7); ctx.fillRect(Math.round(sx + 12 + sw * 0.3), sy - 2, 8, 2);
   }
-  function drawIgloo(ctx, sx, sy, t) {
-    drawShadow(ctx, sx + 16, sy + 26, 22, 8, 0.28);
-    ctx.fillStyle = "#b8d9f0"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 21, 20, 15, 0, Math.PI, 0, false); ctx.lineTo(sx + 36, sy + 25); ctx.lineTo(sx - 4, sy + 25); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#e8f5ff"; ctx.beginPath(); ctx.ellipse(sx + 15, sy + 20, 18, 13, 0, Math.PI, 0, false); ctx.fill();
-    ctx.strokeStyle = "rgba(86,132,172,0.34)"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(sx - 1, sy + 15); ctx.lineTo(sx + 33, sy + 15); ctx.moveTo(sx + 4, sy + 9); ctx.lineTo(sx + 28, sy + 9); ctx.stroke();
-    fr(ctx, "#a3cbe8", sx + 8, sy + 16, 16, 11);
-    ctx.fillStyle = "#2b3848"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 27, 6, 8, 0, Math.PI, 0, false); ctx.fill();
-    drawGlow(ctx, sx + 16, sy + 23, 12, "255,198,108", 0.24 + 0.08 * osc(t, 3.6, 0.8));
-  }
-  function drawFishingHole(ctx, sx, sy, t) {
-    el(ctx, "rgba(218,242,255,0.65)", sx + 16, sy + 18, 12, 8); el(ctx, "#163b5c", sx + 16, sy + 18, 9, 5.5);
-    const p = osc(t, 2.2, 0.3);
-    ctx.strokeStyle = `rgba(186,232,255,${(0.24 + 0.20 * p).toFixed(2)})`; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 4 + p * 3.5, 2.2 + p * 2, 0, 0, Math.PI * 2); ctx.stroke();
-  }
   function drawDockTile(ctx, sx, sy, r, c, dock) {
     const rx = c === dock.x0 ? "l" : c === dock.x1 ? "r" : "";
     const ry = r === dock.y1 ? "b" : "";
@@ -804,8 +798,7 @@
   }
   function drawProp(ctx, sx, sy, r, c, t, it, th) {
     const h = tileHash(r, c, 557), k = (it && it.kind) || "";
-    if (k === "snowman") return drawSnowman(ctx, sx, sy);
-    if (k === "tent_snow") return drawTent(ctx, sx, sy, t);
+    if (k === "tent_snow") { drawShadow(ctx, sx + 16, sy + 27, 16, 5.5, 0.28); return sprClean(ctx, "g6.stall_a", sx - 2, sy - 16, 36, 48); }
     if (k === "banner_ice") return drawBanner(ctx, sx, sy, r, c, t);
     if (k === "crystal_cluster") return drawCrystal(ctx, sx, sy, r, c, t, it, th);
     if (k === "ice_rock_a" || k === "ice_rock_b") return drawRock(ctx, sx, sy, r, c, it, th, k);
@@ -814,17 +807,12 @@
       if (!sprClean(ctx, (c & 1) ? "g6.hpost_l" : "g6.hpost_r", sx + 2, sy - 2, 28, 30)) { fr(ctx, "#5c3a22", sx + 13, sy + 8, 6, 18); fr(ctx, "#e8f4ff", sx + 13, sy + 7, 6, 2); }
       return;
     }
-    if (k === "fishing_rod") {
-      ctx.strokeStyle = "#6e472a"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx + 8, sy + 24); ctx.lineTo(sx + 28, sy + 2); ctx.stroke();
-      ctx.strokeStyle = "rgba(220,242,255,0.75)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx + 28, sy + 2); ctx.lineTo(sx + 28 + Math.sin((t || 0) * 2) * 1.5, sy + 22); ctx.stroke();
-      return fr(ctx, "#4b5563", sx + 5, sy + 18, 7, 8);
-    }
     if (k === "firewood" || k === "logs") { drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.24); if (!sprClean(ctx, F_LOGS_S[h % 2], sx + 2, sy + 2, 28, 28)) sprClean(ctx, F_LOGS[h % 3], sx + 2, sy + 12, 28, 16); return; }
     if (k === "barrel_ice" || k === "barrel") { drawShadow(ctx, sx + 16, sy + 27, 8, 3.5, 0.26); return sprClean(ctx, F_BARREL[h % 3], sx + 5, sy + 5, 22, 22); }
-    if (k === "crate_snow" || k === "crate") { drawShadow(ctx, sx + 16, sy + 27, 10, 4, 0.26); if (!sprClean(ctx, F_CRATE_S[h % 2], sx + 2, sy + 2, 28, 28)) sprClean(ctx, F_CRATE[h % 3], sx + 5, sy + 5, 22, 22); return; }
-    if (k === "stall") { drawShadow(ctx, sx + 16, sy + 27, 15, 5, 0.28); return sprClean(ctx, F_STALL[h % 2], sx - 2, sy - 6, 36, 34); }
+    if (k === "crate_snow" || k === "crate") { drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.26); if (!sprClean(ctx, F_CRATE_S[h % 2], sx, sy + 6, 32, 24)) sprClean(ctx, F_CRATE[h % 3], sx + 5, sy + 5, 22, 22); return; }
+    if (k === "stall") { drawShadow(ctx, sx + 16, sy + 27, 15, 5, 0.28); return sprClean(ctx, F_STALL[h % 2], sx - 2, sy - 16, 36, 48); }
     if (k === "well") { drawShadow(ctx, sx + 16, sy + 27, 13, 5, 0.28); return sprClean(ctx, "g6.well_ice", sx, sy - 4, 32, 32); }
-    if (k === "stump") return sprClean(ctx, "g6.stump_snow", sx + 4, sy + 4, 24, 24);
+    if (k === "stump") { drawShadow(ctx, sx + 16, sy + 24, 13, 4.5, 0.24); return sprClean(ctx, "g6.stump_snow", sx - 2, sy + 8, 36, 18); }
     if (k === "pot") return sprClean(ctx, "g6.pot_snow", sx + 6, sy + 6, 20, 20);
   }
   function drawInteriorPropFallback(ctx, sx, sy, t, it) {
@@ -957,6 +945,19 @@
     return true;
   }
 
+  function drawGlacierCamp(ctx, sx, sy, r, c, t, th) {
+    const f = Math.floor((t || 0) * 8 + (r * 3 + c * 5)) & 7, p = osc(t, 6.0, r * 0.7 + c * 1.1);
+    drawShadow(ctx, sx + 16, sy + 26, 11, 4.2, 0.30);
+    if (th === "glacier_citadelle") {
+      if (!sprClean(ctx, "g6.rc_braz_s" + f, sx + 4, sy - 3, 24, 34)) sprClean(ctx, "g6.brazier_" + f, sx + 5, sy - 8, 22, 36);
+    } else {
+      sprClean(ctx, "g6.logs_a", sx + 3, sy + 18, 26, 11);
+      sprClean(ctx, "g6.brazier_" + f, sx + 5, sy - 8, 22, 36);
+    }
+    drawGlow(ctx, sx + 16, sy + 8, 34 + p * 6, "255,176,78", 0.24 + 0.08 * p);
+    return true;
+  }
+
   /* 9. RENDU DES DÉCALS & OBJETS SUR CHAQUE TUILE */
   const DECAL_FN = {
     fences: (a) => drawFence(a.ctx, a.sx, a.sy, a.r, a.c, a.idx, a.th),
@@ -977,8 +978,6 @@
     braziers: (a) => drawBrazier(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.th),
     signs: (a) => drawSign(a.ctx, a.sx, a.sy, a.r, a.c, a.th),
     pillars: (a) => drawPillar(a.ctx, a.sx, a.sy, a.r, a.c, a.th),
-    igloos: (a) => drawIgloo(a.ctx, a.sx, a.sy, a.t),
-    fishingHole: (a) => drawFishingHole(a.ctx, a.sx, a.sy, a.t),
     auroraViewpoints: (a) => drawAuroraViewpoint(a.ctx, a.sx, a.sy, a.t),
     logs: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "logs" }, a.th),
     crates: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "crate_snow" }, a.th),
@@ -991,10 +990,6 @@
   };
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
     const s = rc && rc.session, t = (rc && rc.t) || 0, idx = getLmIndex(s), lm = s && s.landmarks, gb = WE.GLACIER_BUILDINGS;
-    if (tile === T_CAMP) {
-      ctx.save(); ctx.strokeStyle = "rgba(255,226,168,0.36)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
-      ctx.beginPath(); ctx.ellipse(sx + 16, sy + 20, 15, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
     if (lm && lm.dock && inBox(lm.dock, c, r, 0)) drawDockTile(ctx, sx, sy, r, c, lm.dock);
     const list = idx && idx.byKey[c + "," + r];
     if (list) {
@@ -1118,6 +1113,7 @@
         setContext(th, s);
         if (gb && gb.drawReliefTile && gb.drawReliefTile(ctx, sx, sy, r, c, tile, rc, th, extra)) return true;
         if (tile === T_GRASS) return drawGrassTufts(ctx, sx, sy, r, c, t, th, extra);
+        if (tile === T_CAMP) return drawGlacierCamp(ctx, sx, sy, r, c, t, th);
         if (tile === T_FOUNTAIN) return drawFrozenFountain(ctx, sx, sy, t, extra);
         if (tile === T_ALTAR) return drawBossAltar(ctx, sx, sy, t, extra);
         if (tile === T_PASSAGE) return drawPassageMarker(ctx, sx, sy, r, c, t, s, extra);
@@ -1154,7 +1150,7 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v80p", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v80r", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
     traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawTileBridge, drawWoodDeck, drawGlacierCliffBase,

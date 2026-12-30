@@ -243,7 +243,7 @@
         ],
         props: [
           { x: 25, y: 27, kind: "firewood" }, { x: 31, y: 27, kind: "crate_snow" },
-          { x: 30, y: 26, kind: "barrel_ice" }, { x: 12, y: 32, kind: "snowman" },
+          { x: 30, y: 26, kind: "barrel_ice" },
           { x: 24, y: 11, kind: "stump" }, { x: 13, y: 27, kind: "stump" }
         ],
         signs: [{ x: 12, y: 22, text: "S : Hameau Boréal · O : Crevasses · N : Corniche · E : Lac & Abri" }],
@@ -252,10 +252,6 @@
           { x: 25, y: 29, kind: "wood_chop" },
           { x: 30, y: 27, kind: "skis_rack" },
           { x: 24, y: 30, kind: "snow_sled" },
-          { x: 12, y: 31, kind: "trail_cairn" },
-          { x: 6, y: 18, kind: "trail_cairn" },
-          { x: 12, y: 9, kind: "trail_cairn" },
-          { x: 29, y: 15, kind: "trail_cairn" },
           { x: 14, y: 15, kind: "frozen_reed" },
           { x: 25, y: 13, kind: "frozen_reed" },
           { x: 15, y: 24, kind: "frozen_reed" },
@@ -472,13 +468,6 @@
           { x: 6, y: 16, text: "O : Bastion de Givre · E : Bivouac des Aurores · N : Crête des Aurores" }
         ],
         cornicheProps: [
-          { x: 16, y: 6, kind: "telescope" },
-          { x: 21, y: 6, kind: "telescope" },
-          { x: 14, y: 9, kind: "aurora_banner" },
-          { x: 23, y: 9, kind: "aurora_banner" },
-          { x: 10, y: 22, kind: "aurora_cairn" },
-          { x: 29, y: 22, kind: "aurora_cairn" },
-          { x: 8, y: 18, kind: "aurora_cairn" },
           { x: 25, y: 19, kind: "bivouac_sled" },
           { x: 19, y: 19, kind: "supply_rack" },
           { x: 9, y: 7, kind: "aurora_spire" },

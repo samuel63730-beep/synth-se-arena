@@ -14,7 +14,7 @@
   const GH = WE._glacierRenderHelpers;
   if (!GH) return;
 
-  const T = WE.TILE_PX || 32;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
   const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
@@ -252,16 +252,11 @@
       tri(ctx, P.pn2, sx + 16, sy - 2, sx + 26, sy + 14, sx + 6, sy + 14);
       tri(ctx, P.sn1, sx + 16, sy - 6, sx + 23, sy + 6, sx + 9, sy + 6);
     }
-    // Touches supplémentaires d'ombre/neige pour fondre le sous-bois sans couture
+    // Touches supplémentaires d'ombre pour fondre le sous-bois sans couture
     if (wn && ws && ww && we) {
       fr(ctx, "rgba(10,30,36,0.28)", sx, sy, T, T);
-      tri(ctx, P.pn2, sx + 16 + ox, sy + 1, sx + 26 + ox, sy + 18, sx + 6 + ox, sy + 18);
-      tri(ctx, P.sn1, sx + 16 + ox, sy + 1, sx + 22 + ox, sy + 9, sx + 10 + ox, sy + 9);
     }
-    if (!wn) {
-      fr(ctx, "rgba(235,248,255,0.24)", sx, sy, T, 2);
-      tri(ctx, P.sn0, sx + 16, sy - 3, sx + 22, sy + 5, sx + 10, sy + 5);
-    }
+    if (!wn) fr(ctx, "rgba(235,248,255,0.24)", sx, sy, T, 2);
     if (!ww) fr(ctx, "rgba(220,240,255,0.20)", sx, sy, 2, T);
     if (!we) fr(ctx, "rgba(10,26,34,0.38)", sx + T - 2, sy, 2, T);
     return true;
@@ -295,137 +290,47 @@
       }
       return false;
     }
-    // Sommets de sapins enneigés sur les falaises hautes (h >= 3)
+    // Sommets de sapins enneigés sur la lisière Nord (vraies tuiles)
     const cb = findBox(lm.cliffHeights, r, c);
-    if (cb) {
-      if (cb.h >= 3 && !isWall(s, r - 1, c) && isWall(s, r + 1, c) && (tileHash(r, c, 787) % 3) === 0) {
-        tri(ctx, P.pn1, sx + 6, sy + 3, sx + 16, sy - 11, sx + 26, sy + 3);
-        tri(ctx, P.sn0, sx + 10, sy - 1, sx + 16, sy - 11, sx + 22, sy - 1);
-      }
-      return false;
-    }
-    // Cimes enneigées dépassant quand le joueur passe derrière la lisière Nord d'un massif
+    if (cb) return false;
     if (!isWall(s, r - 1, c) && isWall(s, r + 1, c)) {
-      const ox = (tileHash(r, c, 797) % 7) - 3;
-      tri(ctx, P.pn1, sx + 5 + ox, sy + 4, sx + 16 + ox, sy - 12, sx + 27 + ox, sy + 4);
-      tri(ctx, P.sn0, sx + 9 + ox, sy - 1, sx + 16 + ox, sy - 12, sx + 23 + ox, sy - 1);
+      const h = tileHash(r, c, 797);
+      sprClean(ctx, "g6.pine_sm_" + ((h & 1) ? "a" : "b"), sx + 4, sy - 14, 24, 34);
     }
     void t; void nW; void sW; void wW; void eW;
     return false;
   }
 
-  /* 5. FOYER CHALEUREUX & PROPS DÉDIÉS À LA PINÈDE */
-  function drawCampHearth(ctx, sx, sy, t) {
-    const cx = sx + 16, cy = sy + 18, p = osc(t, 6.4, 0.4);
-    // Neige fondue autour du foyer
-    el(ctx, "rgba(74,60,52,0.38)", cx, cy, 18, 12);
-    el(ctx, "rgba(42,30,24,0.45)", cx, cy, 12, 8);
-    // Bancs de rondins visuels à gauche et à droite (100% marchable)
-    fr(ctx, P.wd0, sx - 12, sy + 14, 12, 6); fr(ctx, P.wd2, sx - 11, sy + 15, 10, 4); fr(ctx, P.sn0, sx - 11, sy + 14, 10, 1);
-    fr(ctx, P.wd0, sx + 32, sy + 14, 12, 6); fr(ctx, P.wd2, sx + 33, sy + 15, 10, 4); fr(ctx, P.sn0, sx + 33, sy + 14, 10, 1);
-    // Cercle de pierres givrées
-    for (let i = 0; i < 8; i++) {
-      const a = i * (Math.PI / 4);
-      el(ctx, (i & 1) ? P.st1 : P.st2, cx + Math.cos(a) * 10, cy + Math.sin(a) * 6.5, 3, 2.2);
-    }
-    // Bûches croisées & braises
-    fr(ctx, P.wd0, cx - 7, cy - 2, 14, 4);
-    fr(ctx, "#7c2d12", cx - 5, cy - 2, 10, 3);
-    // Flammes dansantes
-    const fh = 9 + p * 4;
-    tri(ctx, "#f97316", cx - 6, cy, cx + Math.sin(t * 9) * 1.5, cy - fh, cx + 6, cy);
-    tri(ctx, "#fde047", cx - 3.5, cy - 1, cx - Math.sin(t * 11) * 1, cy - fh * 0.68, cx + 3.5, cy - 1);
-    drawGlow(ctx, cx, cy - 4, 38 + p * 8, "255,172,72", 0.24 + 0.08 * p);
-  }
-
+  /* 5. PROPS DÉDIÉS À LA PINÈDE (100 % vraies tuiles) */
   function drawPinedeProp(ctx, sx, sy, r, c, t, it) {
     const k = it && it.kind;
     if (k === "giant_pine") {
       const p = osc(t, 2.0, 0.7);
-      drawShadow(ctx, sx + 16, sy + 28, 22, 8, 0.36);
-      drawGlow(ctx, sx + 16, sy + 2, 34, "103,232,249", 0.14 + 0.06 * p);
-      // Tronc massif
-      fr(ctx, P.wd0, sx + 10, sy + 12, 12, 18);
-      fr(ctx, P.wd2, sx + 12, sy + 12, 8, 17);
-      fr(ctx, P.wdHi, sx + 13, sy + 12, 2, 16);
-      // Couronne majestueuse à 4 étages chargée de neige
-      const tiers = [
-        { y: 18, w: 30, h: 18 }, { y: 8, w: 24, h: 16 },
-        { y: -2, w: 18, h: 15 }, { y: -12, w: 12, h: 14 }
-      ];
-      for (let i = 0; i < tiers.length; i++) {
-        const tr = tiers[i];
-        tri(ctx, P.pn0, sx + 16 - tr.w, sy + tr.y, sx + 16, sy + tr.y - tr.h, sx + 16 + tr.w, sy + tr.y);
-        tri(ctx, P.pn2, sx + 16 - tr.w + 3, sy + tr.y - 1, sx + 16, sy + tr.y - tr.h + 1, sx + 16 + tr.w - 3, sy + tr.y - 1);
-        tri(ctx, P.sn1, sx + 16 - tr.w * 0.72, sy + tr.y - tr.h * 0.35, sx + 16, sy + tr.y - tr.h, sx + 16 + tr.w * 0.72, sy + tr.y - tr.h * 0.35);
-        tri(ctx, P.sn0, sx + 16 - tr.w * 0.48, sy + tr.y - tr.h * 0.52, sx + 16, sy + tr.y - tr.h, sx + 16 + tr.w * 0.48, sy + tr.y - tr.h * 0.52);
-      }
-      // Éclats de givre cyan scintillants
-      for (let i = 0; i < 4; i++) {
-        const a = t * 1.4 + i * 1.57;
-        const gx = sx + 16 + Math.cos(a) * (10 + i * 3), gy = sy - 8 + i * 7 + Math.sin(a * 1.3) * 2;
-        fr(ctx, `rgba(165,243,252,${(0.42 + 0.42 * osc(t, 3.5, i)).toFixed(2)})`, gx, gy, 2, 2);
-      }
+      drawShadow(ctx, sx + 16, sy + 28, 22, 8, 0.34);
+      drawGlow(ctx, sx + 16, sy, 34, "103,232,249", 0.14 + 0.06 * p);
+      sprClean(ctx, "g6.pine_lg_a", sx - 18, sy - 38, 68, 68);
     } else if (k === "wood_chop") {
-      drawShadow(ctx, sx + 16, sy + 26, 10, 4, 0.28);
-      el(ctx, P.wd0, sx + 16, sy + 23, 8, 4.5);
-      fr(ctx, P.wd2, sx + 8, sy + 14, 16, 9);
-      el(ctx, P.wdHi, sx + 16, sy + 14, 8, 4);
-      // Hache plantée dans le billot
-      fr(ctx, "#94a3b8", sx + 14, sy + 6, 6, 7);
-      fr(ctx, "#e2e8f0", sx + 14, sy + 6, 2, 7);
-      fr(ctx, P.wd3, sx + 18, sy + 1, 2, 13);
-      fr(ctx, P.sn0, sx + 9, sy + 23, 5, 2);
+      drawShadow(ctx, sx + 16, sy + 24, 13, 4.5, 0.24);
+      sprClean(ctx, "g6.stump_snow", sx - 2, sy + 8, 36, 18);
     } else if (k === "skis_rack") {
       drawShadow(ctx, sx + 16, sy + 27, 10, 3.5, 0.26);
-      // Congère + paire de skis croisés + bâtons
-      el(ctx, P.sn1, sx + 16, sy + 25, 11, 4.5);
-      ctx.save(); ctx.strokeStyle = "#b91c3c"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(sx + 10, sy + 26); ctx.lineTo(sx + 14, sy + 4); ctx.stroke();
-      ctx.strokeStyle = "#1d4ed8";
-      ctx.beginPath(); ctx.moveTo(sx + 21, sy + 26); ctx.lineTo(sx + 18, sy + 5); ctx.stroke();
-      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(sx + 7, sy + 25); ctx.lineTo(sx + 9, sy + 9); ctx.moveTo(sx + 24, sy + 25); ctx.lineTo(sx + 22, sy + 9); ctx.stroke();
-      ctx.restore();
+      sprClean(ctx, "g6.firewood", sx + 2, sy - 10, 28, 40);
     } else if (k === "snow_sled") {
-      drawShadow(ctx, sx + 16, sy + 26, 14, 4.5, 0.28);
-      fr(ctx, P.wd0, sx + 3, sy + 23, 25, 3);
-      fr(ctx, P.wd3, sx + 3, sy + 22, 22, 2);
-      fr(ctx, P.wd0, sx + 25, sy + 19, 3, 5);
-      fr(ctx, P.wd2, sx + 5, sy + 15, 19, 8);
-      fr(ctx, "#d97706", sx + 6, sy + 11, 8, 5);
-      fr(ctx, "#0ea5e9", sx + 15, sy + 12, 7, 4);
-      fr(ctx, P.sn0, sx + 6, sy + 10, 8, 2);
-    } else if (k === "trail_cairn") {
-      const fl = Math.sin((t || 0) * 4.5 + c) * 2.2;
-      drawShadow(ctx, sx + 16, sy + 27, 8, 3.2, 0.26);
-      el(ctx, P.st0, sx + 16, sy + 23, 7, 4); el(ctx, P.st2, sx + 15, sy + 22, 5.5, 2.8);
-      el(ctx, P.st1, sx + 16, sy + 17, 5, 3.2); el(ctx, P.sn0, sx + 15, sy + 14, 4.5, 2);
-      fr(ctx, P.wd0, sx + 15, sy + 3, 2, 12);
-      tri(ctx, "#f59e0b", sx + 17, sy + 3, sx + 26 + fl, sy + 6, sx + 17, sy + 9);
+      drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.28);
+      sprClean(ctx, "g6.crate_snow_b", sx, sy + 6, 32, 24);
     } else if (k === "frozen_reed") {
-      const sw = Math.sin((t || 0) * 2.6 + c * 0.9 + r * 0.4) * 1.6;
-      ctx.save(); ctx.lineWidth = 2;
-      for (let i = 0; i < 4; i++) {
-        const bx = sx + 7 + i * 6;
-        ctx.strokeStyle = (i & 1) ? "#6489a3" : "#b8dcf2";
-        ctx.beginPath(); ctx.moveTo(bx, sy + 26); ctx.lineTo(bx + sw, sy + 11 + (i % 2) * 3); ctx.stroke();
-        fr(ctx, P.sn0, bx + sw - 1, sy + 10 + (i % 2) * 3, 3, 2);
-      }
-      ctx.restore();
+      sprClean(ctx, "g6.flower_" + ((r + c) % 6), sx + 6, sy - 4, 20, 32);
     }
   }
 
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s) {
     if (!s || tile === T_WALL || tile === T_HAZARD || tile === T_BRIDGE) return false;
-    const t = (rc && rc.t) || 0, lm = s.landmarks || {}, sh = lm.shelterBuilding;
+    const t = (rc && rc.t) || 0, lm = s.landmarks || {};
     // Lèvre neigeuse surplombant le bord Nord du Grand Lac Gelé
     if (getCell(s, r + 1, c) === T_HAZARD) {
       fr(ctx, "rgba(244,250,255,0.68)", sx, sy + T - 3, T, 3);
       fr(ctx, "rgba(28,68,108,0.32)", sx, sy + T - 1, T, 1);
     }
-    // Foyer chaleureux de l'Abri du Blizzard
-    if (sh && c === sh.hearthX && r === sh.hearthY) drawCampHearth(ctx, sx, sy, t);
     // Props dédiés
     const idx = getPinedeIdx(lm), list = idx && idx.props[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) drawPinedeProp(ctx, sx, sy, r, c, t, list[i]);
@@ -483,7 +388,7 @@
   }
 
   WE.GLACIER_PINEDE = {
-    VERSION: "V8.0-v80o",
+    VERSION: "V8.0-v80r",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

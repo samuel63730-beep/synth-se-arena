@@ -339,10 +339,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 6, y: 21 }, { x: 6, y: 23 }, { x: 10, y: 21 }, { x: 10, y: 23 }
         ],
         props: [
-          { x: 7, y: 22, kind: "tent_snow" }, { x: 9, y: 23, kind: "firewood" },
+          { x: 7, y: 22, kind: "stall" }, { x: 9, y: 23, kind: "firewood" },
           { x: 7, y: 24, kind: "crate_snow" }, { x: 8, y: 31, kind: "rope_post" },
-          { x: 10, y: 31, kind: "rope_post" }, { x: 11, y: 34, kind: "barrel_ice" },
-          { x: 15, y: 26, kind: "snowman" }
+          { x: 10, y: 31, kind: "rope_post" }, { x: 11, y: 34, kind: "barrel_ice" }
         ],
         signs: [{ x: 12, y: 29, text: "E : Dérive des Icebergs · N : Grotte Marine" }]
       }
@@ -517,13 +516,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         props: [
           { x: 9, y: 13, kind: "firewood" }, { x: 15, y: 13, kind: "crate_snow" },
           { x: 27, y: 17, kind: "barrel_ice" }, { x: 12, y: 30, kind: "rope_post" },
-          { x: 14, y: 30, kind: "rope_post" }, { x: 14, y: 28, kind: "fishing_rod" },
-          { x: 25, y: 21, kind: "snowman" }, { x: 20, y: 35, kind: "banner_ice" },
+          { x: 14, y: 30, kind: "rope_post" }, { x: 14, y: 28, kind: "barrel_ice" },
+          { x: 20, y: 35, kind: "banner_ice" },
           { x: 31, y: 24, kind: "stump" }
-        ],
-        npcSpots: [
-          { id: "guide_glacier", name: "Éclaireuse Astrid", role: "guide", x: 16, y: 14, dir: "right" },
-          { id: "pecheur_hameau", name: "Vieux Pêcheur Bjorn", role: "fisher", x: 15, y: 26, dir: "down" }
         ],
         signs: [
           { x: 4, y: 18, text: "Hameau Boréal — Refuge (NO) · Pinède (N)" },
@@ -714,8 +709,6 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 34, y0: 30, x1: 36, y1: 32, h: 2 }
         ],
         bridges,
-        fishingCamp: { x: 32, y: 15, iglooX: 30, iglooY: 13, holeX: 34, holeY: 17 },
-        igloos: [{ x: 30, y: 13 }],
         icebergs: [
           { x: 3, y: 10, kind: "berg_lg" }, { x: 3, y: 21, kind: "berg_sm" },
           { x: 12, y: 23, kind: "berg_md" }, { x: 5, y: 36, kind: "berg_lg" },
@@ -741,9 +734,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 28, y: 13 }, { x: 28, y: 16 }, { x: 33, y: 12 }, { x: 34, y: 12 }
         ],
         props: [
-          { x: 33, y: 17, kind: "fishing_rod" }, { x: 31, y: 17, kind: "barrel_ice" },
-          { x: 29, y: 13, kind: "crate_snow" }, { x: 31, y: 13, kind: "firewood" },
-          { x: 34, y: 13, kind: "snowman" }
+          { x: 30, y: 13, kind: "stall" },
+          { x: 33, y: 17, kind: "crate_snow" }, { x: 31, y: 17, kind: "barrel_ice" },
+          { x: 29, y: 13, kind: "crate_snow" }, { x: 31, y: 13, kind: "firewood" }
         ],
         signs: [{ x: 9, y: 27, text: "E : Hameau · NE : Camp de Pêche · N : Crevasses" }]
       }
@@ -919,7 +912,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 24, y: 4 }, { x: 25, y: 4 }
         ],
         props: [
-          { x: 9, y: 31, kind: "tent_snow" }, { x: 8, y: 33, kind: "firewood" },
+          { x: 9, y: 31, kind: "stall" }, { x: 8, y: 33, kind: "firewood" },
           { x: 10, y: 33, kind: "crate_snow" }, { x: 11, y: 33, kind: "barrel_ice" },
           { x: 34, y: 30, kind: "crate_snow" }
         ],
@@ -931,12 +924,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 32, y: 30, kind: "rope_anchor" }, { x: 6, y: 17, kind: "rope_anchor" },
           { x: 18, y: 16, kind: "rope_anchor" }, { x: 32, y: 15, kind: "rope_anchor" },
           { x: 10, y: 18, kind: "rope_anchor" }, { x: 30, y: 17, kind: "rope_anchor" },
-          { x: 16, y: 30, kind: "ice_cairn" }, { x: 28, y: 30, kind: "ice_cairn" },
-          { x: 13, y: 9, kind: "ice_cairn" }, { x: 27, y: 9, kind: "ice_cairn" },
           { x: 12, y: 33, kind: "sled_snow" },
-          { x: 21, y: 31, kind: "frozen_banner" }, { x: 16, y: 22, kind: "frozen_banner" },
-          { x: 24, y: 21, kind: "frozen_banner" }, { x: 15, y: 3, kind: "frozen_banner" },
-          { x: 25, y: 3, kind: "frozen_banner" },
           { x: 6, y: 23, kind: "icicle_spire" }, { x: 35, y: 23, kind: "icicle_spire" },
           { x: 16, y: 11, kind: "icicle_spire" }, { x: 29, y: 11, kind: "icicle_spire" },
           { x: 14, y: 32, kind: "crevasse_crack" }, { x: 22, y: 31, kind: "crevasse_crack" },
@@ -1117,7 +1105,6 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 28, y: 29, kind: "firewood" }
         ],
         caverneProps: [
-          { x: 15, y: 25, kind: "boat_wreck" },
           { x: 5, y: 26, kind: "geode_giant" },
           { x: 8, y: 5, kind: "geode_giant" },
           { x: 32, y: 16, kind: "geode_giant" },

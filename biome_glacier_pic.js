@@ -11,7 +11,7 @@
   const GH = WE._glacierRenderHelpers;
   if (!GH) return;
 
-  const T = WE.TILE_PX || 32;
+  const T = (window.MapEngine && window.MapEngine.CONSTANTS && window.MapEngine.CONSTANTS.TILE_PX) || 32;
   const T_FLOOR = WE.T_FLOOR !== undefined ? WE.T_FLOOR : 0;
   const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1;
   const T_WALL = WE.T_WALL !== undefined ? WE.T_WALL : 2;
@@ -626,7 +626,7 @@
   }
 
   WE.GLACIER_PIC = {
-    VERSION: "V8.0-v80p",
+    VERSION: "V8.0-v80r",
     drawGroundTile: drawArenaGroundTile,
     drawGroundDecal,
     drawWallTile,
