@@ -30,7 +30,7 @@
 
 - **Bestiaire, Régions & Progression (Option B v70) :**
   - **`258` espèces** (`F→SS`), **`774` `EVO_NAMES`**, **`215` recettes**, **`38` S/SS `untameable: true`**, `metal_body` (`2`) vs `metal_armor` (`11`), **`7` Ensembles régionaux**, `HQ_BUILDINGS ×4`.
-  - **`8` Régions d'Aventure + Tour :** 1. `prairie` (`3–5`, **7**) · 2. `foret` (`7–11`, **7**) · 3. `marais` (`12–16`, **7**, polish final) · 4. `desert` (`17–21`, **10**) · 5. `volcan` (`21–25`, **10**) · 6. `glacier` (`26–31`, **10**) · 7. `ruines` (`32–39`, **11**) · 8. `sanctuaire` (`41–56`, **12**).
+  - **`8` Régions d'Aventure + Tour :** 1. `prairie` (`3–5`, **7**) · 2. `foret` (`7–11`, **7**) · 3. `marais` (`12–16`, **7**) · 4. `desert` (`17–21`, **10**) · 5. `volcan` (`21–25`, **10**) · 6. `glacier` (`26–31`, **10**) · 7. `ruines` (`32–39`, **11**) · 8. `sanctuaire` (`41–56`, **12**).
 - **Synthèse & DQM :** **`100 %` garantie**, Sceaux Standard/Argent/Or, Réserve **`30`**, Shiny **`0,65 % / 25 % / 60 %`** (`100 %` avec `prism_essence` `70 💠` si ≥1 parent Shiny), **`13` arbres** (`50/100/150 PC`), `+2 PC/niv.`, `+4/+8 PC` Évo I/II, héritage `50 % + 50 %` + `inheritedFreePC`, `evo_stone` Évo I (`50 💠`).
 - **Combat, Tension & Progression :** **Tension intacte** ; Magie/Souffle linéaires ; Esquive `35 %` & Critique `45 %` ; réservation PM + `curMp/maxMp` ; `13` Talents = **`102 PMa`** = **`9` Dojos** (`5..18`, sans objets) ; Tour *Stop ou Encore* (**Prisme-Arc dès l'étage 25**).
 - **Exploration, Village, UI & Audio :** `.rpg-fullscreen-mode` (`100dvh`, `0 chiffre` permanent, `#pause-overlay` `z-[35]` < `#modal-overlay` `z-40`) ; pas de compagnon suiveur ; **Village complet** (`11` bât., `14` salles, `14` PNJ) ; `ensureEmergencyWakeupState` jamais gratuit ; Web Audio (`setMusicState`, `setMusicDucked`, `stopMusic`).
@@ -42,7 +42,7 @@
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
 - **Socle 2B→v60 ✅ :** `258` lignées/`774` formes (`1 548` PNG), Village « Croix Royale 32×26 », **Prairie** (`7/7`), **Forêt** (`7/7`).
-- **Biome 3 Marais ⏸️ :** `7` zones (BFS `7/7`, Boss `venom_coil`), figé pour passe finale.
+- **Biome 3 Marais ✅ :** `7` zones (BFS `7/7`, Boss `venom_coil`), terminé.
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
 - **Biome 6 Glacier (`v79p→v79y`) ✅ :** Grand Arc `10/10` (BFS `10/10`, `13` paires/`26` liens, Boss `snow_hare`), `Z9` Pic (`v79y`, `283/283`).
@@ -64,7 +64,7 @@
 10. **`v80j` (10/11) ✅ — `Z8` Antichambre du Souverain (`36×36`)** + 2 Tours Souveraines, 2 Chapelles-Reliquaires, Arche d'Honneur, Portail couronné, Sceau (7×7), 4 Gardiens, 6 obélisques & 8 déversoirs · `SO↔Z6`, `S↔Z7`, `N↔Z10`
 11. **`v80k` (11/11) ✅ — `Z10` Salle du Souverain Déchu (`32×32`, Boss `steel_brute`)** + Grand Trône Solaire, 4 Tours d'angle, Arche du Seuil Royal, Sceau Astrolabe (r=4.2), autel solaire, 4 Gardiens, 4 obélisques, 6 déversoirs & audit `11/11` · `S↔Z8`
 
-- **Prochaine étape :** Passe de correction finale biome par biome — **Biome 3 Marais** (`7` zones, Boss `venom_coil`).
+- **Prochaine étape :** Passes de correction finales — **Glacier** → **Ruines** → **Sanctuaire** *(Prairie, Forêt, Marais, Désert & Volcan terminés ✅)*.
 
 ---
 
@@ -79,14 +79,14 @@
 ### Table fixe Biome → Zones & PNG `_tilesets_ref/`
 | Biome | Zones | Déjà dans `assets/tiles/fdr/` ✅ | Export `B1` restant |
 |---|---|---|---|
-| **1–4** | `7/7/7/8` | Tous exportés (`v35→v72`) | *(Prairie ✅, Forêt ✅, Marais ⏸️, Désert ✅)* |
+| **1–4** | `7/7/7/8` | Tous exportés (`v35→v72`) | *(Prairie ✅, Forêt ✅, Marais ✅, Désert ✅)* |
 | **5. Volcan** | **`10`** | `fdr_caves`, `fdr_overworld`, `fdr_blacksmith`, `fdr_interior`, `fd_mountains*`, `fd_dungeon_lava`, `fd_lava_anim`, `fdr_castle`, `fd_castle` | *(Clos ✅)* |
 | **6. Glacier** | **`10`** | `fdr_winter_village`, `fdr_water`, `fdr_caves`, `fdr_interior`, `fd_winter_village`, `fd_caves_minerals_medium` | *(Clos `v76c` ✅)* |
 | **7. Ruines** | **`11`** | `fdr_dungeon*`, `fdr_castle`, `fdr_caves`, `fdr_interior`, `fdr_water`, `fd_dungeon*`, `fd_castle`, `fdr_city`, `fd_animated_water_city`, `fd_animated_water`, `fdr_laboratory` (+ part. `fdr_grasslands`, `fdr_ground`, `fdr_village`, `fdr_blacksmith`) | *(Cité Solaire `v79z` ✅)* |
 | **8. Sanctuaire** | **`12`** | `fdr_castle`, `fdr_enchanted_*`, `fdr_interior`, `fdr_water`, `fd_dreams`, `fd_animated_dream`, `fd_castle_animations` | *(Clos `v78c` ✅)* |
 
 ### Ordre des chantiers après les 8 Biomes
-1. **Passe de correction finale biome par biome** (dont Marais) + suppression de `_tilesets_ref/`.
+1. **Passe de correction finale : Glacier → Ruines → Sanctuaire** *(Prairie, Forêt, Marais, Désert & Volcan ✅)* + suppression de `_tilesets_ref/`.
 2. **Zone Hub des entrées de Biomes** (`v79g` ✅ — *Carrefour des Horizons*, accès Tour de l'Éveil).
 3. **PNJ, Narration & Quêtes secondaires** (~20 habitants, Carnet, mini-tuto, Dojo = Épreuve des Fondateurs).
 4. **Refonte UI, Icônes, VFX, Audio & Sprites** (Lots V3 → V2 → V4/V5).
