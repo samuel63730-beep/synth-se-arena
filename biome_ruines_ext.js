@@ -1,8 +1,8 @@
-/* BIOME 7 — RUINES OUBLIÉES (EXTENSION Z5..Z10 — v77b Phase A2)
+/* BIOME 7 — RUINES OUBLIÉES (EXTENSION Z5..Z10 — v80g Grand Arc 7/11 Cité Solaire)
    Remplace les stubs BUILDERS[5..10] de biome_ruines.js via window._WE._ruinesBuildHelpers.
-   Z5 Remparts Brisés (38×38) | Z6 Galerie des Engrenages (38×38, annexe)
-   Z7 Parvis du Donjon (38×38) | Z8 Antichambre du Souverain (36×36)
-   Z9 Salle des Archives Anciennes (22×22, intérieur 2 PNJ) | Z10 Salle du Souverain Déchu (32×32, Boss steel_brute) */
+   Z5 Remparts d'Ivoire (38×38) | Z6 Galerie des Engrenages (38×38, annexe)
+   Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
+   Z9 Salle des Archives & Horlogerie (22×22, intérieur 2 PNJ) | Z10 Salle du Souverain Déchu (32×32, Boss steel_brute) */
 window._WE = window._WE || {};
 
 (() => {
@@ -30,9 +30,9 @@ window._WE = window._WE || {};
 
   /* Affine les sous-zones de Z5..Z10 pour coller exactement à la topographie définitive */
   SUBZONES[5] = [
-    { id: "breche_sud", name: "Brèche des Tours", icon: "🧱", lvOffset: 2, bounds: { x0: 2, y0: 25, x1: 35, y1: 36 } },
-    { id: "courtine_est", name: "Courtine des Douves", icon: "⚔️", lvOffset: 3, bounds: { x0: 1, y0: 13, x1: 35, y1: 24 } },
-    { id: "chemin_ronde", name: "Chemin de Ronde", icon: "🏛️", lvOffset: 3, bounds: { x0: 6, y0: 1, x1: 33, y1: 12 } }
+    { id: "parvis_aqueduc", name: "Porte de l'Aqueduc", icon: "🏛️", lvOffset: 2, bounds: { x0: 3, y0: 26, x1: 35, y1: 36 } },
+    { id: "courtine_ivoire", name: "Courtine d'Ivoire", icon: "⚔️", lvOffset: 3, bounds: { x0: 1, y0: 14, x1: 35, y1: 25 } },
+    { id: "chemin_ronde", name: "Chemin de Ronde", icon: "☀️", lvOffset: 3, bounds: { x0: 4, y0: 1, x1: 34, y1: 13 } }
   ];
   SUBZONES[6] = [
     { id: "vestibule_mecanique", name: "Vestibule d'Acier", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 25, x1: 33, y1: 36 } },
@@ -58,64 +58,67 @@ window._WE = window._WE || {};
     { id: "estrade_souverain", name: "Trône Déchu", icon: "⚔️", lvOffset: 5, bounds: { x0: 5, y0: 4, x1: 26, y1: 21 } }
   ];
 
-  /* === Z5 — REMPARTS BRISÉS (38×38, overworld) === */
+  /* === Z5 — REMPARTS D'IVOIRE (38×38, overworld Cité Solaire) === */
   function buildZ5() {
     const N = SIZES[5], g = createGrid(N, T_WALL), prot = [];
-    // 3 paliers fortifiés : Brèche Sud, Courtine Médiane, Chemin de Ronde Nord
-    fillRect(g, 5, 26, 33, 35, T_FLOOR);
-    fillRect(g, 9, 33, 13, 36, T_FLOOR);
-    fillRect(g, 5, 14, 33, 23, T_FLOOR);
-    fillRect(g, 1, 17, 6, 23, T_FLOOR);
-    fillRect(g, 7, 3, 32, 11, T_FLOOR);
-    fillRect(g, 17, 1, 23, 5, T_FLOOR);
+    // 3 paliers fortifiés : Porte de l'Aqueduc (Sud), Courtine d'Ivoire (Médian), Chemin de Ronde (Nord)
+    fillRect(g, 4, 26, 34, 35, T_FLOOR);
+    fillRect(g, 9, 34, 13, 36, T_FLOOR);
+    fillRect(g, 4, 14, 34, 23, T_FLOOR);
+    fillRect(g, 1, 18, 5, 22, T_FLOOR);
+    fillRect(g, 5, 4, 33, 11, T_FLOOR);
+    fillRect(g, 18, 1, 22, 5, T_FLOOR);
 
-    // Murs-courtines épais (2 tuiles) avec ouvertures d'escaliers propres sur 3 cases
-    // Palier Sud ↔ Médian (y=24..25) : escalier Ouest x=10..12 & escalier Central x=20..22
-    fillRect(g, 10, 24, 12, 25, T_FLOOR);
-    fillRect(g, 20, 24, 22, 25, T_FLOOR);
-    // Palier Médian ↔ Nord (y=12..13) : escalier Central x=19..21 & escalier Est x=28..30
-    fillRect(g, 19, 12, 21, 13, T_FLOOR);
-    fillRect(g, 28, 12, 30, 13, T_FLOOR);
+    // Ouvertures d'escaliers (largeur 3) dans les 2 courtines (y=24..25 et y=12..13)
+    fillRect(g, 10, 24, 12, 25, T_FLOOR); // Escalier Ouest Sud→Médian
+    fillRect(g, 19, 24, 21, 25, T_FLOOR); // Escalier Central Sud→Médian (Arche Sud)
+    fillRect(g, 19, 12, 21, 13, T_FLOOR); // Escalier Central Médian→Nord (Arche Nord)
+    fillRect(g, 28, 12, 30, 13, T_FLOOR); // Escalier Est Médian→Nord
 
-    // Tours d'angle effondrées (blocs de maçonnerie épais ≥ 3 tuiles rattachés aux murs)
-    fillRect(g, 5, 27, 7, 30, T_WALL);     // Bastion SO effondré
-    fillRect(g, 31, 29, 33, 32, T_WALL);   // Tour SE ébréchée
-    fillRect(g, 30, 3, 32, 5, T_WALL);     // Échauguette NE
+    // 3 Tours-Bastions monumentales (4×4) collées aux courtines/murs
+    fillRect(g, 4, 26, 7, 29, T_WALL);    // Tour-Bastion SO
+    fillRect(g, 31, 26, 34, 29, T_WALL);  // Tour-Bastion SE
+    fillRect(g, 30, 4, 33, 7, T_WALL);    // Tour-Bastion du Signal NE
 
-    // Contrefort massif sur la courtine médiane (3×3 propre)
-    fillRect(g, 14, 16, 16, 18, T_WALL);
+    // 4 Douves & bassins turquoise (bords nets, accolés aux courtines/murs)
+    fillRect(g, 23, 26, 30, 35, T_HAZARD); // Douves Sud (isole la terrasse SE)
+    fillRect(g, 25, 16, 34, 21, T_HAZARD); // Douves Est (traversées par le pont vertical Est)
+    fillRect(g, 4, 14, 11, 17, T_HAZARD);  // Douve Ouest (borde l'arrivée du Cloître)
+    fillRect(g, 5, 4, 12, 8, T_HAZARD);    // Bassin Miroir NO
 
-    // Douves sombres vastes (≥ 5 tuiles, aucun filet fin)
-    fillRect(g, 25, 27, 30, 32, T_HAZARD);
-    fillRect(g, 27, 16, 32, 21, T_HAZARD);
-    fillRect(g, 8, 5, 13, 9, T_HAZARD);
+    // Herbes hautes émeraude (avant les chemins pour ne jamais empiéter sur T_PATH)
+    fillEllipse(g, 16, 33, 2.4, 1.7, T_GRASS);
+    fillEllipse(g, 13, 16, 2.1, 1.4, T_GRASS);
+    fillEllipse(g, 14, 22, 2.0, 1.2, T_GRASS);
+    fillEllipse(g, 25, 7, 2.3, 1.7, T_GRASS);
 
-    // Herbes/mousses sombres de rencontre
-    fillEllipse(g, 16, 32, 2.6, 2.0, T_GRASS);
-    fillEllipse(g, 8, 16, 2.3, 1.8, T_GRASS);
-    fillEllipse(g, 24, 16, 2.2, 1.8, T_GRASS);
-    fillEllipse(g, 25, 7, 2.5, 1.9, T_GRASS);
+    // Allées dallées, Esplanade des Guetteurs & 2 ponts droits alignés
+    drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);       // Axe Ouest (Z2 ↔ Z3)
+    drawPath(g, [[11, 31], [20, 31], [20, 1]], 3, T_PATH, true);       // Axe Central Cérémoniel (→ Z7)
+    fillRect(g, 16, 16, 22, 22, T_PATH);                               // Esplanade des Guetteurs (7×7)
+    drawPath(g, [[11, 20], [19, 20]], 3, T_PATH, true);                // Jonction Ouest ↔ Esplanade
+    drawPath(g, [[20, 31], [32, 31]], 2, T_PATH, true);                // Pont des Douves Sud (y=31..32)
+    drawPath(g, [[32, 31], [32, 34]], 2, T_PATH, true);                // Terrasse SE
+    drawPath(g, [[21, 22], [29, 22]], 2, T_PATH, true);                // Quai Sud Douves Est (y=22..23)
+    drawPath(g, [[29, 22], [29, 9]], 3, T_PATH, true);                 // Pont Courtine Est + Escalier Est
+    drawPath(g, [[21, 14], [29, 14]], 2, T_PATH, true);                // Quai Nord Douves Est (y=14..15)
+    drawPath(g, [[29, 9], [14, 9], [14, 6]], 2, T_PATH, true);         // Chemin de Ronde Nord & belvédère
+    drawPath(g, [[29, 9], [32, 9]], 2, T_PATH, true);                  // Accès coffre Signal NE
+    drawPath(g, [[11, 33], [6, 33]], 2, T_PATH, true);                 // Accès coffre SO
 
-    // Allées dallées & pont de pierre aligné sur l'accès Ouest/Nord
-    drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);
-    drawPath(g, [[11, 29], [21, 29], [21, 20], [20, 20], [20, 1]], 3, T_PATH, true);
-    drawPath(g, [[11, 20], [20, 20]], 3, T_PATH, true);
-    drawPath(g, [[21, 20], [25, 20], [25, 14], [29, 14], [29, 6], [22, 6]], 2, T_PATH, true);
-    drawPath(g, [[21, 34], [32, 34], [32, 33]], 2, T_PATH, true);
-    drawPath(g, [[15, 10], [20, 10]], 2, T_PATH, true);
-
-    // Protection stricte des accès et escaliers contre cleanCliffContours
+    // Protection stricte contre cleanCliffContours
     protectRect(prot, 9, 32, 13, 37);
-    protectRect(prot, 1, 16, 7, 24);
+    protectRect(prot, 1, 17, 6, 23);
     protectRect(prot, 17, 1, 23, 6);
-    protectRect(prot, 9, 23, 13, 26);
-    protectRect(prot, 19, 23, 23, 26);
-    protectRect(prot, 18, 11, 22, 14);
-    protectRect(prot, 27, 11, 31, 14);
-    protectRect(prot, 5, 27, 7, 30);
-    protectRect(prot, 31, 29, 33, 32);
-    protectRect(prot, 30, 3, 32, 5);
-    protectRect(prot, 14, 16, 16, 18);
+    protectRect(prot, 4, 26, 7, 29);
+    protectRect(prot, 31, 26, 34, 29);
+    protectRect(prot, 30, 4, 33, 7);
+    protectRect(prot, 0, 24, 37, 25);
+    protectRect(prot, 0, 12, 37, 13);
+    protectRect(prot, 23, 26, 30, 35);
+    protectRect(prot, 25, 16, 34, 21);
+    protectRect(prot, 4, 14, 11, 17);
+    protectRect(prot, 5, 4, 12, 8);
     cleanCliffContours(g, prot);
     sealBorder(g);
 
@@ -132,65 +135,102 @@ window._WE = window._WE || {};
     });
     ensurePassage(g, passages, {
       id: "r_z5_to_z7", axis: "x", x: Z5_N_TO_Z7.x, y: Z5_N_TO_Z7.y, approachDy: 1,
-      target: 7, dir: "next", kind: "stair_up", label: "🏰 Parvis du Donjon",
+      target: 7, dir: "next", kind: "stair_up", label: "🏰 Parvis de la Citadelle",
       destX: Z7_S_TO_Z5.x, destY: Z7_S_TO_Z5.y - 2, destDir: "up"
     });
 
     const chests = [], pois = [];
     placeChest(chests, 6, 33);
-    placeChest(chests, 32, 34);
-    placeChest(chests, 30, 7);
+    placeChest(chests, 33, 33);
+    placeChest(chests, 32, 9);
     placePoi(pois, 16, 28, "stele");
-    placePoi(pois, 16, 6, "shrine");
+    placePoi(pois, 15, 6, "shrine");
 
     return makeResult(5, g, 11, 33, {
       chestSpots: chests, poiSpots: pois, passages,
       patrolCount: 3, levelShift: 3, sectorProgress: 0.54, allowForgeShard: false,
       landmarks: {
-        cliffHeights: [
-          { x0: 0, y0: 0, x1: 16, y1: 2, h: 4 }, { x0: 24, y0: 0, x1: 37, y1: 2, h: 4 },
-          { x0: 0, y0: 12, x1: 18, y1: 13, h: 3 }, { x0: 22, y0: 12, x1: 27, y1: 13, h: 3 },
-          { x0: 31, y0: 12, x1: 37, y1: 13, h: 3 },
-          { x0: 0, y0: 24, x1: 9, y1: 25, h: 2 }, { x0: 13, y0: 24, x1: 19, y1: 25, h: 2 },
-          { x0: 23, y0: 24, x1: 37, y1: 25, h: 2 },
-          { x0: 5, y0: 27, x1: 7, y1: 30, h: 3 }, { x0: 31, y0: 29, x1: 33, y1: 32, h: 3 },
-          { x0: 30, y0: 3, x1: 32, y1: 5, h: 4 }, { x0: 14, y0: 16, x1: 16, y1: 18, h: 2 }
+        southWestBastion: { x0: 4, y0: 26, x1: 7, y1: 29 },
+        southEastBastion: { x0: 31, y0: 26, x1: 34, y1: 29 },
+        northEastBastion: { x0: 30, y0: 4, x1: 33, y1: 7 },
+        curtainRows: [{ y0: 24, y1: 25 }, { y0: 12, y1: 13 }],
+        rampartArches: [
+          { x0: 17, y0: 24, x1: 23, y1: 25, leftPier: { x0: 17, y0: 24, x1: 18, y1: 25 }, rightPier: { x0: 22, y0: 24, x1: 23, y1: 25 }, style: "south" },
+          { x0: 17, y0: 12, x1: 23, y1: 13, leftPier: { x0: 17, y0: 12, x1: 18, y1: 13 }, rightPier: { x0: 22, y0: 12, x1: 23, y1: 13 }, style: "north" }
         ],
-        towers: [
-          { x0: 5, y0: 27, x1: 7, y1: 30, style: "collapsed" },
-          { x0: 31, y0: 29, x1: 33, y1: 32, style: "collapsed" },
-          { x0: 30, y0: 3, x1: 32, y1: 5, style: "collapsed" }
+        watchPlaza: { x: 19, y: 19, r: 3.1 },
+        bridges: [
+          { x0: 23, y0: 31, x1: 30, y1: 32, orient: "h" },
+          { x0: 28, y0: 16, x1: 30, y1: 21, orient: "v" }
+        ],
+        submergedGears: [
+          { x: 26, y: 28, r: 1.25 },
+          { x: 26, y: 18, r: 1.15 },
+          { x: 32, y: 19, r: 1.20 },
+          { x: 7, y: 15, r: 1.10 },
+          { x: 8, y: 6, r: 1.25 }
+        ],
+        moatSpouts: [
+          { x: 25, y: 26 }, { x: 28, y: 26 },
+          { x: 6, y: 14 }, { x: 9, y: 14 },
+          { x: 7, y: 4 }, { x: 10, y: 4 }
+        ],
+        signalBeacons: [
+          { x: 9, y: 26 }, { x: 13, y: 26 },
+          { x: 16, y: 16 }, { x: 22, y: 16 },
+          { x: 17, y: 5 }, { x: 23, y: 5 }
         ],
         stairs: [
+          { x0: 10, y0: 34, x1: 12, y1: 35, style: "stone" },
           { x0: 10, y0: 24, x1: 12, y1: 25, style: "stone" },
-          { x0: 20, y0: 24, x1: 22, y1: 25, style: "stone" },
+          { x0: 19, y0: 24, x1: 21, y1: 25, style: "stone" },
           { x0: 19, y0: 12, x1: 21, y1: 13, style: "stone" },
           { x0: 28, y0: 12, x1: 30, y1: 13, style: "stone" },
-          { x0: 19, y0: 4, x1: 21, y1: 5, style: "stone" }
+          { x0: 19, y0: 3, x1: 21, y1: 4, style: "stone" }
         ],
         pillars: [
-          { x: 9, y: 31 }, { x: 13, y: 31 }, { x: 18, y: 23 }, { x: 23, y: 23 },
-          { x: 18, y: 11 }, { x: 22, y: 11 }, { x: 18, y: 3 }, { x: 22, y: 3 }
+          { x: 8, y: 31 }, { x: 14, y: 29 }, { x: 17, y: 26 }, { x: 22, y: 26 },
+          { x: 16, y: 22 }, { x: 22, y: 22 }, { x: 17, y: 11 }, { x: 23, y: 11 },
+          { x: 27, y: 11 }, { x: 31, y: 11 }
         ],
         brokenColumns: [
-          { x: 15, y: 34 }, { x: 23, y: 33 }, { x: 12, y: 16 }, { x: 25, y: 18 }, { x: 15, y: 8 }, { x: 28, y: 9 }
+          { x: 19, y: 34 }, { x: 34, y: 35 }, { x: 13, y: 22 }, { x: 24, y: 18 }, { x: 22, y: 6 }
         ],
         statues: [
-          { x: 17, y: 19, kind: "automaton" }, { x: 23, y: 15, kind: "warden" }
+          { x: 17, y: 19, kind: "automaton" }, { x: 21, y: 19, kind: "warden" },
+          { x: 17, y: 7, kind: "warden" }, { x: 23, y: 7, kind: "automaton" }
         ],
         braziers: [
-          { x: 9, y: 26 }, { x: 13, y: 26 }, { x: 19, y: 26 }, { x: 23, y: 26 },
-          { x: 18, y: 14 }, { x: 22, y: 14 }, { x: 18, y: 6 }, { x: 22, y: 6 },
-          { x: 6, y: 18 }, { x: 6, y: 22 }
+          { x: 9, y: 32 }, { x: 13, y: 32 }, { x: 18, y: 28 }, { x: 22, y: 28 },
+          { x: 6, y: 19 }, { x: 6, y: 21 }, { x: 27, y: 23 }, { x: 31, y: 23 },
+          { x: 27, y: 14 }, { x: 31, y: 14 }
         ],
         lanterns: [
-          { x: 13, y: 34 }, { x: 27, y: 11 }, { x: 31, y: 11 }
+          { x: 14, y: 34 }, { x: 22, y: 33 }, { x: 31, y: 30 }, { x: 31, y: 34 },
+          { x: 18, y: 3 }, { x: 22, y: 3 }
+        ],
+        banners: [
+          { x: 9, y: 27, color: "emerald" }, { x: 13, y: 27, color: "terra" },
+          { x: 18, y: 15, color: "emerald" }, { x: 22, y: 15, color: "terra" },
+          { x: 18, y: 4, color: "terra" }, { x: 22, y: 4, color: "emerald" }
+        ],
+        fences: [
+          { x: 6, y: 9 }, { x: 7, y: 9 }, { x: 8, y: 9 }, { x: 9, y: 9 }, { x: 10, y: 9 }, { x: 11, y: 9 }, { x: 12, y: 9 },
+          { x: 5, y: 18 }, { x: 6, y: 18 }, { x: 7, y: 18 }, { x: 8, y: 18 }
+        ],
+        trees: [
+          { x: 5, y: 30 }, { x: 8, y: 30 }, { x: 15, y: 35 }, { x: 21, y: 34 },
+          { x: 24, y: 15 }, { x: 23, y: 10 }, { x: 27, y: 5 }, { x: 13, y: 4 }
         ],
         props: [
-          { x: 8, y: 32, kind: "rubble" }, { x: 17, y: 30, kind: "crate_ruin" },
-          { x: 23, y: 17, kind: "rubble" }, { x: 27, y: 4, kind: "tablet_stack" }
+          { x: 7, y: 34, kind: "crate_ruin" }, { x: 15, y: 30, kind: "bench" },
+          { x: 23, y: 23, kind: "gear_heap" }, { x: 33, y: 34, kind: "tablet_stack" },
+          { x: 28, y: 6, kind: "monolith" }, { x: 13, y: 11, kind: "bench" }
         ],
-        signs: [{ x: 14, y: 33, text: "O : Cloître · N : Parvis du Donjon" }]
+        signs: [
+          { x: 14, y: 33, text: "O : Cloître de Jade · N : Parvis de la Citadelle · SO : Aqueduc" },
+          { x: 15, y: 15, text: "N : Chemin de Ronde · E : Tour du Signal" }
+        ]
       }
     });
   }
@@ -376,7 +416,7 @@ window._WE = window._WE || {};
     const passages = [];
     ensurePassage(g, passages, {
       id: "r_z7_to_z5", axis: "x", x: Z7_S_TO_Z5.x, y: Z7_S_TO_Z5.y, approachDy: -1,
-      target: 5, dir: "prev", kind: "stair_down", label: "🧱 Remparts Brisés",
+      target: 5, dir: "prev", kind: "stair_down", label: "🏛️ Remparts d'Ivoire",
       destX: Z5_N_TO_Z7.x, destY: Z5_N_TO_Z7.y + 2, destDir: "down"
     });
     ensurePassage(g, passages, {

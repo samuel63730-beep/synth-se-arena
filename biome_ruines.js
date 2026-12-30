@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80f Grand Arc 6/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80g Grand Arc 7/11 Cité Solaire)
    Z0 Portique Solaire (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Solaire (40×40)
    Z3 Cloître de Jade (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts d'Ivoire (38×38)
    Z6 Galerie des Engrenages (38×38) | Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -56,9 +56,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     { id: "ruines_cryptes", name: "Cryptes Englouties", role: "annex", kind: "crypte", icon: "🗝️", hasBoss: false, isAnnex: true,
       sub: "Citernes souterraines turquoise, voûtes en calcaire ivoire, Chapelle du Reliquaire, Écluse et Rotonde solaire reliant Cour (E), Cloître (NE) et Galerie (N)",
       hint: "Suivez les braseros dorés et les puits de lumière à travers les citernes pour rejoindre la Galerie des Engrenages (N), le Cloître (NE) ou la Cour (E)." },
-    { id: "ruines_remparts", name: "Remparts Brisés", role: "overworld", kind: "remparts", icon: "🧱", hasBoss: false, isAnnex: false,
-      sub: "Murailles fendues, tours effondrées et volées de marches surplombant les douves Est",
-      hint: "Longez les créneaux vers le Parvis du Donjon (N) ou redescendez au Cloître (O)." },
+    { id: "ruines_remparts", name: "Remparts d'Ivoire", role: "overworld", kind: "remparts", icon: "🏛️", hasBoss: false, isAnnex: false,
+      sub: "Murailles crénelées en calcaire ivoire, bastions à coupoles dorées, douves turquoise, arches fortifiées et Esplanade des Guetteurs",
+      hint: "Parcourez les courtines d'ivoire et les bastions vers le Parvis de la Citadelle (N), ou redescendez vers le Cloître de Jade (O) et l'Aqueduc Solaire (SO)." },
     { id: "ruines_engrenages", name: "Galerie des Engrenages", role: "annex", kind: "mecanique", icon: "🔩", hasBoss: false, isAnnex: true,
       sub: "Couloirs mécaniques rythmés par des roues dentées géantes et des passerelles de bronze",
       hint: "Traversez la salle des machines vers le Parvis (E) ou l'Antichambre (N)." },
@@ -105,8 +105,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "bassin_souterrain", name: "Rotonde des Citernes", icon: "💧", lvOffset: 2, bounds: { x0: 3, y0: 10, x1: 34, y1: 23 } },
       { id: "chapelle_reliquaire", name: "Parvis des Reliquaires", icon: "🏛️", lvOffset: 2, bounds: { x0: 3, y0: 4, x1: 15, y1: 11 } },
       { id: "sortie_engrenages", name: "Puits des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 15, y0: 1, x1: 34, y1: 11 } } ],
-    [ { id: "breche_sud", name: "Brèche des Tours", icon: "🧱", lvOffset: 2, bounds: { x0: 2, y0: 22, x1: 36, y1: 36 } },
-      { id: "chemin_ronde", name: "Chemin de Ronde", icon: "🏛️", lvOffset: 3, bounds: { x0: 6, y0: 1, x1: 34, y1: 18 } } ],
+    [ { id: "parvis_aqueduc", name: "Porte de l'Aqueduc", icon: "🏛️", lvOffset: 2, bounds: { x0: 3, y0: 26, x1: 35, y1: 36 } },
+      { id: "courtine_ivoire", name: "Courtine d'Ivoire", icon: "⚔️", lvOffset: 3, bounds: { x0: 1, y0: 14, x1: 35, y1: 25 } },
+      { id: "chemin_ronde", name: "Chemin de Ronde", icon: "☀️", lvOffset: 3, bounds: { x0: 4, y0: 1, x1: 34, y1: 13 } } ],
     [ { id: "vestibule_mecanique", name: "Vestibule d'Acier", icon: "🔩", lvOffset: 3, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
       { id: "salle_rouages", name: "Chambre des Rouages", icon: "⚙️", lvOffset: 3, bounds: { x0: 4, y0: 4, x1: 34, y1: 22 } } ],
     [ { id: "bivouac_donjon", name: "Bivouac du Donjon", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 34, y1: 36 } },
@@ -892,7 +893,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealBorder(g);
     ensurePassage(g, passages, { id: "r_z5_to_z2", axis: "x", x: Z5_SW_TO_Z2.x, y: Z5_SW_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "stair_down", label: "🌉 Aqueduc Solaire", destX: Z2_NE_TO_Z5.x, destY: Z2_NE_TO_Z5.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "r_z5_to_z3", axis: "y", x: Z5_W_TO_Z3.x, y: Z5_W_TO_Z3.y, approachDx: 1, target: 3, dir: "prev", kind: "path", label: "🌿 Cloître de Jade", destX: Z3_E_TO_Z5.x - 2, destY: Z3_E_TO_Z5.y, destDir: "left" });
-    ensurePassage(g, passages, { id: "r_z5_to_z7", axis: "x", x: Z5_N_TO_Z7.x, y: Z5_N_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "path", label: "🏰 Parvis du Donjon", destX: Z7_S_TO_Z5.x, destY: Z7_S_TO_Z5.y - 2, destDir: "up" });
+    ensurePassage(g, passages, { id: "r_z5_to_z7", axis: "x", x: Z5_N_TO_Z7.x, y: Z5_N_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "path", label: "🏰 Parvis de la Citadelle", destX: Z7_S_TO_Z5.x, destY: Z7_S_TO_Z5.y - 2, destDir: "up" });
     return makeResult(5, g, 11, 33, { chestSpots: [{ x: 6, y: 8 }, { x: 32, y: 30 }], poiSpots: [{ x: 16, y: 12, type: "stele" }], passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.54, landmarks: { stub: true } });
   }
   function buildZ6() {
@@ -903,7 +904,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     sealBorder(g);
     ensurePassage(g, passages, { id: "r_z6_to_z4", axis: "x", x: Z6_SW_TO_Z4.x, y: Z6_SW_TO_Z4.y, approachDy: -1, target: 4, dir: "prev", kind: "stair_down", label: "🗝️ Cryptes Englouties", destX: Z4_N_TO_Z6.x, destY: Z4_N_TO_Z6.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "r_z6_to_z3", axis: "x", x: Z6_S_TO_Z3.x, y: Z6_S_TO_Z3.y, approachDy: -1, target: 3, dir: "prev", kind: "stair_down", label: "🌿 Cloître de Jade", destX: Z3_N_TO_Z6.x, destY: Z3_N_TO_Z6.y + 2, destDir: "down" });
-    ensurePassage(g, passages, { id: "r_z6_to_z7", axis: "y", x: Z6_E_TO_Z7.x, y: Z6_E_TO_Z7.y, approachDx: -1, target: 7, dir: "next", kind: "path", label: "🏰 Parvis du Donjon", destX: Z7_W_TO_Z6.x + 2, destY: Z7_W_TO_Z6.y, destDir: "right" });
+    ensurePassage(g, passages, { id: "r_z6_to_z7", axis: "y", x: Z6_E_TO_Z7.x, y: Z6_E_TO_Z7.y, approachDx: -1, target: 7, dir: "next", kind: "path", label: "🏰 Parvis de la Citadelle", destX: Z7_W_TO_Z6.x + 2, destY: Z7_W_TO_Z6.y, destDir: "right" });
     ensurePassage(g, passages, { id: "r_z6_to_z8", axis: "x", x: Z6_N_TO_Z8.x, y: Z6_N_TO_Z8.y, approachDy: 1, target: 8, dir: "next", kind: "path", label: "👑 Antichambre du Souverain", destX: Z8_SW_TO_Z6.x, destY: Z8_SW_TO_Z6.y - 2, destDir: "up" });
     return makeResult(6, g, 22, 33, { chestSpots: [{ x: 6, y: 12 }, { x: 32, y: 10 }], poiSpots: [{ x: 24, y: 12, type: "shrine" }], passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.65, allowForgeShard: true, landmarks: { stub: true } });
   }
@@ -913,7 +914,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     drawPath(g, [[20, 36], [20, 19], [1, 19]], 3, T_PATH, true);
     drawPath(g, [[19, 19], [19, 1]], 3, T_PATH, true);
     sealBorder(g);
-    ensurePassage(g, passages, { id: "r_z7_to_z5", axis: "x", x: Z7_S_TO_Z5.x, y: Z7_S_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", kind: "path", label: "🧱 Remparts Brisés", destX: Z5_N_TO_Z7.x, destY: Z5_N_TO_Z7.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z7_to_z5", axis: "x", x: Z7_S_TO_Z5.x, y: Z7_S_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", kind: "path", label: "🏛️ Remparts d'Ivoire", destX: Z5_N_TO_Z7.x, destY: Z5_N_TO_Z7.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "r_z7_to_z6", axis: "y", x: Z7_W_TO_Z6.x, y: Z7_W_TO_Z6.y, approachDx: 1, target: 6, dir: "prev", kind: "path", label: "🔩 Galerie des Engrenages", destX: Z6_E_TO_Z7.x - 2, destY: Z6_E_TO_Z7.y, destDir: "left" });
     ensurePassage(g, passages, { id: "r_z7_to_z8", axis: "x", x: Z7_N_TO_Z8.x, y: Z7_N_TO_Z8.y, approachDy: 1, target: 8, dir: "next", kind: "path", label: "👑 Antichambre du Souverain", destX: Z8_S_TO_Z7.x, destY: Z8_S_TO_Z7.y - 2, destDir: "up" });
     return makeResult(7, g, 20, 33, { campSpot: { x: 14, y: 24 }, chestSpots: [{ x: 14, y: 14 }, { x: 24, y: 14 }], poiSpots: [{ x: 19, y: 16, type: "shrine" }], passages, patrolCount: 3, levelShift: 4, sectorProgress: 0.76, allowForgeShard: true, landmarks: { stub: true } });
