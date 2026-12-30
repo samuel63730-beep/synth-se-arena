@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES : SOCLE CITÉ SOLAIRE & Z0 PORTIQUE SOLAIRE (v80a — Grand Arc 1/11)
+/* BIOME 7 — RUINES OUBLIÉES : SOCLE CITÉ SOLAIRE & Z0 PORTIQUE SOLAIRE (v80b — Grand Arc 2/11)
    Palette : calcaire ivoire, végétation émeraude, eau turquoise, laiton/bronze, lumière dorée.
    Expose WE.RUINES_SOLAR (registre extensible pour les étapes v80b..v80k). */
 (() => {
@@ -328,6 +328,8 @@
     return true;
   }
   function drawSolarWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
+    const ch = CUSTOM_HANDLERS[th];
+    if (ch && ch.drawWallTile && ch.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s)) return true;
     if (s && solarBorderExit(s, r, c)) return true;
     const pr = s && isPorticoPier(s, r, c);
     if (pr) return drawPorticoPierTile(ctx, sx, sy, r, c, pr, t);
@@ -531,6 +533,54 @@
       drawShadow(ctx, sx + 16, sy + 26, 13, 5.5, 0.26);
       drawBrassGear(ctx, sx + 12, sy + 21, 9, 0.3, 1, osc(t, 1.5, c));
       drawBrassGear(ctx, sx + 21, sy + 17, 7, -0.4, 1, osc(t, 1.5, r));
+    } else if (kd === "tablet_stack") {
+      drawShadow(ctx, sx + 16, sy + 26, 13, 5, 0.26);
+      fr(ctx, SOLAR_PAL.ivoryDk, sx + 6, sy + 15, 14, 12);
+      fr(ctx, SOLAR_PAL.ivoryHi, sx + 6, sy + 13, 14, 3);
+      fr(ctx, SOLAR_PAL.ivoryMid, sx + 8, sy + 18, 12, 8);
+      fr(ctx, SOLAR_PAL.br, sx + 9, sy + 20, 9, 1);
+      fr(ctx, SOLAR_PAL.brLt, sx + 9, sy + 23, 7, 1);
+      // Rouleau scellé terre cuite & laiton
+      fr(ctx, SOLAR_PAL.ivoryHi, sx + 17, sy + 19, 10, 6);
+      fr(ctx, SOLAR_PAL.terra, sx + 20, sy + 19, 3, 6);
+      fr(ctx, SOLAR_PAL.brLt, sx + 16, sy + 19, 2, 6);
+      fr(ctx, SOLAR_PAL.brLt, sx + 26, sy + 19, 2, 6);
+    } else if (kd === "clock_bench") {
+      drawShadow(ctx, sx + 16, sy + 26, 17, 5.5, 0.28);
+      if (!sprClean(ctx, "r7.clk_bench", sx - 6, sy, 44, 30)) {
+        fr(ctx, SOLAR_PAL.ivoryDk, sx + 2, sy + 14, 28, 12);
+        fr(ctx, SOLAR_PAL.terra, sx + 1, sy + 10, 30, 5);
+        fr(ctx, SOLAR_PAL.brLt, sx + 3, sy + 12, 26, 2);
+      }
+      fr(ctx, SOLAR_PAL.brHi, sx + 8, sy + 11, 5, 2);
+      fr(ctx, SOLAR_PAL.watLt, sx + 18, sy + 10, 5, 3);
+    } else if (kd === "clock_anvil") {
+      drawShadow(ctx, sx + 16, sy + 26, 13, 4.5, 0.28);
+      if (!sprClean(ctx, "r7.clk_anvil_0", sx + 1, sy + 9, 30, 18)) {
+        fr(ctx, SOLAR_PAL.brDk, sx + 8, sy + 19, 16, 7);
+        fr(ctx, SOLAR_PAL.br, sx + 5, sy + 14, 22, 6);
+        fr(ctx, SOLAR_PAL.brHi, sx + 6, sy + 14, 20, 2);
+      }
+    } else if (kd === "clock_coil") {
+      const p = osc(t, 2.6, r * 0.7 + c * 0.9);
+      drawShadow(ctx, sx + 16, sy + 27, 10, 4.5, 0.26);
+      if (!sprClean(ctx, "r7.clk_coil_g", sx + 6, sy - 6, 20, 34)) {
+        fr(ctx, SOLAR_PAL.brDk, sx + 10, sy + 20, 12, 7);
+        fr(ctx, SOLAR_PAL.br, sx + 12, sy + 2, 8, 19);
+        fr(ctx, SOLAR_PAL.brLt, sx + 10, sy + 6, 12, 3);
+        fr(ctx, SOLAR_PAL.brLt, sx + 10, sy + 13, 12, 3);
+        el(ctx, SOLAR_PAL.watHi, sx + 16, sy + 1, 4, 3);
+      }
+      drawGlow(ctx, sx + 16, sy + 6, 18 + p * 4, "66,198,217", 0.16 + 0.08 * p);
+    } else if (kd === "clock_console") {
+      const p = osc(t, 2.2, c * 0.8);
+      drawShadow(ctx, sx + 16, sy + 26, 14, 4.5, 0.26);
+      if (!sprClean(ctx, "r7.clk_cons_0", sx + 1, sy + 8, 30, 18)) {
+        fr(ctx, SOLAR_PAL.ivoryDk, sx + 4, sy + 14, 24, 12);
+        fr(ctx, SOLAR_PAL.brLt, sx + 4, sy + 12, 24, 3);
+        fr(ctx, SOLAR_PAL.wat, sx + 8, sy + 16, 10, 4);
+      }
+      fr(ctx, `rgba(168,240,247,${(0.65 + 0.30 * p).toFixed(2)})`, sx + 10, sy + 13, 6, 2);
     } else if (kd === "monolith") {
       drawShadow(ctx, sx + 16, sy + 27, 13, 5, 0.28);
       sprClean(ctx, K_MONO[h & 3], sx + 2, sy - 6, 28, 34);
@@ -543,6 +593,47 @@
       drawShadow(ctx, sx + 16, sy + 25, 12, 4.5, 0.22);
       sprClean(ctx, K_RUB[h % 6], sx + 2, sy + 6, 28, 24);
     }
+  }
+  function drawSolarFence(ctx, sx, sy, r, c, idx) {
+    const fs = idx && idx.fenceSet;
+    const wF = Boolean(fs && fs[(c - 1) + "," + r]), eF = Boolean(fs && fs[(c + 1) + "," + r]);
+    const nF = Boolean(fs && fs[c + "," + (r - 1)]), sF = Boolean(fs && fs[c + "," + (r + 1)]);
+    const x0 = wF ? sx : sx + 6, x1 = eF ? sx + T : sx + T - 6;
+    drawShadow(ctx, sx + 16, sy + 26, 15, 3.5, 0.22);
+    // Lisse horizontale calcaire ivoire & main courante laiton
+    if (wF || eF || (!nF && !sF)) {
+      fr(ctx, SOLAR_PAL.ivorySh, x0, sy + 18, x1 - x0, 8);
+      fr(ctx, SOLAR_PAL.ivory, x0, sy + 12, x1 - x0, 7);
+      fr(ctx, SOLAR_PAL.ivoryHi, x0, sy + 10, x1 - x0, 3);
+      fr(ctx, SOLAR_PAL.br, x0, sy + 9, x1 - x0, 2);
+      fr(ctx, SOLAR_PAL.brHi, x0, sy + 9, x1 - x0, 1);
+      // Balustres espacés
+      for (let bx = x0 + 4; bx < x1 - 5; bx += 7) {
+        fr(ctx, SOLAR_PAL.ivoryDk, bx, sy + 14, 3, 9);
+        fr(ctx, SOLAR_PAL.ivoryHi, bx, sy + 14, 1, 8);
+      }
+    }
+    if (nF || sF) {
+      const y0 = nF ? sy : sy + 6, y1 = sF ? sy + T : sy + T - 6;
+      fr(ctx, SOLAR_PAL.ivorySh, sx + 12, y0, 8, y1 - y0);
+      fr(ctx, SOLAR_PAL.ivoryHi, sx + 13, y0, 6, y1 - y0);
+      fr(ctx, SOLAR_PAL.brLt, sx + 15, y0, 2, y1 - y0);
+    }
+    // Pilastres d'extrémité ou d'angle en ivoire coiffés de bronze
+    const endH = (wF ? 1 : 0) + (eF ? 1 : 0), endV = (nF ? 1 : 0) + (sF ? 1 : 0);
+    const drawPost = (px) => {
+      fr(ctx, SOLAR_PAL.ivorySh, px, sy + 6, 8, 21);
+      fr(ctx, SOLAR_PAL.ivory, px + 1, sy + 7, 6, 18);
+      fr(ctx, SOLAR_PAL.ivoryHi, px + 1, sy + 7, 2, 17);
+      fr(ctx, SOLAR_PAL.brDk, px - 1, sy + 5, 10, 4);
+      fr(ctx, SOLAR_PAL.brLt, px, sy + 5, 8, 2);
+      fr(ctx, SOLAR_PAL.brHi, px + 2, sy + 5, 4, 1);
+    };
+    if (!wF && (eF || (!endV && !endH))) drawPost(sx + 2);
+    if (!eF && wF) drawPost(sx + T - 10);
+    if ((endH && endV) || (endV === 1 && !endH)) drawPost(sx + 12);
+    if (!wF && !eF && !nF && !sF) drawPost(sx + 12);
+    else if (wF && eF && (c % 4 === 0)) drawPost(sx + 12);
   }
   function drawSolarSign(ctx, sx, sy, r, c) {
     drawShadow(ctx, sx + 16, sy + 27, 9, 3.5, 0.25);
@@ -729,6 +820,7 @@
     braziers: (a) => drawSolarBrazier(a.ctx, a.sx, a.sy, a.r, a.c, a.t),
     lanterns: (a) => drawSolarLantern(a.ctx, a.sx, a.sy, a.r, a.c, a.t),
     banners: (a) => drawSolarBanner(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.it),
+    fences: (a) => drawSolarFence(a.ctx, a.sx, a.sy, a.r, a.c, a.idx),
     trees: (a) => drawSolarTree(a.ctx, a.sx, a.sy, a.r, a.c),
     signs: (a) => drawSolarSign(a.ctx, a.sx, a.sy, a.r, a.c),
     props: (a) => drawSolarProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.it)
@@ -799,12 +891,14 @@
   }
 
   WE.RUINES_SOLAR = {
-    VERSION: "V8.0-v80a",
+    VERSION: "V8.0-v80b",
     SOLAR_PAL, SOLAR_ZONES, handles, registerZone,
+    fr, el, sprT, inBox, boxAt, rim, solarBorderExit,
     drawBrassGear, drawSolarFloor, drawSolarPath, drawSolarStairs, drawSolarWater, drawSolarBridge,
     drawSolarWall, drawSolarGrass, drawSolarGrassFg, drawSolarPassage, drawSolarFountain,
     drawSolarPillar, drawSolarBrokenCol, drawSolarStatue, drawSolarBrazier, drawSolarLantern,
-    drawSolarTree, drawSolarBanner, drawSolarProp, drawSundialInTile, drawPorticoArch,
+    drawSolarTree, drawSolarBanner, drawSolarProp, drawSolarFence, drawSolarSign, drawSolarScatter,
+    drawSundialInTile, drawPorticoArch,
     drawGroundTile, drawGroundDecal, drawReliefTile, drawTallGrassForeground: drawSolarGrassFg,
     drawWallTile: drawSolarWall, drawWallCanopy, drawAtmosphere: drawSolarAtmosphere
   };
