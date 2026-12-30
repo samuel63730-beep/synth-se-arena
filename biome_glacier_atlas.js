@@ -17,7 +17,7 @@
     fd_winter_village:        { url: "assets/tiles/fdr/fd_winter_village.png",        tile: 16, cols: 32, rows: 35 },
     fd_caves_minerals_medium: { url: "assets/tiles/fdr/fd_caves_minerals_medium.png", tile: 16, cols: 20, rows: 12 }
   });
-  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior"]);
+  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior", "fdr_blacksmith"]);
   var POS9 = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
 
   function addG(dst, tbl) {
@@ -53,7 +53,7 @@
   function buildGlacierCoords() {
     var d = {
       fd_winter_village: {}, fd_caves_minerals_medium: {},
-      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}
+      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}, fdr_blacksmith: {}
     };
 
     // 1. fd_winter_village (512x560, 32x35)
@@ -194,13 +194,30 @@
     // 6. fdr_interior (768x512, 48x32)
     var fi = d.fdr_interior;
     add3(fi, "int_rug", 10, 12);
+    add3(fi, "int_rug_red", 0, 12);
+    add3(fi, "int_rug_dark", 5, 12);
     addG(fi, {
-      "int_wood_0":[1,0],"int_wood_1":[1,0],"int_wood_2":[1,0],
-      "int_stone_0":[9,0],"int_stone_1":[9,0],"int_stone_2":[9,0],
+      "int_wood_0":[1,0],"int_wood_1":[2,0],"int_wood_2":[1,0],
+      "int_study_0":[5,0],"int_study_1":[6,0],"int_study_2":[5,0],
+      "int_stone_0":[9,0],"int_stone_1":[10,0],"int_stone_2":[9,0],
       "int_checker_a":[12,0],"int_checker_b":[14,0],
       "int_bwall_t":[3,1],"int_bwall_m":[3,2],"int_bwall_b":[3,3],
       "int_swall_t":[10,1],"int_swall_m":[10,2],"int_swall_b":[10,3],
-      "int_stool":[16,12],"int_pot":[16,8]
+      "int_stool":[16,12],"int_pot":[16,8],
+      "int_wf_tl":[0,7],"int_wf_t":[1,7],"int_wf_tr":[2,7],"int_wf_l":[0,8],"int_wf_r":[2,8],
+      "int_wf_bl":[0,9],"int_wf_b":[1,9],"int_wf_br":[2,9],
+      "int_wf_v0":[4,9],"int_wf_v1":[4,10],"int_wf_v2":[4,11],
+      "int_wf_h0":[0,10],"int_wf_h1":[1,10],"int_wf_h2":[2,10],
+      "int_bt_tl":[20,1],"int_bt_t":[21,1],"int_bt_tr":[22,1],
+      "int_bt_bl":[20,3],"int_bt_b":[21,3],"int_bt_br":[22,3],
+      "int_mt_tl":[24,1],"int_mt_t":[25,1],"int_mt_tr":[26,1],
+      "int_mt_bl":[24,3],"int_mt_b":[25,3],"int_mt_br":[26,3],
+      "int_bedb_tl":[25,10],"int_bedb_tr":[26,10],"int_bedb_bl":[25,11],"int_bedb_br":[26,11],
+      "int_bedr_tl":[28,10],"int_bedr_tr":[29,10],"int_bedr_bl":[28,11],"int_bedr_br":[29,11],
+      "int_chair_s":[30,20],"int_chair_n":[30,21],"int_chair_e":[31,20],"int_chair_w":[31,21],
+      "int_map_a":[20,8],"int_map_b":[21,8],"int_pic_aurora":[24,8],"int_pic_peak":[25,8],
+      "int_plant_t":[16,10],"int_plant_b":[16,11],"int_sink_t":[20,10],"int_sink_b":[20,11],
+      "int_cup_t":[22,6],"int_cup_b":[22,7]
     });
     addP(fi, {
       "int_bed_a":[416,160,32,32],"int_bed_b":[448,160,32,32],
@@ -209,7 +226,30 @@
       "int_win_a":[320,192,16,32],"int_win_b":[336,192,16,32],
       "int_paint_a":[352,128,32,16],"int_paint_b":[384,128,32,16],
       "int_door_c":[528,192,32,32],"int_door_o":[576,192,32,32],
-      "int_stairs_d":[704,192,16,32],"int_crate":[496,320,16,32]
+      "int_stairs_d":[704,192,16,32],"int_crate":[496,320,16,32],
+      "int_rug_red_m":[48,192,32,32],"int_rug_drk_m":[128,192,32,32],"int_rug_blu_m":[208,192,32,32],
+      "int_pantry_0":[448,96,16,32],"int_pantry_1":[464,96,16,32],"int_pantry_2":[496,96,16,32],
+      "int_book_0":[272,96,16,32],"int_book_1":[288,96,16,32],"int_book_2":[416,96,16,32],
+      "int_drawer":[256,64,16,32],"int_stool_a":[288,192,16,32],
+      "int_armchair_red":[128,352,32,32],"int_bench_l":[64,352,16,32],"int_bench_r":[80,352,16,32]
+    });
+
+    // 7. fdr_blacksmith (512x256, 32x16)
+    var fb = d.fdr_blacksmith;
+    addP(fb, {
+      "bs_wall_u0":[256,228,16,12],"bs_wall_u1":[272,228,16,12],"bs_wall_u2":[288,228,16,12],
+      "bs_swall_u0":[256,180,16,12],"bs_swall_u1":[272,180,16,12],"bs_swall_u2":[288,180,16,12]
+    });
+    addG(fb, {
+      "bs_wall_b0":[16,15],"bs_wall_b1":[17,15],"bs_wall_b2":[18,15],
+      "bs_swall_b0":[16,12],"bs_swall_b1":[17,12],"bs_swall_b2":[18,12],
+      "bs_hearth_tl":[30,11],"bs_hearth_tr":[31,11],"bs_hearth_ml":[30,12],"bs_hearth_mr":[31,12],
+      "bs_hearth_bl":[30,13],"bs_hearth_br":[31,13],
+      "bs_stove_t":[31,8],"bs_stove_b":[31,9],
+      "bs_stone_0":[22,1],"bs_stone_1":[23,1],
+      "bs_logbin_t":[30,2],"bs_logbin_b":[30,3],
+      "bs_cab_t":[28,0],"bs_cab_b":[28,1],
+      "bs_shield_b":[23,6]
     });
 
     return d;
@@ -271,7 +311,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v76c", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    VERSION: "V8.0-v80n", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
     COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
     register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
   });
