@@ -72,6 +72,7 @@ function build(){
     p(fc,q);
   });
   fc["r7.cf_dirt"]=[0,16,16,16];
+  fc["r7.w_colonnade"]=[336,128,48,64];
 
   // 4. fd_dungeon (512x656, 32x41) — sols, murs 5 niv., piliers, mécanique, archives
   var fd=d.fd_dungeon;
@@ -122,7 +123,10 @@ function build(){
     rd_door_p_c:[192,16,48,32],rd_door_p_h:[192,48,48,32],rd_door_p_o:[192,112,48,32],
     rd_door_w_c:[448,16,48,32],rd_door_w_h:[448,48,48,32],rd_door_w_o:[448,112,48,32],
     shelf_m_0:[0,256,32,32],shelf_m_1:[32,256,32,32],shelf_o_0:[0,384,32,32],shelf_o_1:[32,384,32,32],
-    desk_m:[160,256,32,32],desk_o:[160,384,32,32],table_m:[64,320,32,32],table_o:[64,448,32,32]});
+    desk_m:[160,256,32,32],desk_o:[160,384,32,32],table_m:[64,320,32,32],table_o:[64,448,32,32],
+    rd_orb_0:[256,288,16,32],rd_orb_b:[272,288,16,32],rd_orb_r:[288,288,16,32],rd_orb_g:[304,288,16,32],
+    rd_ban_r0:[48,176,16,32],rd_ban_r1:[64,176,16,32],rd_ban_r2:[80,176,16,32],rd_ban_r3:[96,176,16,32],
+    rd_ban_g0:[128,176,16,32],rd_ban_g1:[144,176,16,32],rd_ban_g2:[160,176,16,32],rd_ban_g3:[176,176,16,32]});
 
   // 6. fdr_castle (512x384, 32x24, SHARED) — cols vérifiés : sols 7..11 et 23..27
   var rc=d.fdr_castle;
@@ -133,6 +137,7 @@ function build(){
   rw(rc,"c_brazier_w",3,16,8,16,32);rw(rc,"c_brazier_s",3,18,8,16,32);
   p(rc,{stair_w:[160,208,32,48],stair_w_full:[144,208,64,48],stair_s:[416,208,32,48],stair_s_full:[400,208,64,48],
     ladder_w:[224,208,16,48],ladder_s:[480,208,16,48],
+    w_pil_pair:[96,32,32,48],w_pil_pair2:[224,32,32,48],
     cdoor_w_c:[192,256,48,32],cdoor_w_h:[240,256,48,32],cdoor_w_o:[288,256,48,32],cdoor_w_a:[336,256,48,32],
     cdoor_s_c:[192,288,48,32],cdoor_s_h:[240,288,48,32],cdoor_s_o:[288,288,48,32],cdoor_s_a:[336,288,48,32],
     cgrate_w_c:[112,320,48,32],cgrate_w_1:[160,320,48,32],cgrate_w_2:[208,320,48,32],cgrate_w_o:[304,320,48,32],
@@ -203,16 +208,22 @@ function build(){
   p(gr,{sol_dais_lg:[256,256,80,80],sol_dais_sm:[336,256,48,48],sol_dais_md:[256,336,32,48],sol_dais_pl:[288,336,32,48],
     sol_rwall_a:[384,256,48,16],sol_rwall_b:[384,272,48,16],sol_arch_l:[400,288,48,48],sol_arch_r:[464,288,48,48],
     sol_mono_0:[256,416,32,32],sol_mono_1:[288,416,32,32],sol_mono_2:[320,416,32,32],sol_mono_3:[352,416,32,32],
+    sol_mono_4:[384,416,32,32],sol_mono_5:[416,416,32,32],sol_mono_6:[448,416,32,32],sol_mono_7:[480,416,32,32],
+    sol_statue_x:[320,336,32,48],sol_stair_w:[464,0,48,32],
     em_tree_a:[0,256,32,48],em_tree_b:[96,256,32,48]});
 
   // 15. fdr_ground (384x192, 24x12, SHARED) — pelouse émeraude, lierre & grès ivoire
   var gn=d.fdr_ground;
   g(gn,{em_grass_c:[13,1],em_vine_l:[13,5],em_vine_d:[19,5],sol_gnd_i0:[13,9],sol_gnd_i1:[19,9]});
 
-  // 16. fdr_village (512x512, 32x32, SHARED) — pavés clairs, fontaines & puits calcaire
+  // 16. fdr_village (512x512, 32x32, SHARED) — pavés clairs, fontaines, balustrades, pavillons & lanternes
   var vl=d.fdr_village;
-  rw(vl,"sol_cobble",0,1,3);
-  p(vl,{fnt_lg:[0,400,64,64],fnt_md:[144,416,48,48],fnt_sm:[96,416,48,48],fnt_jet:[64,416,32,48],sol_well:[128,128,32,32]});
+  rw(vl,"sol_cobble",0,1,3);b3(vl,"sol_bal",7,13);
+  p(vl,{fnt_lg:[0,400,64,64],fnt_md:[144,416,48,48],fnt_sm:[96,416,48,48],fnt_jet:[64,416,32,48],sol_well:[128,128,32,32],
+    sol_pav_red:[256,144,160,112],sol_pav_red_sm:[256,34,128,110],sol_pav_blue:[256,354,160,78],sol_pav_side:[432,144,64,112],
+    sol_win_0:[400,0,16,32],sol_win_1:[416,0,16,32],sol_win_2:[432,0,16,32],sol_win_3:[448,0,16,32],
+    sol_win_r0:[464,0,16,32],sol_win_r1:[480,0,16,32],sol_win_t0:[448,64,16,32],sol_win_t1:[464,64,16,32],
+    sol_lantern_l:[192,384,32,32],sol_lantern_r:[224,384,32,32],sol_door_st:[16,176,32,24]});
 
   // 17. fdr_blacksmith (512x256, 32x16, SHARED) — atelier horloger, enclumes, fourneaux & établis
   var bs=d.fdr_blacksmith;
@@ -252,7 +263,7 @@ function isReady(){
 }
 function has(k){var a=atlas();return(a&&typeof a.hasTile==="function")?a.hasTile(k):KEYS.indexOf(k)>=0;}
 var MAPPED=register();loadAll();
-var api=Object.freeze({VERSION:"V8.0-v79z",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
+var api=Object.freeze({VERSION:"V8.0-v80u",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
   COORDS:COORDS,KEYS:KEYS,MAPPED:MAPPED,register:register,loadSheet:loadSheet,loadAll:loadAll,isReady:isReady,has:has});
 G.RuinesAtlas=api;G._WE=G._WE||{};G._WE.RUINES_ATLAS=api;
 })(typeof window!=="undefined"?window:this);

@@ -1,6 +1,6 @@
-/* BIOME 7 — RUINES OUBLIÉES : SOCLE CITÉ SOLAIRE & Z0 PORTIQUE SOLAIRE (v80c — Grand Arc 3/11)
+/* BIOME 7 — RUINES OUBLIÉES : SOCLE CITÉ SOLAIRE & Z0 PORTIQUE SOLAIRE (v80u — Vraies Tuiles 1/7)
    Palette : calcaire ivoire, végétation émeraude, eau turquoise, laiton/bronze, lumière dorée.
-   Expose WE.RUINES_SOLAR (registre extensible pour les étapes v80b..v80k). */
+   Expose WE.RUINES_SOLAR (registre extensible pour Z0..Z10 en vraies tuiles r7.*). */
 (() => {
   "use strict";
   const WE = (window._WE = window._WE || {});
@@ -149,20 +149,22 @@
     void th; void t;
   }
 
-  /* === 3. ESCALIERS MONUMENTAUX IVOIRE & LAITON === */
+  /* === 3. ESCALIERS MONUMENTAUX IVOIRE & LAITON (vraies tuiles) === */
   function drawSolarStairs(ctx, sx, sy, r, c, st) {
-    const n = (st.y1 - st.y0 + 1) <= 2 ? 4 : 3, sh = T / n;
-    fr(ctx, SOLAR_PAL.ivoryMid, sx, sy, T, T);
-    for (let i = 0; i < n; i++) {
-      const my = Math.round(sy + i * sh);
-      fr(ctx, SOLAR_PAL.ivoryHi, sx, my, T, 2);
-      fr(ctx, "#f8f2e0", sx + 1, my, T - 2, 1);
-      fr(ctx, SOLAR_PAL.ivoryDk, sx, my + Math.floor(sh) - 3, T, 3);
-      fr(ctx, "rgba(226,188,107,0.42)", sx + 2, my + Math.floor(sh) - 4, T - 4, 1);
+    if (sprClean(ctx, "r7.stair_w", sx, sy, T, T) || sprClean(ctx, "r7.sol_stair_w", sx, sy, T, T) || spr(ctx, "r7.w_cstair_v", sx, sy, T, T)) {
+      fr(ctx, "rgba(255,244,214,0.14)", sx, sy, T, T);
+    } else {
+      const n = (st.y1 - st.y0 + 1) <= 2 ? 4 : 3, sh = T / n;
+      fr(ctx, SOLAR_PAL.ivoryMid, sx, sy, T, T);
+      for (let i = 0; i < n; i++) {
+        const my = Math.round(sy + i * sh);
+        fr(ctx, SOLAR_PAL.ivoryHi, sx, my, T, 2);
+        fr(ctx, SOLAR_PAL.ivoryDk, sx, my + Math.floor(sh) - 3, T, 3);
+      }
     }
-    if (c === st.x0) { fr(ctx, SOLAR_PAL.ivorySh, sx, sy, 3, T); fr(ctx, SOLAR_PAL.brLt, sx + 3, sy, 2, T); }
-    if (c === st.x1) { fr(ctx, SOLAR_PAL.ivorySh, sx + T - 3, sy, 3, T); fr(ctx, SOLAR_PAL.brLt, sx + T - 5, sy, 2, T); }
-    if (r === st.y0) fr(ctx, "rgba(92,80,64,0.22)", sx, sy, T, 2);
+    if (c === st.x0) { fr(ctx, SOLAR_PAL.ivorySh, sx, sy, 2, T); fr(ctx, SOLAR_PAL.brLt, sx + 2, sy, 2, T); }
+    if (c === st.x1) { fr(ctx, SOLAR_PAL.ivorySh, sx + T - 2, sy, 2, T); fr(ctx, SOLAR_PAL.brLt, sx + T - 4, sy, 2, T); }
+    if (r === st.y0) fr(ctx, "rgba(92,80,64,0.18)", sx, sy, T, 2);
     return true;
   }
 
@@ -260,24 +262,34 @@
     let ok = false;
     if (!h) ok = spr(ctx, `r7.w_cbridge_${!wB && eB ? "l" : !eB && wB ? "r" : "d"}`, sx, sy, T, T);
     if (!ok) sprT(ctx, "r7.sol_plaza_c", sx, sy, SOLAR_PAL.ivoryHi);
-    fr(ctx, "rgba(255,244,214,0.20)", sx, sy, T, T);
-    fr(ctx, "rgba(159,143,116,0.26)", sx, sy + 15, T, 1);
-    fr(ctx, "rgba(159,143,116,0.20)", sx + 15, sy, 1, T);
-    const barH = y => {
-      fr(ctx, SOLAR_PAL.ivorySh, sx, y, T, 5);
-      fr(ctx, SOLAR_PAL.ivoryHi, sx, y + 1, T, 2);
-      fr(ctx, SOLAR_PAL.brLt, sx + 2, y + 2, T - 4, 1);
+    fr(ctx, "rgba(255,244,214,0.14)", sx, sy, T, T);
+    const barH = (y, k) => {
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, y, T, 7); ctx.clip();
+      const drew = sprClean(ctx, k, sx, y - 4, T, 14) || sprClean(ctx, "r7.sol_rwall_a", sx, y - 2, T, 11);
+      ctx.restore();
+      if (!drew) {
+        fr(ctx, SOLAR_PAL.ivorySh, sx, y, T, 5);
+        fr(ctx, SOLAR_PAL.ivoryHi, sx, y + 1, T, 2);
+      }
+      fr(ctx, "rgba(226,188,107,0.72)", sx + 1, y + 2, T - 2, 1);
     };
-    const barV = x => {
-      fr(ctx, SOLAR_PAL.ivorySh, x, sy, 5, T);
-      fr(ctx, SOLAR_PAL.ivoryHi, x + 1, sy, 2, T);
-      fr(ctx, SOLAR_PAL.brLt, x + 2, sy + 2, 1, T - 4);
+    const barV = (x, k) => {
+      ctx.save(); ctx.beginPath(); ctx.rect(x, sy, 7, T); ctx.clip();
+      const drew = sprClean(ctx, k, x - 3, sy, 14, T);
+      ctx.restore();
+      if (!drew) {
+        fr(ctx, SOLAR_PAL.ivorySh, x, sy, 5, T);
+        fr(ctx, SOLAR_PAL.ivoryHi, x + 1, sy, 2, T);
+      }
+      fr(ctx, "rgba(226,188,107,0.72)", x + 2, sy + 1, 1, T - 2);
     };
-    if (nH) barH(sy); if (sH) barH(sy + T - 5);
-    if (wH) barV(sx); if (eH) barV(sx + T - 5);
+    if (nH) barH(sy, "r7.sol_bal_t"); if (sH) barH(sy + T - 7, "r7.sol_bal_b");
+    if (wH) barV(sx, "r7.sol_bal_l"); if (eH) barV(sx + T - 7, "r7.sol_bal_r");
     const post = (x, y) => {
-      fr(ctx, SOLAR_PAL.ivorySh, x, y, 6, 6);
-      fr(ctx, SOLAR_PAL.ivoryHi, x + 1, y + 1, 4, 4);
+      if (!sprClean(ctx, "r7.sol_rpil_0", x - 2, y - 2, 10, 10)) {
+        fr(ctx, SOLAR_PAL.ivorySh, x, y, 6, 6);
+        fr(ctx, SOLAR_PAL.ivoryHi, x + 1, y + 1, 4, 4);
+      }
       fr(ctx, SOLAR_PAL.brLt, x + 1, y + 1, 4, 2);
       fr(ctx, SOLAR_PAL.brHi, x + 2, y + 1, 2, 1);
     };
@@ -302,27 +314,22 @@
     const b = pr.box, isBot = r === b.y1, isTop = r === b.y0, isOut = pr.side === "L" ? c === b.x0 : c === b.x1;
     fr(ctx, SOLAR_PAL.ivoryDk, sx, sy, T, T);
     sprT(ctx, isBot ? "r7.w_wall_f1" : isTop ? "r7.w_ramp_t" : "r7.w_wall_b1", sx, sy, SOLAR_PAL.ivory);
-    fr(ctx, "rgba(255,244,218,0.34)", sx, sy, T, T);
-    // Cannelures verticales ivoire + filet bronze
-    for (let x = 5; x < T - 4; x += 6) {
-      fr(ctx, "rgba(159,143,116,0.38)", sx + x, sy + 2, 2, T - 4);
-      fr(ctx, "rgba(255,248,228,0.45)", sx + x + 2, sy + 2, 1, T - 4);
+    fr(ctx, "rgba(255,244,218,0.18)", sx, sy, T, T);
+    if (!isTop) {
+      const colX = isOut ? (pr.side === "L" ? sx + 2 : sx + 10) : (pr.side === "L" ? sx + 10 : sx + 2);
+      sprClean(ctx, "r7.w_cpillar_v", colX, sy - (isBot ? 6 : 0), 20, T + (isBot ? 6 : 2));
     }
     if (isOut) fr(ctx, SOLAR_PAL.ivorySh, pr.side === "L" ? sx : sx + T - 3, sy, 3, T);
     else fr(ctx, SOLAR_PAL.br, pr.side === "L" ? sx + T - 3 : sx, sy, 3, T);
     if (isTop) {
-      fr(ctx, SOLAR_PAL.terra, sx, sy + 2, T, 5);
-      fr(ctx, SOLAR_PAL.brLt, sx, sy + 7, T, 3);
-      fr(ctx, SOLAR_PAL.brHi, sx, sy + 7, T, 1);
+      fr(ctx, SOLAR_PAL.brLt, sx, sy + T - 3, T, 2);
+      fr(ctx, SOLAR_PAL.brHi, sx, sy + T - 3, T, 1);
     } else if (isBot) {
-      fr(ctx, SOLAR_PAL.br, sx, sy + 18, T, 3);
-      fr(ctx, SOLAR_PAL.ivorySh, sx, sy + T - 4, T, 4);
-      // Médaillon solaire sur la face interne
+      fr(ctx, SOLAR_PAL.ivorySh, sx, sy + T - 3, T, 3);
       if (!isOut) {
         const p = osc(t, 2.2, pr.side === "L" ? 0 : 1.5);
-        el(ctx, SOLAR_PAL.brDk, sx + 16, sy + 11, 7, 7);
-        el(ctx, SOLAR_PAL.brLt, sx + 16, sy + 11, 5.2, 5.2);
-        el(ctx, `rgba(255,242,172,${(0.75 + 0.25 * p).toFixed(2)})`, sx + 16, sy + 11, 2.8, 2.8);
+        sprClean(ctx, "r7.crest_w_2", sx + 6, sy + 2, 20, 20);
+        drawGlow(ctx, sx + 16, sy + 12, 18 + p * 3, SOLAR_PAL.sunRgb, 0.22 + 0.08 * p);
       }
     }
     return true;
@@ -338,84 +345,83 @@
     fr(ctx, SOLAR_PAL.ivorySh, sx, sy, T, T);
     if (!sW) {
       sprT(ctx, K_WALL_F[h % 3], sx, sy, SOLAR_PAL.ivoryMid);
-      fr(ctx, "rgba(250,240,214,0.34)", sx, sy, T, T);
-      fr(ctx, "rgba(92,80,64,0.22)", sx, sy + 10, T, 1);
-      fr(ctx, "rgba(92,80,64,0.22)", sx, sy + 21, T, 1);
+      fr(ctx, "rgba(250,240,214,0.18)", sx, sy, T, T);
       fr(ctx, SOLAR_PAL.brLt, sx, sy, T, 2);
       fr(ctx, SOLAR_PAL.ivorySh, sx, sy + T - 3, T, 3);
-      // Lierre émeraude tombant sur les murs calcaire
       if (h % 3 === 0) {
         if (!sprClean(ctx, (h & 1) ? "r7.em_vine_l" : "r7.em_vine_d", sx + (h % 6), sy - 2, 22, 26)) {
           fr(ctx, SOLAR_PAL.em, sx + 8, sy, 6, 16); fr(ctx, SOLAR_PAL.emLt, sx + 9, sy + 2, 4, 10);
         }
       }
-      // Touche terre cuite / bronze sur certains pans
       if (h % 11 === 0 && wW && eW) {
         fr(ctx, SOLAR_PAL.terra, sx + 6, sy + 5, 20, 6);
         fr(ctx, SOLAR_PAL.brLt, sx + 6, sy + 5, 20, 1);
       }
     } else if (!s2W) {
       sprT(ctx, K_WALL_B[h % 3], sx, sy, SOLAR_PAL.ivory);
-      fr(ctx, "rgba(255,246,222,0.32)", sx, sy, T, T);
+      fr(ctx, "rgba(255,246,222,0.16)", sx, sy, T, T);
       fr(ctx, "#f8f2e0", sx, sy, T, 2);
       if (h % 4 === 0) sprClean(ctx, h % 8 === 0 ? "r7.em_bush_0" : "r7.em_bush_1", sx + 4, sy + 2, 24, 22);
     } else if (!nW || !wW || !eW) {
       sprT(ctx, "r7.w_ramp_" + p9(nW, sW, wW, eW), sx, sy, SOLAR_PAL.ivoryHi);
-      fr(ctx, "rgba(252,244,224,0.28)", sx, sy, T, T);
+      fr(ctx, "rgba(252,244,224,0.16)", sx, sy, T, T);
       if (!nW) fr(ctx, "#fbf5e4", sx, sy, T, 2);
       if (!wW) fr(ctx, "#fbf5e4", sx, sy, 2, T);
       if (!eW) fr(ctx, SOLAR_PAL.ivoryDk, sx + T - 2, sy, 2, T);
       if (h % 5 === 0) sprClean(ctx, "r7.em_bush_0", sx + 6, sy + 6, 20, 18);
     } else {
       sprT(ctx, "r7.w_ramp_c", sx, sy, SOLAR_PAL.ivoryMid);
-      fr(ctx, "rgba(232,222,196,0.22)", sx, sy, T, T);
-      if (h % 7 === 0) fr(ctx, "rgba(45,138,94,0.26)", sx + 4, sy + 6, 18, 12);
+      fr(ctx, "rgba(232,222,196,0.14)", sx, sy, T, T);
+      if (h % 7 === 0) fr(ctx, "rgba(45,138,94,0.24)", sx + 4, sy + 6, 18, 12);
     }
     void th;
     return true;
   }
 
-  /* === 8. CADRAN SOLAIRE / ASTROLABE INCRUSTÉ AU SOL (CLIPPÉ PAR TUILE) === */
+  /* === 8. CADRAN SOLAIRE / ASTROLABE INCRUSTÉ AU SOL (vraie dalle r7.sol_dais_lg) === */
   function drawSundialInTile(ctx, sx, sy, r, c, t, sd) {
     const rPx = (sd.r || 2.6) * T;
     if (Math.hypot(c - sd.x, r - sd.y) * T > rPx + T) return;
     const cx = sx + (sd.x - c) * T + 16, cy = sy + (sd.y - r) * T + 16;
     const p = osc(t, 1.8, 0.4);
     ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
-    // Socle calcaire clair & anneau extérieur bronze/laiton
-    el(ctx, SOLAR_PAL.ivoryHi, cx, cy, rPx, rPx);
-    ctx.strokeStyle = SOLAR_PAL.brDk; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(cx, cy, rPx - 3, 0, 6.2832); ctx.stroke();
-    ctx.strokeStyle = SOLAR_PAL.brLt; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(cx, cy, rPx - 3, 0, 6.2832); ctx.stroke();
+    // Socle pierre réel r7.sol_dais_lg clippé sur le disque
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
+    if (!sprClean(ctx, "r7.sol_dais_lg", cx - rPx, cy - rPx, rPx * 2, rPx * 2)) el(ctx, SOLAR_PAL.ivoryHi, cx, cy, rPx, rPx);
+    fr(ctx, "rgba(255,246,218,0.22)", cx - rPx, cy - rPx, rPx * 2, rPx * 2);
+    ctx.restore();
+    ctx.strokeStyle = SOLAR_PAL.brDk; ctx.lineWidth = 3.6;
+    ctx.beginPath(); ctx.arc(cx, cy, rPx - 2.5, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = SOLAR_PAL.brLt; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(cx, cy, rPx - 2.5, 0, 6.2832); ctx.stroke();
     // Anneau turquoise fin incrusté
-    ctx.strokeStyle = `rgba(66,198,217,${(0.45 + 0.20 * p).toFixed(2)})`; ctx.lineWidth = 3;
+    ctx.strokeStyle = `rgba(66,198,217,${(0.45 + 0.20 * p).toFixed(2)})`; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.arc(cx, cy, rPx * 0.74, 0, 6.2832); ctx.stroke();
     // 8 rayons solaires dorés + rose des vents
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * 6.2832, maj = (i % 2 === 0);
       ctx.strokeStyle = maj ? SOLAR_PAL.br : SOLAR_PAL.brLt;
-      ctx.lineWidth = maj ? 3.2 : 1.6;
+      ctx.lineWidth = maj ? 2.6 : 1.4;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(a) * rPx * 0.26, cy + Math.sin(a) * rPx * 0.26);
-      ctx.lineTo(cx + Math.cos(a) * rPx * (maj ? 0.92 : 0.72), cy + Math.sin(a) * rPx * (maj ? 0.92 : 0.72));
+      ctx.lineTo(cx + Math.cos(a) * rPx * (maj ? 0.90 : 0.72), cy + Math.sin(a) * rPx * (maj ? 0.90 : 0.72));
       ctx.stroke();
     }
     // Bague d'astrolabe tournant lentement
     ctx.save(); ctx.translate(cx, cy); ctx.rotate((t || 0) * 0.22);
-    ctx.strokeStyle = SOLAR_PAL.brLt; ctx.lineWidth = 2;
+    ctx.strokeStyle = SOLAR_PAL.brLt; ctx.lineWidth = 1.8;
     ctx.setLineDash([7, 5]);
     ctx.beginPath(); ctx.arc(0, 0, rPx * 0.48, 0, 6.2832); ctx.stroke();
     ctx.setLineDash([]);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * 6.2832;
-      el(ctx, SOLAR_PAL.brHi, Math.cos(a) * rPx * 0.48, Math.sin(a) * rPx * 0.48, 3.2, 3.2);
+      el(ctx, SOLAR_PAL.brHi, Math.cos(a) * rPx * 0.48, Math.sin(a) * rPx * 0.48, 3.0, 3.0);
     }
     ctx.restore();
     // Disque solaire central en laiton poli
-    el(ctx, SOLAR_PAL.brDk, cx, cy, rPx * 0.24, rPx * 0.24);
-    el(ctx, SOLAR_PAL.brLt, cx, cy, rPx * 0.20, rPx * 0.20);
-    el(ctx, `rgba(255,246,196,${(0.70 + 0.28 * p).toFixed(2)})`, cx, cy, rPx * 0.11, rPx * 0.11);
+    el(ctx, SOLAR_PAL.brDk, cx, cy, rPx * 0.22, rPx * 0.22);
+    el(ctx, SOLAR_PAL.brLt, cx, cy, rPx * 0.18, rPx * 0.18);
+    el(ctx, `rgba(255,246,196,${(0.70 + 0.28 * p).toFixed(2)})`, cx, cy, rPx * 0.10, rPx * 0.10);
     drawGlow(ctx, cx, cy, rPx * 0.48, SOLAR_PAL.sunRgb, 0.14 + 0.08 * p);
     ctx.restore();
   }
@@ -445,22 +451,15 @@
   }
   function drawSolarStatue(ctx, sx, sy, r, c, t) {
     const p = osc(t, 2.2, c * 0.8 + r * 0.5);
-    drawShadow(ctx, sx + 16, sy + 28, 13, 6, 0.30);
-    // Socle calcaire ivoire + bande laiton
-    fr(ctx, SOLAR_PAL.ivoryDk, sx + 4, sy + 17, 24, 12);
-    fr(ctx, SOLAR_PAL.ivoryHi, sx + 4, sy + 15, 24, 3);
-    fr(ctx, SOLAR_PAL.brLt, sx + 5, sy + 18, 22, 2);
-    // Automate Solaire (corps ivoire, plastron & épaulières bronze, cœur turquoise)
-    const oy = -14;
-    fr(ctx, SOLAR_PAL.ivory, sx + 9, sy + 6 + oy, 14, 16);
-    fr(ctx, SOLAR_PAL.br, sx + 6, sy + 5 + oy, 5, 8);
-    fr(ctx, SOLAR_PAL.br, sx + 21, sy + 5 + oy, 5, 8);
-    fr(ctx, SOLAR_PAL.brLt, sx + 10, sy + 6 + oy, 12, 8);
-    fr(ctx, SOLAR_PAL.ivoryHi, sx + 11, sy - 3 + oy, 10, 9);
-    fr(ctx, SOLAR_PAL.brLt, sx + 10, sy - 5 + oy, 12, 2);
-    el(ctx, `rgba(66,198,217,${(0.70 + 0.30 * p).toFixed(2)})`, sx + 16, sy + 10 + oy, 2.8, 2.8);
-    fr(ctx, `rgba(255,240,184,${(0.72 + 0.28 * p).toFixed(2)})`, sx + 13, sy + oy, 6, 2);
-    drawGlow(ctx, sx + 16, sy + 10 + oy, 16, "66,198,217", 0.14 + 0.08 * p);
+    const key = (r + c) & 1 ? "r7.sol_statue_x" : "r7.sol_mono_2";
+    drawShadow(ctx, sx + 16, sy + 28, 13, 6, 0.28);
+    if (!sprClean(ctx, key, sx, sy - 16, 32, 46)) {
+      fr(ctx, SOLAR_PAL.ivoryDk, sx + 6, sy + 16, 20, 12);
+      fr(ctx, SOLAR_PAL.ivoryHi, sx + 5, sy + 14, 22, 3);
+      fr(ctx, SOLAR_PAL.brLt, sx + 10, sy - 4, 12, 18);
+    }
+    el(ctx, `rgba(66,198,217,${(0.72 + 0.28 * p).toFixed(2)})`, sx + 16, sy + 4, 2.6, 2.6);
+    drawGlow(ctx, sx + 16, sy + 4, 18 + p * 3, "66,198,217", 0.16 + 0.08 * p);
   }
   function drawSolarBrazier(ctx, sx, sy, r, c, t) {
     const f = (Math.floor((t || 0) * 8) + r * 3 + c) & 7, p = osc(t, 5.2, r * 0.9 + c * 0.7);
@@ -476,14 +475,14 @@
   function drawSolarLantern(ctx, sx, sy, r, c, t) {
     const p = osc(t, 3.0, r + c * 0.7);
     drawShadow(ctx, sx + 16, sy + 28, 8, 3.5, 0.25);
-    fr(ctx, SOLAR_PAL.brDk, sx + 13, sy + 24, 6, 5);
-    fr(ctx, SOLAR_PAL.br, sx + 14, sy + 2, 4, 23);
-    fr(ctx, SOLAR_PAL.brLt, sx + 14, sy + 2, 1.5, 22);
-    fr(ctx, SOLAR_PAL.brDk, sx + 11, sy + 2, 10, 10);
-    fr(ctx, `rgba(255,232,148,${(0.84 + 0.16 * p).toFixed(2)})`, sx + 12, sy + 3, 8, 8);
-    fr(ctx, "#fffbe6", sx + 14, sy + 5, 4, 4);
-    fr(ctx, SOLAR_PAL.brLt, sx + 14, sy - 1, 4, 2);
-    drawGlow(ctx, sx + 16, sy + 7, 20 + p * 4, "255,220,128", 0.18 + 0.07 * p);
+    const lk = (c % 2 === 0) ? "r7.sol_lantern_l" : "r7.sol_lantern_r";
+    if (!sprClean(ctx, lk, sx, sy - 4, 32, 34)) {
+      fr(ctx, SOLAR_PAL.brDk, sx + 13, sy + 24, 6, 5);
+      fr(ctx, SOLAR_PAL.br, sx + 14, sy + 2, 4, 23);
+      fr(ctx, SOLAR_PAL.brDk, sx + 11, sy + 2, 10, 10);
+      fr(ctx, `rgba(255,232,148,${(0.84 + 0.16 * p).toFixed(2)})`, sx + 12, sy + 3, 8, 8);
+    }
+    drawGlow(ctx, sx + 16, sy + 8, 22 + p * 4, "255,220,128", 0.20 + 0.08 * p);
   }
   function drawSolarTree(ctx, sx, sy, r, c) {
     const h = tileHash(r, c, 509);
@@ -495,18 +494,15 @@
     }
   }
   function drawSolarBanner(ctx, sx, sy, r, c, t, it) {
-    const sw = Math.sin((t || 0) * 2.4 + c * 0.9) * 1.6;
+    const sw = Math.round(Math.sin((t || 0) * 2.4 + c * 0.9) * 1.1);
     const isEm = it && it.color === "emerald";
     drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.24);
-    fr(ctx, SOLAR_PAL.brDk, sx + 14, sy - 8, 3, 36);
-    fr(ctx, SOLAR_PAL.brLt, sx + 12, sy - 10, 7, 3);
-    ctx.fillStyle = isEm ? SOLAR_PAL.em : SOLAR_PAL.terra;
-    ctx.beginPath();
-    ctx.moveTo(sx + 16, sy - 5); ctx.lineTo(sx + 28 + sw, sy - 2);
-    ctx.lineTo(sx + 26 + sw, sy + 10); ctx.lineTo(sx + 16, sy + 14);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = SOLAR_PAL.brLt; ctx.lineWidth = 1.2; ctx.stroke();
-    fr(ctx, SOLAR_PAL.brHi, sx + 19 + sw * 0.3, sy + 2, 3, 4);
+    fr(ctx, SOLAR_PAL.brDk, sx + 15, sy - 10, 2, 38);
+    fr(ctx, SOLAR_PAL.brLt, sx + 13, sy - 11, 6, 2);
+    if (!sprClean(ctx, isEm ? "r7.rc_banner_g_2" : "r7.rc_banner_r_2", sx + 6 + sw, sy - 6, 20, 32)) {
+      fr(ctx, isEm ? SOLAR_PAL.em : SOLAR_PAL.terra, sx + 10 + sw, sy - 4, 12, 20);
+      fr(ctx, SOLAR_PAL.brHi, sx + 14 + sw, sy + 2, 4, 5);
+    }
     void r;
   }
   function drawSolarFountain(ctx, sx, sy, t) {
@@ -531,20 +527,17 @@
       sprClean(ctx, "r7.sol_bench_h", sx - 2, sy + 8, 36, 18);
     } else if (kd === "gear_heap") {
       drawShadow(ctx, sx + 16, sy + 26, 13, 5.5, 0.26);
-      drawBrassGear(ctx, sx + 12, sy + 21, 9, 0.3, 1, osc(t, 1.5, c));
-      drawBrassGear(ctx, sx + 21, sy + 17, 7, -0.4, 1, osc(t, 1.5, r));
+      if (!sprClean(ctx, "r7.clk_coil_3", sx + 2, sy + 2, 28, 26)) {
+        drawBrassGear(ctx, sx + 12, sy + 21, 9, 0.3, 1, osc(t, 1.5, c));
+        drawBrassGear(ctx, sx + 21, sy + 17, 7, -0.4, 1, osc(t, 1.5, r));
+      } else {
+        fr(ctx, "rgba(255,232,148,0.22)", sx + 6, sy + 6, 8, 2);
+      }
     } else if (kd === "tablet_stack") {
       drawShadow(ctx, sx + 16, sy + 26, 13, 5, 0.26);
-      fr(ctx, SOLAR_PAL.ivoryDk, sx + 6, sy + 15, 14, 12);
-      fr(ctx, SOLAR_PAL.ivoryHi, sx + 6, sy + 13, 14, 3);
-      fr(ctx, SOLAR_PAL.ivoryMid, sx + 8, sy + 18, 12, 8);
-      fr(ctx, SOLAR_PAL.br, sx + 9, sy + 20, 9, 1);
-      fr(ctx, SOLAR_PAL.brLt, sx + 9, sy + 23, 7, 1);
-      // Rouleau scellé terre cuite & laiton
-      fr(ctx, SOLAR_PAL.ivoryHi, sx + 17, sy + 19, 10, 6);
-      fr(ctx, SOLAR_PAL.terra, sx + 20, sy + 19, 3, 6);
-      fr(ctx, SOLAR_PAL.brLt, sx + 16, sy + 19, 2, 6);
-      fr(ctx, SOLAR_PAL.brLt, sx + 26, sy + 19, 2, 6);
+      if (!sprClean(ctx, "r7.desk_o", sx + 1, sy + 4, 30, 26)) fr(ctx, SOLAR_PAL.ivoryDk, sx + 5, sy + 14, 22, 12);
+      sprClean(ctx, "r7.int_scroll_a", sx + 3, sy + 8, 14, 14);
+      sprClean(ctx, "r7.int_scroll_b", sx + 15, sy + 10, 14, 14);
     } else if (kd === "clock_bench") {
       drawShadow(ctx, sx + 16, sy + 26, 17, 5.5, 0.28);
       if (!sprClean(ctx, "r7.clk_bench", sx - 6, sy, 44, 30)) {
@@ -598,42 +591,23 @@
     const fs = idx && idx.fenceSet;
     const wF = Boolean(fs && fs[(c - 1) + "," + r]), eF = Boolean(fs && fs[(c + 1) + "," + r]);
     const nF = Boolean(fs && fs[c + "," + (r - 1)]), sF = Boolean(fs && fs[c + "," + (r + 1)]);
-    const x0 = wF ? sx : sx + 6, x1 = eF ? sx + T : sx + T - 6;
     drawShadow(ctx, sx + 16, sy + 26, 15, 3.5, 0.22);
-    // Lisse horizontale calcaire ivoire & main courante laiton
-    if (wF || eF || (!nF && !sF)) {
-      fr(ctx, SOLAR_PAL.ivorySh, x0, sy + 18, x1 - x0, 8);
-      fr(ctx, SOLAR_PAL.ivory, x0, sy + 12, x1 - x0, 7);
-      fr(ctx, SOLAR_PAL.ivoryHi, x0, sy + 10, x1 - x0, 3);
-      fr(ctx, SOLAR_PAL.br, x0, sy + 9, x1 - x0, 2);
-      fr(ctx, SOLAR_PAL.brHi, x0, sy + 9, x1 - x0, 1);
-      // Balustres espacés
-      for (let bx = x0 + 4; bx < x1 - 5; bx += 7) {
-        fr(ctx, SOLAR_PAL.ivoryDk, bx, sy + 14, 3, 9);
-        fr(ctx, SOLAR_PAL.ivoryHi, bx, sy + 14, 1, 8);
-      }
+    let key = "r7.sol_bal_t";
+    if (!wF && eF && !nF && sF) key = "r7.sol_bal_tl";
+    else if (wF && !eF && !nF && sF) key = "r7.sol_bal_tr";
+    else if (!wF && eF && nF && !sF) key = "r7.sol_bal_bl";
+    else if (wF && !eF && nF && !sF) key = "r7.sol_bal_br";
+    else if (!wF && eF) key = "r7.sol_bal_tl";
+    else if (wF && !eF) key = "r7.sol_bal_tr";
+    else if ((nF || sF) && !wF && !eF) key = "r7.sol_bal_l";
+    else if (!wF && !eF && !nF && !sF) key = "r7.sol_rwall_a";
+    if (sprClean(ctx, key, sx, sy + (key === "r7.sol_rwall_a" ? 8 : 0), T, key === "r7.sol_rwall_a" ? 18 : T)) {
+      return;
     }
-    if (nF || sF) {
-      const y0 = nF ? sy : sy + 6, y1 = sF ? sy + T : sy + T - 6;
-      fr(ctx, SOLAR_PAL.ivorySh, sx + 12, y0, 8, y1 - y0);
-      fr(ctx, SOLAR_PAL.ivoryHi, sx + 13, y0, 6, y1 - y0);
-      fr(ctx, SOLAR_PAL.brLt, sx + 15, y0, 2, y1 - y0);
-    }
-    // Pilastres d'extrémité ou d'angle en ivoire coiffés de bronze
-    const endH = (wF ? 1 : 0) + (eF ? 1 : 0), endV = (nF ? 1 : 0) + (sF ? 1 : 0);
-    const drawPost = (px) => {
-      fr(ctx, SOLAR_PAL.ivorySh, px, sy + 6, 8, 21);
-      fr(ctx, SOLAR_PAL.ivory, px + 1, sy + 7, 6, 18);
-      fr(ctx, SOLAR_PAL.ivoryHi, px + 1, sy + 7, 2, 17);
-      fr(ctx, SOLAR_PAL.brDk, px - 1, sy + 5, 10, 4);
-      fr(ctx, SOLAR_PAL.brLt, px, sy + 5, 8, 2);
-      fr(ctx, SOLAR_PAL.brHi, px + 2, sy + 5, 4, 1);
-    };
-    if (!wF && (eF || (!endV && !endH))) drawPost(sx + 2);
-    if (!eF && wF) drawPost(sx + T - 10);
-    if ((endH && endV) || (endV === 1 && !endH)) drawPost(sx + 12);
-    if (!wF && !eF && !nF && !sF) drawPost(sx + 12);
-    else if (wF && eF && (c % 4 === 0)) drawPost(sx + 12);
+    const x0 = wF ? sx : sx + 6, x1 = eF ? sx + T : sx + T - 6;
+    fr(ctx, SOLAR_PAL.ivorySh, x0, sy + 18, x1 - x0, 8);
+    fr(ctx, SOLAR_PAL.ivoryHi, x0, sy + 10, x1 - x0, 8);
+    fr(ctx, SOLAR_PAL.brLt, x0, sy + 9, x1 - x0, 2);
   }
   function drawSolarSign(ctx, sx, sy, r, c) {
     drawShadow(ctx, sx + 16, sy + 27, 9, 3.5, 0.25);
@@ -718,7 +692,7 @@
     return true;
   }
 
-  /* === 11. ARCHITRAVE SURPLOMBANTE DU GRAND PORTIQUE SOLAIRE === */
+  /* === 11. ARCHITRAVE SURPLOMBANTE DU GRAND PORTIQUE SOLAIRE (vraies tuiles) === */
   function drawPorticoArch(ctx, s, camX, camY, t, viewW) {
     const pt = s && s.landmarks && s.landmarks.portico;
     if (!pt) return;
@@ -726,37 +700,42 @@
     const ay = (pt.y0 - 1) * T - camY + 6, ah = 38, cx = (x0 + x1) * 0.5;
     if (x1 < -40 || x0 > (viewW || 448) + 40) return;
     // Ombre portée douce sur l'arche marchable
-    fr(ctx, "rgba(72,58,40,0.22)", x0 + 64, ay + ah + 14, pw - 128, 12);
-    // Architrave en pierre calcaire ivoire
-    fr(ctx, SOLAR_PAL.ivorySh, x0 - 4, ay - 4, pw + 8, ah + 8);
-    fr(ctx, SOLAR_PAL.ivory, x0, ay, pw, ah);
-    fr(ctx, SOLAR_PAL.ivoryHi, x0, ay, pw, 9);
-    fr(ctx, "#fbf6e6", x0 + 2, ay + 1, pw - 4, 3);
-    // Frise géométrique terre cuite & laiton
-    fr(ctx, SOLAR_PAL.terra, x0 + 4, ay + 12, pw - 8, 9);
-    for (let x = x0 + 12; x < x1 - 12; x += 18) {
-      fr(ctx, SOLAR_PAL.brLt, x, ay + 14, 10, 5);
-      fr(ctx, SOLAR_PAL.terraDk, x + 3, ay + 15, 4, 3);
+    fr(ctx, "rgba(72,58,40,0.20)", x0 + 64, ay + ah + 12, pw - 128, 12);
+    // Architrave en vraies tuiles calcaire ivoire (bandeau haut w_ramp_t + façade w_wall_f*)
+    let drewAny = false;
+    for (let tx = x0, i = 0; tx < x1; tx += T, i++) {
+      const tw = Math.min(T, x1 - tx);
+      ctx.save(); ctx.beginPath(); ctx.rect(tx, ay, tw, ah); ctx.clip();
+      const topOk = spr(ctx, "r7.w_ramp_t", tx, ay - 2, T, 16);
+      const midOk = spr(ctx, K_WALL_F[i % 3], tx, ay + 10, T, 28);
+      if (topOk || midOk) drewAny = true;
+      ctx.restore();
     }
-    fr(ctx, SOLAR_PAL.br, x0 - 2, ay + 24, pw + 4, 4);
-    fr(ctx, SOLAR_PAL.brHi, x0, ay + 24, pw, 1);
-    fr(ctx, SOLAR_PAL.ivoryDk, x0, ay + 28, pw, 10);
-    // Denticules sous la corniche
-    for (let x = x0 + 6; x < x1 - 8; x += 10) fr(ctx, SOLAR_PAL.ivoryHi, x, ay + 30, 5, 5);
-    // Disque solaire central en bronze & or pulsant
+    if (!drewAny) {
+      fr(ctx, SOLAR_PAL.ivorySh, x0 - 2, ay - 2, pw + 4, ah + 4);
+      fr(ctx, SOLAR_PAL.ivory, x0, ay, pw, ah);
+    } else {
+      fr(ctx, "rgba(255,244,218,0.16)", x0, ay, pw, ah);
+    }
+    // Fins filets dorés de finition
+    fr(ctx, SOLAR_PAL.brLt, x0, ay, pw, 2);
+    fr(ctx, SOLAR_PAL.brHi, x0, ay, pw, 1);
+    fr(ctx, SOLAR_PAL.br, x0, ay + ah - 3, pw, 2);
+    fr(ctx, SOLAR_PAL.ivorySh, x0, ay + ah - 1, pw, 2);
+    // Médaillon central : vrai blason crest_w_0 + rosace turquoise sol_win_r1 + halo doré
     const p = osc(t, 1.8, 0);
-    el(ctx, SOLAR_PAL.ivorySh, cx, ay + 10, 22, 22);
-    el(ctx, SOLAR_PAL.brDk, cx, ay + 10, 19, 19);
-    el(ctx, SOLAR_PAL.brLt, cx, ay + 10, 15, 15);
-    el(ctx, `rgba(255,246,196,${(0.76 + 0.22 * p).toFixed(2)})`, cx, ay + 10, 9 + p * 1.5, 9 + p * 1.5);
-    drawGlow(ctx, cx, ay + 10, 48 + p * 8, SOLAR_PAL.sunRgb, 0.22 + 0.08 * p);
-    // Guirlandes de lierre émeraude pendantes
-    [x0 + 20, x0 + 58, x1 - 76, x1 - 36].forEach((vx, i) => {
-      const vh = 14 + (i % 2) * 8;
-      fr(ctx, SOLAR_PAL.emDk, vx, ay + ah - 2, 10, vh);
-      fr(ctx, SOLAR_PAL.emLt, vx + 2, ay + ah, 6, vh - 4);
-      el(ctx, SOLAR_PAL.emHi, vx + 5, ay + ah + vh - 2, 4, 3);
+    if (!sprClean(ctx, "r7.crest_w_0", cx - 18, ay + 1, 36, 36)) {
+      el(ctx, SOLAR_PAL.brDk, cx, ay + 14, 17, 17);
+      el(ctx, SOLAR_PAL.brLt, cx, ay + 14, 14, 14);
+    }
+    sprClean(ctx, "r7.sol_win_r1", cx - 11, ay + 6, 22, 22);
+    drawGlow(ctx, cx, ay + 14, 46 + p * 8, SOLAR_PAL.sunRgb, 0.22 + 0.08 * p);
+    // Vraies guirlandes de lierre émeraude & bannières suspendues
+    [x0 + 14, x1 - 36].forEach((vx, i) => {
+      sprClean(ctx, i & 1 ? "r7.em_vine_d" : "r7.em_vine_l", vx, ay + ah - 8, 22, 26);
     });
+    sprClean(ctx, "r7.rc_banner_g_2", x0 + 44, ay + ah - 6, 20, 28);
+    sprClean(ctx, "r7.rc_banner_r_2", x1 - 64, ay + ah - 6, 20, 28);
   }
 
   /* === 12. AMBIANCE LUMINEUSE : RAYONS DORÉS, HALOS & FEUILLES ÉMERAUDE === */
@@ -898,7 +877,7 @@
   }
 
   WE.RUINES_SOLAR = {
-    VERSION: "V8.0-v80c",
+    VERSION: "V8.0-v80u",
     SOLAR_PAL, SOLAR_ZONES, handles, registerZone,
     fr, el, sprT, inBox, boxAt, rim, solarBorderExit,
     drawBrassGear, drawSolarFloor, drawSolarPath, drawSolarStairs, drawSolarWater, drawSolarBridge,
