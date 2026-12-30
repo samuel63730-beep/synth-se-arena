@@ -88,12 +88,14 @@ window._WE = window._WE || {};
     fillRect(g, 4, 14, 11, 17, T_HAZARD);  // Douve Ouest (borde l'arrivée du Cloître)
     fillRect(g, 5, 4, 12, 8, T_HAZARD);    // Bassin Miroir NO
 
-    // Herbes hautes émeraude (avant les chemins pour ne jamais empiéter sur T_PATH)
-    fillEllipse(g, 16, 33, 2.4, 1.7, T_GRASS);
-    fillEllipse(g, 13, 16, 2.1, 1.4, T_GRASS);
-    fillEllipse(g, 14, 22, 2.0, 1.2, T_GRASS);
-    fillEllipse(g, 25, 7, 2.3, 1.7, T_GRASS);
-    g[33][14] = T_FLOOR; g[22][13] = T_FLOOR; g[7][23] = T_FLOOR;
+    // Herbes hautes émeraude (avant les chemins pour ne jamais empiéter sur T_PATH ni les décors)
+    fillEllipse(g, 16, 33, 2.2, 1.4, T_GRASS);
+    fillEllipse(g, 13.5, 16, 1.3, 1.0, T_GRASS);
+    fillEllipse(g, 13, 22, 1.4, 0.9, T_GRASS);
+    fillEllipse(g, 25, 7, 2.1, 1.5, T_GRASS);
+    g[33][14] = T_FLOOR; g[15][15] = T_FLOOR; g[16][15] = T_FLOOR;
+    g[16][11] = T_HAZARD; g[17][11] = T_HAZARD;
+    g[22][13] = T_FLOOR; g[7][23] = T_FLOOR;
 
     // Allées dallées, Esplanade des Guetteurs & 2 ponts droits alignés
     drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);       // Axe Ouest (Z2 ↔ Z3)
@@ -180,7 +182,7 @@ window._WE = window._WE || {};
         ],
         signalBeacons: [
           { x: 9, y: 26 }, { x: 13, y: 26 },
-          { x: 16, y: 16 }, { x: 22, y: 16 },
+          { x: 15, y: 16 }, { x: 23, y: 16 },
           { x: 17, y: 5 }, { x: 23, y: 5 }
         ],
         stairs: [
@@ -193,28 +195,28 @@ window._WE = window._WE || {};
         ],
         pillars: [
           { x: 8, y: 31 }, { x: 14, y: 29 }, { x: 17, y: 26 }, { x: 22, y: 26 },
-          { x: 16, y: 22 }, { x: 22, y: 22 }, { x: 17, y: 11 }, { x: 23, y: 11 },
+          { x: 16, y: 23 }, { x: 24, y: 19 }, { x: 17, y: 11 }, { x: 23, y: 11 },
           { x: 27, y: 11 }, { x: 31, y: 11 }
         ],
         brokenColumns: [
-          { x: 19, y: 34 }, { x: 34, y: 35 }, { x: 13, y: 22 }, { x: 24, y: 18 }, { x: 22, y: 6 }
+          { x: 19, y: 34 }, { x: 34, y: 35 }, { x: 13, y: 22 }, { x: 24, y: 17 }, { x: 22, y: 6 }
         ],
         statues: [
-          { x: 17, y: 19, kind: "automaton" }, { x: 21, y: 19, kind: "warden" },
+          { x: 15, y: 18, kind: "automaton" }, { x: 23, y: 18, kind: "warden" },
           { x: 17, y: 7, kind: "warden" }, { x: 23, y: 7, kind: "automaton" }
         ],
         braziers: [
-          { x: 9, y: 32 }, { x: 13, y: 32 }, { x: 18, y: 28 }, { x: 22, y: 28 },
-          { x: 6, y: 19 }, { x: 6, y: 21 }, { x: 27, y: 23 }, { x: 31, y: 23 },
-          { x: 27, y: 14 }, { x: 31, y: 14 }
+          { x: 9, y: 35 }, { x: 13, y: 35 }, { x: 18, y: 28 }, { x: 22, y: 28 },
+          { x: 3, y: 18 }, { x: 3, y: 22 }, { x: 24, y: 21 }, { x: 31, y: 23 },
+          { x: 24, y: 16 }, { x: 31, y: 14 }
         ],
         lanterns: [
-          { x: 14, y: 34 }, { x: 22, y: 33 }, { x: 31, y: 30 }, { x: 31, y: 34 },
-          { x: 18, y: 3 }, { x: 22, y: 3 }
+          { x: 14, y: 35 }, { x: 22, y: 33 }, { x: 31, y: 30 }, { x: 31, y: 34 },
+          { x: 18, y: 2 }, { x: 22, y: 2 }
         ],
         banners: [
-          { x: 9, y: 27, color: "emerald" }, { x: 13, y: 27, color: "terra" },
-          { x: 18, y: 15, color: "emerald" }, { x: 22, y: 15, color: "terra" },
+          { x: 9, y: 29, color: "emerald" }, { x: 13, y: 29, color: "terra" },
+          { x: 17, y: 14, color: "emerald" }, { x: 32, y: 15, color: "terra" },
           { x: 18, y: 4, color: "terra" }, { x: 22, y: 4, color: "emerald" }
         ],
         fences: [
@@ -222,17 +224,17 @@ window._WE = window._WE || {};
           { x: 5, y: 18 }, { x: 6, y: 18 }, { x: 7, y: 18 }, { x: 8, y: 18 }
         ],
         trees: [
-          { x: 5, y: 30 }, { x: 8, y: 30 }, { x: 15, y: 35 }, { x: 21, y: 34 },
-          { x: 24, y: 15 }, { x: 23, y: 10 }, { x: 27, y: 5 }, { x: 13, y: 4 }
+          { x: 5, y: 30 }, { x: 4, y: 35 }, { x: 18, y: 35 }, { x: 21, y: 34 },
+          { x: 34, y: 15 }, { x: 8, y: 11 }, { x: 27, y: 5 }, { x: 13, y: 4 }
         ],
         props: [
-          { x: 7, y: 34, kind: "crate_ruin" }, { x: 15, y: 30, kind: "bench" },
-          { x: 23, y: 23, kind: "gear_heap" }, { x: 33, y: 34, kind: "tablet_stack" },
+          { x: 7, y: 35, kind: "crate_ruin" }, { x: 15, y: 26, kind: "bench" },
+          { x: 23, y: 20, kind: "gear_heap" }, { x: 34, y: 33, kind: "tablet_stack" },
           { x: 28, y: 6, kind: "monolith" }, { x: 13, y: 11, kind: "bench" }
         ],
         signs: [
           { x: 14, y: 33, text: "O : Cloître de Jade · N : Parvis de la Citadelle · SO : Aqueduc" },
-          { x: 15, y: 15, text: "N : Chemin de Ronde · E : Tour du Signal" }
+          { x: 15, y: 14, text: "N : Chemin de Ronde · E : Tour du Signal" }
         ]
       }
     });
@@ -340,8 +342,8 @@ window._WE = window._WE || {};
         ],
         horologyPlaza: { x: 19, y: 19, r: 3.15 },
         floorGears: [
-          { x: 14.5, y: 6.5, r: 1.65, dir: 1, speed: 0.42 },
-          { x: 23.5, y: 6.5, r: 1.65, dir: -1, speed: 0.42 },
+          { x: 15.5, y: 6.5, r: 1.35, dir: 1, speed: 0.42 },
+          { x: 22.5, y: 6.5, r: 1.35, dir: -1, speed: 0.42 },
           { x: 19, y: 29.5, r: 1.45, dir: 1, speed: 0.36 },
           { x: 14.5, y: 30, r: 1.15, dir: -1, speed: 0.50 },
           { x: 25.5, y: 30, r: 1.15, dir: -1, speed: 0.50 }
@@ -354,7 +356,7 @@ window._WE = window._WE || {};
         ],
         waterwheels: [
           { x: 12.5, y: 18, r: 1.45, dir: 1, speed: 0.72 },
-          { x: 26.5, y: 16, r: 1.25, dir: -1, speed: 0.80 }
+          { x: 26.5, y: 16.3, r: 1.15, dir: -1, speed: 0.80 }
         ],
         submergedGears: [
           { x: 12.5, y: 20, r: 1.05 },
@@ -389,21 +391,21 @@ window._WE = window._WE || {};
           { x: 32, y: 17 }, { x: 32, y: 21 }
         ],
         statues: [
-          { x: 15, y: 12, kind: "automaton" }, { x: 23, y: 12, kind: "automaton" },
+          { x: 15, y: 17, kind: "automaton" }, { x: 23, y: 17, kind: "automaton" },
           { x: 16, y: 9, kind: "warden" }, { x: 22, y: 9, kind: "warden" }
         ],
         braziers: [
           { x: 7, y: 33 }, { x: 11, y: 33 }, { x: 20, y: 33 }, { x: 24, y: 33 },
-          { x: 17, y: 22 }, { x: 21, y: 22 }, { x: 17, y: 16 }, { x: 21, y: 16 },
-          { x: 17, y: 8 }, { x: 21, y: 8 }, { x: 17, y: 3 }, { x: 21, y: 3 }
+          { x: 15, y: 20 }, { x: 22, y: 14 }, { x: 17, y: 23 }, { x: 21, y: 23 },
+          { x: 17, y: 8 }, { x: 21, y: 8 }, { x: 17, y: 2 }, { x: 21, y: 2 }
         ],
         lanterns: [
-          { x: 12, y: 31 }, { x: 25, y: 31 }, { x: 12, y: 14 }, { x: 22, y: 14 },
-          { x: 33, y: 17 }, { x: 33, y: 21 }, { x: 11, y: 23 }
+          { x: 12, y: 29 }, { x: 28, y: 29 }, { x: 5, y: 14 }, { x: 22, y: 12 },
+          { x: 33, y: 17 }, { x: 33, y: 21 }, { x: 32, y: 29 }
         ],
         banners: [
-          { x: 7, y: 27, color: "emerald" }, { x: 28, y: 27, color: "terra" },
-          { x: 15, y: 23, color: "terra" }, { x: 23, y: 23, color: "emerald" },
+          { x: 11, y: 28, color: "emerald" }, { x: 29, y: 28, color: "terra" },
+          { x: 16, y: 23, color: "terra" }, { x: 22, y: 23, color: "emerald" },
           { x: 15, y: 4, color: "emerald" }, { x: 23, y: 4, color: "terra" }
         ],
         fences: [
@@ -416,7 +418,7 @@ window._WE = window._WE || {};
           { x: 32, y: 27, kind: "gear_heap" }, { x: 5, y: 12, kind: "crate_ruin" },
           { x: 31, y: 13, kind: "tablet_stack" }, { x: 13, y: 9, kind: "clock_coil" },
           { x: 25, y: 9, kind: "clock_console" }, { x: 12, y: 4, kind: "gear_heap" },
-          { x: 25, y: 32, kind: "bench" }
+          { x: 28, y: 32, kind: "bench" }
         ],
         signs: [
           { x: 12, y: 32, text: "O : Cryptes · S : Cloître · E : Parvis · N : Antichambre" },
