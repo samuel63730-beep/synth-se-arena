@@ -627,7 +627,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 28, 30, 2.2, 1.6, T_GRASS);
     fillEllipse(g, 13, 8, 2.3, 1.6, T_GRASS);
     fillEllipse(g, 27, 8, 2.3, 1.6, T_GRASS);
-    g[7][14] = T_FLOOR; g[7][26] = T_FLOOR;
+    g[7][14] = T_FLOOR; g[7][26] = T_FLOOR; g[8][11] = T_FLOOR; g[8][12] = T_FLOOR; g[9][12] = T_FLOOR; g[8][29] = T_FLOOR; g[8][28] = T_FLOOR; g[9][28] = T_FLOOR;
     // Chaussées cérémonielles & 4 ponts droits cardinaux (zéro croisement)
     drawPath(g, [[19, 38], [19, 20]], 3, T_PATH, true);
     drawPath(g, [[20, 20], [20, 2]], 3, T_PATH, true);
@@ -714,7 +714,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         brokenColumns: [{ x: 7, y: 30 }, { x: 26, y: 29 }, { x: 12, y: 6 }, { x: 28, y: 6 }],
         statues: [
-          { x: 16, y: 28, kind: "solar_automaton" }, { x: 22, y: 28, kind: "solar_automaton" },
+          { x: 16, y: 31, kind: "solar_automaton" }, { x: 22, y: 31, kind: "solar_automaton" },
           { x: 17, y: 6, kind: "solar_automaton" },  { x: 23, y: 6, kind: "solar_automaton" }
         ],
         braziers: [
@@ -723,32 +723,32 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         lanterns: [
           { x: 16, y: 35 }, { x: 22, y: 35 }, { x: 30, y: 35 }, { x: 34, y: 35 },
-          { x: 36, y: 15 }, { x: 36, y: 21 }, { x: 7, y: 13 },  { x: 33, y: 13 }
+          { x: 37, y: 16 }, { x: 37, y: 20 }, { x: 7, y: 13 },  { x: 33, y: 13 }
         ],
         banners: [
-          { x: 15, y: 29, color: "emerald" }, { x: 23, y: 29, color: "emerald" },
-          { x: 16, y: 9, color: "sun" },      { x: 24, y: 9, color: "sun" },
-          { x: 35, y: 15, color: "emerald" }, { x: 35, y: 21, color: "sun" },
-          { x: 16, y: 36, color: "sun" },     { x: 22, y: 36, color: "sun" }
+          { x: 30, y: 37, color: "emerald" }, { x: 34, y: 37, color: "emerald" },
+          { x: 16, y: 8, color: "sun" },      { x: 24, y: 8, color: "sun" },
+          { x: 36, y: 14, color: "emerald" }, { x: 36, y: 22, color: "sun" },
+          { x: 16, y: 37, color: "sun" },     { x: 22, y: 37, color: "sun" }
         ],
         trees: [
-          { x: 4, y: 10 },  { x: 4, y: 11 },  { x: 4, y: 28 },  { x: 4, y: 31 },
-          { x: 11, y: 30 }, { x: 29, y: 32 }, { x: 36, y: 11 }, { x: 36, y: 10 },
+          { x: 4, y: 12 },  { x: 4, y: 15 },  { x: 4, y: 28 },  { x: 4, y: 31 },
+          { x: 11, y: 30 }, { x: 31, y: 31 }, { x: 36, y: 12 }, { x: 36, y: 24 },
           { x: 36, y: 27 }, { x: 36, y: 31 }, { x: 14, y: 7 },  { x: 26, y: 7 }
         ],
         jadeUrns: [
-          { x: 5, y: 10 },  { x: 7, y: 10 },  { x: 9, y: 10 },  { x: 10, y: 10 },
-          { x: 30, y: 10 }, { x: 31, y: 10 }, { x: 33, y: 10 }, { x: 35, y: 10 },
+          { x: 5, y: 10 },  { x: 12, y: 10 }, { x: 9, y: 10 },  { x: 10, y: 10 },
+          { x: 30, y: 10 }, { x: 31, y: 10 }, { x: 28, y: 10 }, { x: 35, y: 10 },
           { x: 15, y: 32 }, { x: 23, y: 32 }, { x: 15, y: 22 }, { x: 25, y: 22 }
         ],
         props: [
-          { x: 6, y: 10, kind: "tablet_stack" }, { x: 8, y: 10, kind: "bench" },
-          { x: 32, y: 10, kind: "clock_coil" },  { x: 34, y: 10, kind: "gear_heap" },
-          { x: 12, y: 31, kind: "bench" },       { x: 26, y: 31, kind: "monolith" },
-          { x: 11, y: 9, kind: "fountain" },     { x: 29, y: 9, kind: "fountain" },
-          { x: 6, y: 29, kind: "crate_ruin" },   { x: 35, y: 29, kind: "bench" }
+          { x: 6, y: 10, kind: "tablet_stack" },  { x: 8, y: 10, kind: "bench" },
+          { x: 32, y: 10, kind: "clock_console" },{ x: 34, y: 10, kind: "gear_heap" },
+          { x: 12, y: 31, kind: "bench" },        { x: 25, y: 31, kind: "monolith" },
+          { x: 11, y: 9, kind: "fountain" },      { x: 29, y: 9, kind: "fountain" },
+          { x: 8, y: 29, kind: "crate_ruin" },    { x: 33, y: 29, kind: "bench" }
         ],
-        signs: [{ x: 22, y: 34, text: "O : Cryptes · E : Remparts d'Ivoire · N : Engrenages · S : Cour & Aqueduc" }]
+        signs: [{ x: 17, y: 35, text: "O : Cryptes · E : Remparts d'Ivoire · N : Engrenages · S : Cour & Aqueduc" }]
       }
     });
   }

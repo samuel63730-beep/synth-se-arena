@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v80v` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v80w` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v80v — Ruines Vraies Tuiles 2/7 ✅)
+## 4. État actuel (V8.0-v80w — Ruines Vraies Tuiles 3/7 ✅)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -46,16 +46,17 @@
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
 - **Biome 6 Glacier (`v79p→v80t`, Clos 10/10) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), Refuge Z8, chalets/ponts/fontaine Z0..Z6, Bastion Z7 & Pic Z9 **100 % vraies tuiles**. **`v80t` ✅ :** polish final Z3/Z6/Z7, herbe retirée sous tous les décors (`Z0..Z9`), audit `10/10` `0` anomalie.
-- **Biome 7 Ruines (`v77a→v80v`, Grand Arc 11/11 + Vraies Tuiles 2/7) :** **`11/11`** (BFS `11/11`, `17` paires/`34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, modules `solar`/`cour`/`archives`/`aqueduc`/`cloitre`/`cryptes`/`remparts`/`engrenages`/`parvis`/`antichambre`/`trone` ; **`v80u` ✅ (1/7) :** socle solaire, Portique Z0 & Cour Z1 (+ Kael `char.tower_guard`). **`v80v` ✅ (2/7) :** Archives Z9 (`28,9 Ko`, sols/tapis/mobilier/vitraux/rosace/astrolabe en vraies tuiles + Solène `npc_enclosure` & Orin `npc_forge`), Aqueduc Z2 (`26,6 Ko`, Château d'Eau/Prise d'Eau/arches/piliers/roues à aubes/cascades/rosace de l'Écluse en vraies tuiles), 4 décors Z2 ajustés + 2 herbes masquées retirées (`0` herbe sous décor, `0` chevauchement, `0` clé manquante, `11/11` BFS).
+- **Biome 7 Ruines (`v77a→v80w`, Grand Arc 11/11 + Vraies Tuiles 3/7) :** **`11/11`** (BFS `11/11`, `17` paires/`34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, modules `solar`/`cour`/`archives`/`aqueduc`/`cloitre`/`cryptes`/`remparts`/`engrenages`/`parvis`/`antichambre`/`trone` ; **`v80u` ✅ (1/7) :** socle solaire, Portique Z0 & Cour Z1 (+ Kael `char.tower_guard`). **`v80v` ✅ (2/7) :** Archives Z9 (+ Solène & Orin) & Aqueduc Z2. **`v80w` ✅ (3/7) :** Cloître de Jade Z3 (`27,4 Ko`, `551` l., Pavillons Jade/Carillons, pergolas, 4 bassins de lotus, 4 déversoirs, mandala central & urnes fleuries en vraies tuiles `r7.*`, décors/herbes nettoyés, `0` chevauchement, `0` clé manquante, BFS `11/11`).
 - **Biome 8 Sanctuaire (`v78a→v79f`) ✅ :** `12` zones (BFS `12/12`, Boss `solar_eye`), bleu nuit & or + parallaxe vide.
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
 
-### Grand Arc — Ruines Oubliées (*Cité Solaire Engloutie*) : Passage en Vraies Tuiles (`2/7` ✅)
+### Grand Arc — Ruines Oubliées (*Cité Solaire Engloutie*) : Passage en Vraies Tuiles (`3/7` ✅)
 - **`1/7` (`v80u`) ✅ :** Socle solaire, Portique Solaire (`Z0`) & Cour des Automates (`Z1`) en vraies tuiles + Kael en vrai sprite.
 - **`2/7` (`v80v`) ✅ :** Salle des Archives & Horlogerie (`Z9`, + Solène & Orin en vrais sprites) & Aqueduc Solaire (`Z2`).
-- **`3/7→7/7` (à faire) :** Cloître (`Z3`) → Cryptes (`Z4`) → Remparts (`Z5`) & Engrenages (`Z6`) → Parvis (`Z7`) & Antichambre (`Z8`) → Trône (`Z10`) & contrôle `11/11`.
+- **`3/7` (`v80w`) ✅ :** Cloître de Jade (`Z3`) en vraies tuiles + nettoyage complet des décors et herbes (`0` chevauchement, `11/11` BFS).
+- **`4/7→7/7` (à faire) :** Cryptes (`Z4`) → Remparts (`Z5`) & Engrenages (`Z6`) → Parvis (`Z7`) & Antichambre (`Z8`) → Trône (`Z10`) & contrôle `11/11`.
 
-- **Prochaine étape :** **Ruines Vraies Tuiles 3/7 (`v80w`) — Cloître de Jade (`Z3`)**.
+- **Prochaine étape :** **Ruines Vraies Tuiles 4/7 (`v80x`) — Cryptes Englouties (`Z4`)**.
 
 ---
 
@@ -84,4 +85,4 @@
 5. **Continent Apocalyptique + Lot V7** (~30 zones, Essences/Stigmates, Boss & Monstres `258+`).
 
 ### Vigilance poids (`65–80 Ko`) — Fichiers proches du plafond
-`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `village_hub_render.js` (`78,4 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`77,2 Ko`), `biome_volcan_render.js` (`76,7 Ko`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `biome_glacier_render.js` (`75,2 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_glacier.js` (`73,2 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `biome_ruines_render.js` (`72,6 Ko`), `world_render.js` (`72,4 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `world_interactions.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `biome_ruines.js` (`67,7 Ko`), `biome_volcan.js` (`67,5 Ko`), `village_render.js` (`66,4 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
+`biome_marais_render.js` (`79,5 Ko`), `biome_foret_render.js` (`79,0 Ko`), `village_hub_render.js` (`78,4 Ko`), `app_adventure_team.js` (`77,8 Ko`), `village.js` (`77,2 Ko`), `biome_volcan_render.js` (`76,7 Ko`), `biome_sanctuaire_render.js` (`76,3 Ko`), `biome_desert.js` (`76,1 Ko`), `biome_prairie_render.js` (`76,0 Ko`), `biome_glacier_render.js` (`75,2 Ko`), `app_synthesis.js` (`74,1 Ko`), `biome_glacier.js` (`73,2 Ko`), `biome_volcan_buildings.js` (`73,2 Ko`), `map_renderer.js` (`73,1 Ko`), `biome_desert_render.js` (`72,8 Ko`), `biome_ruines_render.js` (`72,6 Ko`), `world_render.js` (`72,4 Ko`), `data_core.js` (`71,0 Ko`), `arena_canvas.js` (`70,3 Ko`), `world_interactions.js` (`70,1 Ko`), `app_dojo_bestiary.js` (`69,2 Ko`), `biome_prairie_buildings.js` (`69,2 Ko`), `combat_ui.js` (`68,2 Ko`), `biome_ruines.js` (`67,8 Ko`), `biome_volcan.js` (`67,5 Ko`), `village_render.js` (`66,4 Ko`), `data_monsters.js` (`65,7 Ko`), `map_engine.js` (`65,7 Ko`).
