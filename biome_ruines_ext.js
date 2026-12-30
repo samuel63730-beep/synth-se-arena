@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (EXTENSION Z5..Z10 — v80j Grand Arc 10/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (EXTENSION Z5..Z10 — v80k Grand Arc 11/11 Cité Solaire)
    Remplace les stubs BUILDERS[5..10] de biome_ruines.js via window._WE._ruinesBuildHelpers.
    Z5 Remparts d'Ivoire (38×38) | Z6 Galerie des Engrenages (38×38, annexe)
    Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -55,8 +55,9 @@ window._WE = window._WE || {};
     { id: "atelier_orin", name: "Atelier d'Horlogerie", icon: "⚙️", lvOffset: 1, bounds: { x0: 13, y0: 3, x1: 19, y1: 19 } }
   ];
   SUBZONES[10] = [
-    { id: "allee_trone", name: "Chaussée Sacrée", icon: "🌉", lvOffset: 5, bounds: { x0: 12, y0: 22, x1: 19, y1: 30 } },
-    { id: "estrade_souverain", name: "Trône Déchu", icon: "⚔️", lvOffset: 5, bounds: { x0: 5, y0: 4, x1: 26, y1: 21 } }
+    { id: "allee_trone", name: "Parvis & Pont Sacré", icon: "🌉", lvOffset: 5, bounds: { x0: 10, y0: 22, x1: 20, y1: 30 } },
+    { id: "estrade_souverain", name: "Arène du Souverain", icon: "⚔️", lvOffset: 5, bounds: { x0: 5, y0: 9, x1: 25, y1: 21 } },
+    { id: "trone_solaire", name: "Trône Solaire Déchu", icon: "👑", lvOffset: 5, bounds: { x0: 10, y0: 2, x1: 20, y1: 8 } }
   ];
 
   /* === Z5 — REMPARTS D'IVOIRE (38×38, overworld Cité Solaire) === */
@@ -881,26 +882,34 @@ window._WE = window._WE || {};
     });
   }
 
-  /* === Z10 — SALLE DU SOUVERAIN DÉCHU (32×32, Boss steel_brute) === */
+  /* === Z10 — SALLE DU SOUVERAIN DÉCHU (32×32, Boss steel_brute — v80k Cité Solaire) === */
   function buildZ10() {
     const N = SIZES[10], g = createGrid(N, T_WALL), passages = [];
-    // Gouffre/douves sombres autour de l'arène circulaire monumentale
-    fillRect(g, 2, 2, N - 3, N - 3, T_HAZARD);
-    // 4 tours d'angle massives ancrées dans les murs (aucun filet fin)
-    fillRect(g, 2, 2, 4, 4, T_WALL);
-    fillRect(g, 27, 2, 29, 4, T_WALL);
-    fillRect(g, 2, 27, 4, 29, T_WALL);
-    fillRect(g, 27, 27, 29, 29, T_WALL);
+    // Bassin sacré turquoise ceignant toute l'arène circulaire
+    fillRect(g, 2, 2, 29, 29, T_HAZARD);
 
-    // Arène circulaire sacrée & estrade Nord du trône
-    fillEllipse(g, 15.5, 14, 10.0, 9.5, T_FLOOR);
-    fillRect(g, 12, 4, 19, 6, T_FLOOR);
-    // Palier d'entrée Sud
-    fillRect(g, 13, 28, 18, 30, T_FLOOR);
+    // 4 Tours Solaires d'angle (4×4 solides ancrées aux remparts)
+    fillRect(g, 2, 2, 5, 5, T_WALL);
+    fillRect(g, 26, 2, 29, 5, T_WALL);
+    fillRect(g, 2, 26, 5, 29, T_WALL);
+    fillRect(g, 26, 26, 29, 29, T_WALL);
 
-    // Chaussée sacrée Sud→Nord (franchit le gouffre par un pont droit de 3 cases y=24..27)
-    drawPath(g, [[15, 30], [15, 5]], 3, T_PATH, true);
-    fillEllipse(g, 15.5, 13.5, 4.0, 3.8, T_PATH);
+    // Grande arène circulaire centrée sur x=15 (symétrie stricte)
+    fillEllipse(g, 15, 14, 9.6, 8.4, T_FLOOR);
+
+    // Estrade royale du Trône (Nord) & Grand Trône monumental solide (5×4 ancré au mur Nord)
+    fillRect(g, 11, 6, 19, 8, T_FLOOR);
+    fillRect(g, 13, 2, 17, 5, T_WALL);
+
+    // Parvis d'entrée Sud & 2 Piliers de l'Arche Royale (2×2 solides)
+    fillRect(g, 11, 27, 19, 30, T_FLOOR);
+    fillRect(g, 11, 27, 12, 28, T_WALL);
+    fillRect(g, 18, 27, 19, 28, T_WALL);
+
+    // Chaussée sacrée Sud→Nord (pont droit 3×4 sur y=23..26), Sceau Astrolabe & allées coffres
+    drawPath(g, [[15, 30], [15, 7]], 3, T_PATH, true);
+    fillEllipse(g, 15, 13, 4.2, 4.0, T_PATH);
+    drawPath(g, [[8, 13], [22, 13]], 2, T_PATH, true);
     sealBorder(g);
 
     ensurePassage(g, passages, {
@@ -910,39 +919,88 @@ window._WE = window._WE || {};
     });
 
     const chests = [], pois = [];
-    placeChest(chests, 9, 14, { rare: true });
-    placeChest(chests, 22, 14, { rare: true });
-    placePoi(pois, 12, 18, "stele");
+    placeChest(chests, 8, 13, { rare: true });
+    placeChest(chests, 22, 13, { rare: true });
+    placePoi(pois, 12, 19, "stele");
 
     return makeResult(10, g, 15, 28, {
       hasBoss: true, bossX: 15, bossY: 13,
       chestSpots: chests, poiSpots: pois, passages,
       patrolCount: 0, levelShift: 5, sectorProgress: 1.0, allowForgeShard: true,
       landmarks: {
-        bossAltar: { x: 15, y: 13, radius: 3, style: "ruins_sovereign" },
+        bossAltar: { x: 15, y: 13, radius: 3.2, style: "solar_sovereign" },
         altarSpot: { x: 15, y: 13 },
-        throne: { x0: 14, y0: 4, x1: 17, y1: 6, style: "fallen_sovereign", bossKey: "steel_brute" },
-        towers: [
-          { x0: 2, y0: 2, x1: 4, y1: 4, style: "chasm_tower" },
-          { x0: 27, y0: 2, x1: 29, y1: 4, style: "chasm_tower" },
-          { x0: 2, y0: 27, x1: 4, y1: 29, style: "chasm_tower" },
-          { x0: 27, y0: 27, x1: 29, y1: 29, style: "chasm_tower" }
+        throne: { x0: 13, y0: 2, x1: 17, y1: 5, style: "solar_sovereign", bossKey: "steel_brute" },
+        throneDais: { x0: 11, y0: 6, x1: 19, y1: 8 },
+        cornerTowers: [
+          { x0: 2, y0: 2, x1: 5, y1: 5, variant: "north", side: "L" },
+          { x0: 26, y0: 2, x1: 29, y1: 5, variant: "north", side: "R" },
+          { x0: 2, y0: 26, x1: 5, y1: 29, variant: "south", side: "L" },
+          { x0: 26, y0: 26, x1: 29, y1: 29, variant: "south", side: "R" }
         ],
-        bridges: [{ x0: 14, y0: 24, x1: 16, y1: 27, orient: "v" }],
+        entryArch: {
+          x0: 11, y0: 27, x1: 19, y1: 28,
+          leftPier: { x0: 11, y0: 27, x1: 12, y1: 28 },
+          rightPier: { x0: 18, y0: 27, x1: 19, y1: 28 }
+        },
+        sovereignArenaSeal: { x: 15, y: 13, r: 4.2 },
+        bridges: [{ x0: 14, y0: 23, x1: 16, y1: 26, orient: "v" }],
+        stairs: [
+          { x0: 14, y0: 8, x1: 16, y1: 8, style: "stone" },
+          { x0: 14, y0: 29, x1: 16, y1: 29, style: "stone" }
+        ],
+        submergedGears: [
+          { x: 6.5, y: 7.5, r: 1.5 },
+          { x: 24.5, y: 7.5, r: 1.5 },
+          { x: 7.5, y: 22.5, r: 1.4 },
+          { x: 23.5, y: 22.5, r: 1.4 }
+        ],
+        moatSpouts: [
+          { x: 8, y: 2 }, { x: 10, y: 2 }, { x: 20, y: 2 }, { x: 22, y: 2 },
+          { x: 4, y: 6 }, { x: 27, y: 6 }
+        ],
+        throneGuards: [
+          { x: 11, y: 7, side: "L" }, { x: 19, y: 7, side: "R" },
+          { x: 12, y: 20, side: "L" }, { x: 18, y: 20, side: "R" }
+        ],
+        throneObelisks: [
+          { x: 9, y: 9 }, { x: 21, y: 9 },
+          { x: 9, y: 18 }, { x: 21, y: 18 }
+        ],
         pillars: [
-          { x: 9, y: 9 }, { x: 22, y: 9 },
-          { x: 7, y: 14 }, { x: 24, y: 14 },
-          { x: 9, y: 19 }, { x: 22, y: 19 },
-          { x: 12, y: 22 }, { x: 19, y: 22 }
+          { x: 12, y: 6 }, { x: 18, y: 6 },
+          { x: 7, y: 11 }, { x: 23, y: 11 },
+          { x: 7, y: 16 }, { x: 23, y: 16 },
+          { x: 13, y: 22 }, { x: 17, y: 22 }
         ],
         braziers: [
-          { x: 13, y: 28, color: "violet" }, { x: 18, y: 28, color: "violet" },
-          { x: 13, y: 23, color: "violet" }, { x: 18, y: 23, color: "violet" },
-          { x: 11, y: 13, color: "violet" }, { x: 20, y: 13, color: "violet" },
-          { x: 13, y: 8, color: "violet" }, { x: 18, y: 8, color: "violet" }
+          { x: 13, y: 28 }, { x: 17, y: 28 },
+          { x: 13, y: 21 }, { x: 17, y: 21 },
+          { x: 10, y: 13 }, { x: 20, y: 13 },
+          { x: 13, y: 7 }, { x: 17, y: 7 },
+          { x: 12, y: 10 }, { x: 18, y: 10 }
+        ],
+        lanterns: [
+          { x: 13, y: 29 }, { x: 17, y: 29 },
+          { x: 8, y: 15 }, { x: 22, y: 15 }
+        ],
+        banners: [
+          { x: 12, y: 7, color: "emerald" }, { x: 18, y: 7, color: "terra" },
+          { x: 11, y: 21, color: "terra" }, { x: 19, y: 21, color: "emerald" },
+          { x: 12, y: 29, color: "emerald" }, { x: 18, y: 29, color: "terra" }
+        ],
+        fences: [
+          { x: 11, y: 8 }, { x: 12, y: 8 }, { x: 13, y: 8 },
+          { x: 17, y: 8 }, { x: 18, y: 8 }, { x: 19, y: 8 }
+        ],
+        trees: [
+          { x: 6, y: 12 }, { x: 24, y: 12 },
+          { x: 6, y: 16 }, { x: 24, y: 16 },
+          { x: 11, y: 29 }, { x: 19, y: 29 }
         ],
         props: [
-          { x: 11, y: 19, kind: "rubble" }, { x: 20, y: 19, kind: "rubble" }
+          { x: 9, y: 11, kind: "tablet_stack" }, { x: 21, y: 11, kind: "gear_heap" },
+          { x: 10, y: 19, kind: "monolith" }, { x: 20, y: 19, kind: "monolith" }
         ]
       }
     });

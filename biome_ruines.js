@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80j Grand Arc 10/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80k Grand Arc 11/11 Cité Solaire)
    Z0 Portique Solaire (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Solaire (40×40)
    Z3 Cloître de Jade (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts d'Ivoire (38×38)
    Z6 Galerie des Engrenages (38×38) | Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -72,8 +72,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Bibliothèque de calcaire ivoire et bois chaud, astrolabe solaire et atelier d'horlogerie où veillent Solène et Orin",
       hint: "Consultez l'Archiviste Solène et le Mécanicien Orin avant de ressortir au Sud vers la Cour des Automates." },
     { id: "ruines_trone", name: "Salle du Souverain Déchu", role: "boss", kind: "sanctuaire", icon: "⚔️", hasBoss: true, isAnnex: false,
-      sub: "Salle du trône engloutie dans la pénombre où sommeille la brute d'acier steel_brute",
-      hint: "Avancez jusqu'à l'autel central et défiez le Souverain Déchu des Ruines." }
+      sub: "Sanctuaire circulaire en calcaire ivoire ceint de douves turquoise, tours à coupoles dorées, grand sceau astrolabe et Trône du Souverain Déchu",
+      hint: "Franchissez le Pont Sacré jusqu'au grand sceau solaire et défiez le Souverain Déchu des Ruines." }
   ];
 
   const SUBZONES = [
@@ -119,8 +119,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "portail_souverain", name: "Portail du Souverain", icon: "👑", lvOffset: 5, bounds: { x0: 11, y0: 1, x1: 25, y1: 8 } } ],
     [ { id: "salle_manuscrits", name: "Rayonnages Anciens", icon: "📜", lvOffset: 1, bounds: { x0: 2, y0: 2, x1: 11, y1: 19 } },
       { id: "atelier_orin", name: "Atelier d'Horlogerie", icon: "⚙️", lvOffset: 1, bounds: { x0: 12, y0: 2, x1: 19, y1: 19 } } ],
-    [ { id: "allee_trone", name: "Allée du Trône", icon: "🏛️", lvOffset: 5, bounds: { x0: 11, y0: 20, x1: 20, y1: 30 } },
-      { id: "estrade_souverain", name: "Trône Déchu", icon: "⚔️", lvOffset: 5, bounds: { x0: 6, y0: 5, x1: 25, y1: 21 } } ]
+    [ { id: "allee_trone", name: "Parvis & Pont Sacré", icon: "🌉", lvOffset: 5, bounds: { x0: 10, y0: 22, x1: 20, y1: 30 } },
+      { id: "estrade_souverain", name: "Arène du Souverain", icon: "⚔️", lvOffset: 5, bounds: { x0: 5, y0: 9, x1: 25, y1: 21 } },
+      { id: "trone_solaire", name: "Trône Solaire Déchu", icon: "👑", lvOffset: 5, bounds: { x0: 10, y0: 2, x1: 20, y1: 8 } } ]
   ];
 
   /* --- UTILITAIRES PARTAGÉS --- */
