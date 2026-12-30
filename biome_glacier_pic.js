@@ -412,16 +412,11 @@
   }
 
   function drawIcePeakWall(ctx, sx, sy, r, c, t, s, idx) {
-    const wn = isWall(s, r - 1, c), ws = isWall(s, r + 1, c), s2W = isWall(s, r + 2, c), ww = isWall(s, r, c - 1), we = isWall(s, r, c + 1);
+    const wn = isWall(s, r - 1, c), ws = isWall(s, r + 1, c);
     const cb = findBox(s.landmarks && s.landmarks.cliffHeights, r, c), hC = cb ? Math.max(2, Math.min(4, cb.h)) : 3;
-    const pref = hC >= 4 ? "g6.icliff_h" : (c % 6 >= 3 ? "g6.icliff_b" : "g6.icliff");
-    const col = !ww ? "l" : !we ? "r" : "", row = !ws ? "f" : !s2W ? "b" : !wn ? "t" : "m";
-    fr(ctx, P.ic3, sx, sy, T, T);
-    if (!spr(ctx, `${pref}_${row}${col}`, sx, sy, T, T) && !spr(ctx, `${pref}_m`, sx, sy, T, T)) fr(ctx, !ws ? P.ic2 : !s2W ? P.ic1 : P.ic0, sx, sy, T, T);
+    if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_sanctuaire" });
+    else fr(ctx, !ws ? P.ic2 : P.ic0, sx, sy, T, T);
     if (!wn) { fr(ctx, P.sn0, sx, sy, T, 2); fr(ctx, "rgba(52,211,153,0.22)", sx, sy + 2, T, 2); }
-    if (!ww) fr(ctx, "rgba(220,246,255,0.36)", sx, sy, 2, T);
-    if (!we) fr(ctx, "rgba(10,24,48,0.48)", sx + T - 2, sy, 2, T);
-    if (!ws) fr(ctx, P.ic2, sx, sy + T - 3, T, 3);
     const crys = idx && idx.crystals[c + "," + r];
     if (crys) for (let i = 0; i < crys.length; i++) drawCrystal(ctx, sx, sy, r, c, t, crys[i], "glacier_sanctuaire");
     return true;

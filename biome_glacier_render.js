@@ -283,6 +283,24 @@
     return true;
   }
 
+  function traceRoundedCell(ctx, sx, sy, inset, rad, n, s, w, e) {
+    const x0 = sx + (w ? 0 : inset), y0 = sy + (n ? 0 : inset);
+    const x1 = sx + T - (e ? 0 : inset), y1 = sy + T - (s ? 0 : inset);
+    const rTL = (!n && !w) ? rad : 0, rTR = (!n && !e) ? rad : 0;
+    const rBR = (!s && !e) ? rad : 0, rBL = (!s && !w) ? rad : 0;
+    ctx.beginPath();
+    ctx.moveTo(x0 + rTL, y0);
+    ctx.lineTo(x1 - rTR, y0);
+    if (rTR) ctx.quadraticCurveTo(x1, y0, x1, y0 + rTR);
+    ctx.lineTo(x1, y1 - rBR);
+    if (rBR) ctx.quadraticCurveTo(x1, y1, x1 - rBR, y1);
+    ctx.lineTo(x0 + rBL, y1);
+    if (rBL) ctx.quadraticCurveTo(x0, y1, x0, y1 - rBL);
+    ctx.lineTo(x0, y0 + rTL);
+    if (rTL) ctx.quadraticCurveTo(x0, y0, x0 + rTL, y0);
+    ctx.closePath();
+  }
+
   /* 3. CHEMINS, DALLES & TAPIS (Z8) */
   function drawGlacierPath(ctx, sx, sy, r, c, nb, th, s) {
     const prof = getProf(th), h = tileHash(r, c, 521);
@@ -298,17 +316,35 @@
       }
       return;
     }
+    const nC = s ? getCell(s, r - 1, c) : -1, sC = s ? getCell(s, r + 1, c) : -1;
+    const wC = s ? getCell(s, r, c - 1) : -1, eC = s ? getCell(s, r, c + 1) : -1;
+    const nJoin = nP || nC === T_BRIDGE || nC === T_PASSAGE, sJoin = sP || sC === T_BRIDGE || sC === T_PASSAGE;
+    const wJoin = wP || wC === T_BRIDGE || wC === T_PASSAGE, eJoin = eP || eC === T_BRIDGE || eC === T_PASSAGE;
     const useIce = th === "glacier_citadelle" || th === "glacier_sanctuaire";
     const arr = useIce ? F_FICE : th === "glacier_caverne" ? F_CFLOOR_P : prof.path;
+    const round = !useIce && (!nJoin || !sJoin || !wJoin || !eJoin);
+    if (round) { ctx.save(); traceRoundedCell(ctx, sx, sy, 0, 5, nJoin, sJoin, wJoin, eJoin); ctx.clip(); }
     if (!spr(ctx, arr[h % arr.length], sx, sy, T, T)) fr(ctx, prof.pc, sx, sy, T, T);
     if (useIce) {
       fr(ctx, th === "glacier_sanctuaire" ? "rgba(218,242,255,0.26)" : "rgba(195,228,252,0.18)", sx, sy, T, T);
       fr(ctx, "rgba(30,62,98,0.08)", sx, sy + T - 1, T, 1); ctx.fillRect(sx + T - 1, sy, 1, T);
     } else fr(ctx, th === "glacier_caverne" ? "rgba(74,152,224,0.14)" : "rgba(148,194,232,0.18)", sx, sy, T, T);
-    drawRim(ctx, prof.borderCol, sx, sy, nP, sP, wP, eP, 2);
-    ctx.fillStyle = "rgba(240,250,255,0.18)";
-    if (!nP) ctx.fillRect(sx, sy + 2, T, 1); if (!wP) ctx.fillRect(sx + 2, sy, 1, T);
     if (h % 9 === 0 && th !== "glacier_caverne") fr(ctx, "rgba(242,250,255,0.16)", sx + 6, sy + 8, 12, 6);
+    if (round) ctx.restore();
+    const nEdge = !nJoin && nC !== T_HAZARD, sEdge = !sJoin && sC !== T_HAZARD;
+    const wEdge = !wJoin && wC !== T_HAZARD, eEdge = !eJoin && eC !== T_HAZARD;
+    if (nEdge || sEdge || wEdge || eEdge) {
+      ctx.fillStyle = "rgba(68,108,142,0.12)";
+      if (nEdge) ctx.fillRect(sx + (wJoin ? 0 : 4), sy, T - (wJoin ? 0 : 4) - (eJoin ? 0 : 4), 1);
+      if (sEdge) ctx.fillRect(sx + (wJoin ? 0 : 4), sy + T - 1, T - (wJoin ? 0 : 4) - (eJoin ? 0 : 4), 1);
+      if (wEdge) ctx.fillRect(sx, sy + (nJoin ? 0 : 4), 1, T - (nJoin ? 0 : 4) - (sJoin ? 0 : 4));
+      if (eEdge) ctx.fillRect(sx + T - 1, sy + (nJoin ? 0 : 4), 1, T - (nJoin ? 0 : 4) - (sJoin ? 0 : 4));
+      ctx.fillStyle = "rgba(236,248,255,0.22)";
+      if (nEdge) ctx.fillRect(sx + (wJoin ? 0 : 4), sy + 1, T - (wJoin ? 0 : 4) - (eJoin ? 0 : 4), 2);
+      if (sEdge) ctx.fillRect(sx + (wJoin ? 0 : 4), sy + T - 3, T - (wJoin ? 0 : 4) - (eJoin ? 0 : 4), 2);
+      if (wEdge) ctx.fillRect(sx + 1, sy + (nJoin ? 0 : 4), 2, T - (nJoin ? 0 : 4) - (sJoin ? 0 : 4));
+      if (eEdge) ctx.fillRect(sx + T - 3, sy + (nJoin ? 0 : 4), 2, T - (nJoin ? 0 : 4) - (sJoin ? 0 : 4));
+    }
   }
 
   /* 4. EAU GLACIALE, LAC GELÉ & ICEBERGS */
@@ -326,37 +362,82 @@
     ctx.fillStyle = "rgba(232,248,255,0.38)";
     ctx.fillRect(Math.round(sx + 16 - sc * 0.3), sy + 23, Math.round(sc * 0.6), 2);
   }
-  function drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s) {
-    const prof = getProf(th), f = getWaterF(t);
+  function drawInnerCornerCap(ctx, col, x, y, r, a0, a1) {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, a0, a1); ctx.closePath(); ctx.fill();
+  }
+  function strokeShoreEdges(ctx, sx, sy, inset, rad, n, s, w, e) {
+    const x0 = sx + (w ? 0 : inset), y0 = sy + (n ? 0 : inset);
+    const x1 = sx + T - (e ? 0 : inset), y1 = sy + T - (s ? 0 : inset);
+    const rTL = (!n && !w) ? rad : 0, rTR = (!n && !e) ? rad : 0;
+    const rBR = (!s && !e) ? rad : 0, rBL = (!s && !w) ? rad : 0;
+    ctx.beginPath();
+    if (!n) { ctx.moveTo(x0 + rTL, y0); ctx.lineTo(x1 - rTR, y0); }
+    if (rTR) { ctx.moveTo(x1 - rTR, y0); ctx.quadraticCurveTo(x1, y0, x1, y0 + rTR); }
+    if (!e) { ctx.moveTo(x1, y0 + rTR); ctx.lineTo(x1, y1 - rBR); }
+    if (rBR) { ctx.moveTo(x1, y1 - rBR); ctx.quadraticCurveTo(x1, y1, x1 - rBR, y1); }
+    if (!s) { ctx.moveTo(x1 - rBR, y1); ctx.lineTo(x0 + rBL, y1); }
+    if (rBL) { ctx.moveTo(x0 + rBL, y1); ctx.quadraticCurveTo(x0, y1, x0, y1 - rBL); }
+    if (!w) { ctx.moveTo(x0, y1 - rBL); ctx.lineTo(x0, y0 + rTL); }
+    if (rTL) { ctx.moveTo(x0, y0 + rTL); ctx.quadraticCurveTo(x0, y0, x0 + rTL, y0); }
+    ctx.stroke();
+  }
+  function drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s, isBridge) {
+    const prof = getProf(th), f = getWaterF(t), pref = prof.water || "water";
+    const tint = (th === "glacier_caverne" || th === "glacier_sanctuaire" || th === "glacier_citadelle");
+    if (isBridge) {
+      if (th === "glacier_foret") { if (!spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) fr(ctx, "#5ea7d6", sx, sy, T, T); }
+      else if (!spr(ctx, `g6.${pref}_c_${f}`, sx, sy, T, T)) fr(ctx, pref === "water2" ? "#265c8c" : "#3b82b8", sx, sy, T, T);
+      if (tint) fr(ctx, "rgba(18,52,92,0.22)", sx, sy, T, T);
+      return;
+    }
     drawGlacierFloor(ctx, sx, sy, r, c, th, s);
     const nW = s ? isWater(s, r - 1, c) : Boolean(nb && (nb[0] === T_HAZARD || nb[0] === T_BRIDGE));
     const sW = s ? isWater(s, r + 1, c) : Boolean(nb && (nb[1] === T_HAZARD || nb[1] === T_BRIDGE));
     const wW = s ? isWater(s, r, c - 1) : Boolean(nb && (nb[2] === T_HAZARD || nb[2] === T_BRIDGE));
     const eW = s ? isWater(s, r, c + 1) : Boolean(nb && (nb[3] === T_HAZARD || nb[3] === T_BRIDGE));
-    const thin = (!nW && !sW) || (!wW && !eW), pos = thin ? "c" : pick3x3(nW, sW, wW, eW);
+    const nwW = s ? isWater(s, r - 1, c - 1) : nW && wW, neW = s ? isWater(s, r - 1, c + 1) : nW && eW;
+    const swW = s ? isWater(s, r + 1, c - 1) : sW && wW, seW = s ? isWater(s, r + 1, c + 1) : sW && eW;
+    const isShore = !nW || !sW || !wW || !eW;
+    ctx.save();
+    if (isShore) { traceRoundedCell(ctx, sx, sy, 3, 9, nW, sW, wW, eW); ctx.clip(); }
     if (th === "glacier_foret") {
-      if (!spr(ctx, `g6.lake_ice_${pos}`, sx, sy, T, T) && !spr(ctx, `g6.water_${pos}_${f}`, sx, sy, T, T)) fr(ctx, "#5ea7d6", sx, sy, T, T);
+      if (!spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) fr(ctx, "#5ea7d6", sx, sy, T, T);
       const gl = osc(t, 1.8, r * 0.6 + c * 0.9);
-      if (pos === "c" && gl > 0.68) {
+      if (!isShore && gl > 0.68) {
         fr(ctx, `rgba(235,250,255,${((gl - 0.68) * 0.85).toFixed(2)})`, sx + 5, sy + 9, 14, 2);
         ctx.fillRect(sx + 10, sy + 14, 8, 2);
       }
-      if (pos === "c" && tileHash(r, c, 377) % 11 === 0) {
+      if (!isShore && tileHash(r, c, 377) % 11 === 0) {
         ctx.strokeStyle = "rgba(220,244,255,0.28)"; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(sx + 5, sy + 6); ctx.lineTo(sx + 16, sy + 15); ctx.lineTo(sx + 25, sy + 12); ctx.stroke();
       }
     } else {
-      const pref = prof.water || "water";
-      if (!spr(ctx, `g6.${pref}_${pos}_${f}`, sx, sy, T, T) && !spr(ctx, `g6.${pref}_c_${f}`, sx, sy, T, T)) fr(ctx, pref === "water2" ? "#265c8c" : "#3b82b8", sx, sy, T, T);
-      if (th === "glacier_caverne" || th === "glacier_sanctuaire" || th === "glacier_citadelle") fr(ctx, "rgba(18,52,92,0.24)", sx, sy, T, T);
-      if (thin) drawRim(ctx, "rgba(218,240,255,0.45)", sx, sy, nW, sW, wW, eW, 3);
-      else { ctx.fillStyle = "rgba(220,244,255,0.28)"; if (!nW) ctx.fillRect(sx, sy, T, 2); if (!wW) ctx.fillRect(sx, sy, 2, T); }
-      if (pos === "c" && (r * 3 + c * 5) % 6 === 0) {
+      if (!spr(ctx, `g6.${pref}_c_${f}`, sx, sy, T, T)) fr(ctx, pref === "water2" ? "#265c8c" : "#3b82b8", sx, sy, T, T);
+      if (tint) fr(ctx, "rgba(18,52,92,0.22)", sx, sy, T, T);
+      if (!isShore && (r * 3 + c * 5) % 6 === 0) {
         const p = osc(t, 2.4, r * 0.8 + c * 1.1), gx = sx + 6 + (tileHash(r, c, 17) % 10), gy = sy + 8 + (tileHash(r, c, 23) % 10);
         fr(ctx, `rgba(224,246,255,${(0.12 + 0.18 * p).toFixed(2)})`, gx, gy, 10, 2);
         fr(ctx, `rgba(255,255,255,${(0.10 + 0.15 * p).toFixed(2)})`, gx + 3, gy, 4, 1);
       }
     }
+    if (!nW) { fr(ctx, "rgba(210,242,255,0.42)", sx, sy + 3, T, 2); fr(ctx, "rgba(20,56,92,0.20)", sx, sy + 5, T, 3); }
+    if (!sW) fr(ctx, "rgba(210,242,255,0.34)", sx, sy + T - 5, T, 2);
+    if (!wW) fr(ctx, "rgba(210,242,255,0.38)", sx + 3, sy, 2, T);
+    if (!eW) fr(ctx, "rgba(210,242,255,0.30)", sx + T - 5, sy, 2, T);
+    ctx.restore();
+    if (isShore) {
+      ctx.save(); ctx.strokeStyle = "rgba(232,248,255,0.62)"; ctx.lineWidth = 2;
+      strokeShoreEdges(ctx, sx, sy, 3, 9, nW, sW, wW, eW); ctx.restore();
+    }
+    const drawConcave = (cx, cy, a0, a1) => {
+      drawInnerCornerCap(ctx, "rgba(224,246,255,0.38)", cx, cy, 8, a0, a1);
+      drawInnerCornerCap(ctx, prof.fc, cx, cy, 6.5, a0, a1);
+    };
+    if (nW && wW && !nwW) drawConcave(sx, sy, 0, Math.PI * 0.5);
+    if (nW && eW && !neW) drawConcave(sx + T, sy, Math.PI * 0.5, Math.PI);
+    if (sW && eW && !seW) drawConcave(sx + T, sy + T, Math.PI, Math.PI * 1.5);
+    if (sW && wW && !swW) drawConcave(sx, sy + T, Math.PI * 1.5, Math.PI * 2);
     const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) {
       if (list[i].type === "icebergs") drawIceberg(ctx, sx, sy, r, c, t, list[i].item);
@@ -364,7 +445,7 @@
     }
   }
 
-  /* 5. PONTS AUTO-ORIENTÉS (BOIS, MINE, PIERRE DE GIVRE) */
+  /* 5. PONTS AUTO-ORIENTÉS (BOIS UNIFIÉ, MINE, PIERRE DE GIVRE) */
   function analyzeBridgeAxis(s, r, c) {
     if (!s) return { horiz: false, nBr: false, sBr: false, wBr: false, eBr: false, nHaz: false, sHaz: false, wHaz: true, eHaz: true, meta: null };
     const nBr = getCell(s, r - 1, c) === T_BRIDGE, sBr = getCell(s, r + 1, c) === T_BRIDGE;
@@ -382,44 +463,78 @@
     const horiz = meta && meta.orient ? meta.orient === "h" : (vB === 2 && hB < 2 ? false : hB === 2 && vB < 2 ? true : rB - rT > cR - cL ? false : cR - cL > rB - rT ? true : (wHaz || eHaz) && !(nHaz || sHaz) ? false : (nHaz || sHaz) && !(wHaz || eHaz) ? true : hB > vB);
     return { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta };
   }
+  function drawWoodDeck(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
+    fr(ctx, "#5e3c24", sx, sy, T, T);
+    if (!horiz) {
+      for (let py = 0; py < T; py += 8) {
+        fr(ctx, ((py / 8 + r) & 1) ? "#966944" : "#855b39", sx, sy + py + 1, T, 6);
+        fr(ctx, "#d6eaf8", sx, sy + py + 1, T, 1);
+        fr(ctx, "#3d2516", sx + 6, sy + py + 3, 2, 2); ctx.fillRect(sx + T - 8, sy + py + 3, 2, 2);
+      }
+      if (wHaz) { fr(ctx, "#362013", sx, sy, 4, T); fr(ctx, "#b08256", sx + 1, sy, 2, T); fr(ctx, "#e2f2ff", sx, sy, 1, T); }
+      if (eHaz) { fr(ctx, "#362013", sx + T - 4, sy, 4, T); fr(ctx, "#8a5c38", sx + T - 3, sy, 2, T); fr(ctx, "#cfe6f7", sx + T - 1, sy, 1, T); }
+      if (!nBr && !nHaz) { fr(ctx, "#4a2e1a", sx, sy, T, 3); fr(ctx, "#8a5e3b", sx, sy + 1, T, 1); fr(ctx, "#e6f4ff", sx + 2, sy, T - 4, 1); }
+      if (!sBr && !sHaz) { fr(ctx, "#4a2e1a", sx, sy + T - 3, T, 3); fr(ctx, "#8a5e3b", sx, sy + T - 2, T, 1); fr(ctx, "#e6f4ff", sx + 2, sy + T - 1, T - 4, 1); }
+      const post = (py) => { if (wHaz) { fr(ctx, "#362013", sx, py, 6, 6); fr(ctx, "#b08256", sx + 1, py + 1, 4, 4); fr(ctx, "#e6f4ff", sx + 1, py, 4, 1); } if (eHaz) { fr(ctx, "#362013", sx + T - 6, py, 6, 6); fr(ctx, "#9c7048", sx + T - 5, py + 1, 4, 4); fr(ctx, "#e6f4ff", sx + T - 5, py, 4, 1); } };
+      if (!nBr && (wHaz || eHaz)) post(sy);
+      if (!sBr && (wHaz || eHaz)) post(sy + T - 6);
+    } else {
+      for (let px = 0; px < T; px += 8) {
+        fr(ctx, ((px / 8 + c) & 1) ? "#966944" : "#855b39", sx + px + 1, sy, 6, T);
+        fr(ctx, "#d6eaf8", sx + px + 1, sy, 6, 1);
+        fr(ctx, "#3d2516", sx + px + 3, sy + 6, 2, 2); ctx.fillRect(sx + px + 3, sy + T - 8, 2, 2);
+      }
+      if (nHaz) { fr(ctx, "#362013", sx, sy, T, 4); fr(ctx, "#b08256", sx, sy + 1, T, 2); fr(ctx, "#e2f2ff", sx, sy, T, 1); }
+      if (sHaz) { fr(ctx, "#362013", sx, sy + T - 4, T, 4); fr(ctx, "#8a5c38", sx, sy + T - 3, T, 2); fr(ctx, "#cfe6f7", sx, sy + T - 1, T, 1); }
+      if (!wBr && !wHaz) { fr(ctx, "#4a2e1a", sx, sy, 3, T); fr(ctx, "#8a5e3b", sx + 1, sy, 1, T); fr(ctx, "#e6f4ff", sx, sy + 2, 1, T - 4); }
+      if (!eBr && !eHaz) { fr(ctx, "#4a2e1a", sx + T - 3, sy, 3, T); fr(ctx, "#8a5e3b", sx + T - 2, sy, 1, T); fr(ctx, "#e6f4ff", sx + T - 1, sy + 2, 1, T - 4); }
+      const post = (px) => { if (nHaz) { fr(ctx, "#362013", px, sy, 6, 6); fr(ctx, "#b08256", px + 1, sy + 1, 4, 4); fr(ctx, "#e6f4ff", px + 1, sy, 4, 1); } if (sHaz) { fr(ctx, "#362013", px, sy + T - 6, 6, 6); fr(ctx, "#9c7048", px + 1, sy + T - 5, 4, 4); fr(ctx, "#e6f4ff", px + 1, sy + T - 1, 4, 1); } };
+      if (!wBr && (nHaz || sHaz)) post(sx);
+      if (!eBr && (nHaz || sHaz)) post(sx + T - 6);
+    }
+  }
   function drawGlacierBridge(ctx, sx, sy, r, c, t, nb, th, s) {
-    drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s);
+    drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s, true);
     const { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta } = analyzeBridgeAxis(s, r, c);
     const style = (meta && meta.style) || getProf(th).bridge;
     if (style === "ice_stone" || style === "stone") {
       if (!spr(ctx, F_FICE[(r + c) % 4], sx, sy, T, T)) fr(ctx, "#8ab4d6", sx, sy, T, T);
       fr(ctx, "rgba(218,240,255,0.22)", sx, sy, T, T);
-      fr(ctx, "rgba(28,56,88,0.24)", sx, sy + 15, T, 1); ctx.fillRect(sx + 15, sy, 1, T);
+      fr(ctx, "rgba(28,56,88,0.20)", sx, sy + 15, T, 1); ctx.fillRect(sx + 15, sy, 1, T);
       const pH = (y, top) => { fr(ctx, "#203b57", sx, y, T, 5); fr(ctx, "#6e9dc2", sx, top ? y + 1 : y, T, 2); fr(ctx, "#d2ecff", sx + 2, top ? y + 1 : y, 10, 1); ctx.fillRect(sx + 20, top ? y + 1 : y, 10, 1); };
       const pV = (x, lf) => { fr(ctx, "#203b57", x, sy, 5, T); fr(ctx, "#6e9dc2", lf ? x + 1 : x, sy, 2, T); fr(ctx, "#d2ecff", lf ? x + 1 : x, sy + 2, 1, 10); ctx.fillRect(lf ? x + 1 : x, sy + 20, 1, 10); };
       if (nHaz) pH(sy, true); if (sHaz) pH(sy + T - 5, false); if (wHaz) pV(sx, true); if (eHaz) pV(sx + T - 5, false);
-    } else if (style === "mine" && !horiz && spr(ctx, `g6.mbridge_${!sBr ? "b" : "t"}${!wBr ? "0" : !eBr ? "2" : "1"}`, sx, sy, T, T)) {
-      ctx.fillStyle = "#243140"; if (wHaz) ctx.fillRect(sx, sy, 3, T); if (eHaz) ctx.fillRect(sx + T - 3, sy, 3, T);
-    } else if (!horiz) {
-      const row = (!nBr && !sBr) ? "" : !nBr ? "t" : !sBr ? "b" : "", col = !wBr ? "l" : !eBr ? "r" : (row ? "" : "c");
-      if (!spr(ctx, `g6.bridge_${row}${col}`, sx, sy, T, T) && !spr(ctx, `g6.bridge_${col || "c"}`, sx, sy, T, T)) {
-        fr(ctx, "#7a5335", sx, sy, T, T); ctx.fillStyle = "#9e714c";
-        for (let py = 0; py < T; py += 8) ctx.fillRect(sx + 2, sy + py + 1, T - 4, 6);
-      }
-      if (wHaz) { fr(ctx, "#362013", sx, sy, 4, T); fr(ctx, "#a3734a", sx + 1, sy, 2, T); if (!nBr || !sBr) fr(ctx, "#52321b", sx, !nBr ? sy : sy + T - 5, 5, 5); }
-      if (eHaz) { fr(ctx, "#362013", sx + T - 4, sy, 4, T); fr(ctx, "#a3734a", sx + T - 3, sy, 2, T); if (!nBr || !sBr) fr(ctx, "#52321b", sx + T - 5, !nBr ? sy : sy + T - 5, 5, 5); }
-    } else {
-      fr(ctx, "#5e3c24", sx, sy, T, T);
-      for (let px = 0; px < T; px += 8) {
-        fr(ctx, ((px / 8 + c) & 1) ? "#966944" : "#855b39", sx + px + 1, sy + 2, 6, T - 4);
-        fr(ctx, "#c9dceb", sx + px + 1, sy + 2, 6, 2);
-        fr(ctx, "#3d2516", sx + px + 2, sy + 7, 2, 2); ctx.fillRect(sx + px + 2, sy + T - 9, 2, 2);
-      }
-      if (nHaz) { fr(ctx, "#362013", sx, sy, T, 4); fr(ctx, "#b08256", sx, sy + 1, T, 2); fr(ctx, "#e2f2ff", sx, sy, T, 1); }
-      if (sHaz) { fr(ctx, "#362013", sx, sy + T - 4, T, 4); fr(ctx, "#8a5c38", sx, sy + T - 3, T, 2); }
-      if (!wBr && (nHaz || sHaz)) { ctx.fillStyle = "#4d2f1a"; if (nHaz) ctx.fillRect(sx, sy, 5, 6); if (sHaz) ctx.fillRect(sx, sy + T - 6, 5, 6); }
-      if (!eBr && (nHaz || sHaz)) { ctx.fillStyle = "#4d2f1a"; if (nHaz) ctx.fillRect(sx + T - 5, sy, 5, 6); if (sHaz) ctx.fillRect(sx + T - 5, sy + T - 6, 5, 6); }
-    }
+      if (!nBr && !nHaz) fr(ctx, "rgba(232,248,255,0.48)", sx, sy, T, 2);
+      if (!sBr && !sHaz) fr(ctx, "rgba(232,248,255,0.42)", sx, sy + T - 2, T, 2);
+      if (!wBr && !wHaz) fr(ctx, "rgba(232,248,255,0.48)", sx, sy, 2, T);
+      if (!eBr && !eHaz) fr(ctx, "rgba(232,248,255,0.42)", sx + T - 2, sy, 2, T);
+    } else drawWoodDeck(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz);
     const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, th);
   }
 
-  /* 6. FALAISES, GROTTE BLEUE (Z4), REMPARTS (Z7/Z9) & MURS CHALET (Z8) */
+  /* 6. FALAISES PROPRES (SOMMET UNI, PAROI EN BAS), GROTTE BLEUE, REMPARTS & CHALET */
+  function drawGlacierCliffBase(ctx, sx, sy, r, c, s, opts) {
+    const o = opts || {}, th = o.th || _activeTheme, isIce = Boolean(o.isIce), hC = o.hC || 2;
+    const pal = o.pal || CLIFF_PAL[isIce ? (o.isRampart ? "rampart" : "icliff") : "scliff"];
+    const nW = s ? isWall(s, r - 1, c) : true, sW = s ? isWall(s, r + 1, c) : true;
+    const wW = s ? isWall(s, r, c - 1) : true, eW = s ? isWall(s, r, c + 1) : true;
+    if (!nW || !sW || !wW || !eW) drawGlacierFloor(ctx, sx, sy, r, c, th, s);
+    else fr(ctx, pal.top, sx, sy, T, T);
+    const pref = isIce ? (hC >= 4 ? "g6.icliff_h" : "g6.icliff") : (hC >= 4 ? "g6.scliff_h" : "g6.scliff");
+    const row = !sW ? "f" : !nW ? "t" : "m", col = !wW ? "l" : !eW ? "r" : "";
+    if (!spr(ctx, `${pref}_${row}${col}`, sx, sy, T, T) && !spr(ctx, `${pref}_${row}`, sx, sy, T, T)) {
+      fr(ctx, !sW ? pal.face : pal.top, sx, sy, T, T);
+    }
+    if (!nW && !sW) fr(ctx, pal.hi, sx, sy, T, 3);
+    if (nW && sW && wW && eW && tileHash(r, c, 739) % 11 === 0) {
+      fr(ctx, "rgba(255,255,255,0.28)", sx + 8 + (tileHash(r, c, 19) % 12), sy + 9 + (tileHash(r, c, 31) % 12), 4, 2);
+    }
+    if (!wW) fr(ctx, "rgba(235,248,255,0.28)", sx, sy, 2, T);
+    if (!eW) fr(ctx, pal.edge, sx + T - 2, sy, 2, T);
+    if (!sW) fr(ctx, pal.rim, sx, sy + T - 2, T, 2);
+    return { nW, sW, wW, eW, pal };
+  }
   function drawInteriorWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s) {
     const pal = CLIFF_PAL.interior, pref = (r <= 2 && c >= 9 && c <= 11) ? "g6.int_swall" : "g6.int_bwall";
     const s2W = s ? isWall(s, r + 2, c) : sW;
@@ -457,32 +572,18 @@
     if (s) { nW = isWall(s, r - 1, c); sW = isWall(s, r + 1, c); wW = isWall(s, r, c - 1); eW = isWall(s, r, c + 1); }
     if (th === "glacier_chalet") return drawInteriorWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);
     if (th === "glacier_caverne") return drawCaveWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);
-    const kind = getProf(th).wall || "scliff", pal = CLIFF_PAL[kind] || CLIFF_PAL.scliff;
-    const isRampart = kind === "rampart", isIce = kind === "icliff" || isRampart;
+    const kind = getProf(th).wall || "scliff", isRampart = kind === "rampart", isIce = kind === "icliff" || isRampart;
     const ch = th === "glacier_village" && s && s.landmarks && s.landmarks.chaletBuilding;
     if (ch && c >= ch.x0 && c <= ch.x1 && r >= ch.y0 && r <= ch.y1) {
       drawGlacierFloor(ctx, sx, sy, r, c, th, s); fr(ctx, "rgba(68,48,36,0.18)", sx, sy, T, T); return true;
     }
-    fr(ctx, pal.base, sx, sy, T, T);
     const cb = findBox(s && s.landmarks && s.landmarks.cliffHeights, r, c), hC = cb ? Math.max(1, Math.min(4, cb.h)) : 2;
-    const s2W = s ? isWall(s, r + 2, c) : sW;
-    const pref = isIce ? (hC >= 4 ? "g6.icliff_h" : (c % 6 >= 3 && !isRampart ? "g6.icliff_b" : "g6.icliff"))
-                       : (hC >= 3 ? "g6.scliff_h" : (c % 6 >= 3 ? "g6.scliff_b" : "g6.scliff"));
-    const col = !wW ? "l" : !eW ? "r" : "", row = !sW ? "f" : !s2W ? "b" : !nW ? "t" : "m";
-    if (!spr(ctx, `${pref}_${row}${col}`, sx, sy, T, T) && !spr(ctx, `${pref}_m`, sx, sy, T, T)) fr(ctx, !sW ? pal.face : !s2W ? pal.face2 : pal.top, sx, sy, T, T);
-    if (isRampart) {
+    drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce, isRampart, hC, th, pal: CLIFF_PAL[kind] || CLIFF_PAL.scliff });
+    if (isRampart && !sW) {
       fr(ctx, "rgba(22,54,92,0.22)", sx, sy, T, T);
-      if (!sW) {
-        fr(ctx, "rgba(18,40,68,0.34)", sx, sy + 10, T, 1); ctx.fillRect(sx, sy + 21, T, 1);
-        ctx.fillRect(sx + ((r & 1) ? 10 : 18), sy, 1, 10); ctx.fillRect(sx + ((r & 1) ? 20 : 8), sy + 10, 1, 11);
-        fr(ctx, "rgba(220,244,255,0.28)", sx, sy, T, 2);
-      }
-      if (!nW || (!s2W && sW)) { fr(ctx, pal.hi, sx + 2, sy, 10, 3); ctx.fillRect(sx + 20, sy, 10, 3); }
+      fr(ctx, "rgba(18,40,68,0.34)", sx, sy + 10, T, 1); ctx.fillRect(sx, sy + 21, T, 1);
+      fr(ctx, "rgba(220,244,255,0.28)", sx, sy, T, 2);
     }
-    if (!nW) fr(ctx, pal.hi, sx, sy, T, 2);
-    if (!wW) fr(ctx, "rgba(235,248,255,0.36)", sx, sy, 2, T);
-    if (!eW) fr(ctx, pal.edge, sx + T - 2, sy, 2, T);
-    if (!sW) fr(ctx, pal.rim, sx, sy + T - 2, T, 2);
     const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "crystals") drawCrystal(ctx, sx, sy, r, c, t, list[i].item, th);
     return true;
@@ -519,8 +620,14 @@
       ctx.fillStyle = "#6c87a3"; ctx.beginPath(); ctx.ellipse(sx + 16, sy + 18, 11, 8, 0, 0, Math.PI * 2); ctx.fill();
     }
   }
-  function drawTree(ctx, sx, sy, r, c, it, th, kindOverride) {
+  function drawTree(ctx, sx, sy, r, c, it, th, kindOverride, s) {
     const h = tileHash(r, c, 727), k = kindOverride || (it && it.kind) || "pine_snow";
+    let nearWall = false;
+    if (s && s.grid && k !== "flower" && k !== "bush") {
+      const H = s.grid.length, W = s.grid[0].length, cell = s.grid[r] && s.grid[r][c];
+      if (r <= 1 || c <= 1 || r >= H - 2 || c >= W - 2 || cell === T_WALL || cell === T_HAZARD) return;
+      nearWall = isWall(s, r - 1, c) || isWall(s, r, c - 1) || isWall(s, r, c + 1);
+    }
     if (k === "bush") {
       drawShadow(ctx, sx + 16, sy + 26, 10, 4, 0.22);
       if (!sprClean(ctx, F_BUSH[h % 4], sx + 2, sy + 2, 28, 28)) {
@@ -533,12 +640,19 @@
       sprClean(ctx, F_FLOWER[h % 6], sx + 6, sy - 6, 20, 36); return;
     }
     if (k === "tree_ice" || (th === "glacier_crevasses" && h % 3 === 0)) {
-      drawShadow(ctx, sx + 16, sy + 28, 13, 5, 0.28);
-      sprClean(ctx, F_TREE_I[h % 2], sx - 6, sy - 16, 44, 46); return;
+      const isB = (h & 1) === 1;
+      drawShadow(ctx, sx + 16, sy + 27, 13, 5, 0.26);
+      if (isB) sprClean(ctx, "g6.tree_ice_b", sx - 2, sy - 2, 36, 30);
+      else sprClean(ctx, "g6.tree_ice_a", sx - 3, sy - 14, 38, 44);
+      return;
     }
     if (k === "tree_bare") {
-      drawShadow(ctx, sx + 16, sy + 28, 12, 5, 0.24);
-      sprClean(ctx, F_TREE_B[h % 2], sx - 4, sy - 14, 40, 44); return;
+      drawShadow(ctx, sx + 16, sy + 27, 11, 4.5, 0.22);
+      sprClean(ctx, F_TREE_B[h % 2], sx - 2, sy - 8, 36, 36); return;
+    }
+    if (nearWall || k === "pine_sm") {
+      drawShadow(ctx, sx + 16, sy + 27, 9, 3.8, 0.24);
+      if (sprClean(ctx, F_PINE_S[h % 2], sx + 4, sy - 6, 24, 38)) return;
     }
     const mode = th === "glacier_foret" ? (h % 3 === 0 ? 2 : 1) : (h % 4 === 0 ? 2 : h % 5 === 0 ? 0 : 1);
     if (mode === 2) {
@@ -678,6 +792,7 @@
   function drawDockTile(ctx, sx, sy, r, c, dock) {
     fr(ctx, "#69452a", sx, sy, T, T);
     for (let py = 0; py < T; py += 8) { fr(ctx, ((py / 8 + r) & 1) ? "#8f6340" : "#7f5636", sx + 1, sy + py + 1, T - 2, 6); fr(ctx, "#b8d6ed", sx + 1, sy + py + 1, T - 2, 1); }
+    if (r === dock.y0) { fr(ctx, "#4a2e1a", sx, sy, T, 3); fr(ctx, "#8a5e3b", sx, sy + 1, T, 1); fr(ctx, "#e6f4ff", sx + 2, sy, T - 4, 1); }
     if (c === dock.x0) { fr(ctx, "#402817", sx, sy, 3, T); if (r === dock.y0 || r === dock.y1) fr(ctx, "#5c3b22", sx - 1, sy + 6, 7, 10); }
     if (c === dock.x1) { fr(ctx, "#402817", sx + T - 3, sy, 3, T); if (r === dock.y0 || r === dock.y1) fr(ctx, "#5c3b22", sx + T - 6, sy + 6, 7, 10); }
     if (r === dock.y1) fr(ctx, "#331e11", sx, sy + T - 3, T, 3);
@@ -831,10 +946,10 @@
   const DECAL_FN = {
     fences: (a) => drawFence(a.ctx, a.sx, a.sy, a.r, a.c, a.idx, a.th),
     guardrails: (a) => drawFence(a.ctx, a.sx, a.sy, a.r, a.c, a.idx, a.th),
-    trees: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
-    pines: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
-    bushes: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "bush"),
-    snowFlowers: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "flower"),
+    trees: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, null, a.s),
+    pines: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, null, a.s),
+    bushes: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "bush", a.s),
+    snowFlowers: (a) => drawTree(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "flower", a.s),
     boulders: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
     rocks: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th),
     iceBlocks: (a) => drawRock(a.ctx, a.sx, a.sy, a.r, a.c, a.it, a.th, "iceblock"),
@@ -870,7 +985,7 @@
     if (list) {
       for (let i = 0; i < list.length; i++) {
         const fn = DECAL_FN[list[i].type];
-        if (fn) fn({ ctx, sx, sy, r, c, t, it: list[i].item, idx, th, gb });
+        if (fn) fn({ ctx, sx, sy, r, c, t, it: list[i].item, idx, th, gb, s });
       }
     } else if (tile === T_FLOOR && (!idx || !idx.keepOut[c + "," + r])) drawScatter(ctx, sx, sy, r, c, th, s, idx);
     if (gb && gb.drawGroundDecal) gb.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th);
@@ -1024,9 +1139,10 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v76e", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v80l", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
+    traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawWoodDeck, drawGlacierCliffBase,
     drawGlacierFloor, drawGlacierPath, drawGlacierWater, drawGlacierBridge,
     drawGlacierWall, drawPassageMarker, drawRock, drawTree, drawCrystal,
     drawLantern, drawBrazier, drawSign, drawFence, drawPillar, drawProp

@@ -75,18 +75,16 @@
   }
 
   /* 1. FAILLE GLACIAIRE ABYSSALE (T_HAZARD) */
-  function drawCrevasseChasm(ctx, sx, sy, r, c, t, s) {
+  function drawCrevasseChasm(ctx, sx, sy, r, c, t, s, skipLedges) {
     const nH = isChasm(s, r - 1, c), sH = isChasm(s, r + 1, c);
     const wH = isChasm(s, r, c - 1), eH = isChasm(s, r, c + 1);
     const h = tileHash(r, c, 331), p = osc(t, 1.7, r * 0.45 + c * 0.35);
 
-    // Profondeur graduée selon la proximité du bord Nord
     const n2H = isChasm(s, r - 2, c);
     if (!nH) fr(ctx, P.ab2, sx, sy, T, T);
     else if (!n2H) fr(ctx, P.ab1, sx, sy, T, T);
     else fr(ctx, P.ab0, sx, sy, T, T);
 
-    // Strates verticales & veines de glace abyssale profondes
     fr(ctx, nH ? "rgba(16,52,88,0.42)" : "rgba(38,104,158,0.45)", sx + (h % 7), sy, 2, T);
     fr(ctx, "rgba(8,26,48,0.55)", sx + 14 + ((h >>> 3) % 8), sy, 3, T);
     if ((h % 3) === 0) {
@@ -98,14 +96,13 @@
       ctx.lineTo(sx + 8 + ((h >>> 2) % 14), sy + 30);
       ctx.stroke();
     }
-    // Éclats cristallins flottant loin en contrebas
     if (h % 5 === 0 && nH && sH) {
       const ly = sy + 10 + ((h >>> 5) % 14);
       fr(ctx, `rgba(125,211,252,${(0.14 + 0.18 * p).toFixed(2)})`, sx + 8 + (h % 12), ly, 6, 2);
       fr(ctx, `rgba(224,247,255,${(0.12 + 0.15 * p).toFixed(2)})`, sx + 10 + (h % 12), ly, 2, 1);
     }
+    if (skipLedges) return;
 
-    // Paroi Nord plongeant dans la faille (strate neige → glace claire → glace sombre → abysse)
     if (!nH) {
       fr(ctx, P.snow0, sx, sy, T, 3);
       fr(ctx, P.snow1, sx, sy + 3, T, 2);
@@ -113,12 +110,10 @@
       fr(ctx, P.ice1, sx, sy + 9, T, 7);
       fr(ctx, P.ice2, sx, sy + 16, T, 7);
       fr(ctx, P.ice3, sx, sy + 23, T, 5);
-      // Facettes verticales de la paroi de glace
       for (let fx = 0; fx < T; fx += 8) {
         const fh = tileHash(r, c + fx, 419);
         fr(ctx, (fh & 1) ? "rgba(230,247,255,0.22)" : "rgba(10,30,52,0.26)", sx + fx, sy + 5, 4, 18);
         fr(ctx, "rgba(12,34,58,0.40)", sx + fx + 4, sy + 9, 1, 14);
-        // Glaçons suspendus sous la corniche
         const len = 3 + (fh % 6);
         fr(ctx, P.iceHi, sx + fx + 2, sy + 5, 2, 2);
         fr(ctx, P.ice0, sx + fx + 2, sy + 7, 1, len);
@@ -129,21 +124,18 @@
       ctx.fillStyle = sh;
       ctx.fillRect(sx, sy + 24, T, 8);
     }
-    // Paroi latérale Ouest
     if (!wH) {
       fr(ctx, P.snow1, sx, sy, 3, T);
       fr(ctx, P.ice0, sx + 3, sy, 3, T);
       fr(ctx, P.ice1, sx + 6, sy, 3, T);
       fr(ctx, "rgba(14,42,70,0.45)", sx + 9, sy, 3, T);
     }
-    // Paroi latérale Est
     if (!eH) {
       fr(ctx, "rgba(5,15,30,0.46)", sx + T - 12, sy, 4, T);
       fr(ctx, P.ice2, sx + T - 8, sy, 3, T);
       fr(ctx, P.ice1, sx + T - 5, sy, 2, T);
       fr(ctx, P.snow1, sx + T - 3, sy, 3, T);
     }
-    // Rebord Sud en contrebas
     if (!sH) {
       fr(ctx, "rgba(5,15,30,0.52)", sx, sy + T - 7, T, 3);
       fr(ctx, P.ice2, sx, sy + T - 4, T, 2);
@@ -154,19 +146,18 @@
   /* 2. PONTS : PASSERELLE SUSPENDUE ALPINE & ARCHE DE GLACE SCULPTÉE */
   function drawRopeBridge(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
     if (!horiz) {
-      // Ombre portée dans la faille
       fr(ctx, "rgba(4,12,24,0.48)", sx + 4, sy, T - 4, T);
-      // Câbles porteurs sous les planches
       fr(ctx, P.wood0, sx + 4, sy, 3, T);
       fr(ctx, P.wood0, sx + T - 7, sy, 3, T);
-      for (let py = 1; py < T; py += 6) {
+      for (let py = 0; py < T; py += 6) {
         const wob = ((r * 3 + py) & 1);
         fr(ctx, P.wood0, sx + 2, sy + py, T - 4, 5);
         fr(ctx, ((py / 6 + r) & 1) ? P.wood2 : P.wood1, sx + 3, sy + py + 1, T - 6, 3);
         fr(ctx, P.wood3, sx + 4, sy + py + 1, T - 8 - wob, 1);
         if ((tileHash(r, c + py, 509) % 3) === 0) fr(ctx, P.snow0, sx + 3 + (wob * 3), sy + py + 1, 7, 1);
       }
-      // Cordages latéraux doubles + nœuds verticaux
+      if (!nBr && !nHaz) { fr(ctx, P.wood0, sx, sy, T, 4); fr(ctx, P.wood2, sx + 1, sy + 1, T - 2, 2); fr(ctx, P.snow0, sx + 2, sy, T - 4, 1); }
+      if (!sBr && !sHaz) { fr(ctx, P.wood0, sx, sy + T - 4, T, 4); fr(ctx, P.wood2, sx + 1, sy + T - 3, T - 2, 2); fr(ctx, P.snow0, sx + 2, sy + T - 1, T - 4, 1); }
       if (wHaz) {
         fr(ctx, P.rope0, sx, sy, 3, T);
         fr(ctx, P.rope1, sx + 1, sy, 1, T);
@@ -186,16 +177,17 @@
         }
       }
     } else {
-      // Ombre portée sous la passerelle horizontale
       fr(ctx, "rgba(4,12,24,0.48)", sx, sy + 5, T, T - 4);
       fr(ctx, P.wood0, sx, sy + 4, T, 3);
       fr(ctx, P.wood0, sx, sy + T - 7, T, 3);
-      for (let px = 1; px < T; px += 6) {
+      for (let px = 0; px < T; px += 6) {
         fr(ctx, P.wood0, sx + px, sy + 2, 5, T - 4);
         fr(ctx, ((px / 6 + c) & 1) ? P.wood2 : P.wood1, sx + px + 1, sy + 3, 3, T - 6);
         fr(ctx, P.wood3, sx + px + 1, sy + 3, 1, T - 8);
         if ((tileHash(r + px, c, 521) % 3) === 0) fr(ctx, P.snow0, sx + px + 1, sy + 3, 3, 4);
       }
+      if (!wBr && !wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood2, sx + 1, sy + 1, 2, T - 2); fr(ctx, P.snow0, sx, sy + 2, 1, T - 4); }
+      if (!eBr && !eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood2, sx + T - 3, sy + 1, 2, T - 2); fr(ctx, P.snow0, sx + T - 1, sy + 2, 1, T - 4); }
       if (nHaz) {
         fr(ctx, P.rope0, sx, sy, T, 3);
         fr(ctx, P.rope1, sx, sy + 1, T, 1);
@@ -254,7 +246,7 @@
   function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s) {
     if (!s || (tile !== T_HAZARD && tile !== T_BRIDGE)) return false;
     const t = (rc && rc.t) || 0;
-    drawCrevasseChasm(ctx, sx, sy, r, c, t, s);
+    drawCrevasseChasm(ctx, sx, sy, r, c, t, s, tile === T_BRIDGE);
     if (tile === T_HAZARD) {
       const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
       if (list) for (let i = 0; i < list.length; i++) {
@@ -280,28 +272,15 @@
   function drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
     if (!s || isEdgeOpening(s, r, c)) return false;
     const wn = isWall(s, r - 1, c), ws = isWall(s, r + 1, c);
-    const ww = isWall(s, r, c - 1), we = isWall(s, r, c + 1);
-    const s2W = isWall(s, r + 2, c);
     const cb = findBox(s.landmarks && s.landmarks.cliffHeights, r, c);
     const hC = cb ? Math.max(2, Math.min(4, cb.h)) : 2;
-    const pref = hC >= 4 ? "g6.icliff_h" : (c % 6 >= 3 ? "g6.icliff_b" : "g6.icliff");
-    const col = !ww ? "l" : !we ? "r" : "", row = !ws ? "f" : !s2W ? "b" : !wn ? "t" : "m";
-
-    fr(ctx, P.ab1, sx, sy, T, T);
-    if (!spr(ctx, `${pref}_${row}${col}`, sx, sy, T, T) && !spr(ctx, `${pref}_m`, sx, sy, T, T)) {
-      fr(ctx, !ws ? P.ice2 : !s2W ? P.ice1 : P.snow1, sx, sy, T, T);
-    }
-    // Teinte plus profonde sur les hauts escarpements pour bien lire les paliers
-    if (hC >= 4) fr(ctx, "rgba(18,52,92,0.22)", sx, sy, T, T);
-    else if (hC === 3) fr(ctx, "rgba(38,94,148,0.12)", sx, sy, T, T);
-
-    // Corniche enneigée supérieure
+    if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_crevasses" });
+    else fr(ctx, !ws ? P.ice2 : P.snow1, sx, sy, T, T);
     if (!wn) {
       fr(ctx, P.snow0, sx, sy, T, 3);
       fr(ctx, P.snow1, sx, sy + 3, T, 2);
       fr(ctx, P.ice0, sx, sy + 5, T, 1);
     }
-    // Face Sud : strates horizontales + glaçons suspendus
     if (!ws) {
       const fh = tileHash(r, c, 601);
       fr(ctx, P.iceHi, sx, sy, T, 2);
@@ -319,11 +298,7 @@
         fr(ctx, "rgba(218,244,255,0.26)", sx + 3, sy + 4, 8, 16);
         fr(ctx, "rgba(218,244,255,0.18)", sx + 19, sy + 7, 6, 12);
       }
-    } else if (!s2W) {
-      fr(ctx, "rgba(232,248,255,0.28)", sx, sy, T, 2);
     }
-    if (!ww) fr(ctx, "rgba(232,248,255,0.42)", sx, sy, 2, T);
-    if (!we) fr(ctx, "rgba(14,34,58,0.42)", sx + T - 2, sy, 2, T);
     void nW; void sW; void wW; void eW; void t;
     return true;
   }

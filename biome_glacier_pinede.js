@@ -80,23 +80,26 @@
   }
 
   /* 1. GRAND LAC GELÉ STRATIFIÉ (T_HAZARD) */
-  function drawFrozenLakeTile(ctx, sx, sy, r, c, t, s) {
+  function drawFrozenLakeTile(ctx, sx, sy, r, c, t, s, isBridge) {
     const nL = isLake(s, r - 1, c), sL = isLake(s, r + 1, c);
     const wL = isLake(s, r, c - 1), eL = isLake(s, r, c + 1);
     const pos = (!nL && !wL) ? "tl" : (!nL && !eL) ? "tr" : (!sL && !wL) ? "bl" : (!sL && !eL) ? "br"
       : !nL ? "t" : !sL ? "b" : !wL ? "l" : !eL ? "r" : "c";
     const h = tileHash(r, c, 389), p = osc(t, 1.5, r * 0.55 + c * 0.42);
     const deep = nL && sL && wL && eL && isLake(s, r - 2, c) && isLake(s, r + 2, c);
+    if (isBridge) {
+      if (!spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) fr(ctx, P.lkMid, sx, sy, T, T);
+      fr(ctx, "rgba(32,96,144,0.18)", sx, sy, T, T);
+      return;
+    }
 
-    // Base glace du lac (atlas g6.lake_ice_* + teinte stratifiée)
     if (!spr(ctx, "g6.lake_ice_" + pos, sx, sy, T, T) && !spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) {
       fr(ctx, deep ? P.lkDeep : pos === "c" ? P.lkMid : P.lkEdge, sx, sy, T, T);
     }
     if (deep) fr(ctx, "rgba(14,50,86,0.34)", sx, sy, T, T);
     else if (pos === "c") fr(ctx, "rgba(32,96,144,0.18)", sx, sy, T, T);
-    else fr(ctx, "rgba(145,212,246,0.16)", sx, sy, T, T);
+    else fr(ctx, "rgba(145,212,246,0.12)", sx, sy, T, T);
 
-    // Fissures & veines fines sous la surface glacée
     if ((h % 4) === 0) {
       ctx.strokeStyle = P.lkCrack; ctx.lineWidth = 1;
       ctx.beginPath();
@@ -110,43 +113,35 @@
       ctx.moveTo(sx + 3, sy + 20); ctx.lineTo(sx + 14, sy + 12); ctx.lineTo(sx + 29, sy + 18);
       ctx.stroke();
     }
-
-    // Bulles d'air figées sous la glace
     if ((h % 3) === 0 && nL && sL) {
       const bx = sx + 6 + (h % 18), by = sy + 6 + ((h >>> 5) % 18);
       el(ctx, "rgba(218,244,255,0.28)", bx, by, 2.5, 1.8);
       el(ctx, "rgba(255,255,255,0.42)", bx - 0.5, by - 0.5, 1, 0.7);
       if ((h & 1) === 0) el(ctx, "rgba(205,238,255,0.22)", bx + 6, by + 4, 1.4, 1);
     }
-
-    // Reflets spéculaires lents glissant sur la glace
     if (pos === "c" && p > 0.64) {
       const a = ((p - 0.64) * 0.92).toFixed(2);
       fr(ctx, `rgba(235,250,255,${a})`, sx + 5 + (h % 8), sy + 9 + ((h >>> 4) % 8), 11, 2);
       fr(ctx, `rgba(255,255,255,${a})`, sx + 9 + (h % 6), sy + 13 + ((h >>> 4) % 6), 6, 1);
     }
-
-    // Berges enneigées nettes & tranche de glace
+    const px0 = wL ? 0 : 6, px1 = eL ? 0 : 6, py0 = nL ? 0 : 6, py1 = sL ? 0 : 6;
     if (!nL) {
-      fr(ctx, P.sn0, sx, sy, T, 3);
-      fr(ctx, P.sn1, sx, sy + 3, T, 2);
-      fr(ctx, P.lkHi, sx, sy + 5, T, 2);
-      fr(ctx, "rgba(18,52,86,0.34)", sx, sy + 7, T, 4);
+      fr(ctx, P.sn0, sx + px0, sy, T - px0 - px1, 3);
+      fr(ctx, P.lkHi, sx + px0, sy + 3, T - px0 - px1, 2);
+      fr(ctx, "rgba(18,52,86,0.24)", sx + px0, sy + 5, T - px0 - px1, 3);
     }
     if (!sL) {
-      fr(ctx, "rgba(18,52,86,0.28)", sx, sy + T - 7, T, 2);
-      fr(ctx, P.lkHi, sx, sy + T - 5, T, 2);
-      fr(ctx, P.sn1, sx, sy + T - 3, T, 3);
+      fr(ctx, "rgba(18,52,86,0.22)", sx + px0, sy + T - 6, T - px0 - px1, 2);
+      fr(ctx, P.lkHi, sx + px0, sy + T - 4, T - px0 - px1, 2);
+      fr(ctx, P.sn1, sx + px0, sy + T - 2, T - px0 - px1, 2);
     }
     if (!wL) {
-      fr(ctx, P.sn0, sx, sy, 3, T);
-      fr(ctx, P.lkHi, sx + 3, sy, 2, T);
-      fr(ctx, "rgba(18,52,86,0.22)", sx + 5, sy, 3, T);
+      fr(ctx, P.sn0, sx, sy + py0, 3, T - py0 - py1);
+      fr(ctx, P.lkHi, sx + 3, sy + py0, 2, T - py0 - py1);
     }
     if (!eL) {
-      fr(ctx, "rgba(18,52,86,0.22)", sx + T - 8, sy, 3, T);
-      fr(ctx, P.lkHi, sx + T - 5, sy, 2, T);
-      fr(ctx, P.sn1, sx + T - 3, sy, 3, T);
+      fr(ctx, P.lkHi, sx + T - 5, sy + py0, 2, T - py0 - py1);
+      fr(ctx, P.sn1, sx + T - 3, sy + py0, 3, T - py0 - py1);
     }
   }
 
@@ -156,27 +151,19 @@
     const wBr = getCell(s, r, c - 1) === T_BRIDGE, eBr = getCell(s, r, c + 1) === T_BRIDGE;
     const h = tileHash(r, c, 541);
 
-    // Ombre portée du pont sur la glace
-    fr(ctx, "rgba(8,26,48,0.40)", sx, sy + 4, T, T - 3);
-    // Longerons de support sous les planches
-    fr(ctx, P.wd0, sx, sy + 3, T, 4);
-    fr(ctx, P.wd0, sx, sy + T - 7, T, 4);
-
-    // Planches de cèdre verticales enneigées + têtes de clous
+    fr(ctx, P.wd0, sx, sy, T, T);
     for (let px = 0; px < T; px += 8) {
       const alt = ((px / 8 + c) & 1);
-      fr(ctx, P.wd0, sx + px, sy + 2, 8, T - 4);
-      fr(ctx, alt ? P.wd3 : P.wd2, sx + px + 1, sy + 3, 6, T - 6);
-      fr(ctx, P.wdHi, sx + px + 1, sy + 3, 2, T - 8);
-      // Têtes de clous
+      fr(ctx, P.wd0, sx + px, sy, 8, T);
+      fr(ctx, alt ? P.wd3 : P.wd2, sx + px + 1, sy + 1, 6, T - 2);
+      fr(ctx, P.wdHi, sx + px + 1, sy + 1, 2, T - 4);
       fr(ctx, P.iron, sx + px + 3, sy + 7, 2, 2);
       fr(ctx, P.iron, sx + px + 3, sy + T - 9, 2, 2);
-      // Traces de neige accumulée sur les bords des planches
-      if (((h + px) % 3) !== 0) fr(ctx, P.sn0, sx + px + 1, sy + 3, 6, 3);
+      if (((h + px) % 3) !== 0) fr(ctx, P.sn0, sx + px + 1, sy + 2, 6, 3);
       if (sHaz && ((h + px) & 1)) fr(ctx, P.sn1, sx + px + 1, sy + T - 6, 5, 2);
     }
-
-    // Rambardes de rondins enneigées côté Nord & Sud donnant sur la glace
+    if (!wBr) { fr(ctx, P.wd0, sx, sy, 3, T); fr(ctx, P.wd2, sx + 1, sy, 1, T); fr(ctx, P.sn0, sx, sy + 2, 1, T - 4); }
+    if (!eBr) { fr(ctx, P.wd0, sx + T - 3, sy, 3, T); fr(ctx, P.wd2, sx + T - 2, sy, 1, T); fr(ctx, P.sn0, sx + T - 1, sy + 2, 1, T - 4); }
     if (nHaz) {
       fr(ctx, P.wd0, sx, sy, T, 5);
       fr(ctx, P.wd2, sx, sy + 1, T, 3);
@@ -187,8 +174,6 @@
       fr(ctx, P.wd2, sx, sy + T - 4, T, 3);
       fr(ctx, P.sn1, sx, sy + T - 5, T, 1);
     }
-
-    // Poteaux d'ancrage aux extrémités et tous les 4 pas
     const drawPost = (px, py) => {
       fr(ctx, "rgba(186,232,255,0.34)", px - 1, py + 5, 9, 3);
       fr(ctx, P.wd0, px, py, 7, 8);
@@ -199,8 +184,6 @@
     if (nHaz && (!eBr || (c + 1) % 4 === 0)) drawPost(sx + T - 7, sy);
     if (sHaz && (!wBr || c % 4 === 0)) drawPost(sx, sy + T - 8);
     if (sHaz && (!eBr || (c + 1) % 4 === 0)) drawPost(sx + T - 7, sy + T - 8);
-
-    // Lanternes éventuelles sur la tuile de pont
     const idx = GH.getLmIndex && GH.getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) {
       for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, "glacier_foret");
@@ -210,7 +193,7 @@
   function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s) {
     if (!s || (tile !== T_HAZARD && tile !== T_BRIDGE)) return false;
     const t = (rc && rc.t) || 0;
-    drawFrozenLakeTile(ctx, sx, sy, r, c, t, s);
+    drawFrozenLakeTile(ctx, sx, sy, r, c, t, s, tile === T_BRIDGE);
     if (tile === T_BRIDGE) drawPinedeBridge(ctx, sx, sy, r, c, t, s);
     void nb;
     return true;

@@ -150,19 +150,25 @@
   }
 
   /* 3. SOLS, EAU MARINE & PONTS */
-  function drawMarineWater(ctx, sx, sy, r, c, t, nb, s) {
+  function drawMarineWater(ctx, sx, sy, r, c, t, nb, s, isBridge) {
     const f = Math.floor((t || 0) * 2.6) & 3;
+    if (isBridge) {
+      if (!spr(ctx, `g6.water2_c_${f}`, sx, sy, T, T)) fr(ctx, P.sea0, sx, sy, T, T);
+      fr(ctx, "rgba(8,56,92,0.28)", sx, sy, T, T);
+      return;
+    }
+    drawCavernFloor(ctx, sx, sy, r, c, s);
     const nW = s ? isWater(s, r - 1, c) : Boolean(nb && (nb[0] === T_HAZARD || nb[0] === T_BRIDGE));
     const sW = s ? isWater(s, r + 1, c) : Boolean(nb && (nb[1] === T_HAZARD || nb[1] === T_BRIDGE));
     const wW = s ? isWater(s, r, c - 1) : Boolean(nb && (nb[2] === T_HAZARD || nb[2] === T_BRIDGE));
     const eW = s ? isWater(s, r, c + 1) : Boolean(nb && (nb[3] === T_HAZARD || nb[3] === T_BRIDGE));
-    const pos = ((!nW && !sW) || (!wW && !eW)) ? "c" : pick3x3(nW, sW, wW, eW);
-
-    fr(ctx, P.sea0, sx, sy, T, T);
-    if (!spr(ctx, `g6.water2_${pos}_${f}`, sx, sy, T, T)) spr(ctx, `g6.water2_c_${f}`, sx, sy, T, T);
+    const nwW = s ? isWater(s, r - 1, c - 1) : nW && wW, neW = s ? isWater(s, r - 1, c + 1) : nW && eW;
+    const swW = s ? isWater(s, r + 1, c - 1) : sW && wW, seW = s ? isWater(s, r + 1, c + 1) : sW && eW;
+    const isShore = !nW || !sW || !wW || !eW;
+    ctx.save();
+    if (isShore && GH.traceRoundedCell) { GH.traceRoundedCell(ctx, sx, sy, 3, 9, nW, sW, wW, eW); ctx.clip(); }
+    if (!spr(ctx, `g6.water2_c_${f}`, sx, sy, T, T)) fr(ctx, P.sea0, sx, sy, T, T);
     fr(ctx, "rgba(8,56,92,0.28)", sx, sy, T, T);
-
-    // Caustiques sous-marines animées (reflets aigue-marine)
     const ca = osc(t, 2.2, r * 0.8 + c * 0.6);
     if (ca > 0.35) {
       const a = ((ca - 0.35) * 0.24).toFixed(3);
@@ -170,18 +176,24 @@
       fr(ctx, `rgba(103,232,249,${a})`, sx + 5 + ox, sy + 7, 13, 2);
       fr(ctx, `rgba(167,243,208,${a})`, sx + 12 - ox * 0.7, sy + 19, 10, 2);
     }
-
-    // Écume bioluminescente le long des rives
-    const foam = (0.34 + 0.14 * osc(t, 2.7, r * 0.5 + c * 0.7)).toFixed(2);
-    if (!nW) { fr(ctx, `rgba(165,243,252,${foam})`, sx, sy, T, 2); fr(ctx, "rgba(10,32,56,0.26)", sx, sy + 2, T, 3); }
-    if (!sW) fr(ctx, `rgba(125,211,252,${foam})`, sx, sy + T - 2, T, 2);
-    if (!wW) fr(ctx, `rgba(165,243,252,${foam})`, sx, sy, 2, T);
-    if (!eW) fr(ctx, `rgba(125,211,252,${foam})`, sx + T - 2, sy, 2, T);
-
-    // Ombre sous une paroi Nord
+    if (!nW) fr(ctx, "rgba(10,32,56,0.26)", sx, sy + 3, T, 3);
     if (s && isWall(s, r - 1, c)) fr(ctx, "rgba(6,16,32,0.44)", sx, sy, T, 8);
-
-    // Bassins de cascades & props aquatiques
+    ctx.restore();
+    if (isShore && GH.strokeShoreEdges) {
+      const foam = (0.42 + 0.16 * osc(t, 2.7, r * 0.5 + c * 0.7)).toFixed(2);
+      ctx.save(); ctx.strokeStyle = `rgba(165,243,252,${foam})`; ctx.lineWidth = 2;
+      GH.strokeShoreEdges(ctx, sx, sy, 3, 9, nW, sW, wW, eW); ctx.restore();
+    }
+    if (GH.drawInnerCornerCap) {
+      const cap = (cx, cy, a0, a1) => {
+        GH.drawInnerCornerCap(ctx, "rgba(103,232,249,0.24)", cx, cy, 8, a0, a1);
+        GH.drawInnerCornerCap(ctx, P.fl0, cx, cy, 6.5, a0, a1);
+      };
+      if (nW && wW && !nwW) cap(sx, sy, 0, Math.PI * 0.5);
+      if (nW && eW && !neW) cap(sx + T, sy, Math.PI * 0.5, Math.PI);
+      if (sW && eW && !seW) cap(sx + T, sy + T, Math.PI, Math.PI * 1.5);
+      if (sW && wW && !swW) cap(sx, sy + T, Math.PI * 1.5, Math.PI * 2);
+    }
     const idx = getCaveIdx(s && s.landmarks);
     if (idx && idx.wfPool[c + "," + r]) {
       const p = osc(t, 5.2, c * 0.9 + r * 0.4);
@@ -197,7 +209,7 @@
   }
 
   function drawCavernBridge(ctx, sx, sy, r, c, t, nb, s) {
-    drawMarineWater(ctx, sx, sy, r, c, t, nb, s);
+    drawMarineWater(ctx, sx, sy, r, c, t, nb, s, true);
     const meta = findBox(s && s.landmarks && s.landmarks.bridges, r, c);
     const style = (meta && meta.style) || "mine";
     const nBr = getCell(s, r - 1, c) === T_BRIDGE, sBr = getCell(s, r + 1, c) === T_BRIDGE;
@@ -207,7 +219,6 @@
     const horiz = meta && meta.orient ? meta.orient === "h" : (wBr || eBr) && !(nBr || sBr);
 
     if (style === "crystal") {
-      // Grand Pont de Cristal translucide (Nord -> Voûte du Bastion)
       const p = osc(t, 2.4, r * 0.6 + c * 0.5);
       if (!spr(ctx, F_FICE[(r + c) & 3], sx, sy, T, T)) fr(ctx, "#3898c9", sx, sy, T, T);
       fr(ctx, `rgba(103,232,249,${(0.28 + 0.10 * p).toFixed(2)})`, sx, sy, T, T);
@@ -217,6 +228,8 @@
       if (eHaz) { fr(ctx, P.cry0, sx + T - 5, sy, 5, T); fr(ctx, P.cry2, sx + T - 3, sy, 2, T); fr(ctx, P.cryHi, sx + T - 3, sy + 14, 1, 10); }
       if (nHaz) { fr(ctx, P.cry0, sx, sy, T, 4); fr(ctx, P.cry2, sx, sy + 1, T, 2); }
       if (sHaz) { fr(ctx, P.cry0, sx, sy + T - 4, T, 4); fr(ctx, P.cry2, sx, sy + T - 3, T, 2); }
+      if (!nBr && !nHaz) fr(ctx, "rgba(224,251,255,0.48)", sx, sy, T, 2);
+      if (!sBr && !sHaz) fr(ctx, "rgba(224,251,255,0.42)", sx, sy + T - 2, T, 2);
       if (c === 18 && (r & 1) === 0) {
         ctx.fillStyle = `rgba(224,251,255,${(0.45 + 0.25 * p).toFixed(2)})`;
         ctx.beginPath(); ctx.moveTo(sx + 16, sy + 10); ctx.lineTo(sx + 20, sy + 16); ctx.lineTo(sx + 16, sy + 22); ctx.lineTo(sx + 12, sy + 16); ctx.closePath(); ctx.fill();
@@ -224,26 +237,31 @@
       return;
     }
 
-    // Passerelles minières givrées (bois sombre, clous fer, reflets cyan)
+    fr(ctx, P.wood0, sx, sy, T, T);
     if (!horiz) {
-      if (!spr(ctx, `g6.mbridge_${!sBr ? "b" : "t"}${!wBr ? "0" : !eBr ? "2" : "1"}`, sx, sy, T, T)) {
-        fr(ctx, P.wood1, sx, sy, T, T);
-        for (let py = 0; py < T; py += 8) { fr(ctx, P.wood2, sx + 2, sy + py + 1, T - 4, 6); fr(ctx, "rgba(186,230,253,0.18)", sx + 2, sy + py + 1, T - 4, 1); }
+      for (let py = 0; py < T; py += 8) {
+        fr(ctx, ((py / 8 + r) & 1) ? P.wood3 : P.wood2, sx, sy + py + 1, T, 6);
+        fr(ctx, "rgba(186,230,253,0.22)", sx, sy + py + 1, T, 2);
+        fr(ctx, P.iron, sx + 6, sy + py + 3, 2, 2); fr(ctx, P.iron, sx + T - 8, sy + py + 3, 2, 2);
       }
-      fr(ctx, "rgba(56,189,248,0.10)", sx, sy, T, T);
-      if (wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood3, sx + 1, sy, 2, T); fr(ctx, "rgba(186,230,253,0.38)", sx + 1, sy + 2, 1, 10); }
-      if (eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood3, sx + T - 3, sy, 2, T); }
+      if (wHaz) { fr(ctx, P.wood0, sx, sy, 4, T); fr(ctx, P.wood3, sx + 1, sy, 2, T); fr(ctx, "rgba(165,243,252,0.42)", sx, sy, 1, T); }
+      if (eHaz) { fr(ctx, P.wood0, sx + T - 4, sy, 4, T); fr(ctx, P.wood2, sx + T - 3, sy, 2, T); }
+      if (!nBr && !nHaz) { fr(ctx, P.wood0, sx, sy, T, 3); fr(ctx, P.wood3, sx, sy + 1, T, 1); }
+      if (!sBr && !sHaz) { fr(ctx, P.wood0, sx, sy + T - 3, T, 3); fr(ctx, P.wood3, sx, sy + T - 2, T, 1); }
+      if (!nBr && (wHaz || eHaz)) { if (wHaz) fr(ctx, P.wood0, sx, sy, 5, 6); if (eHaz) fr(ctx, P.wood0, sx + T - 5, sy, 5, 6); }
+      if (!sBr && (wHaz || eHaz)) { if (wHaz) fr(ctx, P.wood0, sx, sy + T - 6, 5, 6); if (eHaz) fr(ctx, P.wood0, sx + T - 5, sy + T - 6, 5, 6); }
     } else {
-      fr(ctx, P.wood0, sx, sy, T, T);
       for (let px = 0; px < T; px += 8) {
-        fr(ctx, ((px / 8 + c) & 1) ? P.wood3 : P.wood2, sx + px + 1, sy + 2, 6, T - 4);
-        fr(ctx, "rgba(186,230,253,0.22)", sx + px + 1, sy + 2, 6, 2);
-        fr(ctx, P.iron, sx + px + 2, sy + 7, 2, 2); fr(ctx, P.iron, sx + px + 2, sy + T - 9, 2, 2);
+        fr(ctx, ((px / 8 + c) & 1) ? P.wood3 : P.wood2, sx + px + 1, sy, 6, T);
+        fr(ctx, "rgba(186,230,253,0.22)", sx + px + 1, sy, 6, 2);
+        fr(ctx, P.iron, sx + px + 3, sy + 6, 2, 2); fr(ctx, P.iron, sx + px + 3, sy + T - 8, 2, 2);
       }
       if (nHaz) { fr(ctx, P.wood0, sx, sy, T, 4); fr(ctx, P.wood3, sx, sy + 1, T, 2); fr(ctx, "rgba(165,243,252,0.42)", sx, sy, T, 1); }
       if (sHaz) { fr(ctx, P.wood0, sx, sy + T - 4, T, 4); fr(ctx, P.wood2, sx, sy + T - 3, T, 2); }
-      if (!wBr && (nHaz || sHaz)) { fr(ctx, P.wood0, sx, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx, sy + T - 6, 5, 6); }
-      if (!eBr && (nHaz || sHaz)) { fr(ctx, P.wood0, sx + T - 5, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx + T - 5, sy + T - 6, 5, 6); }
+      if (!wBr && !wHaz) { fr(ctx, P.wood0, sx, sy, 3, T); fr(ctx, P.wood3, sx + 1, sy, 1, T); }
+      if (!eBr && !eHaz) { fr(ctx, P.wood0, sx + T - 3, sy, 3, T); fr(ctx, P.wood3, sx + T - 2, sy, 1, T); }
+      if (!wBr && (nHaz || sHaz)) { if (nHaz) fr(ctx, P.wood0, sx, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx, sy + T - 6, 5, 6); }
+      if (!eBr && (nHaz || sHaz)) { if (nHaz) fr(ctx, P.wood0, sx + T - 5, sy, 5, 6); if (sHaz) fr(ctx, P.wood0, sx + T - 5, sy + T - 6, 5, 6); }
     }
   }
 
@@ -252,11 +270,9 @@
     const wave = Math.sin(r * 0.31 + c * 0.24) + Math.cos(r * 0.17 - c * 0.29);
     const arr = wave > 0.65 ? F_CFLOOR_P : F_CFLOOR;
     if (!spr(ctx, arr[h % arr.length], sx, sy, T, T)) fr(ctx, P.fl0, sx, sy, T, T);
-    // Reflet marin turquoise subtil
     fr(ctx, wave > 0.2 ? "rgba(38,118,168,0.18)" : "rgba(24,78,132,0.22)", sx, sy, T, T);
     if (h % 19 === 0) fr(ctx, "rgba(148,224,255,0.12)", sx + 6, sy + 10, 10, 2);
     if (h % 23 === 0) fr(ctx, "rgba(124,58,237,0.09)", sx + 12, sy + 18, 8, 2);
-    // Ombre des falaises Nord & léger reflet au bord de l'eau
     if (s && isWall(s, r - 1, c)) { fr(ctx, "rgba(6,16,32,0.38)", sx, sy, T, 5); fr(ctx, "rgba(6,16,32,0.18)", sx, sy + 5, T, 4); }
     if (s && (isWater(s, r + 1, c) || isWater(s, r - 1, c) || isWater(s, r, c - 1) || isWater(s, r, c + 1))) {
       fr(ctx, "rgba(103,232,249,0.09)", sx, sy, T, T);
@@ -265,15 +281,17 @@
 
   function drawCavernPath(ctx, sx, sy, r, c, nb, s) {
     const h = tileHash(r, c, 523);
-    const nP = s ? isPath(s, r - 1, c) : Boolean(nb && nb[0] === T_PATH);
-    const sP = s ? isPath(s, r + 1, c) : Boolean(nb && nb[1] === T_PATH);
-    const wP = s ? isPath(s, r, c - 1) : Boolean(nb && nb[2] === T_PATH);
-    const eP = s ? isPath(s, r, c + 1) : Boolean(nb && nb[3] === T_PATH);
+    const nC = s ? getCell(s, r - 1, c) : -1, sC = s ? getCell(s, r + 1, c) : -1;
+    const wC = s ? getCell(s, r, c - 1) : -1, eC = s ? getCell(s, r, c + 1) : -1;
+    const nP = (s ? isPath(s, r - 1, c) : Boolean(nb && nb[0] === T_PATH)) || nC === T_BRIDGE;
+    const sP = (s ? isPath(s, r + 1, c) : Boolean(nb && nb[1] === T_PATH)) || sC === T_BRIDGE;
+    const wP = (s ? isPath(s, r, c - 1) : Boolean(nb && nb[2] === T_PATH)) || wC === T_BRIDGE;
+    const eP = (s ? isPath(s, r, c + 1) : Boolean(nb && nb[3] === T_PATH)) || eC === T_BRIDGE;
     if (!spr(ctx, F_CFLOOR_P[h % F_CFLOOR_P.length], sx, sy, T, T)) fr(ctx, P.p0, sx, sy, T, T);
     fr(ctx, "rgba(74,168,224,0.16)", sx, sy, T, T);
-    drawRim(ctx, "rgba(12,32,56,0.38)", sx, sy, nP, sP, wP, eP, 2);
-    ctx.fillStyle = "rgba(165,243,252,0.22)";
-    if (!nP) ctx.fillRect(sx, sy + 2, T, 1); if (!wP) ctx.fillRect(sx + 2, sy, 1, T);
+    drawRim(ctx, "rgba(12,32,56,0.16)", sx, sy, nP || nC === T_HAZARD, sP || sC === T_HAZARD, wP || wC === T_HAZARD, eP || eC === T_HAZARD, 2);
+    ctx.fillStyle = "rgba(165,243,252,0.16)";
+    if (!nP && nC !== T_HAZARD) ctx.fillRect(sx, sy + 2, T, 1); if (!wP && wC !== T_HAZARD) ctx.fillRect(sx + 2, sy, 1, T);
   }
 
   function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s) {

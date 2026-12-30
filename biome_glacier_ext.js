@@ -182,18 +182,18 @@
 
     const trees = [
       // Lisière Ouest & Nord-Ouest
-      { x: 5, y: 12, kind: "pine_snow" }, { x: 5, y: 15, kind: "pine_sm" }, { x: 8, y: 6, kind: "pine_snow" },
-      { x: 10, y: 6, kind: "pine_sm" }, { x: 5, y: 6, kind: "tree_bare" }, { x: 7, y: 15, kind: "bush" },
+      { x: 6, y: 11, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_sm" }, { x: 8, y: 6, kind: "pine_snow" },
+      { x: 10, y: 6, kind: "pine_sm" }, { x: 6, y: 6, kind: "tree_bare" }, { x: 7, y: 15, kind: "bush" },
       // Lisière Sud-Ouest & seuil Sud
-      { x: 7, y: 27, kind: "pine_snow" }, { x: 7, y: 31, kind: "pine_sm" }, { x: 13, y: 31, kind: "pine_snow" },
-      { x: 16, y: 31, kind: "pine_snow" }, { x: 20, y: 32, kind: "pine_snow" }, { x: 22, y: 32, kind: "pine_sm" },
+      { x: 8, y: 26, kind: "pine_snow" }, { x: 8, y: 30, kind: "pine_sm" }, { x: 13, y: 31, kind: "pine_snow" },
+      { x: 16, y: 31, kind: "pine_snow" }, { x: 19, y: 31, kind: "pine_snow" }, { x: 22, y: 32, kind: "pine_sm" },
       { x: 24, y: 33, kind: "pine_snow" }, { x: 27, y: 33, kind: "pine_snow" }, { x: 30, y: 33, kind: "pine_sm" },
       // Clairière du Grand Sapin (Nord-Est)
-      { x: 23, y: 5, kind: "pine_snow" }, { x: 26, y: 5, kind: "pine_sm" }, { x: 32, y: 6, kind: "pine_snow" },
-      { x: 23, y: 11, kind: "bush" }, { x: 32, y: 10, kind: "pine_snow" },
+      { x: 24, y: 6, kind: "pine_snow" }, { x: 25, y: 6, kind: "pine_sm" }, { x: 31, y: 6, kind: "pine_snow" },
+      { x: 24, y: 12, kind: "bush" }, { x: 32, y: 10, kind: "pine_snow" },
       // Rive Est & abords de l'Abri du Blizzard
-      { x: 33, y: 12, kind: "pine_snow" }, { x: 33, y: 17, kind: "pine_sm" }, { x: 33, y: 21, kind: "pine_snow" },
-      { x: 33, y: 24, kind: "pine_snow" }, { x: 32, y: 26, kind: "pine_sm" }, { x: 33, y: 29, kind: "tree_bare" },
+      { x: 32, y: 11, kind: "pine_snow" }, { x: 32, y: 16, kind: "pine_sm" }, { x: 32, y: 20, kind: "pine_snow" },
+      { x: 32, y: 23, kind: "pine_snow" }, { x: 32, y: 26, kind: "pine_sm" }, { x: 32, y: 28, kind: "tree_bare" },
       // Sentinelles autour du Grand Lac Gelé
       { x: 12, y: 13, kind: "pine_snow" }, { x: 13, y: 24, kind: "pine_sm" }, { x: 19, y: 26, kind: "pine_snow" },
       { x: 27, y: 12, kind: "pine_snow" }, { x: 28, y: 23, kind: "bush" }
@@ -215,7 +215,7 @@
         },
         frozenLake: { cx: 20, cy: 19, rx: 6.8, ry: 5.4 },
         bridges: [
-          { x0: 13, y0: 18, x1: 27, y1: 20, orient: "h", style: "pinede_bridge" }
+          { x0: 14, y0: 18, x1: 26, y1: 20, orient: "h", style: "pinede_bridge" }
         ],
         stairs: [
           { x0: 9, y0: 34, x1: 11, y1: 35, style: "snow" }
@@ -438,7 +438,7 @@
           { x: 22, y: 27, kind: "pine_snow" }, { x: 32, y: 27, kind: "pine_snow" },
           { x: 14, y: 32, kind: "pine_sm" }, { x: 24, y: 32, kind: "pine_snow" },
           { x: 6, y: 21, kind: "pine_snow" }, { x: 32, y: 21, kind: "pine_sm" },
-          { x: 10, y: 15, kind: "pine_snow" }
+          { x: 9, y: 16, kind: "pine_snow" }
         ],
         crystals: [
           { x: 14, y: 11 }, { x: 23, y: 11 }, { x: 31, y: 10 },

@@ -55,7 +55,7 @@
   }
 
   /* 1. DOUVES GELÉES */
-  function drawMoatTile(ctx, sx, sy, r, c, t, s) {
+  function drawMoatTile(ctx, sx, sy, r, c, t, s, isBridge) {
     const nM = isMoat(s, r - 1, c), sM = isMoat(s, r + 1, c), wM = isMoat(s, r, c - 1), eM = isMoat(s, r, c + 1);
     const h = tileHash(r, c, 541), p = osc(t, 1.5, r * 0.42 + c * 0.37);
     fr(ctx, (!nM || !sM) ? P.mt1 : ((r + c) & 1) ? P.mt0 : P.mt1, sx, sy, T, T);
@@ -71,6 +71,7 @@
       fr(ctx, `rgba(226,248,255,${(0.14 + 0.16 * p).toFixed(2)})`, sx + 5 + (h % 12), sy + 9 + ((h >>> 2) % 10), 10, 2);
       fr(ctx, `rgba(255,255,255,${(0.10 + 0.12 * p).toFixed(2)})`, sx + 7 + (h % 10), sy + 9 + ((h >>> 2) % 10), 4, 1);
     }
+    if (isBridge) return;
     if (!nM) {
       fr(ctx, P.st0, sx, sy, T, 9); fr(ctx, P.st2, sx, sy + 1, T, 5); fr(ctx, P.sn0, sx, sy, T, 2);
       for (let x = 0; x < T; x += 8) fr(ctx, P.st0, sx + x, sy + 1, 1, 6);
@@ -101,7 +102,7 @@
 
   /* 2. PONTS FORTIFIÉS */
   function drawBastionBridgeTile(ctx, sx, sy, r, c, t, s) {
-    drawMoatTile(ctx, sx, sy, r, c, t, s);
+    drawMoatTile(ctx, sx, sy, r, c, t, s, true);
     const meta = findBox(s.landmarks && s.landmarks.bridges, r, c);
     const horiz = meta ? meta.orient === "h" : (c < 14 || c > 24);
     const nH = getCell(s, r - 1, c) === T_HAZARD, sH = getCell(s, r + 1, c) === T_HAZARD;
@@ -257,16 +258,10 @@
   }
 
   function drawOuterCliffWall(ctx, sx, sy, r, c, t, s, idx) {
-    const wn = isWall(s, r - 1, c), ws = isWall(s, r + 1, c), s2W = isWall(s, r + 2, c), ww = isWall(s, r, c - 1), we = isWall(s, r, c + 1);
+    const ws = isWall(s, r + 1, c);
     const cb = findBox(s.landmarks && s.landmarks.cliffHeights, r, c), hC = cb ? Math.max(2, Math.min(4, cb.h)) : 3;
-    const pref = hC >= 4 ? "g6.icliff_h" : (c % 6 >= 3 ? "g6.icliff_b" : "g6.icliff");
-    const col = !ww ? "l" : !we ? "r" : "", row = !ws ? "f" : !s2W ? "b" : !wn ? "t" : "m";
-    fr(ctx, P.ic3, sx, sy, T, T);
-    if (!spr(ctx, `${pref}_${row}${col}`, sx, sy, T, T) && !spr(ctx, `${pref}_m`, sx, sy, T, T)) fr(ctx, !ws ? P.ic2 : !s2W ? P.ic1 : P.ic0, sx, sy, T, T);
-    if (!wn) fr(ctx, P.sn0, sx, sy, T, 2);
-    if (!ww) fr(ctx, "rgba(218,244,255,0.34)", sx, sy, 2, T);
-    if (!we) fr(ctx, "rgba(16,38,66,0.44)", sx + T - 2, sy, 2, T);
-    if (!ws) fr(ctx, P.ic2, sx, sy + T - 3, T, 3);
+    if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_citadelle" });
+    else fr(ctx, !ws ? P.ic2 : P.ic0, sx, sy, T, T);
     const crys = idx && idx.crystals[c + "," + r];
     if (crys) for (let i = 0; i < crys.length; i++) drawCrystal(ctx, sx, sy, r, c, t, crys[i], "glacier_citadelle");
     return true;
