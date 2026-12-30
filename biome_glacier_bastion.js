@@ -99,7 +99,10 @@
       }
       fr(ctx, "rgba(8,22,42,0.44)", sx, sy + 9, T, 4);
     }
-    if (!sM) { fr(ctx, "rgba(8,22,42,0.34)", sx, sy + T - 6, T, 2); fr(ctx, P.auC, sx, sy + T - 4, T, 1); fr(ctx, P.sn1, sx, sy + T - 3, T, 3); }
+    if (!sM) {
+      if (findBox(s.landmarks && s.landmarks.bastionTowers, r + 1, c)) fr(ctx, "rgba(8,22,42,0.30)", sx, sy + T - 5, T, 5);
+      else { fr(ctx, "rgba(8,22,42,0.34)", sx, sy + T - 6, T, 2); fr(ctx, P.auC, sx, sy + T - 4, T, 1); fr(ctx, P.sn1, sx, sy + T - 3, T, 3); }
+    }
     if (!wM) { fr(ctx, P.st0, sx, sy, 3, T); fr(ctx, P.icHi, sx + 3, sy, 1, T); fr(ctx, P.ic2, sx + 4, sy, 3, T); }
     if (!eM) { fr(ctx, P.ic2, sx + T - 7, sy, 3, T); fr(ctx, P.icHi, sx + T - 4, sy, 1, T); fr(ctx, P.st0, sx + T - 3, sy, 3, T); }
   }
@@ -166,6 +169,8 @@
       }
     }
     if (s && isWall(s, r - 1, c)) { fr(ctx, "rgba(12,28,48,0.34)", sx, sy, T, 5); fr(ctx, "rgba(12,28,48,0.14)", sx, sy + 5, T, 4); }
+    if (s && isWall(s, r, c - 1)) fr(ctx, "rgba(12,28,48,0.22)", sx, sy, 3, T);
+    if (s && isWall(s, r, c + 1)) fr(ctx, "rgba(12,28,48,0.22)", sx + T - 3, sy, 3, T);
     return true;
   }
 
@@ -175,51 +180,70 @@
     if (tile === T_HAZARD) { drawMoatTile(ctx, sx, sy, r, c, t, s); return true; }
     if (tile === T_BRIDGE) { drawBastionBridgeTile(ctx, sx, sy, r, c, t, s); return true; }
     if (tile === T_WALL || tile === T_GRASS) return false;
-    if ((lm.courtyard && inBox(lm.courtyard, c, r)) || (lm.citadelGate && c >= lm.citadelGate.parvisX0 && c <= lm.citadelGate.parvisX1 && r >= 1 && r <= lm.citadelGate.parvisY1)) return drawRoyalTile(ctx, sx, sy, r, c, s);
+    if ((lm.ramparts && inBox(lm.ramparts, c, r)) || (lm.courtyard && inBox(lm.courtyard, c, r)) || (lm.citadelGate && c >= lm.citadelGate.parvisX0 && c <= lm.citadelGate.parvisX1 && r >= 1 && r <= lm.citadelGate.parvisY1)) return drawRoyalTile(ctx, sx, sy, r, c, s);
     void nb; return false;
   }
 
   /* 4. TOURS D'ANGLE MONUMENTALES 4×4 (cache offscreen 128×144, vraie tour g6.cs_tower_full) */
   let _towerCanvas = null;
   function buildTowerCanvas() {
-    if (typeof document === "undefined" || !(ready && ready("g6.cs_tower_full"))) return null;
+    if (typeof document === "undefined" || !(ready && ready("g6.cs_tower_full") && ready("g6.cs_win_2") && ready("g6.rc_ban_b2"))) return null;
     const cvs = document.createElement("canvas"); cvs.width = 128; cvs.height = 144;
     const g = cvs.getContext("2d"); if (!g) return null;
     g.imageSmoothingEnabled = false; g.clearRect(0, 0, 128, 144);
     // Ombre douce au pied
     g.fillStyle = P.snSh;
     g.beginPath(); g.ellipse(64, 138, 54, 7, 0, 0, Math.PI * 2); g.fill();
-    // Vraie tour ronde crénelée pierre ardoise (fd_castle)
-    if (!sprClean(g, "g6.cs_tower_full", 16, 4, 96, 136)) return null;
-    // Légère patine givrée
-    g.fillStyle = "rgba(168,224,255,0.10)"; g.fillRect(16, 4, 96, 136);
-    // Neige fraîche sur la couronne crénelée
-    g.fillStyle = P.sn0;
-    for (let x = 22; x < 104; x += 14) g.fillRect(x, 6, 10, 4);
-    g.fillRect(30, 10, 68, 3);
+    // Vraie tour ronde crénelée pierre ardoise (fd_castle) avec 8px de marge haute nette
+    if (!sprClean(g, "g6.cs_tower_full", 12, 8, 104, 132)) return null;
+    // Glacis givré + reflet de neige strictement confinés à la silhouette de la tour
+    g.save();
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = "rgba(168,224,255,0.12)";
+    g.fillRect(0, 0, 128, 144);
+    g.strokeStyle = P.sn0;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.ellipse(64, 24, 38, 13, 0, Math.PI * 1.12, Math.PI * 1.88);
+    g.stroke();
+    g.restore();
     // Fenêtres cintrées ambrées gauche & droite
-    sprClean(g, "g6.cs_win_2", 26, 74, 16, 18);
-    sprClean(g, "g6.cs_win_2", 86, 74, 16, 18);
-    g.fillStyle = "rgba(255,186,72,0.72)"; g.fillRect(30, 79, 8, 10); g.fillRect(90, 79, 8, 10);
-    g.fillStyle = "rgba(254,240,138,0.85)"; g.fillRect(32, 81, 4, 5); g.fillRect(92, 81, 4, 5);
+    sprClean(g, "g6.cs_win_2", 24, 76, 16, 18);
+    sprClean(g, "g6.cs_win_2", 88, 76, 16, 18);
+    g.fillStyle = "rgba(255,186,72,0.72)"; g.fillRect(28, 81, 8, 10); g.fillRect(92, 81, 8, 10);
+    g.fillStyle = "rgba(254,240,138,0.85)"; g.fillRect(30, 83, 4, 5); g.fillRect(94, 83, 4, 5);
     // Meurtrière cyan centrale + vraie bannière royale
-    g.fillStyle = P.st0; g.fillRect(58, 46, 12, 18);
-    g.fillStyle = P.auC; g.fillRect(60, 48, 8, 14);
-    g.fillStyle = P.icHi; g.fillRect(62, 50, 4, 9);
-    sprClean(g, "g6.rc_ban_b2", 52, 86, 24, 30);
+    g.fillStyle = P.st0; g.fillRect(58, 48, 12, 18);
+    g.fillStyle = P.auC; g.fillRect(60, 50, 8, 14);
+    g.fillStyle = P.icHi; g.fillRect(62, 52, 4, 9);
+    sprClean(g, "g6.rc_ban_b2", 52, 88, 24, 30);
     // Congères douces aux pieds gauche & droit
-    g.fillStyle = P.sn1; g.fillRect(14, 132, 24, 6); g.fillRect(90, 132, 24, 6);
-    g.fillStyle = P.sn0; g.fillRect(18, 130, 16, 3); g.fillRect(94, 130, 16, 3);
+    g.fillStyle = P.sn1; g.fillRect(12, 133, 24, 6); g.fillRect(92, 133, 24, 6);
+    g.fillStyle = P.sn0; g.fillRect(16, 131, 16, 3); g.fillRect(96, 131, 16, 3);
     return (_towerCanvas = cvs);
   }
   const getTowerCanvas = () => _towerCanvas || buildTowerCanvas();
 
   function drawCornerTowerWall(ctx, sx, sy, r, c, t, tw, s) {
-    const lx = c - tw.x0, ly = r - tw.y0;
-    const isInner = (tw.id === "nw" && lx === 3 && ly === 3) || (tw.id === "ne" && lx === 0 && ly === 3)
-      || (tw.id === "sw" && lx === 3 && ly === 0) || (tw.id === "se" && lx === 0 && ly === 0);
-    if (isInner) drawRoyalTile(ctx, sx, sy, r, c, s);
-    else drawMoatTile(ctx, sx, sy, r, c, t, s, true);
+    const lx = c - tw.x0, ly = r - tw.y0, lm = s.landmarks || {};
+    const isCourtyard = Boolean(lm.courtyard && inBox(lm.courtyard, c, r));
+    const isRampJoin = (tw.id === "nw" && ((lx === 3 && ly <= 1) || (ly === 3 && lx <= 1)))
+      || (tw.id === "ne" && ((lx === 0 && ly <= 1) || (ly === 3 && lx >= 2)))
+      || (tw.id === "sw" && ((lx === 3 && ly >= 2) || (ly === 0 && lx <= 1)))
+      || (tw.id === "se" && ((lx === 0 && ly >= 2) || (ly === 0 && lx >= 2)));
+    if (isCourtyard) drawRoyalTile(ctx, sx, sy, r, c, s);
+    else if (isRampJoin) {
+      const isFace = ((tw.id === "nw" || tw.id === "ne") && ly === 1) || ((tw.id === "sw" || tw.id === "se") && ly === 3);
+      if (isFace) {
+        if (!spr(ctx, CS_WB[0], sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
+        fr(ctx, "rgba(170,224,255,0.14)", sx, sy, T, T);
+        fr(ctx, P.sn0, sx, sy, T, 2);
+      } else {
+        const key = (tw.id === "nw" || tw.id === "ne") && ly === 0 ? "g6.cs_ramp_t" : "g6.cs_ramp_c";
+        if (!spr(ctx, key, sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, T);
+        fr(ctx, "rgba(170,224,255,0.12)", sx, sy, T, T);
+      }
+    } else drawMoatTile(ctx, sx, sy, r, c, t, s, true);
     const cvs = getTowerCanvas();
     if (cvs) {
       const pr = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
@@ -229,8 +253,8 @@
     } else fr(ctx, ly === 0 ? P.st3 : P.st1, sx, sy, T, T);
     const p = osc(t, 2.8, tw.x0 * 0.3 + tw.y0 * 0.5);
     if (lx === 1 && ly === 1) drawGlow(ctx, sx + 32, sy + 18, 20 + p * 3, "56,214,248", 0.22 + 0.08 * p);
-    if (lx === 0 && ly === 2) drawGlow(ctx, sx + 34, sy + 18, 16 + p * 2, "255,190,78", 0.20 + 0.06 * p);
-    if (lx === 2 && ly === 2) drawGlow(ctx, sx + 30, sy + 18, 16 + p * 2, "255,190,78", 0.20 + 0.06 * p);
+    if (lx === 0 && ly === 2) drawGlow(ctx, sx + 32, sy + 20, 16 + p * 2, "255,190,78", 0.20 + 0.06 * p);
+    if (lx === 2 && ly === 2) drawGlow(ctx, sx + 32, sy + 20, 16 + p * 2, "255,190,78", 0.20 + 0.06 * p);
     return true;
   }
 
@@ -327,12 +351,6 @@
         const pr = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
         ctx.drawImage(cvs, (c - tw.x0) * 32, 0, 32, 18, sx, sy - 16, T, 18);
         ctx.imageSmoothingEnabled = pr;
-      }
-      if (c === tw.x0 + 1) {
-        const fl = Math.sin((t || 0) * 4.2 + tw.x0 * 0.4 + tw.y0 * 0.2) * 2.5;
-        fr(ctx, P.iron, sx + 30, sy - 26, 2, 16);
-        tri(ctx, P.ry1, sx + 32, sy - 25, sx + 48 + fl, sy - 21, sx + 32, sy - 17);
-        tri(ctx, P.goldHi, sx + 32, sy - 23, sx + 40 + fl * 0.6, sy - 21, sx + 32, sy - 19);
       }
       return false;
     }
@@ -434,5 +452,5 @@
     ctx.restore();
   }
 
-  WE.GLACIER_BASTION = { VERSION: "V8.0-v80r", drawGroundTile, drawGroundDecal, drawWallTile, drawWallCanopy, drawAtmosphere };
+  WE.GLACIER_BASTION = { VERSION: "V8.0-v80t", drawGroundTile, drawGroundDecal, drawWallTile, drawWallCanopy, drawAtmosphere };
 })();

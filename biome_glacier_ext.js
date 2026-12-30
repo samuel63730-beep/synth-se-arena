@@ -337,7 +337,7 @@
     paintLandPath([[27, 20], [29, 20], [29, 11]], 3);
     paintLandPath([[29, 18], [32, 17]], 2);
     // Parvis dégagé devant le Pavillon du Bivouac des Aurores
-    for (let y = 18; y <= 21; y++) for (let x = 19; x <= 26; x++) {
+    for (let y = 18; y <= 21; y++) for (let x = 19; x <= 25; x++) {
       if (g[y][x] === T_FLOOR || g[y][x] === T_GRASS) g[y][x] = T_PATH;
     }
 
@@ -363,7 +363,7 @@
     protectRect(prot, 15, 12, 17, 14);
     protectRect(prot, 28, 12, 30, 14);
     protectRect(prot, 21, 16, 24, 17);
-    protectRect(prot, 19, 18, 26, 21);
+    protectRect(prot, 19, 18, 25, 21);
     protectRect(prot, 14, 5, 23, 9);
     cleanCliffContours(g, prot);
     sealBorder(g);
@@ -390,7 +390,7 @@
     fillRect(g, 26, 23, 28, 25, T_PATH);
     fillRect(g, 15, 12, 17, 14, T_PATH);
     fillRect(g, 28, 12, 30, 14, T_PATH);
-    for (let y = 18; y <= 21; y++) for (let x = 19; x <= 26; x++) g[y][x] = T_PATH;
+    for (let y = 18; y <= 21; y++) for (let x = 19; x <= 25; x++) g[y][x] = T_PATH;
     for (let y = 6; y <= 9; y++) for (let x = 15; x <= 22; x++) g[y][x] = T_PATH;
 
     // 9. Passages stricts (coordonnées partagées Z5 / Z7)
@@ -403,7 +403,7 @@
     placeChest(chests, 7, 32);
     placeChest(chests, 32, 17);
     placeChest(chests, 7, 8, { rare: true });
-    placePoi(pois, 14, 17, "stele");
+    placePoi(pois, 12, 16, "stele");
     placePoi(pois, 19, 6, "shrine");
 
     return makeResult(6, g, 30, 32, {
@@ -419,7 +419,7 @@
         ],
         bivouacPavilion: {
           x0: 21, y0: 16, x1: 24, y1: 17,
-          parvisX0: 19, parvisY0: 18, parvisX1: 26, parvisY1: 21,
+          parvisX0: 19, parvisY0: 18, parvisX1: 25, parvisY1: 21,
           hearthX: 22, hearthY: 19
         },
         auroraCompass: { x: 18, y: 8 },
@@ -440,23 +440,23 @@
         crystals: [
           { x: 14, y: 11 }, { x: 23, y: 11 }, { x: 31, y: 10 },
           { x: 5, y: 10 }, { x: 14, y: 5 }, { x: 23, y: 5 },
-          { x: 19, y: 15 }, { x: 26, y: 15 }
+          { x: 19, y: 16 }, { x: 26, y: 16 }
         ],
         boulders: [
-          { x: 16, y: 31, kind: "ice_rock_b" }, { x: 23, y: 26, kind: "ice_rock_a" },
+          { x: 16, y: 31, kind: "ice_rock_b" }, { x: 23, y: 27, kind: "ice_rock_a" },
           { x: 32, y: 29, kind: "ice_rock_a" }, { x: 6, y: 11, kind: "ice_rock_b" },
           { x: 27, y: 11, kind: "ice_rock_a" }
         ],
         lanterns: [
           { x: 28, y: 34 }, { x: 32, y: 34 },
-          { x: 10, y: 26 }, { x: 14, y: 26 }, { x: 25, y: 26 }, { x: 29, y: 26 },
+          { x: 10, y: 27 }, { x: 14, y: 27 }, { x: 25, y: 27 }, { x: 29, y: 27 },
           { x: 19, y: 18 }, { x: 25, y: 18 },
-          { x: 4, y: 16 }, { x: 4, y: 20 },
-          { x: 14, y: 15 }, { x: 18, y: 15 }, { x: 27, y: 15 }, { x: 31, y: 15 },
+          { x: 5, y: 16 }, { x: 5, y: 20 },
+          { x: 14, y: 16 }, { x: 18, y: 16 }, { x: 27, y: 16 }, { x: 31, y: 16 },
           { x: 14, y: 7 }, { x: 23, y: 7 }
         ],
         fences: [
-          { x: 19, y: 21 }, { x: 20, y: 21 }, { x: 25, y: 21 }, { x: 26, y: 21 }
+          { x: 19, y: 21 }, { x: 20, y: 21 }, { x: 24, y: 21 }, { x: 25, y: 21 }
         ],
         props: [
           { x: 20, y: 17, kind: "firewood" }, { x: 25, y: 17, kind: "crate_snow" },
@@ -464,7 +464,7 @@
         ],
         signs: [
           { x: 27, y: 33, text: "SE : Pinède du Blizzard · N : Bivouac & Belvédère des Aurores" },
-          { x: 6, y: 16, text: "O : Bastion de Givre · E : Bivouac des Aurores · N : Crête des Aurores" }
+          { x: 7, y: 16, text: "O : Bastion de Givre · E : Bivouac des Aurores · N : Crête des Aurores" }
         ],
         cornicheProps: [
           { x: 25, y: 19, kind: "bivouac_sled" },
@@ -668,7 +668,7 @@
         guardCamp: { hearthX: 24, hearthY: 32, x0: 22, y0: 31, x1: 26, y1: 33 },
         braziers: [
           { x: 16, y: 2 }, { x: 22, y: 2 }, { x: 16, y: 6 }, { x: 22, y: 6 },
-          { x: 17, y: 13 }, { x: 21, y: 13 }, { x: 17, y: 25 }, { x: 21, y: 25 },
+          { x: 17, y: 14 }, { x: 21, y: 14 }, { x: 17, y: 25 }, { x: 21, y: 25 },
           { x: 17, y: 31 }, { x: 21, y: 31 }
         ],
         pillars: [

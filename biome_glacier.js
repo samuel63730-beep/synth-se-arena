@@ -217,6 +217,15 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     pruneIsolatedWalkablePockets(g, startX, startY);
     restoreSpecials();
     cleanHazardSpecks(g);
+    const lm = opts.landmarks || {};
+    const DECOR_KEYS = ["trees","pines","boulders","rocks","crystals","lanterns","braziers","signs","fences","props","cornicheProps","bastionProps","pinedeProps","crevassesProps","caverneProps","peakProps"];
+    for (const dk of DECOR_KEYS) {
+      const arr = lm[dk];
+      if (!Array.isArray(arr)) continue;
+      for (const it of arr) {
+        if (it && Number.isFinite(it.x) && Number.isFinite(it.y) && g[it.y] && g[it.y][it.x] === T_GRASS) g[it.y][it.x] = T_FLOOR;
+      }
+    }
     return {
       mapSize: g.length, grid: g, startX, startY,
       bossX: opts.hasBoss ? opts.bossX : -1, bossY: opts.hasBoss ? opts.bossY : -1,
@@ -904,7 +913,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         braziers: [
           { x: 17, y: 17 }, { x: 23, y: 17 }, { x: 17, y: 23 }, { x: 23, y: 23 },
-          { x: 18, y: 7 }, { x: 22, y: 7 }
+          { x: 18, y: 8 }, { x: 22, y: 8 }
         ],
         fences: [
           { x: 10, y: 29 }, { x: 11, y: 29 }, { x: 27, y: 29 }, { x: 28, y: 29 },
