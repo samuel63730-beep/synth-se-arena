@@ -156,6 +156,7 @@ function build(){
   // 8. fdr_interior (768x512, 48x32, SHARED) — Archives & Salle du Trône
   var fi=d.fdr_interior;
   b3(fi,"rug_red",0,12);b3(fi,"rug_dark",5,12);b3(fi,"rug_blue",10,12);
+  b3(fi,"int_iwf",10,7,1);
   g(fi,{int_wood_0:[1,0],int_wood_1:[2,0],int_wood_2:[3,0],
     int_stone_g_0:[5,0],int_stone_g_1:[6,0],int_stone_g_2:[7,0],
     int_stone_b_0:[9,0],int_stone_b_1:[10,0],int_stone_b_2:[11,0],
@@ -163,7 +164,11 @@ function build(){
     int_swall_t:[10,1],int_swall_m:[10,2],int_swall_b:[10,3],
     int_cwall_t:[1,1],int_cwall_m:[1,2],int_cwall_b:[1,3],
     int_rwall_t:[13,1],int_rwall_m:[13,2],int_rwall_b:[13,3],
-    int_stool:[16,12],int_pot:[16,8]});
+    int_stool:[16,12],int_pot:[16,8],
+    rug_red_m:[1,13],rug_dark_m:[6,13],rug_blue_m:[11,13],
+    int_wt_tl:[16,1],int_wt_t:[17,1],int_wt_tr:[18,1],int_wt_bl:[16,3],int_wt_b:[17,3],int_wt_br:[18,3],
+    int_dt_tl:[24,1],int_dt_t:[25,1],int_dt_tr:[26,1],int_dt_bl:[24,3],int_dt_b:[25,3],int_dt_br:[26,3],
+    int_at_tl:[28,1],int_at_t:[29,1],int_at_tr:[30,1],int_at_bl:[28,3],int_at_b:[29,3],int_at_br:[30,3]});
   p(fi,{rug_red_c:[48,192,32,32],rug_dark_c:[128,192,32,32],rug_blue_c:[208,192,32,32],
     int_table_wood:[256,16,48,48],int_table_dark:[384,16,48,48],int_table_red:[320,16,48,48],
     int_shelf_a:[272,80,32,32],int_shelf_b:[384,80,32,32],int_cabinet:[352,80,32,32],
@@ -171,6 +176,10 @@ function build(){
     int_door_c:[512,192,32,32],int_door_h:[560,192,32,32],int_door_o:[608,192,32,32],
     int_stairs_d:[704,192,16,32],int_scroll_a:[320,136,16,16],int_scroll_b:[336,136,16,16],
     int_plant_0:[256,144,16,32],int_plant_1:[272,144,16,32],
+    int_book_0:[272,96,16,32],int_book_1:[288,96,16,32],int_book_2:[416,96,16,32],
+    int_map_a:[320,128,16,16],int_map_b:[336,128,16,16],
+    int_win_a:[320,192,16,32],int_win_b:[336,192,16,32],
+    int_bench_l:[64,352,16,32],int_bench_r:[80,352,16,32],
     throne_cream:[0,368,32,16],throne_gold:[64,368,32,16],throne_red:[128,368,32,16],throne_dark:[192,368,32,16]});
 
   // 9. fdr_water (384x384, 24x24, SHARED) — douves sombres cerclées pierre (0 bloc numéroté)
@@ -220,9 +229,9 @@ function build(){
   var vl=d.fdr_village;
   rw(vl,"sol_cobble",0,1,3);b3(vl,"sol_bal",7,13);
   p(vl,{fnt_lg:[0,400,64,64],fnt_md:[144,416,48,48],fnt_sm:[96,416,48,48],fnt_jet:[64,416,32,48],sol_well:[128,128,32,32],
-    sol_pav_red:[256,144,160,112],sol_pav_red_sm:[256,34,128,110],sol_pav_blue:[256,354,160,78],sol_pav_side:[432,144,64,112],
+    sol_pav_red:[256,144,160,112],sol_pav_red_sm:[256,34,128,110],sol_pav_blue:[256,354,160,78],sol_pav_blue_sm:[432,354,64,78],sol_pav_side:[432,144,64,112],
     sol_win_0:[400,0,16,32],sol_win_1:[416,0,16,32],sol_win_2:[432,0,16,32],sol_win_3:[448,0,16,32],
-    sol_win_r0:[464,0,16,32],sol_win_r1:[480,0,16,32],sol_win_t0:[448,64,16,32],sol_win_t1:[464,64,16,32],
+    sol_win_r0:[464,0,16,32],sol_win_r1:[480,0,16,32],sol_rose_win:[480,8,16,16],sol_win_t0:[448,64,16,32],sol_win_t1:[464,64,16,32],
     sol_lantern_l:[192,384,32,32],sol_lantern_r:[224,384,32,32],sol_door_st:[16,176,32,24]});
 
   // 17. fdr_blacksmith (512x256, 32x16, SHARED) — atelier horloger, enclumes, fourneaux & établis
@@ -263,7 +272,7 @@ function isReady(){
 }
 function has(k){var a=atlas();return(a&&typeof a.hasTile==="function")?a.hasTile(k):KEYS.indexOf(k)>=0;}
 var MAPPED=register();loadAll();
-var api=Object.freeze({VERSION:"V8.0-v80u",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
+var api=Object.freeze({VERSION:"V8.0-v80v",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
   COORDS:COORDS,KEYS:KEYS,MAPPED:MAPPED,register:register,loadSheet:loadSheet,loadAll:loadAll,isReady:isReady,has:has});
 G.RuinesAtlas=api;G._WE=G._WE||{};G._WE.RUINES_ATLAS=api;
 })(typeof window!=="undefined"?window:this);

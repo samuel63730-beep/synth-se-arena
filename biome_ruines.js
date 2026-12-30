@@ -490,7 +490,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 24, 17, 2.1, 1.5, T_GRASS);
     fillEllipse(g, 33, 21, 2.2, 1.6, T_GRASS);
     fillEllipse(g, 32, 7, 2.0, 1.4, T_GRASS);
-    g[16][7] = T_FLOOR;
+    g[16][7] = T_FLOOR; g[17][4] = T_FLOOR; g[18][23] = T_FLOOR;
     // Chaussées cérémonielles & 6 ponts droits de calcaire/laiton (zéro croisement)
     drawPath(g, [[1, 28], [20, 28], [20, 20]], 3, T_PATH, true);             // Pont Sud (x=11..14, y=27..29)
     drawPath(g, [[1, 14], [20, 14], [20, 20]], 3, T_PATH, true);             // Pont Ouest (x=11..14, y=13..15)
@@ -590,17 +590,17 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         banners: [
           { x: 4, y: 26, color: "sun" }, { x: 4, y: 18, color: "emerald" },
           { x: 16, y: 23, color: "emerald" }, { x: 24, y: 23, color: "sun" },
-          { x: 25, y: 2, color: "sun" }, { x: 35, y: 25, color: "emerald" }
+          { x: 25, y: 2, color: "sun" }, { x: 36, y: 25, color: "emerald" }
         ],
         trees: [
           { x: 2, y: 32 }, { x: 9, y: 34 }, { x: 2, y: 16 }, { x: 8, y: 11 },
-          { x: 16, y: 28 }, { x: 25, y: 26 }, { x: 26, y: 15 }, { x: 9, y: 2 },
-          { x: 24, y: 2 }, { x: 34, y: 8 }, { x: 37, y: 24 }, { x: 31, y: 31 }
+          { x: 16, y: 28 }, { x: 26, y: 26 }, { x: 26, y: 15 }, { x: 9, y: 2 },
+          { x: 24, y: 2 }, { x: 35, y: 8 }, { x: 37, y: 24 }, { x: 31, y: 31 }
         ],
         props: [
           { x: 7, y: 30, kind: "bench" },         { x: 8, y: 26, kind: "crate_ruin" },
           { x: 7, y: 16, kind: "gear_heap" },     { x: 18, y: 22, kind: "crate_ruin" },
-          { x: 22, y: 22, kind: "clock_console" },{ x: 25, y: 28, kind: "clock_coil" },
+          { x: 22, y: 22, kind: "clock_console" },{ x: 24, y: 28, kind: "clock_coil" },
           { x: 35, y: 24, kind: "fountain" },     { x: 37, y: 20, kind: "monolith" },
           { x: 26, y: 8, kind: "bench" },         { x: 17, y: 8, kind: "gear_heap" }
         ],
