@@ -122,7 +122,7 @@ window._WE = window._WE || {};
     const passages = [];
     ensurePassage(g, passages, {
       id: "r_z5_to_z2", axis: "x", x: Z5_SW_TO_Z2.x, y: Z5_SW_TO_Z2.y, approachDy: -1,
-      target: 2, dir: "prev", kind: "stair_down", label: "🌉 Aqueduc Effondré",
+      target: 2, dir: "prev", kind: "stair_down", label: "🌉 Aqueduc Solaire",
       destX: Z2_NE_TO_Z5.x, destY: Z2_NE_TO_Z5.y + 2, destDir: "down"
     });
     ensurePassage(g, passages, {

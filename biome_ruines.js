@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80c Grand Arc 3/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80d Grand Arc 4/11 Cité Solaire)
    Z0 Portique Solaire (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Solaire (40×40)
    Z3 Cloître de Jade (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts d'Ivoire (38×38)
    Z6 Galerie des Engrenages (38×38) | Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -47,9 +47,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     { id: "ruines_cour", name: "Cour des Automates", role: "overworld", kind: "cour", icon: "⚙️", hasBoss: false, isAnnex: false,
       sub: "Pavillon doré des Archives, Place des Automates en calcaire ivoire, bassin turquoise, atelier d'horlogerie et accès aux Cryptes",
       hint: "Explorez les Archives (NO), parlez au Veilleur Kael ou poursuivez vers le Cloître (N), l'Aqueduc (E) ou les Cryptes (O)." },
-    { id: "ruines_aqueduc", name: "Aqueduc Effondré", role: "overworld", kind: "aqueduc", icon: "🌉", hasBoss: false, isAnnex: false,
-      sub: "Grands bassins et douves sombres traversés par des ponts de pierre massifs et camp d'exploration",
-      hint: "Franchissez les ponts antiques vers le Cloître (N) ou les Remparts Brisés (NE)." },
+    { id: "ruines_aqueduc", name: "Aqueduc Solaire", role: "overworld", kind: "aqueduc", icon: "🌉", hasBoss: false, isAnnex: false,
+      sub: "Arches monumentales en calcaire ivoire, bassins turquoise, roues à aubes en laiton, Château d'Eau solaire et bivouac de l'Écluse",
+      hint: "Franchissez les ponts de l'Aqueduc vers le Cloître de Jade (N) ou les Remparts d'Ivoire (NE), ou revenez vers le Portique (SO) et la Cour (NO)." },
     { id: "ruines_cloitre", name: "Cloître des Ombres", role: "overworld", kind: "cloitre", icon: "🕯️", hasBoss: false, isAnnex: false,
       sub: "Arcades brisées, brasiers violets, paliers reliés par des escaliers et îlot du gardien",
       hint: "Traversez le Cloître vers les Cryptes (O), les Remparts (E) ou la Galerie des Engrenages (N)." },
@@ -89,9 +89,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       { id: "atelier_rouages", name: "Atelier des Rouages", icon: "⚙️", lvOffset: 1, bounds: { x0: 24, y0: 6, x1: 36, y1: 18 } },
       { id: "seuil_cryptes", name: "Descente des Cryptes", icon: "🗝️", lvOffset: 1, bounds: { x0: 1, y0: 14, x1: 13, y1: 27 } },
       { id: "escalier_cloitre", name: "Escalier du Cloître", icon: "🌿", lvOffset: 1, bounds: { x0: 14, y0: 1, x1: 26, y1: 13 } } ],
-    [ { id: "pile_ouest", name: "Culée Ouest", icon: "🪨", lvOffset: 1, bounds: { x0: 1, y0: 10, x1: 14, y1: 35 } },
-      { id: "camp_aqueduc", name: "Camp des Sapeurs", icon: "⛺", lvOffset: 1, bounds: { x0: 13, y0: 14, x1: 28, y1: 28 } },
-      { id: "arches_nord", name: "Arches du Nord", icon: "🌉", lvOffset: 2, bounds: { x0: 6, y0: 1, x1: 36, y1: 13 } } ],
+    [ { id: "culee_portique", name: "Culée du Portique", icon: "🏛️", lvOffset: 1, bounds: { x0: 1, y0: 24, x1: 13, y1: 36 } },
+      { id: "seuil_automates", name: "Pont des Automates", icon: "⚙️", lvOffset: 1, bounds: { x0: 1, y0: 10, x1: 13, y1: 23 } },
+      { id: "bivouac_ecluse", name: "Bivouac de l'Écluse", icon: "⛺", lvOffset: 1, bounds: { x0: 14, y0: 13, x1: 28, y1: 30 } },
+      { id: "arches_cloitre", name: "Arches du Cloître", icon: "🌿", lvOffset: 2, bounds: { x0: 6, y0: 1, x1: 21, y1: 12 } },
+      { id: "parvis_remparts", name: "Escalier d'Ivoire", icon: "🌉", lvOffset: 2, bounds: { x0: 22, y0: 1, x1: 38, y1: 13 } },
+      { id: "chateau_eaux", name: "Terrasse des Eaux", icon: "💧", lvOffset: 2, bounds: { x0: 29, y0: 14, x1: 38, y1: 35 } } ],
     [ { id: "palier_sud_cloitre", name: "Galerie Sud", icon: "🕯️", lvOffset: 2, bounds: { x0: 2, y0: 26, x1: 38, y1: 38 } },
       { id: "ilot_cloitre", name: "Cour du Gardien", icon: "⚔️", lvOffset: 2, bounds: { x0: 13, y0: 14, x1: 27, y1: 26 } },
       { id: "palier_nord_cloitre", name: "Arcades Hautes", icon: "🏛️", lvOffset: 3, bounds: { x0: 2, y0: 1, x1: 38, y1: 14 } } ],
@@ -459,54 +462,136 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     });
   }
 
-  /* === Z2 — AQUEDUC EFFONDRÉ (40×40) === */
+  /* === Z2 — AQUEDUC SOLAIRE (40×40 — Grand Arc 4/11 Cité Solaire) === */
   function buildZ2() {
     const g = createGrid(SIZES[2], T_HAZARD);
-    // Bassins sombres vastes et îles-culées d'aqueduc (aucun filet fin)
-    fillRect(g, 1, 24, 11, 33, T_FLOOR); fillRect(g, 1, 10, 11, 19, T_FLOOR);
-    fillRect(g, 14, 15, 26, 26, T_FLOOR); fillRect(g, 9, 1, 18, 9, T_FLOOR);
-    fillRect(g, 25, 1, 34, 10, T_FLOOR); fillRect(g, 29, 22, 36, 31, T_FLOOR);
-    // Piliers de maçonnerie massive (≥2 tuiles)
-    fillRect(g, 33, 28, 35, 30, T_WALL); fillRect(g, 4, 3, 6, 5, T_WALL); fillRect(g, 35, 13, 37, 16, T_WALL);
-    fillEllipse(g, 8, 31, 2.2, 1.8, T_GRASS); fillEllipse(g, 22, 24, 2.3, 1.8, T_GRASS);
-    fillEllipse(g, 32, 25, 2.2, 1.8, T_GRASS); fillEllipse(g, 30, 8, 2.3, 1.8, T_GRASS);
-    // Ponts de pierre droits et larges (3 cases) reliant les culées
-    drawPath(g, [[1, 28], [16, 28], [16, 20]], 3, T_PATH, true);
-    drawPath(g, [[1, 16], [18, 16]], 3, T_PATH, true);
-    drawPath(g, [[13, 1], [13, 16]], 3, T_PATH, true);
-    drawPath(g, [[29, 1], [29, 13], [24, 13], [24, 18]], 3, T_PATH, true);
-    drawPath(g, [[24, 23], [32, 23]], 3, T_PATH, true);
-    drawPath(g, [[16, 6], [27, 6]], 3, T_PATH, true);
+    // 6 îles en calcaire ivoire séparées par des canaux turquoise (≥ 3 tuiles)
+    fillRect(g, 1, 25, 10, 35, T_FLOOR);   // Île 1 : Culée du Portique (SO)
+    fillRect(g, 1, 10, 10, 19, T_FLOOR);   // Île 2 : Pont des Automates (NO)
+    fillRect(g, 15, 13, 26, 29, T_FLOOR);  // Île 3 : Esplanade & Bivouac de l'Écluse
+    fillRect(g, 8, 1, 18, 9, T_FLOOR);     // Île 4 : Arches du Cloître (N)
+    fillRect(g, 23, 1, 35, 9, T_FLOOR);    // Île 5 : Escalier d'Ivoire (NE)
+    fillRect(g, 30, 19, 38, 32, T_FLOOR);  // Île 6 : Terrasse des Eaux & Château d'Eau (E)
+    // Massifs d'herbe émeraude de rencontre
+    fillEllipse(g, 6, 32, 2.2, 1.6, T_GRASS);
+    fillEllipse(g, 6, 17, 2.1, 1.4, T_GRASS);
+    fillEllipse(g, 24, 17, 2.1, 1.5, T_GRASS);
+    fillEllipse(g, 33, 21, 2.2, 1.6, T_GRASS);
+    fillEllipse(g, 32, 7, 2.0, 1.4, T_GRASS);
+    // Chaussées cérémonielles & 6 ponts droits de calcaire/laiton (zéro croisement)
+    drawPath(g, [[1, 28], [20, 28], [20, 20]], 3, T_PATH, true);             // Pont Sud (x=11..14, y=27..29)
+    drawPath(g, [[1, 14], [20, 14], [20, 20]], 3, T_PATH, true);             // Pont Ouest (x=11..14, y=13..15)
+    drawPath(g, [[13, 1], [13, 6], [16, 6], [16, 14]], 3, T_PATH, true);     // Pont du Cloître (x=15..17, y=10..12)
+    drawPath(g, [[16, 6], [29, 6], [29, 1]], 3, T_PATH, true);               // Grand Pont Nord (x=19..22, y=5..7)
+    drawPath(g, [[24, 6], [24, 15], [20, 15]], 3, T_PATH, true);             // Pont NE (x=23..25, y=10..12)
+    drawPath(g, [[20, 21], [32, 21]], 3, T_PATH, true);                      // Pont des Eaux (x=27..29, y=20..22)
+    drawPath(g, [[32, 21], [32, 28]], 2, T_PATH, false);                     // Allée du belvédère Est
+    fillRect(g, 18, 18, 22, 22, T_PATH);                                     // Place de l'Écluse
+    // Maçonneries monumentales posées après drawPath (≥ 2×2)
+    fillRect(g, 1, 1, 4, 5, T_WALL);       // Prise d'Eau NO (intakeTower)
+    fillRect(g, 34, 28, 38, 32, T_WALL);   // Château d'Eau Solaire SE (waterhouse)
+    fillRect(g, 32, 13, 35, 15, T_WALL);   // Pile de l'Aqueduc Est
+    fillRect(g, 18, 35, 22, 38, T_WALL);   // Bastion-Déversoir Sud
+    fillRect(g, 17, 24, 18, 25, T_WALL); fillRect(g, 22, 24, 23, 25, T_WALL); // Arche du Bivouac (encadre x=19..21)
+    fillRect(g, 10, 3, 11, 4, T_WALL);   fillRect(g, 15, 3, 16, 4, T_WALL);   // Arche du Cloître (encadre x=12..14)
     sealBorder(g);
 
     const passages = [];
     ensurePassage(g, passages, { id: "r_z2_to_z0", axis: "y", x: Z2_WS_TO_Z0.x, y: Z2_WS_TO_Z0.y, approachDx: 1, target: 0, dir: "prev", kind: "bridge", label: "🏛️ Portique Solaire", destX: Z0_E_TO_Z2.x - 2, destY: Z0_E_TO_Z2.y, destDir: "left" });
     ensurePassage(g, passages, { id: "r_z2_to_z1", axis: "y", x: Z2_WN_TO_Z1.x, y: Z2_WN_TO_Z1.y, approachDx: 1, target: 1, dir: "prev", kind: "bridge", label: "⚙️ Cour des Automates", destX: Z1_E_TO_Z2.x - 2, destY: Z1_E_TO_Z2.y, destDir: "left" });
-    ensurePassage(g, passages, { id: "r_z2_to_z3", axis: "x", x: Z2_N_TO_Z3.x, y: Z2_N_TO_Z3.y, approachDy: 1, target: 3, dir: "next", kind: "bridge", label: "🕯️ Cloître des Ombres", destX: Z3_SE_TO_Z2.x, destY: Z3_SE_TO_Z2.y - 2, destDir: "up" });
-    ensurePassage(g, passages, { id: "r_z2_to_z5", axis: "x", x: Z2_NE_TO_Z5.x, y: Z2_NE_TO_Z5.y, approachDy: 1, target: 5, dir: "next", kind: "stair_up", label: "🧱 Remparts Brisés", destX: Z5_SW_TO_Z2.x, destY: Z5_SW_TO_Z2.y - 2, destDir: "up" });
-    const chests = [], pois = [];
-    placeChest(chests, 34, 24); placeChest(chests, 32, 4); placeChest(chests, 10, 4);
-    placePoi(pois, 17, 23, "stele"); placePoi(pois, 23, 18, "shrine");
+    ensurePassage(g, passages, { id: "r_z2_to_z3", axis: "x", x: Z2_N_TO_Z3.x, y: Z2_N_TO_Z3.y, approachDy: 1, target: 3, dir: "next", kind: "bridge", label: "🌿 Cloître de Jade", destX: Z3_SE_TO_Z2.x, destY: Z3_SE_TO_Z2.y - 2, destDir: "up" });
+    ensurePassage(g, passages, { id: "r_z2_to_z5", axis: "x", x: Z2_NE_TO_Z5.x, y: Z2_NE_TO_Z5.y, approachDy: 1, target: 5, dir: "next", kind: "stair_up", label: "🏛️ Remparts d'Ivoire", destX: Z5_SW_TO_Z2.x, destY: Z5_SW_TO_Z2.y - 2, destDir: "up" });
+
+    const chests = [], pois = [], fences = [];
+    placeChest(chests, 9, 7); placeChest(chests, 33, 5); placeChest(chests, 36, 21);
+    placePoi(pois, 17, 17, "stele"); placePoi(pois, 31, 29, "shrine");
+    for (let fx = 2; fx <= 9; fx++) fences.push({ x: fx, y: 25 });
+    for (let fx = 2; fx <= 9; fx++) fences.push({ x: fx, y: 19 });
+    for (let fx = 23; fx <= 26; fx++) fences.push({ x: fx, y: 29 });
+    for (let fy = 17; fy <= 25; fy++) fences.push({ x: 15, y: fy });
+    for (let fx = 30; fx <= 33; fx++) fences.push({ x: fx, y: 32 });
 
     return makeResult(2, g, 5, 28, {
       campSpot: { x: 20, y: 20 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.25, allowForgeShard: false,
       landmarks: {
-        cliffHeights: [{ x0: 33, y0: 28, x1: 35, y1: 30, h: 2 }, { x0: 4, y0: 3, x1: 6, y1: 5, h: 2 }, { x0: 35, y0: 13, x1: 37, y1: 16, h: 2 }],
-        bridges: [
-          { x0: 19, y0: 5, x1: 24, y1: 7, orient: "h" },
-          { x0: 12, y0: 10, x1: 14, y1: 14, orient: "v" },
-          { x0: 12, y0: 15, x1: 13, y1: 17, orient: "v" },
-          { x0: 28, y0: 11, x1: 30, y1: 11, orient: "v" },
-          { x0: 23, y0: 12, x1: 30, y1: 14, orient: "h" },
-          { x0: 27, y0: 22, x1: 28, y1: 24, orient: "h" },
-          { x0: 12, y0: 27, x1: 17, y1: 29, orient: "h" }
+        cliffHeights: [
+          { x0: 1, y0: 1, x1: 4, y1: 5, h: 3 }, { x0: 34, y0: 28, x1: 38, y1: 32, h: 3 },
+          { x0: 32, y0: 13, x1: 35, y1: 15, h: 2 }, { x0: 18, y0: 35, x1: 22, y1: 38, h: 2 }
         ],
-        pillars: [{ x: 16, y: 17 }, { x: 24, y: 17 }, { x: 16, y: 24 }, { x: 24, y: 24 }, { x: 10, y: 2 }, { x: 16, y: 2 }, { x: 26, y: 2 }, { x: 32, y: 2 }],
-        brokenColumns: [{ x: 6, y: 25 }, { x: 6, y: 11 }, { x: 30, y: 29 }, { x: 33, y: 8 }],
-        braziers: [{ x: 18, y: 20 }, { x: 22, y: 20 }, { x: 5, y: 25 }, { x: 5, y: 17 }],
-        props: [{ x: 19, y: 21, kind: "crate_ruin" }, { x: 21, y: 19, kind: "gear_heap" }, { x: 31, y: 27, kind: "rubble" }],
-        signs: [{ x: 16, y: 21, text: "N : Cloître · NE : Remparts" }]
+        intakeTower: { x0: 1, y0: 1, x1: 4, y1: 5 },
+        waterhouse: { x0: 34, y0: 28, x1: 38, y1: 32 },
+        spillwayPiers: [
+          { x0: 32, y0: 13, x1: 35, y1: 15, kind: "east" },
+          { x0: 18, y0: 35, x1: 22, y1: 38, kind: "south" }
+        ],
+        aqueductArches: [
+          { x0: 17, y0: 24, x1: 23, y1: 25, leftPier: { x0: 17, y0: 24, x1: 18, y1: 25 }, rightPier: { x0: 22, y0: 24, x1: 23, y1: 25 }, style: "main" },
+          { x0: 10, y0: 3, x1: 16, y1: 4, leftPier: { x0: 10, y0: 3, x1: 11, y1: 4 }, rightPier: { x0: 15, y0: 3, x1: 16, y1: 4 }, style: "cloitre" }
+        ],
+        sluicePlaza: { x: 20, y: 20, r: 3.1 },
+        stairs: [{ x0: 28, y0: 3, x1: 30, y1: 5, style: "ivory" }],
+        bridges: [
+          { x0: 11, y0: 27, x1: 14, y1: 29, orient: "h" },
+          { x0: 11, y0: 13, x1: 14, y1: 15, orient: "h" },
+          { x0: 15, y0: 10, x1: 17, y1: 12, orient: "v" },
+          { x0: 19, y0: 5, x1: 22, y1: 7, orient: "h" },
+          { x0: 23, y0: 10, x1: 25, y1: 12, orient: "v" },
+          { x0: 27, y0: 20, x1: 29, y1: 22, orient: "h" }
+        ],
+        waterwheels: [
+          { x: 7.5, y: 22.0, r: 1.45, speed: 0.72, dir: 1 },
+          { x: 20.0, y: 10.8, r: 1.25, speed: 0.65, dir: -1 },
+          { x: 28.5, y: 16.0, r: 1.35, speed: 0.70, dir: 1 }
+        ],
+        submergedGears: [
+          { x: 12.5, y: 22.0, r: 1.4 },
+          { x: 20.0, y: 31.8, r: 1.55 },
+          { x: 29.0, y: 27.0, r: 1.35 }
+        ],
+        cascades: [
+          { x0: 2, x1: 3, y0: 6, y1: 7 },
+          { x0: 20, x1: 21, y0: 8, y1: 9 },
+          { x0: 33, x1: 34, y0: 16, y1: 17 },
+          { x0: 35, x1: 37, y0: 33, y1: 34 }
+        ],
+        fences,
+        pillars: [
+          { x: 10, y: 26 }, { x: 10, y: 30 }, { x: 10, y: 12 }, { x: 10, y: 16 },
+          { x: 26, y: 19 }, { x: 26, y: 23 }, { x: 30, y: 19 }, { x: 30, y: 23 },
+          { x: 27, y: 4 },  { x: 31, y: 4 }
+        ],
+        brokenColumns: [{ x: 3, y: 34 }, { x: 3, y: 11 }, { x: 17, y: 2 }, { x: 34, y: 2 }],
+        statues: [
+          { x: 17, y: 19, kind: "solar_automaton" }, { x: 23, y: 19, kind: "solar_automaton" },
+          { x: 27, y: 2, kind: "solar_automaton" },  { x: 31, y: 2, kind: "solar_automaton" }
+        ],
+        braziers: [
+          { x: 18, y: 20 }, { x: 22, y: 20 }, { x: 18, y: 26 }, { x: 22, y: 26 },
+          { x: 11, y: 2 },  { x: 15, y: 2 },  { x: 31, y: 26 }, { x: 34, y: 26 }
+        ],
+        lanterns: [
+          { x: 9, y: 26 },  { x: 9, y: 12 },  { x: 15, y: 27 }, { x: 25, y: 27 },
+          { x: 26, y: 4 },  { x: 32, y: 4 },  { x: 30, y: 25 }, { x: 18, y: 8 }
+        ],
+        banners: [
+          { x: 4, y: 26, color: "sun" }, { x: 4, y: 18, color: "emerald" },
+          { x: 16, y: 23, color: "emerald" }, { x: 24, y: 23, color: "sun" },
+          { x: 25, y: 2, color: "sun" }, { x: 35, y: 25, color: "emerald" }
+        ],
+        trees: [
+          { x: 2, y: 32 }, { x: 9, y: 34 }, { x: 2, y: 16 }, { x: 8, y: 11 },
+          { x: 16, y: 28 }, { x: 25, y: 26 }, { x: 26, y: 15 }, { x: 9, y: 2 },
+          { x: 24, y: 2 }, { x: 34, y: 8 }, { x: 37, y: 24 }, { x: 31, y: 31 }
+        ],
+        props: [
+          { x: 7, y: 30, kind: "bench" },         { x: 8, y: 26, kind: "crate_ruin" },
+          { x: 7, y: 16, kind: "gear_heap" },     { x: 18, y: 22, kind: "crate_ruin" },
+          { x: 22, y: 22, kind: "clock_console" },{ x: 25, y: 28, kind: "clock_coil" },
+          { x: 35, y: 24, kind: "fountain" },     { x: 37, y: 20, kind: "monolith" },
+          { x: 26, y: 8, kind: "bench" },         { x: 17, y: 8, kind: "gear_heap" }
+        ],
+        signs: [{ x: 17, y: 22, text: "N : Cloître de Jade · NE : Remparts d'Ivoire · O : Portique & Cour" }]
       }
     });
   }
@@ -538,7 +623,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const passages = [];
     ensurePassage(g, passages, { id: "r_z3_to_z1", axis: "x", x: Z3_S_TO_Z1.x, y: Z3_S_TO_Z1.y, approachDy: -1, target: 1, dir: "prev", kind: "stair_down", label: "⚙️ Cour des Automates", destX: Z1_N_TO_Z3.x, destY: Z1_N_TO_Z3.y + 2, destDir: "down" });
-    ensurePassage(g, passages, { id: "r_z3_to_z2", axis: "x", x: Z3_SE_TO_Z2.x, y: Z3_SE_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "bridge", label: "🌉 Aqueduc Effondré", destX: Z2_N_TO_Z3.x, destY: Z2_N_TO_Z3.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z3_to_z2", axis: "x", x: Z3_SE_TO_Z2.x, y: Z3_SE_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "bridge", label: "🌉 Aqueduc Solaire", destX: Z2_N_TO_Z3.x, destY: Z2_N_TO_Z3.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "r_z3_to_z4", axis: "y", x: Z3_W_TO_Z4.x, y: Z3_W_TO_Z4.y, approachDx: 1, target: 4, dir: "next", kind: "crypt_entry", label: "🗝️ Cryptes Englouties", destX: Z4_NE_TO_Z3.x - 2, destY: Z4_NE_TO_Z3.y, destDir: "left" });
     ensurePassage(g, passages, { id: "r_z3_to_z5", axis: "y", x: Z3_E_TO_Z5.x, y: Z3_E_TO_Z5.y, approachDx: -1, target: 5, dir: "next", kind: "path", label: "🧱 Remparts Brisés", destX: Z5_W_TO_Z3.x + 2, destY: Z5_W_TO_Z3.y, destDir: "right" });
     ensurePassage(g, passages, { id: "r_z3_to_z6", axis: "x", x: Z3_N_TO_Z6.x, y: Z3_N_TO_Z6.y, approachDy: 1, target: 6, dir: "next", kind: "stair_up", label: "🔩 Galerie des Engrenages", destX: Z6_S_TO_Z3.x, destY: Z6_S_TO_Z3.y - 2, destDir: "up" });
@@ -621,7 +706,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);
     drawPath(g, [[11, 20], [20, 20], [20, 1]], 3, T_PATH, true);
     sealBorder(g);
-    ensurePassage(g, passages, { id: "r_z5_to_z2", axis: "x", x: Z5_SW_TO_Z2.x, y: Z5_SW_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "stair_down", label: "🌉 Aqueduc Effondré", destX: Z2_NE_TO_Z5.x, destY: Z2_NE_TO_Z5.y + 2, destDir: "down" });
+    ensurePassage(g, passages, { id: "r_z5_to_z2", axis: "x", x: Z5_SW_TO_Z2.x, y: Z5_SW_TO_Z2.y, approachDy: -1, target: 2, dir: "prev", kind: "stair_down", label: "🌉 Aqueduc Solaire", destX: Z2_NE_TO_Z5.x, destY: Z2_NE_TO_Z5.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "r_z5_to_z3", axis: "y", x: Z5_W_TO_Z3.x, y: Z5_W_TO_Z3.y, approachDx: 1, target: 3, dir: "prev", kind: "path", label: "🕯️ Cloître des Ombres", destX: Z3_E_TO_Z5.x - 2, destY: Z3_E_TO_Z5.y, destDir: "left" });
     ensurePassage(g, passages, { id: "r_z5_to_z7", axis: "x", x: Z5_N_TO_Z7.x, y: Z5_N_TO_Z7.y, approachDy: 1, target: 7, dir: "next", kind: "path", label: "🏰 Parvis du Donjon", destX: Z7_S_TO_Z5.x, destY: Z7_S_TO_Z5.y - 2, destDir: "up" });
     return makeResult(5, g, 11, 33, { chestSpots: [{ x: 6, y: 8 }, { x: 32, y: 30 }], poiSpots: [{ x: 16, y: 12, type: "stele" }], passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.54, landmarks: { stub: true } });
