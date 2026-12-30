@@ -49,8 +49,9 @@ window._WE = window._WE || {};
     { id: "portail_souverain", name: "Portail du Souverain", icon: "👑", lvOffset: 5, bounds: { x0: 12, y0: 1, x1: 23, y1: 8 } }
   ];
   SUBZONES[9] = [
-    { id: "salle_manuscrits", name: "Rayonnages Anciens", icon: "📜", lvOffset: 1, bounds: { x0: 2, y0: 3, x1: 11, y1: 19 } },
-    { id: "atelier_orin", name: "Atelier d'Horlogerie", icon: "⚙️", lvOffset: 1, bounds: { x0: 12, y0: 3, x1: 19, y1: 19 } }
+    { id: "salle_manuscrits", name: "Aile des Archives", icon: "📜", lvOffset: 1, bounds: { x0: 2, y0: 3, x1: 8, y1: 19 } },
+    { id: "nef_astrolabe", name: "Nef de l'Astrolabe", icon: "☀️", lvOffset: 1, bounds: { x0: 9, y0: 3, x1: 12, y1: 19 } },
+    { id: "atelier_orin", name: "Atelier d'Horlogerie", icon: "⚙️", lvOffset: 1, bounds: { x0: 13, y0: 3, x1: 19, y1: 19 } }
   ];
   SUBZONES[10] = [
     { id: "allee_trone", name: "Chaussée Sacrée", icon: "🌉", lvOffset: 5, bounds: { x0: 12, y0: 22, x1: 19, y1: 30 } },
@@ -536,12 +537,51 @@ window._WE = window._WE || {};
     });
   }
 
-  /* === Z9 — SALLE DES ARCHIVES ANCIENNES (22×22, intérieur chaleureux 2 PNJ) === */
+  /* === Z9 — SALLE DES ARCHIVES & HORLOGERIE (22×22, v80c Grand Arc 3/11 Cité Solaire) === */
   function buildZ9() {
     const N = SIZES[9], g = createGrid(N, T_WALL), passages = [];
     fillRect(g, 2, 3, 19, 19, T_FLOOR);
-    // Tapis violet-or central menant de la stèle vers la double porte Sud
+    // Nef centrale en calcaire ivoire menant de la stèle vers la double porte Sud
     fillRect(g, 9, 5, 12, 19, T_PATH);
+
+    const interiorProps = [
+      // Horloge solaire centrale (Nord)
+      { kind: "solar_clock_altar", x: 9, y: 3, w: 4, h: 1 },
+      // Aile des Archives (Ouest)
+      { kind: "emerald_planter",   x: 2, y: 3, w: 1, h: 1 },
+      { kind: "tall_bookshelf_w",  x: 3, y: 3, w: 4, h: 1 },
+      { kind: "scroll_rack",       x: 2, y: 7, w: 1, h: 2 },
+      { kind: "reading_table",     x: 4, y: 8, w: 3, h: 2 },
+      { kind: "study_lectern",     x: 4, y: 11, w: 1, h: 1 },
+      { kind: "scroll_rack",       x: 2, y: 12, w: 1, h: 2 },
+      { kind: "low_bookshelf_sw",  x: 3, y: 15, w: 3, h: 1 },
+      { kind: "reading_bench",     x: 4, y: 17, w: 2, h: 1 },
+      { kind: "emerald_planter",   x: 2, y: 18, w: 1, h: 1 },
+      // Atelier d'Horlogerie (Est)
+      { kind: "tall_bookshelf_e",  x: 15, y: 3, w: 4, h: 1 },
+      { kind: "emerald_planter",   x: 19, y: 3, w: 1, h: 1 },
+      { kind: "blueprint_table",   x: 15, y: 7, w: 3, h: 2 },
+      { kind: "tool_cabinet",      x: 19, y: 7, w: 1, h: 2 },
+      { kind: "solar_orrery",      x: 18, y: 11, w: 1, h: 2 },
+      { kind: "gear_rack",         x: 19, y: 14, w: 1, h: 2 },
+      { kind: "clockwork_bench",   x: 15, y: 15, w: 3, h: 2 },
+      { kind: "brass_brazier",     x: 18, y: 18, w: 1, h: 1 },
+      // Colonnade & vestibule Sud
+      { kind: "ivory_lantern_pil", x: 8, y: 4, w: 1, h: 1 },
+      { kind: "ivory_lantern_pil", x: 13, y: 4, w: 1, h: 1 },
+      { kind: "ivory_lantern_pil", x: 8, y: 14, w: 1, h: 1 },
+      { kind: "ivory_lantern_pil", x: 13, y: 14, w: 1, h: 1 },
+      { kind: "brass_brazier",     x: 7, y: 18, w: 1, h: 1 },
+      { kind: "brass_brazier",     x: 14, y: 18, w: 1, h: 1 }
+    ];
+    for (const it of interiorProps) fillRect(g, it.x, it.y, it.x + it.w - 1, it.y + it.h - 1, T_WALL);
+
+    const npcSpots = [
+      { id: "archiviste_solene", name: "Archiviste Solène", role: "scholar",  x: 6,  y: 11, dir: "down" },
+      { id: "mecanicien_orin",   name: "Mécanicien Orin",   role: "mechanic", x: 15, y: 10, dir: "left" }
+    ];
+    for (const np of npcSpots) g[np.y][np.x] = T_WALL;
+
     sealBorder(g);
 
     ensurePassage(g, passages, {
@@ -551,51 +591,25 @@ window._WE = window._WE || {};
     });
 
     const chests = [], pois = [];
-    placeChest(chests, 3, 5);
-    placeChest(chests, 18, 5);
+    placeChest(chests, 3, 6);
+    placeChest(chests, 18, 6);
     placePoi(pois, 10, 6, "stele");
 
     return makeResult(9, g, 10, 17, {
       chestSpots: chests, poiSpots: pois, passages,
-      patrolCount: 0, levelShift: 1, sectorProgress: 0.20, allowForgeShard: false,
+      patrolCount: 0, levelShift: 1, sectorProgress: 0.20, allowForgeShard: false, solidNpcs: true,
       landmarks: {
-        room: { x0: 2, y0: 3, x1: 19, y1: 19, style: "archives_mystic" },
-        carpets: [
-          { x0: 9, y0: 5, x1: 12, y1: 19, style: "violet_gold" },
-          { x0: 5, y0: 9, x1: 7, y1: 12, style: "violet_gold" },
-          { x0: 14, y0: 10, x1: 17, y1: 13, style: "slate_gold" }
+        room: { x0: 2, y0: 3, x1: 19, y1: 19, style: "solar_archives" },
+        astrolabe: { x: 10.5, y: 11.5, r: 2.35 },
+        gearPit: { x: 16.5, y: 12.5, r: 1.45 },
+        rugs: [
+          { x0: 9, y0: 5, x1: 12, y1: 8, style: "emerald_gold" },
+          { x0: 9, y0: 14, x1: 12, y1: 18, style: "emerald_gold" },
+          { x0: 4, y0: 10, x1: 7, y1: 13, style: "emerald_gold" },
+          { x0: 14, y0: 9, x1: 17, y1: 10, style: "turquoise_brass" }
         ],
-        bookshelves: [
-          { x0: 3, y0: 3, x1: 7, y1: 3, style: "tall_oak" },
-          { x0: 14, y0: 3, x1: 18, y1: 3, style: "tall_oak" },
-          { x0: 4, y0: 15, x1: 6, y1: 15, style: "low_shelf" }
-        ],
-        scrollRacks: [
-          { x: 2, y: 8 }, { x: 2, y: 12 }, { x: 2, y: 16 },
-          { x: 19, y: 8 }, { x: 19, y: 12 }, { x: 19, y: 16 }
-        ],
-        tables: [
-          { x0: 4, y0: 7, x1: 5, y1: 8, kind: "reading_table" },
-          { x0: 14, y0: 7, x1: 17, y1: 8, kind: "map_table" },
-          { x0: 15, y0: 15, x1: 17, y1: 16, kind: "clockwork_table" }
-        ],
-        lecterns: [
-          { x: 4, y: 11, kind: "lectern" },
-          { x: 18, y: 14, kind: "lectern" }
-        ],
-        // Lanternes & brasiers STRICTEMENT hors des tables, meubles, PNJ et coffres
-        lanterns: [
-          { x: 8, y: 4, color: "amber" }, { x: 13, y: 4, color: "amber" },
-          { x: 8, y: 12, color: "violet" }, { x: 13, y: 12, color: "violet" },
-          { x: 8, y: 18, color: "amber" }, { x: 13, y: 18, color: "amber" }
-        ],
-        braziers: [
-          { x: 3, y: 18, color: "violet" }, { x: 18, y: 18, color: "violet" }
-        ],
-        npcSpots: [
-          { id: "archiviste_solene", name: "Archiviste Solène", role: "scholar", x: 6, y: 10, dir: "down" },
-          { id: "mecanicien_orin", name: "Mécanicien Orin", role: "mechanic", x: 15, y: 11, dir: "left" }
-        ]
+        interiorProps,
+        npcSpots
       }
     });
   }

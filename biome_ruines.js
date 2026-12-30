@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80b Grand Arc 2/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80c Grand Arc 3/11 Cité Solaire)
    Z0 Portique Solaire (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Solaire (40×40)
    Z3 Cloître de Jade (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts d'Ivoire (38×38)
    Z6 Galerie des Engrenages (38×38) | Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -68,9 +68,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     { id: "ruines_antichambre", name: "Antichambre du Souverain", role: "overworld", kind: "nef", icon: "👑", hasBoss: false, isAnnex: false,
       sub: "Grande nef dallée flanquée de statues monumentales et grand portail Nord vers le Trône",
       hint: "Préparez votre équipe et avancez par le portail Nord vers le Souverain Déchu." },
-    { id: "ruines_archives", name: "Salle des Archives Anciennes", role: "annex", kind: "interieur", icon: "📜", hasBoss: false, isAnnex: true,
-      sub: "Bibliothèque de pierre et atelier d'horlogerie où veillent Solène et Orin",
-      hint: "Consultez l'Archiviste Solène et le Mécanicien Orin avant de ressortir au Sud." },
+    { id: "ruines_archives", name: "Salle des Archives & Horlogerie", role: "annex", kind: "interieur", icon: "📜", hasBoss: false, isAnnex: true,
+      sub: "Bibliothèque de calcaire ivoire et bois chaud, astrolabe solaire et atelier d'horlogerie où veillent Solène et Orin",
+      hint: "Consultez l'Archiviste Solène et le Mécanicien Orin avant de ressortir au Sud vers la Cour des Automates." },
     { id: "ruines_trone", name: "Salle du Souverain Déchu", role: "boss", kind: "sanctuaire", icon: "⚔️", hasBoss: true, isAnnex: false,
       sub: "Salle du trône engloutie dans la pénombre où sommeille la brute d'acier steel_brute",
       hint: "Avancez jusqu'à l'autel central et défiez le Souverain Déchu des Ruines." }
@@ -211,7 +211,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   function makeResult(idx, g, startX, startY, opts) {
     const a = RUINES_AREAS[idx], chestSpots = opts.chestSpots || [], poiSpots = opts.poiSpots || [], passages = opts.passages || [];
     const targets = [...passages.map(p => ({ x: p.x, y: p.y })), ...chestSpots, ...poiSpots];
-    if (opts.landmarks && opts.landmarks.npcSpots) for (const npc of opts.landmarks.npcSpots) targets.push({ x: npc.x, y: npc.y });
+    if (opts.landmarks && opts.landmarks.npcSpots && !opts.solidNpcs) for (const npc of opts.landmarks.npcSpots) targets.push({ x: npc.x, y: npc.y });
     if (opts.hasBoss && opts.bossX >= 0) targets.push({ x: opts.bossX, y: opts.bossY });
     if (opts.minibossSpot) targets.push(opts.minibossSpot);
     if (opts.guardianChestSpot) targets.push(opts.guardianChestSpot);

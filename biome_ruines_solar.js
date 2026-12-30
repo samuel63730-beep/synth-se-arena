@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES : SOCLE CITÉ SOLAIRE & Z0 PORTIQUE SOLAIRE (v80b — Grand Arc 2/11)
+/* BIOME 7 — RUINES OUBLIÉES : SOCLE CITÉ SOLAIRE & Z0 PORTIQUE SOLAIRE (v80c — Grand Arc 3/11)
    Palette : calcaire ivoire, végétation émeraude, eau turquoise, laiton/bronze, lumière dorée.
    Expose WE.RUINES_SOLAR (registre extensible pour les étapes v80b..v80k). */
 (() => {
@@ -764,6 +764,13 @@
     if (!rc || !rc.ctx) return;
     const ctx = rc.ctx, w = rc.viewW || rc.VIEW_W || 448, h = rc.viewH || rc.VIEW_H || 352;
     const cx = rc.camX || 0, cy = rc.camY || 0, t = rc.t || 0, s = rc.session;
+    const ch0 = CUSTOM_HANDLERS[th];
+    if (ch0 && ch0.replaceAtmosphere && ch0.drawAtmosphere) {
+      ctx.save();
+      ch0.drawAtmosphere(rc, th);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     // 1. Linteau surplombant du Portique Solaire (le joueur passe sous l'arche)
     if (th === "ruines_portique") drawPorticoArch(ctx, s, cx, cy, t, w);
@@ -891,7 +898,7 @@
   }
 
   WE.RUINES_SOLAR = {
-    VERSION: "V8.0-v80b",
+    VERSION: "V8.0-v80c",
     SOLAR_PAL, SOLAR_ZONES, handles, registerZone,
     fr, el, sprT, inBox, boxAt, rim, solarBorderExit,
     drawBrassGear, drawSolarFloor, drawSolarPath, drawSolarStairs, drawSolarWater, drawSolarBridge,
