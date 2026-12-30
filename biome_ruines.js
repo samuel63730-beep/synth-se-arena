@@ -1,4 +1,4 @@
-/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80i Grand Arc 9/11 Cité Solaire)
+/* BIOME 7 — RUINES OUBLIÉES (11 ZONES Z0..Z10 — v80j Grand Arc 10/11 Cité Solaire)
    Z0 Portique Solaire (40×40) | Z1 Cour des Automates (40×40) | Z2 Aqueduc Solaire (40×40)
    Z3 Cloître de Jade (40×40) | Z4 Cryptes Englouties (36×36) | Z5 Remparts d'Ivoire (38×38)
    Z6 Galerie des Engrenages (38×38) | Z7 Parvis de la Citadelle (38×38) | Z8 Antichambre du Souverain (36×36)
@@ -66,8 +66,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       sub: "Parvis monumental en calcaire ivoire, bassins miroirs turquoise, Tours de la Citadelle à coupoles dorées, Rosace Impériale et bivouac avancé",
       hint: "Reposez-vous au bivouac du Parvis, explorez les terrasses puis franchissez le Grand Portail Nord vers l'Antichambre du Souverain." },
     { id: "ruines_antichambre", name: "Antichambre du Souverain", role: "overworld", kind: "nef", icon: "👑", hasBoss: false, isAnnex: false,
-      sub: "Grande nef dallée flanquée de statues monumentales et grand portail Nord vers le Trône",
-      hint: "Préparez votre équipe et avancez par le portail Nord vers le Souverain Déchu." },
+      sub: "Grande nef solaire en calcaire ivoire ceinte de douves turquoise, chapelles-reliquaires, sceau du Souverain, quatre gardiens et Portail aux coupoles dorées",
+      hint: "Traversez la Grande Nef Solaire et ses chapelles-reliquaires puis franchissez le Grand Portail Nord vers le Souverain Déchu." },
     { id: "ruines_archives", name: "Salle des Archives & Horlogerie", role: "annex", kind: "interieur", icon: "📜", hasBoss: false, isAnnex: true,
       sub: "Bibliothèque de calcaire ivoire et bois chaud, astrolabe solaire et atelier d'horlogerie où veillent Solène et Orin",
       hint: "Consultez l'Archiviste Solène et le Mécanicien Orin avant de ressortir au Sud vers la Cour des Automates." },
@@ -114,8 +114,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     [ { id: "bivouac_citadelle", name: "Terrasse du Bivouac", icon: "⛺", lvOffset: 4, bounds: { x0: 4, y0: 24, x1: 34, y1: 36 } },
       { id: "esplanade_citadelle", name: "Esplanade du Soleil", icon: "☀️", lvOffset: 4, bounds: { x0: 1, y0: 12, x1: 34, y1: 23 } },
       { id: "porte_citadelle", name: "Porte de la Citadelle", icon: "🏰", lvOffset: 4, bounds: { x0: 4, y0: 1, x1: 34, y1: 11 } } ],
-    [ { id: "seuil_nef", name: "Seuil de la Nef", icon: "🪨", lvOffset: 4, bounds: { x0: 4, y0: 22, x1: 32, y1: 34 } },
-      { id: "nef_souverain", name: "Portail du Souverain", icon: "👑", lvOffset: 5, bounds: { x0: 6, y0: 1, x1: 30, y1: 20 } } ],
+    [ { id: "seuil_nef", name: "Terrasse de Garde", icon: "🏛️", lvOffset: 4, bounds: { x0: 5, y0: 25, x1: 30, y1: 34 } },
+      { id: "nef_souverain", name: "Grande Nef Solaire", icon: "☀️", lvOffset: 5, bounds: { x0: 3, y0: 9, x1: 33, y1: 24 } },
+      { id: "portail_souverain", name: "Portail du Souverain", icon: "👑", lvOffset: 5, bounds: { x0: 11, y0: 1, x1: 25, y1: 8 } } ],
     [ { id: "salle_manuscrits", name: "Rayonnages Anciens", icon: "📜", lvOffset: 1, bounds: { x0: 2, y0: 2, x1: 11, y1: 19 } },
       { id: "atelier_orin", name: "Atelier d'Horlogerie", icon: "⚙️", lvOffset: 1, bounds: { x0: 12, y0: 2, x1: 19, y1: 19 } } ],
     [ { id: "allee_trone", name: "Allée du Trône", icon: "🏛️", lvOffset: 5, bounds: { x0: 11, y0: 20, x1: 20, y1: 30 } },
