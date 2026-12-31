@@ -1365,11 +1365,13 @@
 
   /* 9. Enregistrement des 12 zones + proxy sanctuaire + exports */
  function mkRenderer(id){
+  const astralOf=th=>{const sa=WE.SANCTUAIRE_ASTRAL;return(sa&&sa.handles&&sa.handles(th))?sa:null;};
   return{
    id,skipWallCastShadow:true,ensureLoaded,
    drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc){
-    const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS;
+    const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS,sa=astralOf(th);
     setCtx(th,s);
+    if(sa&&sa.drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc,th))return true;
     if(sb&&sb.drawGroundTile&&sb.drawGroundTile(ctx,sx,sy,r,c,tile,nb,rc,th))return true;
     if(tile===T_WALL){
      const ex=isBorderExitOpening(s,r,c);
@@ -1388,31 +1390,42 @@
     return true;
    },
    drawGroundDecal(ctx,sx,sy,r,c,tile,rc){
-    const s=rc&&rc.session,th=resTh(id,s);
+    const s=rc&&rc.session,th=resTh(id,s),sa=astralOf(th);
     setCtx(th,s);
+    if(sa&&sa.drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th))return;
     drawGroundDecal(ctx,sx,sy,r,c,tile,rc,th);
    },
    drawReliefTile(ctx,sx,sy,r,c,tile,rc,ex){
-    const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS;
+    const s=rc&&rc.session,th=resTh(id,s),t=(rc&&rc.t)||0,sb=WE.SANCTUAIRE_BUILDINGS,sa=astralOf(th);
     setCtx(th,s);
+    if(sa&&sa.drawReliefTile(ctx,sx,sy,r,c,tile,rc,th,ex))return true;
     if(sb&&sb.drawReliefTile&&sb.drawReliefTile(ctx,sx,sy,r,c,tile,rc,th,ex))return true;
     return tile===T_GRASS?drawGrass(ctx,sx,sy,r,c,t,th,ex)
      :tile===T_FOUNTAIN?drawFountain(ctx,sx,sy,t)
      :tile===T_ALTAR?drawBossAltar(ctx,sx,sy,t,ex)
      :tile===T_PASSAGE?drawPassageMarker(ctx,sx,sy,r,c,t,s,ex):false;
    },
-   drawTallGrassForeground,
+   drawTallGrassForeground(ctx,sx,sy,r,c,t,pDx,pDy,mov){
+    const sa=astralOf(_theme);
+    return sa&&sa.drawTallGrassForeground?sa.drawTallGrassForeground(ctx,sx,sy,r,c,t,pDx,pDy,mov):drawTallGrassForeground(ctx,sx,sy,r,c,t,pDx,pDy,mov);
+   },
    drawWallTile(ctx,sx,sy,r,c,t,nW,sW,wW,eW){
-    const th=resTh(id,_sess),sb=WE.SANCTUAIRE_BUILDINGS;setCtx(th,_sess);
+    const th=resTh(id,_sess),sb=WE.SANCTUAIRE_BUILDINGS,sa=astralOf(th);setCtx(th,_sess);
+    if(sa&&sa.drawWallTile(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess))return true;
     if(sb&&sb.drawWallTile&&sb.drawWallTile(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess))return true;
     return drawSanctuaireWall(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess);
    },
    drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW){
-    const sb=WE.SANCTUAIRE_BUILDINGS;
+    const th=resTh(id,_sess),sa=astralOf(th),sb=WE.SANCTUAIRE_BUILDINGS;
+    if(sa&&sa.drawWallCanopy)return sa.drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW,th,_sess);
     if(sb&&sb.drawWallCanopy)sb.drawWallCanopy(ctx,sx,sy,r,c,t,nW,sW,wW,eW,_theme,_sess);
     return true;
    },
-   drawAtmosphere(rc){drawAtmosphere(rc,resTh(id,rc&&rc.session));}
+   drawAtmosphere(rc){
+    const th=resTh(id,rc&&rc.session),sa=astralOf(th);
+    if(sa&&sa.drawAtmosphere){sa.drawAtmosphere(rc,th);return;}
+    drawAtmosphere(rc,th);
+   }
   };
  }
  ZONE_IDS.forEach(id=>{WE.BIOME_RENDERERS[id]=mkRenderer(id);});

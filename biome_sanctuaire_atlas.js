@@ -13,7 +13,7 @@ var SHEETS=Object.freeze({
   fd_animated_dream:{url:"assets/tiles/fdr/fd_animated_dream.png",tile:16,cols:17,rows:19},
   fd_castle_animations:{url:"assets/tiles/fdr/fd_castle_animations.png",tile:16,cols:10,rows:2}
 });
-var SHARED_SHEETS=Object.freeze(["fdr_castle","fdr_enchanted_forest","fdr_enchanted_grounds","fdr_interior","fdr_water"]);
+var SHARED_SHEETS=Object.freeze(["fdr_castle","fdr_enchanted_forest","fdr_enchanted_grounds","fdr_interior","fdr_water","fd_castle","fdr_caves","fdr_village"]);
 var P9=["tl","t","tr","l","c","r","bl","b","br"];
 function g(d,o){for(var k in o)d["s8."+k]=[o[k][0]*16,o[k][1]*16,16,16];}
 function p(d,o){for(var k in o)d["s8."+k]=o[k];}
@@ -22,7 +22,8 @@ function rw(d,n,c,r,m,w,h){w=w||16;h=h||16;for(var i=0;i<m;i++)d["s8."+n+"_"+i]=
 function pl(d,n,y,f){for(var j=0;j<f;j++)for(var i=0;i<9;i++)d["s8."+n+"_"+P9[i]+"_"+j]=[(j*6+i%3)*16,(y+(i/3|0))*16,16,16];}
 function build(){
   var d={fdr_enchanted_forest_blue:{},fdr_enchanted_grounds_blue:{},fd_dreams:{},fd_animated_dream:{},fd_castle_animations:{},
-    fdr_castle:{},fdr_enchanted_forest:{},fdr_enchanted_grounds:{},fdr_interior:{},fdr_water:{}};
+    fdr_castle:{},fdr_enchanted_forest:{},fdr_enchanted_grounds:{},fdr_interior:{},fdr_water:{},
+    fd_castle:{},fdr_caves:{},fdr_village:{}};
 
   // 1. fd_dreams (528x448, 33x28) — sols/murs célestes, escaliers, autels, statues, brasiers, cristaux, portes
   var dr=d.fd_dreams;
@@ -62,6 +63,8 @@ function build(){
     q["d_ped_"+k]=[(x+7)*16,112,16,32];
     q["d_arch_"+k]=[x*16,208,48,48];
     q["d_portal_"+k]=[(x+3)*16,208,48,48];
+    q["rail_"+k+"h"]=[(x+6)*16,208,32,16];
+    q["rail_"+k+"v"]=[(x+6)*16,224,16,32];
     p(dr,q);
   });
   // Brasiers animés 4 frames (colonnes croix rouge exclues : 1,6,11,16,21,26,31)
@@ -202,6 +205,34 @@ function build(){
   // 10. fdr_water (384x384, 24x24, SHARED) — bassins étoilés/miroir (colonnes numérotées 1..8 exclues)
   pl(d.fdr_water,"water",0,4);pl(d.fdr_water,"water2",4,4);
   pl(d.fdr_water,"pond_g",8,4);pl(d.fdr_water,"pond_e",16,4);
+
+  // 11. fd_castle (512x256, 32x16, SHARED) — ardoise bleue (s) & pierre dorée (w)
+  var fc=d.fd_castle;
+  [["s",0],["w",16]].forEach(function(t){
+    var k=t[0],x=t[1],o={},q={};
+    for(var i=0;i<3;i++){o["fc_"+k+"_wall_f"+i]=[x+2+i,3];o["fc_"+k+"_wall_b"+i]=[x+2+i,4];}
+    for(var j=0;j<8;j++)o["fc_"+k+"_cwin_"+j]=[x+(j%2),8+(j/2|0)];
+    o["fc_"+k+"_cbridge_l"]=[x+3,13];o["fc_"+k+"_cbridge_d"]=[x+4,13];o["fc_"+k+"_cbridge_r"]=[x+5,13];
+    g(fc,o);b3(fc,"fc_"+k+"_roof",x+2,0);b3(fc,"fc_"+k+"_ramp",x+9,2);
+    q["fc_"+k+"_tower"]=[(x+9)*16,96,48,80];q["fc_"+k+"_bridge_arch"]=[(x+3)*16,205,48,51];
+    q["fc_"+k+"_carch"]=[(x+2)*16,128,48,64];q["fc_"+k+"_cgate_o"]=[(x+9)*16,192,32,64];
+    q["fc_"+k+"_cgate_c"]=[(x+13)*16,192,48,64];q["fc_"+k+"_cpillar_v"]=[(x+6)*16,144,16,48];
+    q["fc_"+k+"_cstair_v"]=[(x+8)*16,32,16,48];
+    p(fc,q);
+  });
+
+  // 12. fdr_caves (512x512, 32x32, SHARED) — cristaux runiques, braseros & panneaux bois
+  var cv=d.fdr_caves;
+  rw(cv,"cryst",24,30,8,16,32);rw(cv,"braz_c",16,26,8,16,32);
+  g(cv,{sign_0:[16,0],sign_1:[17,0],sign_2:[18,0]});
+
+  // 13. fdr_village (512x512, 32x32, SHARED) — fontaines, pavillon bleu, vitraux & lanternes
+  p(d.fdr_village,{
+    fnt_lg:[0,400,64,64],fnt_md:[144,416,48,48],fnt_jet:[64,416,32,48],
+    pav_blue:[256,354,160,78],pav_blue_sm:[432,354,64,78],
+    win_r0:[464,0,16,32],win_r1:[480,0,16,32],rose_win:[480,8,16,16],
+    lantern_l:[192,384,32,32],lantern_r:[224,384,32,32]
+  });
   return d;
 }
 
@@ -234,7 +265,7 @@ function isReady(){
 }
 function has(k){var a=atlas();return(a&&typeof a.hasTile==="function")?a.hasTile(k):KEYS.indexOf(k)>=0;}
 var MAPPED=register();loadAll();
-var api=Object.freeze({VERSION:"V8.0-v78c",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
+var api=Object.freeze({VERSION:"V8.0-v81b",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
   COORDS:COORDS,KEYS:KEYS,MAPPED:MAPPED,register:register,loadSheet:loadSheet,loadAll:loadAll,isReady:isReady,has:has});
 G.SanctuaireAtlas=api;G._WE=G._WE||{};G._WE.SANCTUAIRE_ATLAS=api;
 })(typeof window!=="undefined"?window:this);

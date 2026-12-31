@@ -353,6 +353,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       props: tk([[10, 23, "glow_mushroom"], [15, 34, "astral_urn"], [25, 33, "star_shard"], [29, 16, "glow_mushroom"]]),
       signs: [{ x: 23, y: 32, text: "N : Observatoire · E : Bosquet d'Azur" }]
     }, [...passages, ...chests, ...pois, campSpot, { x: startX, y: startY }]);
+    const clearGrass = ls => { if (Array.isArray(ls)) for (const it of ls) if (it && inB(g, it.x, it.y, 0) && g[it.y][it.x] === T_GRASS) g[it.y][it.x] = T_FLOOR; };
+    ["pillars", "obelisks", "trees", "crystals", "braziers", "lanterns", "banners", "props", "signs"].forEach(k => clearGrass(lm[k]));
+    clearGrass(chests); clearGrass(pois);
 
     return makeResult(0, g, startX, startY, {
       campSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 0, sectorProgress: 0.04, landmarks: lm
