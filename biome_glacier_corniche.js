@@ -232,33 +232,33 @@
     const ww = isWall(s, r, c - 1), we = isWall(s, r, c + 1);
     const cb = findBox(s.landmarks && s.landmarks.cliffHeights, r, c);
     const hC = cb ? Math.max(2, Math.min(4, cb.h)) : 2;
-    if (wn && ws && (r === 13 || r === 24)) {
-      const fKey = hC >= 4 ? "g6.icliff_h_f" : "g6.icliff_f";
+    const ws2 = isWall(s, r + 2, c);
+    if (wn && ws && !ws2 && (r === 13 || r === 24)) {
+      const fPref = hC >= 4 ? "g6.icliff_h_" : "g6.icliff_";
+      const fKey = fPref + (!ww ? "fl" : !we ? "fr" : "f");
+      if ((!ww || !we) && GH.drawGlacierFloor) GH.drawGlacierFloor(ctx, sx, sy, r, c, "glacier_corniche", s);
       if (!spr(ctx, fKey, sx, sy, T, T)) fr(ctx, P.ic2, sx, sy, T, T);
-      fr(ctx, "rgba(18,52,86,0.22)", sx, sy, T, T);
-      fr(ctx, "rgba(230,248,255,0.45)", sx, sy, T, 2);
-      fr(ctx, "rgba(14,36,60,0.38)", sx, sy + T - 3, T, 3);
+      const x0 = !ww ? 6 : 0, rw = T - x0 - (!we ? 6 : 0);
+      fr(ctx, "rgba(18,52,86,0.22)", sx + x0, sy, rw, T);
+      fr(ctx, "rgba(230,248,255,0.45)", sx + x0, sy, rw, 2);
+      fr(ctx, "rgba(14,36,60,0.34)", sx + x0, sy + T - 3, rw, 3);
       const fh = tileHash(r, c, 661);
-      fr(ctx, (fh & 1) ? "rgba(218,244,255,0.20)" : "rgba(12,32,54,0.18)", sx + 4 + (fh % 8), sy + 6, 6, 18);
-      if (fh % 3 === 0) fr(ctx, "rgba(52,211,153,0.16)", sx + 2, sy + 2, T - 4, 2);
+      if (rw > 12) fr(ctx, (fh & 1) ? "rgba(218,244,255,0.20)" : "rgba(12,32,54,0.18)", sx + x0 + 4 + (fh % 8), sy + 6, 6, 18);
+      if (fh % 3 === 0 && rw > 8) fr(ctx, "rgba(52,211,153,0.16)", sx + x0 + 2, sy + 2, rw - 4, 2);
     } else if (GH.drawGlacierCliffBase) {
       GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_corniche" });
     } else fr(ctx, !ws ? P.ic2 : P.ic0, sx, sy, T, T);
-    if (wn && ws && ww && we && r !== 13 && r !== 24) fr(ctx, "rgba(18,52,86,0.12)", sx, sy, T, T);
-    if (!wn) {
-      fr(ctx, P.sn0, sx, sy, T, 2);
-      fr(ctx, "rgba(52,211,153,0.34)", sx, sy + 2, T, 2);
+    if (!wn && ww && we) {
+      fr(ctx, "rgba(52,211,153,0.20)", sx + 2, sy + 8, T - 4, 2);
     }
     if (!ws) {
-      fr(ctx, P.ic2, sx, sy + T - 3, T, 3);
-      fr(ctx, "rgba(230,248,255,0.40)", sx, sy, T, 2);
       const ch = tileHash(r, c, 673);
       if ((ch % 3) === 0) {
-        const ix = sx + 4 + (ch % 20);
-        fr(ctx, P.icHi, ix, sy + 1, 2, 2);
-        fr(ctx, P.ic0, ix, sy + 3, 1, 3 + (ch % 4));
+        const ix = sx + 6 + (ch % 16);
+        fr(ctx, P.icHi, ix, sy + 2, 2, 2);
+        fr(ctx, P.ic0, ix, sy + 4, 1, 3 + (ch % 4));
       }
-      if (hC >= 4) fr(ctx, "rgba(34,211,238,0.12)", sx, sy, T, T);
+      if (hC >= 4 && ww && we) fr(ctx, "rgba(34,211,238,0.12)", sx, sy, T, T);
     }
     const crys = idx && idx.crystals[c + "," + r];
     if (crys) for (let i = 0; i < crys.length; i++) drawCrystal(ctx, sx, sy, r, c, t, crys[i], "glacier_corniche");

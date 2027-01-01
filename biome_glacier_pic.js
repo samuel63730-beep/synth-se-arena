@@ -415,7 +415,7 @@
     const cb = findBox(s.landmarks && s.landmarks.cliffHeights, r, c), hC = cb ? Math.max(2, Math.min(4, cb.h)) : 3;
     if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_sanctuaire" });
     else fr(ctx, !ws ? P.ic2 : P.ic0, sx, sy, T, T);
-    if (!wn) { fr(ctx, P.sn0, sx, sy, T, 2); fr(ctx, "rgba(52,211,153,0.22)", sx, sy + 2, T, 2); }
+    if (!wn && isWall(s, r, c - 1) && isWall(s, r, c + 1)) fr(ctx, "rgba(52,211,153,0.18)", sx + 2, sy + 8, T - 4, 2);
     const crys = idx && idx.crystals[c + "," + r];
     if (crys) for (let i = 0; i < crys.length; i++) drawCrystal(ctx, sx, sy, r, c, t, crys[i], "glacier_sanctuaire");
     return true;

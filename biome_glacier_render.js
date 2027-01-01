@@ -37,9 +37,9 @@
   const F_LOGS = abc("logs_", "abc"), F_LOGS_S = abc("logs_stack_", "ab"), F_STALL = abc("stall_", "ab");
 
   const CLIFF_PAL = {
-    scliff: { top:"#d8eaf6", hi:"#f3f9ff", face:"#6b849e", face2:"#4b627a", rim:"#33475c", base:"#243447", edge:"rgba(56,82,110,0.34)" },
-    icliff: { top:"#a9d6f0", hi:"#e1f4ff", face:"#4f84ad", face2:"#336085", rim:"#1f4261", base:"#162e47", edge:"rgba(28,68,104,0.38)" },
-    rampart: { top:"#9fc8e6", hi:"#dcf1ff", face:"#476a8c", face2:"#2f4a68", rim:"#1e324a", base:"#152336", edge:"rgba(20,40,66,0.42)" },
+    scliff: { top:"#fefefe", hi:"#f3f9ff", face:"#6b849e", face2:"#4b627a", rim:"#33475c", base:"#243447", edge:"rgba(56,82,110,0.34)" },
+    icliff: { top:"#bdeff4", hi:"#e1f4ff", face:"#4f84ad", face2:"#336085", rim:"#1f4261", base:"#162e47", edge:"rgba(28,68,104,0.38)" },
+    rampart: { top:"#bdeff4", hi:"#dcf1ff", face:"#476a8c", face2:"#2f4a68", rim:"#1e324a", base:"#152336", edge:"rgba(20,40,66,0.42)" },
     cave: { top:"#273a4f", hi:"#5e85ad", face:"#1e3145", face2:"#162435", rim:"#0f1a28", base:"#0c1522", edge:"rgba(10,18,30,0.48)" },
     interior: { top:"#3b2920", hi:"#876145", face:"#5e412d", face2:"#422c1e", rim:"#2a1b12", base:"#1e130c", edge:"rgba(24,14,8,0.40)" }
   };
@@ -262,9 +262,10 @@
       el(ctx, "rgba(196,224,244,0.22)", sx + 10 + (h % 12), sy + 14 + ((h >>> 4) % 10), 7, 2.5);
     }
     if (s && isWall(s, r - 1, c)) {
+      const xL = isWall(s, r - 1, c - 1) ? 0 : 6, xR = isWall(s, r - 1, c + 1) ? 0 : 6;
       const sh = (th === "glacier_caverne" || th === "glacier_citadelle") ? 8 : 6, hs = Math.ceil(sh * 0.55);
-      fr(ctx, th === "glacier_caverne" ? "rgba(8,16,28,0.36)" : "rgba(32,58,92,0.24)", sx, sy, T, hs);
-      fr(ctx, th === "glacier_caverne" ? "rgba(8,16,28,0.18)" : "rgba(32,58,92,0.11)", sx, sy + hs, T, sh - hs);
+      fr(ctx, th === "glacier_caverne" ? "rgba(8,16,28,0.36)" : "rgba(32,58,92,0.24)", sx + xL, sy, T - xL - xR, hs);
+      fr(ctx, th === "glacier_caverne" ? "rgba(8,16,28,0.18)" : "rgba(32,58,92,0.11)", sx + xL, sy + hs, T - xL - xR, sh - hs);
     }
   }
 
@@ -544,47 +545,80 @@
   }
 
   /* 6. FALAISES PROPRES (SOMMET UNI, PAROI EN BAS), GROTTE BLEUE, REMPARTS & CHALET */
-  function drawCliffInnerCorner(ctx, corner, sx, sy, pal) {
-    const rx = corner === "se" || corner === "ne" ? sx + T - 6 : sx;
-    const ry = corner === "se" || corner === "sw" ? sy + T - 6 : sy;
-    const px = corner === "se" || corner === "ne" ? sx + T - 4 : sx;
-    const py = corner === "se" || corner === "sw" ? sy + T - 4 : sy;
-    const dx = corner === "se" || corner === "ne" ? sx + T - 2 : sx;
-    const dy = corner === "se" || corner === "sw" ? sy + T - 2 : sy;
-    fr(ctx, "rgba(182,232,252,0.9)", rx, ry, 6, 6);
-    fr(ctx, pal.face2, px, py, 4, 4);
-    fr(ctx, pal.rim, dx, dy, 2, 2);
+  function drawCliffInnerCorner(ctx, corner, sx, sy, isIce) {
+    const cy1 = "#56acd9", cy2 = isIce ? "#82dae8" : "#bdeff4";
+    const isR = corner === "ne" || corner === "se", isB = corner === "se" || corner === "sw";
+    const pts = isB
+      ? [[0,0,cy1],[1,0,cy1],[2,0,cy2],[3,0,cy2],[0,1,cy2],[1,1,cy2],[2,1,cy2]]
+      : [[0,0,"#2e343d"],[1,0,"#5c5959"],[0,1,"#5c5959"],[1,1,"#727575"],[2,0,"#727575"],[0,2,"#727575"],[2,1,cy1],[1,2,cy1],[3,0,cy1],[0,3,cy1],[2,2,cy2],[3,1,cy2],[1,3,cy2],[4,0,cy2],[0,4,cy2]];
+    for (let i = 0; i < pts.length; i++) {
+      const [dx, dy, col] = pts[i];
+      fr(ctx, col, isR ? sx + T - 2 - dx * 2 : sx + dx * 2, isB ? sy + T - 2 - dy * 2 : sy + dy * 2, 2, 2);
+    }
   }
   function drawGlacierCliffBase(ctx, sx, sy, r, c, s, opts) {
     const o = opts || {}, th = o.th || _activeTheme, isIce = Boolean(o.isIce), hC = o.hC || 2;
     const pal = o.pal || CLIFF_PAL[isIce ? (o.isRampart ? "rampart" : "icliff") : "scliff"];
+    const g = s && s.grid, H = g ? g.length : 0, W = H ? g[0].length : 0;
     const nW = s ? isWall(s, r - 1, c) : true, sW = s ? isWall(s, r + 1, c) : true;
     const wW = s ? isWall(s, r, c - 1) : true, eW = s ? isWall(s, r, c + 1) : true;
-    const nwW = s ? isWall(s, r - 1, c - 1) : true, neW = s ? isWall(s, r - 1, c + 1) : true;
-    const swW = s ? isWall(s, r + 1, c - 1) : true, seW = s ? isWall(s, r + 1, c + 1) : true;
-    if (!nW || !sW || !wW || !eW) drawGlacierFloor(ctx, sx, sy, r, c, th, s);
-    else fr(ctx, pal.top, sx, sy, T, T);
+    const s2W = s ? isWall(s, r + 2, c) : true;
+    const nwW = !s || r <= 0 || c <= 0 ? true : isWall(s, r - 1, c - 1);
+    const neW = !s || r <= 0 || c >= W - 1 ? true : isWall(s, r - 1, c + 1);
+    const swW = !s || r + 1 >= H || c <= 0 ? true : isWall(s, r + 1, c - 1);
+    const seW = !s || r + 1 >= H || c >= W - 1 ? true : isWall(s, r + 1, c + 1);
+    const sw2W = !s || r + 2 >= H || c <= 0 ? true : isWall(s, r + 2, c - 1);
+    const se2W = !s || r + 2 >= H || c >= W - 1 ? true : isWall(s, r + 2, c + 1);
     const pref = isIce ? (hC >= 4 ? "g6.icliff_h" : "g6.icliff") : (hC >= 4 ? "g6.scliff_h" : "g6.scliff");
-    let key;
-    if (!sW) key = !wW ? pref + "_fl" : !eW ? pref + "_fr" : swW ? pref + "_ifl" : seW ? pref + "_ifr" : pref + "_f";
-    else if (!nW) key = !wW ? pref + "_tl" : !eW ? pref + "_tr" : pref + "_t";
-    else key = !wW ? pref + "_ml" : !eW ? pref + "_mr" : pref + "_m";
-    if (!nW || !sW || !wW || !eW) {
-      if (!spr(ctx, key, sx, sy, T, T) && !spr(ctx, `${pref}_${!sW ? "f" : !nW ? "t" : "m"}`, sx, sy, T, T)) {
-        fr(ctx, !sW ? pal.face : pal.top, sx, sy, T, T);
-      }
+    const drawHalf = (kL, kR) => {
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, 16, T); ctx.clip();
+      if (!spr(ctx, kL, sx, sy, T, T)) fr(ctx, !sW ? pal.face : pal.top, sx, sy, 16, T);
+      ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(sx + 16, sy, 16, T); ctx.clip();
+      if (!spr(ctx, kR, sx, sy, T, T)) fr(ctx, !sW ? pal.face : pal.top, sx + 16, sy, 16, T);
+      ctx.restore();
+    };
+    const drawTopStrip = h => {
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, h); ctx.clip();
+      if (!wW && !eW) drawHalf(pref + "_tl", pref + "_tr");
+      else if (!spr(ctx, pref + (!wW ? "_tl" : !eW ? "_tr" : "_t"), sx, sy, T, T)) fr(ctx, pal.top, sx, sy, T, h);
+      ctx.restore();
+    };
+    if (!sW) {
+      drawGlacierFloor(ctx, sx, sy, r, c, th, s);
+      if (!wW && !eW) drawHalf(pref + "_fl", pref + "_fr");
+      else if (!spr(ctx, pref + (!wW ? "_fl" : !eW ? "_fr" : "_f"), sx, sy, T, T)) fr(ctx, pal.face, sx, sy, T, T);
+      if (!nW) drawTopStrip(10);
+    } else if (!s2W) {
+      if (!nW || !wW || !eW) drawGlacierFloor(ctx, sx, sy, r, c, th, s);
+      else fr(ctx, pal.top, sx, sy, T, T);
+      if (!wW && !eW) drawHalf(pref + "_bl", pref + "_br");
+      else if (!spr(ctx, pref + (!wW ? "_bl" : !eW ? "_br" : "_b"), sx, sy, T, T)) fr(ctx, pal.top, sx, sy, T, T);
+      if (!nW) drawTopStrip(14);
+      if (nW && wW && !nwW) drawCliffInnerCorner(ctx, "nw", sx, sy, isIce);
+      if (nW && eW && !neW) drawCliffInnerCorner(ctx, "ne", sx, sy, isIce);
+    } else if (!nW) {
+      drawGlacierFloor(ctx, sx, sy, r, c, th, s);
+      if (!wW && !eW) drawHalf(pref + "_tl", pref + "_tr");
+      else if (!spr(ctx, pref + (!wW ? "_tl" : !eW ? "_tr" : "_t"), sx, sy, T, T)) fr(ctx, pal.top, sx, sy, T, T);
+    } else if (!wW || !eW) {
+      drawGlacierFloor(ctx, sx, sy, r, c, th, s);
+      if (!wW && !eW) drawHalf(pref + "_ml", pref + "_mr");
+      else if (!spr(ctx, pref + (!wW ? "_ml" : "_mr"), sx, sy, T, T)) fr(ctx, pal.top, sx, sy, T, T);
+    } else if (!seW || !swW) {
+      if (!spr(ctx, pref + "_f", sx, sy, T, T)) fr(ctx, pal.face, sx, sy, T, T);
+      if (!swW && !seW) drawHalf(pref + "_ml", pref + "_mr");
+      else if (!spr(ctx, pref + (!seW ? "_mr" : "_ml"), sx, sy, T, T)) fr(ctx, pal.top, sx, sy, T, T);
     } else {
-      if (!seW) drawCliffInnerCorner(ctx, "se", sx, sy, pal);
-      if (!swW) drawCliffInnerCorner(ctx, "sw", sx, sy, pal);
-      if (!neW) drawCliffInnerCorner(ctx, "ne", sx, sy, pal);
-      if (!nwW) drawCliffInnerCorner(ctx, "nw", sx, sy, pal);
+      fr(ctx, pal.top, sx, sy, T, T);
+      if (!neW) drawCliffInnerCorner(ctx, "ne", sx, sy, isIce);
+      if (!nwW) drawCliffInnerCorner(ctx, "nw", sx, sy, isIce);
+      if (!se2W) drawCliffInnerCorner(ctx, "se", sx, sy, isIce);
+      if (!sw2W) drawCliffInnerCorner(ctx, "sw", sx, sy, isIce);
+      if (nwW && neW && se2W && sw2W && tileHash(r, c, 739) % 11 === 0) {
+        fr(ctx, isIce ? "rgba(255,255,255,0.28)" : "rgba(189,239,244,0.38)", sx + 8 + (tileHash(r, c, 19) % 12), sy + 9 + (tileHash(r, c, 31) % 12), 4, 2);
+      }
     }
-    if (!nW && !sW) fr(ctx, pal.hi, sx, sy, T, 3);
-    if (nW && sW && wW && eW && nwW && neW && swW && seW && tileHash(r, c, 739) % 11 === 0) {
-      fr(ctx, "rgba(255,255,255,0.28)", sx + 8 + (tileHash(r, c, 19) % 12), sy + 9 + (tileHash(r, c, 31) % 12), 4, 2);
-    }
-    if (!eW) fr(ctx, pal.edge, sx + T - 2, sy, 2, T);
-    if (!sW) fr(ctx, pal.rim, sx, sy + T - 2, T, 2);
     return { nW, sW, wW, eW, pal };
   }
   function drawInteriorWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s) {

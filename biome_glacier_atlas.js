@@ -38,9 +38,9 @@
   }
   function addCliff(dst, p, c0, r0) {
     var nm = [["tl","t","tr"],["ml","m","mr"],["bl","b","br"],["fl","f","fr"]];
-    var rows = [r0 + 1, r0 + 2, r0 + 2, r0 + 3];
+    var ys = [(r0 + 1) * 16, (r0 + 1) * 16 + 8, (r0 + 2) * 16, (r0 + 3) * 16];
     for (var r = 0; r < 4; r++) {
-      for (var c = 0; c < 3; c++) dst["g6." + p + "_" + nm[r][c]] = [(c0 + c) * 16, rows[r] * 16, 16, 16];
+      for (var c = 0; c < 3; c++) dst["g6." + p + "_" + nm[r][c]] = [(c0 + c) * 16, ys[r], 16, 16];
     }
     dst["g6." + p + "_iml"] = [(c0 + 3) * 16, (r0 + 2) * 16, 16, 16];
     dst["g6." + p + "_imr"] = [(c0 + 4) * 16, (r0 + 2) * 16, 16, 16];

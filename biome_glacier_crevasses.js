@@ -218,30 +218,25 @@
     const hC = cb ? Math.max(2, Math.min(4, cb.h)) : 2;
     if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_crevasses" });
     else fr(ctx, !ws ? P.ice2 : P.snow1, sx, sy, T, T);
-    if (!wn) {
-      fr(ctx, P.snow0, sx, sy, T, 3);
-      fr(ctx, P.snow1, sx, sy + 3, T, 2);
-      fr(ctx, P.ice0, sx, sy + 5, T, 1);
-    }
     if (!ws) {
+      const ww = isWall(s, r, c - 1), we = isWall(s, r, c + 1);
+      const x0 = !ww ? 6 : 0, rw = T - x0 - (!we ? 6 : 0);
       const fh = tileHash(r, c, 601);
-      fr(ctx, P.iceHi, sx, sy, T, 2);
-      fr(ctx, "rgba(18,46,76,0.32)", sx, sy + 10, T, 2);
-      fr(ctx, "rgba(18,46,76,0.40)", sx, sy + 21, T, 2);
-      fr(ctx, P.ab2, sx, sy + T - 3, T, 3);
+      fr(ctx, "rgba(18,46,76,0.28)", sx + x0, sy + 10, rw, 2);
+      fr(ctx, "rgba(18,46,76,0.34)", sx + x0, sy + 21, rw, 2);
       if (fh % 2 === 0) {
-        for (let ix = 4; ix < T - 4; ix += 8) {
+        for (let ix = x0 + 4; ix < x0 + rw - 4; ix += 8) {
           const ln = 4 + ((fh + ix) % 6);
           fr(ctx, P.iceHi, sx + ix, sy + 2, 2, 2);
           fr(ctx, P.ice0, sx + ix, sy + 4, 1, ln);
         }
       }
-      if (hC >= 4) {
-        fr(ctx, "rgba(218,244,255,0.26)", sx + 3, sy + 4, 8, 16);
-        fr(ctx, "rgba(218,244,255,0.18)", sx + 19, sy + 7, 6, 12);
+      if (hC >= 4 && rw > 12) {
+        fr(ctx, "rgba(218,244,255,0.24)", sx + x0 + 3, sy + 4, 8, 16);
+        if (rw > 25) fr(ctx, "rgba(218,244,255,0.16)", sx + x0 + 19, sy + 7, 6, 12);
       }
     }
-    void nW; void sW; void wW; void eW; void t;
+    void wn; void nW; void sW; void wW; void eW; void t;
     return true;
   }
 
