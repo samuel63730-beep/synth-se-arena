@@ -295,6 +295,7 @@
       props: tk([[14, 7, "astral_urn"], [22, 7, "astral_urn"], [18, 21, "celestial_sundial"]]),
       signs: [{ x: 21, y: 29, text: "N : Grand Portail Solaire (Cœur d'Éther)" }]
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }]);
+    clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }]);
 
     return makeResult(9, g, startX, startY, {
       chestSpots: chests, poiSpots: pois, passages,
@@ -408,6 +409,7 @@
       props: tk([[11, 9, "star_shard"], [19, 9, "star_shard"], [19, 17, "astral_urn"]])
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }, { x: bossX, y: bossY }]);
     if (!lm.pillars || lm.pillars.length !== 8) lm.pillars = pillars;
+    clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }, { x: bossX, y: bossY }]);
 
     const res = makeResult(11, g, startX, startY, {
       hasBoss: true, bossX, bossY,

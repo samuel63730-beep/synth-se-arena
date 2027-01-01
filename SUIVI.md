@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v81f` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v81g` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v81f — Sanctuaire Vraies Tuiles 5/6 ✅)
+## 4. État actuel (V8.0-v81g — Sanctuaire Vraies Tuiles 6/6 Clos ✅)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -45,20 +45,16 @@
 - **Biome 3 Marais ✅ :** `7` zones (BFS `7/7`, Boss `venom_coil`), terminé.
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
-- **Biome 6 Glacier (`v79p→v80t`, Clos 10/10) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), Refuge Z8, chalets/ponts/fontaine Z0..Z6, Bastion Z7 & Pic Z9 **100 % vraies tuiles**. **`v80t` ✅ :** polish final Z3/Z6/Z7, herbe retirée sous tous les décors (`Z0..Z9`), audit `10/10` `0` anomalie.
-- **Biome 7 Ruines (`v77a→v81a`, Clos 11/11) ✅ :** `11/11` (BFS `11/11`, `34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, `11` modules **100 % vraies tuiles** (`solar`/`cour`/`archives`/`aqueduc`/`cloitre`/`cryptes`/`remparts`/`engrenages`/`parvis`/`antichambre`/`trone`), audit `11/11` `0` anomalie.
-- **Biome 8 Sanctuaire (`v78a→v81f`) :** `12` zones (BFS `12/12`, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,5 Ko`, `978` `s8.*`, `0` OOB)**, **`v81f` (`5/6`) ✅** : `astral` (`Z0`/`Z1`), `observatoire` (`Z10`), `bosquet` (`Z2`), `degres` (`Z3`), `voutes` (`Z4`), `jardins` (`Z5`), `miroir` (`Z6`), `cloitre` (`Z7`), `pont` (`Z8`) **100 % vraies tuiles**, `0` herbe sous décor Z0–Z8/Z10.
+- **Biome 6 Glacier (`v79p→v80t`, Clos 10/10) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, herbe retirée (`Z0..Z9`), audit `10/10` `0` anomalie.
+- **Biome 7 Ruines (`v77a→v81a`, Clos 11/11) ✅ :** `11/11` (BFS `11/11`, `34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, `11` modules **100 % vraies tuiles**, audit `11/11` `0` anomalie.
+- **Biome 8 Sanctuaire (`v78a→v81g`, Clos 12/12) ✅ :** `12/12` (BFS `12/12`, `38` liens, `97` cases passage, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,5 Ko`, `978` `s8.*`, `0` OOB)**, `11` modules **100 % vraies tuiles** (`astral`/`observatoire`/`bosquet`/`degres`/`voutes`/`jardins`/`miroir`/`cloitre`/`pont`/`vestibule`/`coeur`), `0` herbe sous décor `Z0..Z11`, audit `12/12` `0` anomalie.
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
 
-### Grand Arc — Sanctuaire Astral : Passage en Vraies Tuiles (`5/6` en cours)
-- **`1/6` (`v81b`) ✅ :** Atlas enrichi (`957` `s8.*`, `0` OOB), socle `WE.SANCTUAIRE_ASTRAL` (`biome_sanctuaire_astral.js`), Z0 *Parvis de l'Aube* & Z1 *Allée des Colonnes* (Observatoire ext., Fontaine Céleste, ponts de cristal, décors & Héraut Caelum `npc_tower`) en vraies tuiles ; `0` herbe sous décor Z0/Z1, BFS `12/12`.
-- **`2/6` (`v81c`) ✅ :** Atlas tapis `rug_*_m` (`960` `s8.*`, `0` OOB), `clearGrassUnderDecors` (Z0/Z1/Z2), Z10 *Observatoire Céleste* (`biome_sanctuaire_observatoire.js`, int. 100 % vraies tuiles + Oracle Aeliana & Gardien Lyros, 0 effet ext.) & Z2 *Bosquet d'Azur* (`biome_sanctuaire_bosquet.js`), `0` herbe sous décor Z0/Z1/Z2/Z10, BFS `12/12`.
-- **`3/6` (`v81d`) ✅ :** Atlas escaliers 9-slice `dstair_w/v_*` (`978` `s8.*`, `0` OOB), `clearGrassUnderDecors` (Z3/Z4), Z3 *Degrés Célestes* (`biome_sanctuaire_degres.js`, terrasses or/azur, escaliers 9-slice, ponts or/cristal) & Z4 *Voûtes Astrales* (`biome_sanctuaire_voutes.js`, temple des rêves violet, feux/champignons/statues oniriques), `0` herbe sous décor Z0–Z4/Z10, BFS `12/12`.
-- **`4/6` (`v81e`) ✅ :** `clearGrassUnderDecors` (Z5/Z6), Z5 *Jardins Suspendus* (`biome_sanctuaire_jardins.js`, 6 terrasses émeraude/or, ponts dorés sans rambarde en travers, braseros/lanternes/fleurs) & Z6 *Bassin des Étoiles* (`biome_sanctuaire_miroir.js`, escaliers 9-slice azur, lac miroir scintillant & autel miroir central animé), `0` herbe sous décor Z0–Z6/Z10, BFS `12/12`.
-- **`5/6` (`v81f`) ✅ :** `clearGrassUnderDecors` (Z7/Z8), Z7 *Cloître Solaire* (`biome_sanctuaire_cloitre.js`, cour or/ivoire, escaliers 9-slice dorés, ponts dorés sans rambarde en travers, bivouac solaire animé, murs dorés) & Z8 *Pont de l'Éther* (`biome_sanctuaire_pont.js`, escaliers 9-slice azur, viaduc principal et ponts transversaux, abîme étoilé & transition dorée au Nord), `0` herbe sous décor Z0–Z8/Z10, BFS `12/12`, `0` OOB.
-- **`6/6` (à faire) :** Z9 *Vestibule des Astres* & Z11 *Cœur d'Éther* (Boss `solar_eye`) + audit final `12/12`.
+### Grand Arc — Sanctuaire Astral : Passage en Vraies Tuiles (`6/6` Clos ✅)
+- **`1/6→5/6` (`v81b→v81f`) ✅ :** Atlas enrichi (`978` `s8.*`, `0` OOB, tapis & escaliers 9-slice), `astral` (`Z0`/`Z1`), `observatoire` (`Z10`), `bosquet` (`Z2`), `degres` (`Z3`), `voutes` (`Z4`), `jardins` (`Z5`), `miroir` (`Z6`), `cloitre` (`Z7`), `pont` (`Z8`) **100 % vraies tuiles**.
+- **`6/6` (`v81g`) ✅ :** `clearGrassUnderDecors` (`Z9`/`Z11`), Z9 *Vestibule des Astres* (`biome_sanctuaire_vestibule.js`, Grand Portail Solaire `r=0` clippé, escaliers 9-slice dorés, tapis royal, ponts dorés sans rambarde en travers) & Z11 *Cœur d'Éther* (`biome_sanctuaire_coeur.js`, 4 pylônes flottants 3×3 en cache, autel solaire monumental `solar_eye`, pont or-éther, astrolabe céleste contre-rotatif), `0` herbe sous décor `Z0..Z11`, BFS `12/12`, `0` erreur rendu, `0` OOB.
 
-- **Prochaine étape :** **Biome 8 Sanctuaire — Vraies Tuiles `6/6` (Z9 Vestibule des Astres & Z11 Cœur d'Éther + audit final `12/12`)**.
+- **Prochaine étape :** **Suppression du dossier temporaire `_tilesets_ref/`** *(8/8 biomes clos en vraies tuiles)* puis lancement du chantier **PNJ, Narration & Quêtes secondaires**.
 
 ---
 
@@ -80,7 +76,7 @@
 | **8. Sanctuaire** | **`12`** | `fdr_castle`, `fdr_enchanted_*`, `fdr_interior`, `fdr_water`, `fd_dreams`, `fd_animated_dream`, `fd_castle_animations` | *(Clos `v78c` ✅)* |
 
 ### Ordre des chantiers après les 8 Biomes
-1. **Passe de correction finale : Sanctuaire** *(Prairie, Forêt, Marais, Désert, Volcan, Glacier & Ruines ✅)* + suppression de `_tilesets_ref/`.
+1. **Passe de correction finale :** `8/8` biomes clos en vraies tuiles ✅ — reste suppression du dossier temporaire `_tilesets_ref/`.
 2. **Zone Hub des entrées de Biomes** (`v79g` ✅ — *Carrefour des Horizons*, accès Tour de l'Éveil).
 3. **PNJ, Narration & Quêtes secondaires** (~20 habitants, Carnet, mini-tuto, Dojo = Épreuve des Fondateurs).
 4. **Refonte UI, Icônes, VFX, Audio & Sprites** (Lots V3 → V2 → V4/V5).
