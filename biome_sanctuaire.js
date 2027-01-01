@@ -637,6 +637,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       props: tk([[23, 17, "celestial_sundial"], [15, 24, "astral_urn"], [5, 23, "glow_mushroom"]]),
       signs: [{ x: 16, y: 22, text: "N : Portail Île 3 · O : Degrés" }]
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }]);
+    clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }]);
 
     return makeResult(5, g, startX, startY, {
       chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 3, sectorProgress: 0.49, landmarks: lm

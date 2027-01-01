@@ -15,7 +15,7 @@
     createGrid, fillRect, fillEllipse, drawPath,
     sealBorder, sealVoidBorder, cleanHazardSpecks,
     ensurePassage, placeAstralPortal, collectBridgeSpans,
-    filterDecorList, sanitizeLandmarks, placeChest, placePoi, makeResult,
+    filterDecorList, sanitizeLandmarks, clearGrassUnderDecors, placeChest, placePoi, makeResult,
     Z3_N_TO_Z6, Z4_N_TO_Z6,
     Z6_SW_TO_Z4, Z6_S_TO_Z3, Z6_E_TO_Z7, Z6_N_TO_Z8,
     Z7_S_TO_Z5, Z7_W_TO_Z6, Z7_N_TO_Z8, Z7_NE_TO_Z9,
@@ -116,6 +116,7 @@
       props: tk([[5, 21, "star_shard"], [16, 18, "astral_urn"], [23, 31, "celestial_sundial"]]),
       signs: [{ x: 22, y: 34, text: "N : Viaduc · E : Portail Cloître (Île 3)" }]
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }, { x: 19, y: 19 }]);
+    clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }, { x: 19, y: 19 }]);
 
     return makeResult(6, g, startX, startY, {
       chestSpots: chests, poiSpots: pois, passages,
