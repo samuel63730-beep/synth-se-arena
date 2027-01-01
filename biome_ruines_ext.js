@@ -95,7 +95,7 @@ window._WE = window._WE || {};
     fillEllipse(g, 25, 7, 2.1, 1.5, T_GRASS);
     g[33][14] = T_FLOOR; g[15][15] = T_FLOOR; g[16][15] = T_FLOOR;
     g[16][11] = T_HAZARD; g[17][11] = T_HAZARD;
-    g[22][13] = T_FLOOR; g[7][23] = T_FLOOR;
+    g[22][13] = T_FLOOR; g[22][14] = T_FLOOR; g[7][23] = T_FLOOR;
 
     // Allées dallées, Esplanade des Guetteurs & 2 ponts droits alignés
     drawPath(g, [[11, 36], [11, 20], [1, 20]], 3, T_PATH, true);       // Axe Ouest (Z2 ↔ Z3)
@@ -224,8 +224,8 @@ window._WE = window._WE || {};
           { x: 5, y: 18 }, { x: 6, y: 18 }, { x: 7, y: 18 }, { x: 8, y: 18 }
         ],
         trees: [
-          { x: 5, y: 30 }, { x: 4, y: 35 }, { x: 18, y: 35 }, { x: 21, y: 34 },
-          { x: 34, y: 15 }, { x: 8, y: 11 }, { x: 27, y: 5 }, { x: 13, y: 4 }
+          { x: 4, y: 32 }, { x: 4, y: 35 }, { x: 18, y: 35 }, { x: 21, y: 34 },
+          { x: 34, y: 15 }, { x: 8, y: 11 }, { x: 27, y: 5 }, { x: 13, y: 6 }
         ],
         props: [
           { x: 7, y: 35, kind: "crate_ruin" }, { x: 15, y: 26, kind: "bench" },

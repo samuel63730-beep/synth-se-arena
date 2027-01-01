@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v82e` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v82f` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v82e — Ruines Z4 Cryptes Englouties ✅ 5/11)
+## 4. État actuel (V8.0-v82f — Ruines Z5 Remparts d'Ivoire ✅ 6/11)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -46,7 +46,7 @@
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
 - **Biome 6 Glacier (`v79p→v81x`, Clos + polish visuel) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, `v81n`→`v81x` (chalet `Z1`, océan/icebergs `Z2`, lac `Z5`, rambarde `Z6`, vitrines `Z7`, refonte `Z9`, cohérence neige int./ext. `Z4`/`Z8` vs ext.).
-- **Biome 7 Ruines (`v77a→v82e`, Refonte visuelle 5/11) :** `11/11` (BFS `11/11`, Boss `steel_brute`), `biome_ruines_atlas.js` (`1334` `r7.*`, `0` OOB), `v81y` atlas, `v82a` **Z0**, `v82b` **Z1**, `v82c` **Z2**, `v82d` **Z3**, `v82e` **Z4** (souterrain strict `grass=0`, 0 flore/toit ext., chapelle/écluse en falaise ardoise, oculi, rotonde).
+- **Biome 7 Ruines (`v77a→v82f`, Refonte visuelle 6/11) :** `11/11` (BFS `11/11`, Boss `steel_brute`), `biome_ruines_atlas.js` (`1334` `r7.*`, `0` OOB), `v81y` atlas, `v82a..e` **Z0..Z4**, `v82f` **Z5** (3 bastions coupoles/signal, courtines crénelées, arches fortifiées, rose des remparts, braseros & bannières propres).
 - **Biome 8 Sanctuaire (`v78a→v81g`, Clos 12/12) ✅ :** `12/12` (BFS `12/12`, `38` liens, `97` cases passage, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,5 Ko`, `978` `s8.*`, `0` OOB)**, `11` modules **100 % vraies tuiles** (`astral`/`observatoire`/`bosquet`/`degres`/`voutes`/`jardins`/`miroir`/`cloitre`/`pont`/`vestibule`/`coeur`), `0` herbe sous décor `Z0..Z11`, audit `12/12` `0` anomalie.
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
 
