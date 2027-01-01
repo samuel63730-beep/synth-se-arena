@@ -213,7 +213,7 @@
           { x: 16, y: 9, kind: "ice_rock_a" }, { x: 21, y: 26, kind: "ice_rock_b" }
         ],
         crystals: [
-          { x: 8, y: 9 }, { x: 23, y: 9 }, { x: 32, y: 9 }, { x: 7, y: 17 }
+          { x: 8, y: 9 }, { x: 23, y: 9 }, { x: 33, y: 9 }, { x: 7, y: 17 }
         ],
         lanterns: [
           { x: 25, y: 28 }, { x: 30, y: 28 },
@@ -223,16 +223,16 @@
         ],
         fences: [],
         props: [
-          { x: 25, y: 26, kind: "firewood" }, { x: 31, y: 28, kind: "crate_snow" },
-          { x: 30, y: 25, kind: "barrel_ice" },
+          { x: 25, y: 26, kind: "firewood" }, { x: 33, y: 27, kind: "crate_snow" },
+          { x: 25, y: 25, kind: "barrel_ice" },
           { x: 21, y: 12, kind: "stump" }, { x: 13, y: 27, kind: "stump" }
         ],
         signs: [{ x: 12, y: 23, text: "S : Hameau Boréal · O : Crevasses · N : Corniche · E : Lac & Abri" }],
         pinedeProps: [
           { x: 28, y: 7, kind: "giant_pine" },
           { x: 25, y: 29, kind: "wood_chop" },
-          { x: 31, y: 25, kind: "skis_rack" },
-          { x: 24, y: 30, kind: "snow_sled" },
+          { x: 33, y: 25, kind: "skis_rack" },
+          { x: 24, y: 31, kind: "snow_sled" },
           { x: 14, y: 15, kind: "frozen_reed" },
           { x: 26, y: 14, kind: "frozen_reed" },
           { x: 15, y: 24, kind: "frozen_reed" },
@@ -439,7 +439,7 @@
         ],
         fences: [],
         props: [
-          { x: 20, y: 17, kind: "firewood" }, { x: 25, y: 17, kind: "crate_snow" },
+          { x: 20, y: 17, kind: "firewood" }, { x: 26, y: 18, kind: "crate_snow" },
           { x: 26, y: 17, kind: "barrel_ice" }
         ],
         signs: [
@@ -448,7 +448,7 @@
         ],
         cornicheProps: [
           { x: 25, y: 19, kind: "bivouac_sled" },
-          { x: 19, y: 19, kind: "supply_rack" },
+          { x: 18, y: 18, kind: "supply_rack" },
           { x: 9, y: 7, kind: "aurora_spire" },
           { x: 28, y: 7, kind: "aurora_spire" },
           { x: 17, y: 5, kind: "warm_brazier" },
@@ -603,8 +603,8 @@
     placeChest(chests, 14, 15);
     placeChest(chests, 24, 15, { rare: true });
     placeChest(chests, 33, 32);
-    placePoi(pois, 15, 23, "stele");
-    placePoi(pois, 23, 23, "shrine");
+    placePoi(pois, 14, 23, "stele");
+    placePoi(pois, 24, 23, "shrine");
 
     return makeResult(7, g, 14, 34, {
       campSpot: { x: 24, y: 32 },
@@ -665,10 +665,10 @@
         ],
         crystals: [
           { x: 13, y: 2 }, { x: 25, y: 2 }, { x: 13, y: 6 }, { x: 25, y: 6 },
-          { x: 4, y: 6 }, { x: 34, y: 6 }, { x: 4, y: 26 }, { x: 34, y: 26 }
+          { x: 4, y: 6 }, { x: 34, y: 6 }, { x: 4, y: 26 }, { x: 32, y: 26 }
         ],
         signs: [
-          { x: 16, y: 33, text: "S : Crevasses · N : Bastion & Grand Portail · E : Halte de la Garde" },
+          { x: 17, y: 34, text: "S : Crevasses · N : Bastion & Grand Portail · E : Halte de la Garde" },
           { x: 17, y: 23, text: "O : Caverne des Cristaux · E : Corniche des Aurores · N : Pic du Gardien Polaire" }
         ],
         bastionProps: [

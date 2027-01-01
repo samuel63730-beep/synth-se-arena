@@ -370,18 +370,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 33, y: 8, kind: "ice_rock_a" }, { x: 14, y: 24, kind: "ice_rock_b" }
         ],
         lanterns: [
-          { x: 7, y: 31 }, { x: 11, y: 31 }, { x: 12, y: 20 }, { x: 17, y: 14 },
+          { x: 7, y: 31 }, { x: 11, y: 31 }, { x: 10, y: 20 }, { x: 17, y: 14 },
           { x: 25, y: 14 }, { x: 36, y: 14 }, { x: 26, y: 28 }
         ],
-        fences: [
-          { x: 6, y: 21 }, { x: 7, y: 21 }, { x: 8, y: 21 }
-        ],
+        fences: [],
         props: [
-          { x: 7, y: 22, kind: "stall" }, { x: 9, y: 23, kind: "firewood" },
+          { x: 7, y: 22, kind: "stall" }, { x: 6, y: 23, kind: "firewood" },
           { x: 7, y: 24, kind: "crate_snow" }, { x: 8, y: 31, kind: "rope_post" },
           { x: 10, y: 31, kind: "rope_post" }, { x: 11, y: 34, kind: "barrel_ice" }
         ],
-        signs: [{ x: 12, y: 29, text: "E : Dérive des Icebergs · N : Grotte Marine" }]
+        signs: [{ x: 12, y: 28, text: "E : Dérive des Icebergs · N : Grotte Marine" }]
       }
     });
   }
@@ -496,11 +494,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       g[12][11 + i] = T_PASSAGE;
       passages.push({ id: "g_z1_to_z8_" + i, x: 11 + i, y: 12, targetSectorIndex: 8, direction: "next", kind: "door_in", label: "🔥 Refuge Boréal", destX: Z8_EXIT.x, destY: Z8_EXIT.y - 2, destDir: "up" });
     }
-    const chests = [], pois = [], fences = [];
+    const chests = [], pois = [];
     placeChest(chests, 6, 10); placeChest(chests, 34, 14); placeChest(chests, 16, 35);
     placePoi(pois, 17, 15, "shrine"); placePoi(pois, 22, 34, "stele");
-    for (let fx = 16; fx <= 18; fx++) fences.push({ x: fx, y: 26 });
-    fences.push({ x: 23, y: 27 }, { x: 24, y: 27 }, { x: 30, y: 13 }, { x: 31, y: 13 });
 
     return makeResult(1, g, 4, 20, {
       fountainSpot: { x: 23, y: 20 }, chestSpots: chests, poiSpots: pois,
@@ -519,7 +515,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 6, y0: 19, x1: 8, y1: 21, orient: "h", style: "wood" },
           { x0: 20, y0: 29, x1: 21, y1: 32, orient: "v", style: "wood" }
         ],
-        stalls: [{ x: 26, y: 16 }, { x: 28, y: 16 }],
+        stalls: [{ x: 24, y: 16 }, { x: 26, y: 16 }],
         well: { x: 29, y: 22 },
         icebergs: [
           { x: 3, y: 14, kind: "berg_sm" }, { x: 3, y: 26, kind: "berg_md" },
@@ -543,20 +539,20 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         crystals: [{ x: 30, y: 8 }, { x: 34, y: 8 }],
         boulders: [
           { x: 5, y: 8, kind: "ice_rock_a" }, { x: 26, y: 12, kind: "ice_rock_b" },
-          { x: 32, y: 27, kind: "ice_rock_a" }, { x: 18, y: 34, kind: "ice_rock_b" }
+          { x: 34, y: 27, kind: "ice_rock_a" }, { x: 15, y: 33, kind: "ice_rock_b" }
         ],
         lanterns: [
-          { x: 4, y: 21 }, { x: 10, y: 14 }, { x: 14, y: 14 }, { x: 21, y: 18 }, { x: 25, y: 18 },
+          { x: 4, y: 22 }, { x: 10, y: 14 }, { x: 14, y: 14 }, { x: 21, y: 18 }, { x: 25, y: 18 },
           { x: 21, y: 22 }, { x: 25, y: 22 }, { x: 18, y: 7 }, { x: 22, y: 7 }, { x: 12, y: 27 },
-          { x: 14, y: 27 }, { x: 19, y: 26 }, { x: 22, y: 28 }, { x: 24, y: 35 }
+          { x: 14, y: 27 }, { x: 19, y: 25 }, { x: 22, y: 28 }, { x: 24, y: 35 }
         ],
-        fences,
+        fences: [],
         props: [
           { x: 9, y: 13, kind: "firewood" }, { x: 15, y: 13, kind: "crate_snow" },
-          { x: 27, y: 17, kind: "barrel_ice" }, { x: 12, y: 30, kind: "rope_post" },
+          { x: 25, y: 16, kind: "barrel_ice" }, { x: 12, y: 30, kind: "rope_post" },
           { x: 14, y: 30, kind: "rope_post" }, { x: 14, y: 28, kind: "barrel_ice" },
           { x: 20, y: 35, kind: "banner_ice" },
-          { x: 31, y: 24, kind: "stump" }
+          { x: 29, y: 24, kind: "stump" }
         ],
         signs: [
           { x: 4, y: 18, text: "Hameau Boréal — Refuge (NO) · Pinède (N)" },
@@ -733,7 +729,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     placePoi(pois, 18, 31, "stele"); placePoi(pois, 35, 15, "shrine");
 
     return makeResult(2, g, 4, 28, {
-      campSpot: { x: 32, y: 15 }, chestSpots: chests, poiSpots: pois,
+      campSpot: { x: 34, y: 14 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.28, allowForgeShard: false,
       landmarks: {
         cliffHeights: [],
@@ -750,26 +746,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         crystals: [
           { x: 16, y: 31 }, { x: 10, y: 4 }, { x: 31, y: 4 },
-          { x: 28, y: 36 }, { x: 21, y: 15 }, { x: 34, y: 24 }
+          { x: 29, y: 36 }, { x: 20, y: 14 }, { x: 34, y: 24 }
         ],
         boulders: [
-          { x: 5, y: 15, kind: "ice_rock_b" }, { x: 17, y: 21, kind: "ice_rock_a" },
+          { x: 5, y: 15, kind: "ice_rock_b" }, { x: 16, y: 20, kind: "ice_rock_a" },
           { x: 25, y: 4, kind: "ice_rock_b" }, { x: 33, y: 28, kind: "ice_rock_a" },
           { x: 29, y: 35, kind: "ice_rock_b" }
         ],
         lanterns: [
-          { x: 4, y: 27 }, { x: 10, y: 27 }, { x: 11, y: 4 },
-          { x: 29, y: 15 }, { x: 33, y: 14 }, { x: 31, y: 18 }, { x: 35, y: 25 }
+          { x: 4, y: 26 }, { x: 10, y: 27 }, { x: 11, y: 4 },
+          { x: 29, y: 13 }, { x: 34, y: 17 }, { x: 35, y: 25 }
         ],
-        fences: [
-          { x: 32, y: 12 }, { x: 33, y: 12 }, { x: 34, y: 12 }
-        ],
+        fences: [],
         props: [
-          { x: 30, y: 13, kind: "stall" },
-          { x: 33, y: 17, kind: "crate_snow" }, { x: 31, y: 17, kind: "barrel_ice" },
-          { x: 29, y: 13, kind: "crate_snow" }, { x: 31, y: 13, kind: "firewood" }
+          { x: 33, y: 12, kind: "stall" },
+          { x: 35, y: 12, kind: "crate_snow" }, { x: 35, y: 13, kind: "firewood" },
+          { x: 29, y: 17, kind: "barrel_ice" }, { x: 30, y: 17, kind: "crate_snow" }
         ],
-        signs: [{ x: 9, y: 27, text: "E : Hameau · NE : Camp de Pêche · N : Crevasses" }]
+        signs: [{ x: 6, y: 26, text: "E : Hameau · NE : Camp de Pêche · N : Crevasses" }]
       }
     });
   }
@@ -921,10 +915,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         crystals: [
           { x: 3, y: 23 }, { x: 2, y: 18, color: "slate" }, { x: 16, y: 22 }, { x: 24, y: 22 },
-          { x: 13, y: 3, color: "gold" }, { x: 27, y: 3 }, { x: 35, y: 10 }, { x: 4, y: 10, color: "slate" }
+          { x: 13, y: 3, color: "gold" }, { x: 27, y: 3 }, { x: 35, y: 7 }, { x: 4, y: 10, color: "slate" }
         ],
         boulders: [
-          { x: 16, y: 33, kind: "ice_rock_b" }, { x: 24, y: 33, kind: "ice_rock_a" },
+          { x: 16, y: 34, kind: "ice_rock_b" }, { x: 24, y: 34, kind: "ice_rock_a" },
           { x: 16, y: 8, kind: "ice_rock_a" }, { x: 24, y: 8, kind: "ice_rock_b" },
           { x: 31, y: 31, kind: "ice_rock_b" }, { x: 9, y: 22, kind: "ice_rock_a" }
         ],
@@ -944,19 +938,19 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 24, y: 4 }, { x: 25, y: 4 }
         ],
         props: [
-          { x: 9, y: 31, kind: "stall" }, { x: 8, y: 33, kind: "firewood" },
-          { x: 10, y: 33, kind: "crate_snow" }, { x: 11, y: 33, kind: "barrel_ice" },
-          { x: 34, y: 30, kind: "crate_snow" }
+          { x: 9, y: 31, kind: "stall" }, { x: 8, y: 34, kind: "firewood" },
+          { x: 10, y: 34, kind: "crate_snow" }, { x: 11, y: 34, kind: "barrel_ice" },
+          { x: 35, y: 34, kind: "crate_snow" }
         ],
-        signs: [{ x: 22, y: 33, text: "O : Caverne · E : Pinède · N : Bastion" }],
+        signs: [{ x: 22, y: 34, text: "O : Caverne · E : Pinède · N : Bastion" }],
         crevasseProps: [
-          { x: 16, y: 19, kind: "ice_monolith" }, { x: 24, y: 19, kind: "ice_monolith" },
+          { x: 16, y: 18, kind: "ice_monolith" }, { x: 24, y: 21, kind: "ice_monolith" },
           { x: 17, y: 4, kind: "ice_monolith" }, { x: 23, y: 4, kind: "ice_monolith" },
           { x: 6, y: 30, kind: "rope_anchor" }, { x: 17, y: 30, kind: "rope_anchor" },
           { x: 32, y: 30, kind: "rope_anchor" }, { x: 6, y: 17, kind: "rope_anchor" },
           { x: 18, y: 16, kind: "rope_anchor" }, { x: 32, y: 15, kind: "rope_anchor" },
           { x: 10, y: 18, kind: "rope_anchor" }, { x: 30, y: 17, kind: "rope_anchor" },
-          { x: 12, y: 33, kind: "sled_snow" },
+          { x: 12, y: 34, kind: "sled_snow" },
           { x: 6, y: 23, kind: "icicle_spire" }, { x: 37, y: 23, kind: "icicle_spire" },
           { x: 16, y: 11, kind: "icicle_spire" }, { x: 29, y: 11, kind: "icicle_spire" },
           { x: 14, y: 32, kind: "crevasse_crack" }, { x: 22, y: 31, kind: "crevasse_crack" },
@@ -1114,37 +1108,37 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 19, y0: 23, x1: 20, y1: 28, orient: "v", style: "mine" }
         ],
         crystals: [
-          { x: 14, y: 15 }, { x: 24, y: 20 },
+          { x: 14, y: 15 }, { x: 21, y: 13 },
           { x: 18, y: 21 }, { x: 15, y: 5 }, { x: 21, y: 5, color: "gold" },
           { x: 29, y: 20 }, { x: 32, y: 20, color: "slate" }, { x: 30, y: 25 },
           { x: 23, y: 32 }, { x: 29, y: 31, color: "slate" }, { x: 5, y: 23 },
-          { x: 10, y: 24, color: "gold" }, { x: 12, y: 8, color: "slate" }
+          { x: 10, y: 24, color: "gold" }, { x: 12, y: 9, color: "slate" }
         ],
         pillars: [
           { x: 17, y: 15, kind: "ice_pillar" }, { x: 22, y: 15, kind: "ice_pillar" },
           { x: 17, y: 18, kind: "ice_pillar" }, { x: 22, y: 18, kind: "ice_pillar" },
-          { x: 15, y: 7, kind: "ice_pillar" }, { x: 21, y: 7, kind: "ice_pillar" }
+          { x: 15, y: 9, kind: "ice_pillar" }, { x: 21, y: 9, kind: "ice_pillar" }
         ],
         lanterns: [
-          { x: 24, y: 33 }, { x: 28, y: 33 }, { x: 24, y: 28 }, { x: 30, y: 17 },
+          { x: 24, y: 33 }, { x: 28, y: 33 }, { x: 24, y: 28 }, { x: 30, y: 16 },
           { x: 30, y: 20 }, { x: 16, y: 13 }, { x: 20, y: 13 }, { x: 16, y: 3 },
           { x: 20, y: 3 }, { x: 14, y: 19 }, { x: 6, y: 25 }, { x: 13, y: 6 }
         ],
         signs: [{ x: 24, y: 31, text: "N : Bastion · E : Crevasses · O : Bassin des Géodes" }],
         props: [
           { x: 28, y: 31, kind: "crate_snow" },
-          { x: 29, y: 30, kind: "barrel_ice" },
-          { x: 28, y: 29, kind: "firewood" }
+          { x: 30, y: 30, kind: "barrel_ice" },
+          { x: 31, y: 30, kind: "firewood" }
         ],
         caverneProps: [
           { x: 5, y: 26, kind: "geode_giant" },
           { x: 8, y: 6, kind: "geode_giant" },
-          { x: 32, y: 17, kind: "geode_giant" },
+          { x: 32, y: 16, kind: "geode_giant" },
           { x: 14, y: 17, kind: "tide_pool" },
           { x: 16, y: 21, kind: "tide_pool" },
           { x: 30, y: 27, kind: "tide_pool" },
           { x: 23, y: 7, kind: "tide_pool" },
-          { x: 22, y: 20, kind: "stalagmite_ice" },
+          { x: 22, y: 21, kind: "stalagmite_ice" },
           { x: 5, y: 21, kind: "stalagmite_ice" },
           { x: 29, y: 32, kind: "stalagmite_ice" },
           { x: 9, y: 17, kind: "submerged_crystal" },
