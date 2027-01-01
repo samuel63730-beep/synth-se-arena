@@ -377,11 +377,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Douves turquoise du Sud & Bassin miroir Nord-Est (≥ 4 tuiles, aucun filet fin)
     fillRect(g, 6, 29, 34, 32, T_HAZARD);
     fillRect(g, 28, 7, 34, 12, T_HAZARD);
-    // Massifs d'herbe émeraude de rencontre
-    fillEllipse(g, 24, 9, 2.2, 1.7, T_GRASS);
-    fillEllipse(g, 8, 25, 2.3, 1.7, T_GRASS);
-    fillEllipse(g, 30, 25, 2.5, 1.8, T_GRASS);
-    fillEllipse(g, 10, 34, 2.0, 1.1, T_GRASS);
+    // Massifs d'herbe émeraude de rencontre (lits propres arrondis, zéro croix)
+    fillRect(g, 23, 8, 26, 9, T_GRASS);
+    fillRect(g, 7, 24, 10, 25, T_GRASS);
+    fillRect(g, 29, 24, 32, 26, T_GRASS);
+    fillRect(g, 9, 34, 12, 34, T_GRASS);
     g[26][28] = T_FLOOR;
     // Chaussées cérémonielles, Place des Automates & Grand Pont Central
     drawPath(g, [[20, 38], [20, 2]], 3, T_PATH, true);
