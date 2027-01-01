@@ -203,21 +203,15 @@
   function drawCavernBridge(ctx, sx, sy, r, c, t, nb, s) {
     drawMarineWater(ctx, sx, sy, r, c, t, nb, s, true);
     const meta = findBox(s && s.landmarks && s.landmarks.bridges, r, c);
-    const style = (meta && meta.style) || "mine";
     const nBr = getCell(s, r - 1, c) === T_BRIDGE, sBr = getCell(s, r + 1, c) === T_BRIDGE;
     const wBr = getCell(s, r, c - 1) === T_BRIDGE, eBr = getCell(s, r, c + 1) === T_BRIDGE;
     const nHaz = getCell(s, r - 1, c) === T_HAZARD, sHaz = getCell(s, r + 1, c) === T_HAZARD;
     const wHaz = getCell(s, r, c - 1) === T_HAZARD, eHaz = getCell(s, r, c + 1) === T_HAZARD;
     const horiz = meta && meta.orient ? meta.orient === "h" : (wBr || eBr) && !(nBr || sBr);
 
-    const isCrystal = style === "crystal";
     const thinH = horiz && ((nHaz && sBr && getCell(s, r + 2, c) === T_HAZARD) || (sHaz && nBr && getCell(s, r - 2, c) === T_HAZARD));
-    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: !isCrystal });
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: true });
     else fr(ctx, P.wood2, sx, sy, T, T);
-    if (isCrystal) {
-      const p = osc(t, 2.4, r * 0.6 + c * 0.5);
-      fr(ctx, `rgba(103,232,249,${(0.06 + 0.03 * p).toFixed(2)})`, sx + (wHaz ? 4 : 0), sy, T - (wHaz ? 4 : 0) - (eHaz ? 4 : 0), T);
-    }
   }
 
   function drawCavernFloor(ctx, sx, sy, r, c, s) {
@@ -721,7 +715,7 @@
   }
 
   WE.GLACIER_CAVERNE = {
-    VERSION: "V8.0-v81l",
+    VERSION: "V8.0-v81m",
     drawGroundTile,
     drawGroundDecal,
     drawSolidProp,

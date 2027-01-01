@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v81l` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v81m` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v81l — Glacier Collisions Solides ✅)
+## 4. État actuel (V8.0-v81m — Glacier Grotte & Ponton ✅)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -45,7 +45,7 @@
 - **Biome 3 Marais ✅ :** `7` zones (BFS `7/7`, Boss `venom_coil`), terminé.
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
-- **Biome 6 Glacier (`v79p→v81l`, Clos + Grottes, Piliers, Ponts & Collisions) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, `v81i` falaises L, `v81j` audit `221` passages + arche `g6.cave_arch_rock` (`Z0`), `v81k` piliers orbe saphir (`Z4`), colonnes (`Z7`/`Z9`), ponts givrés, `v81l` `434` objets debout solides (`solidDecorFloor` + tri Y, décors plats traversables, pontons Z0/Z1 préservés, `Z5` caisse & `Z7` 2 POIs/panneau recalés, audit `0` erreur).
+- **Biome 6 Glacier (`v79p→v81m`, Clos + Grottes, Piliers, Ponts & Collisions) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, `v81i` falaises L, `v81j` audit `221` passages + arche `g6.cave_arch_rock` (`Z0`), `v81k` piliers orbe saphir (`Z4`), colonnes (`Z7`/`Z9`), ponts givrés, `v81l` `434` objets debout solides, `v81m` arche de grotte recolorée à la palette exacte des falaises `scliff`/`icliff` sans rupture de corniche (`Z0`/`Z3`/`Z6`) & ponton Nord de la caverne `Z4` en bois sec `mbridge_v` sans neige (`0` erreur).
 - **Biome 7 Ruines (`v77a→v81a`, Clos 11/11) ✅ :** `11/11` (BFS `11/11`, `34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, `11` modules **100 % vraies tuiles**, audit `11/11` `0` anomalie.
 - **Biome 8 Sanctuaire (`v78a→v81g`, Clos 12/12) ✅ :** `12/12` (BFS `12/12`, `38` liens, `97` cases passage, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,5 Ko`, `978` `s8.*`, `0` OOB)**, `11` modules **100 % vraies tuiles** (`astral`/`observatoire`/`bosquet`/`degres`/`voutes`/`jardins`/`miroir`/`cloitre`/`pont`/`vestibule`/`coeur`), `0` herbe sous décor `Z0..Z11`, audit `12/12` `0` anomalie.
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.

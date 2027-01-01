@@ -145,6 +145,86 @@
     return null;
   }
 
+  let _cliffCaveArchCv = null;
+  const ARCH_PAL = [
+    [[229, 137, 137], [207, 149, 149]], // #cf9595 cliff highlight
+    [[178, 124, 124], [160, 137, 137]], // #a08989 cliff main rock
+    [[127, 102, 102], [114, 117, 117]], // #727575 cliff slate mid
+    [[114,  91,  91], [ 92,  89,  89]], // #5c5959 cliff charcoal
+    [[102,  71,  71], [ 92,  89,  89]], // #5c5959 cliff charcoal
+    [[ 51,  30,  40], [ 46,  52,  61]], // #2e343d cliff dark outline
+    [[ 38,  22,  30], [ 14,  31,  54]], // #0e1f36 cavern deep blue
+    [[ 25,  15,  20], [  6,  17,  32]]  // #061120 cavern void
+  ];
+  const ARCH_SRC_ROWS = [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17];
+  const isArchDark = (r, g, b) =>
+    (r === 46 && g === 52 && b === 61) ||
+    (r === 14 && g === 31 && b === 54) ||
+    (r === 6 && g === 17 && b === 32);
+
+  function mapArchColor(r, g, b) {
+    let best = ARCH_PAL[0][1], bestD = 9999;
+    for (let i = 0; i < ARCH_PAL.length; i++) {
+      const s = ARCH_PAL[i][0];
+      const d = Math.abs(r - s[0]) + Math.abs(g - s[1]) + Math.abs(b - s[2]);
+      if (d < bestD) { bestD = d; best = ARCH_PAL[i][1]; }
+    }
+    return best;
+  }
+
+  function getCliffCaveArchCanvas() {
+    if (_cliffCaveArchCv) return _cliffCaveArchCv;
+    if (typeof document === "undefined" || !(ready && ready("g6.cave_arch_rock"))) return null;
+    const nw = 38, nh = 16;
+    const out = document.createElement("canvas");
+    out.width = nw; out.height = nh;
+    const og = out.getContext("2d");
+    if (!og) return null;
+    og.imageSmoothingEnabled = false;
+
+    const tmp = document.createElement("canvas");
+    tmp.width = 32; tmp.height = 18;
+    const tg = tmp.getContext("2d");
+    if (!tg || !spr(tg, "g6.cave_arch_rock", 0, 0, 32, 18)) return null;
+
+    try {
+      const src = tg.getImageData(0, 0, 32, 18).data;
+      const dstImg = og.createImageData(nw, nh);
+      const dst = dstImg.data;
+      for (let i = 0; i < ARCH_SRC_ROWS.length; i++) {
+        const sy = ARCH_SRC_ROWS[i], ny = i + 1;
+        for (let x = 0; x < nw; x++) {
+          const sx = x < 16 ? x : (x < 22 ? 15 + ((x - 16) & 1) : x - 6);
+          const si = (sy * 32 + sx) * 4;
+          const a = src[si + 3];
+          if (a === 0) continue;
+          const mapped = mapArchColor(src[si], src[si + 1], src[si + 2]);
+          const nr = mapped[0], ng = mapped[1], nb = mapped[2];
+          const dark = isArchDark(nr, ng, nb);
+          if (ny === 1 && !dark) continue;
+          if ((x < 2 || x >= 36) && ny < 13 && !dark) continue;
+          const di = (ny * nw + x) * 4;
+          dst[di] = nr; dst[di + 1] = ng; dst[di + 2] = nb; dst[di + 3] = a;
+        }
+      }
+      og.putImageData(dstImg, 0, 0);
+    } catch (_) {
+      // Fallback file:// sans getImageData : arche dessinée aux couleurs exactes des falaises
+      fr(og, "#727575", 3, 4, 32, 10);
+      fr(og, "#a08989", 4, 4, 30, 8);
+      fr(og, "#cf9595", 6, 4, 2, 2); fr(og, "#cf9595", 30, 4, 2, 2);
+      fr(og, "#5c5959", 2, 11, 34, 4);
+      fr(og, "#2e343d", 2, 15, 34, 1);
+      fr(og, "#2e343d", 9, 1, 20, 15);
+      fr(og, "#2e343d", 7, 2, 24, 14);
+      fr(og, "#061120", 10, 2, 18, 12);
+      fr(og, "#061120", 8, 4, 22, 10);
+      fr(og, "#0e1f36", 8, 12, 22, 4);
+      fr(og, "#2e343d", 8, 15, 22, 1);
+    }
+    return (_cliffCaveArchCv = out);
+  }
+
   function drawCaveArchWall(ctx, sx, sy, r, c, t, th, s) {
     const m = s && s.landmarks && matchCave(c, r, s.landmarks.caveEntries, true);
     if (!m) return false;
@@ -155,82 +235,57 @@
       if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: isIceWall, hC: 3, th });
       else fr(ctx, "#2d4a66", sx, sy, T, T);
 
-      const p = osc(t, 2.4, off * 0.4), glowA = (0.22 + 0.08 * p).toFixed(2);
-      const snow0 = "#f3f9ff", snow1 = "#d8eaf6", trim = "#93c5fd";
+      if (m.row === 0) return true;
 
-      if (m.row === 0) {
+      const archCv = getCliffCaveArchCanvas();
+      if (archCv) {
         ctx.save();
         ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
-        sprClean(ctx, "g6.cave_arch_rock", sx - (off + 1) * T, sy + T - 4, T * 3, T + 4);
+        const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(archCv, sx - (off + 1) * T + 10, sy, 76, T);
+        ctx.imageSmoothingEnabled = prev;
         ctx.restore();
-        if (off === 0) {
-          fr(ctx, trim, sx, sy + T - 3, T, 2);
-          fr(ctx, snow1, sx, sy + T - 8, T, 5);
-          fr(ctx, snow0, sx, sy + T - 9, T, 3);
-        } else {
-          const lf = off < 0;
-          ctx.fillStyle = snow1;
-          ctx.beginPath();
-          if (lf) { ctx.moveTo(sx, sy + T - 4); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 8); ctx.lineTo(sx + T, sy + T); ctx.lineTo(sx, sy + T); }
-          else { ctx.moveTo(sx, sy + T - 8); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 4); ctx.lineTo(sx + T, sy + T); ctx.lineTo(sx, sy + T); }
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = snow0; ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          if (lf) { ctx.moveTo(sx, sy + T - 4); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 8); }
-          else { ctx.moveTo(sx, sy + T - 8); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 4); }
-          ctx.stroke();
-          fr(ctx, trim, lf ? sx + 14 : sx, sy + T - 3, 18, 2);
-        }
       } else {
-        ctx.save();
-        ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
-        if (!sprClean(ctx, "g6.cave_arch_rock", sx - (off + 1) * T, sy - 4, T * 3, T + 4)) {
-          fr(ctx, "#52464b", sx, sy, T, T);
-        }
-        ctx.restore();
-        const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
-        ag.addColorStop(0, "rgba(6,17,32,0.88)");
-        ag.addColorStop(0.55, "rgba(12,36,66,0.55)");
-        ag.addColorStop(1, `rgba(56,189,248,${glowA})`);
-        if (off === 0) {
-          ctx.fillStyle = ag; ctx.fillRect(sx, sy + 6, T, T - 6);
-          fr(ctx, "rgba(186,230,253,0.14)", sx + 4, sy + 24, T - 8, 8);
-          fr(ctx, "#bae6fd", sx + 6, sy + 6, 2, 5); fr(ctx, "#e0f2fe", sx + 6, sy + 6, 1, 3);
-          fr(ctx, "#bae6fd", sx + 15, sy + 6, 2, 6); fr(ctx, "#e0f2fe", sx + 15, sy + 6, 1, 4);
-          fr(ctx, "#bae6fd", sx + 24, sy + 6, 2, 5); fr(ctx, "#e0f2fe", sx + 24, sy + 6, 1, 3);
-        } else {
-          const lf = off < 0;
-          ctx.save();
-          ctx.beginPath();
-          if (lf) { ctx.moveTo(sx + 15, sy + T); ctx.lineTo(sx + 15, sy + 16); ctx.quadraticCurveTo(sx + 18, sy + 10, sx + T, sy + 10); ctx.lineTo(sx + T, sy + T); }
-          else { ctx.moveTo(sx, sy + 10); ctx.quadraticCurveTo(sx + 14, sy + 10, sx + 17, sy + 16); ctx.lineTo(sx + 17, sy + T); ctx.lineTo(sx, sy + T); }
-          ctx.closePath(); ctx.clip();
-          ctx.fillStyle = ag; ctx.fillRect(lf ? sx + 15 : sx, sy + 10, lf ? T - 15 : 17, T - 10);
-          ctx.restore();
-          fr(ctx, "#bae6fd", lf ? sx + 21 : sx + 9, sy + 10, 2, 5);
-          fr(ctx, "#e0f2fe", lf ? sx + 21 : sx + 9, sy + 10, 1, 3);
-        }
+        const mx = off === 0 ? sx : (off < 0 ? sx + 24 : sx);
+        const mw = off === 0 ? T : 8;
+        fr(ctx, "#061120", mx, sy + 6, mw, T - 6);
       }
+
+      const p = osc(t, 2.4, off * 0.4), glowA = (0.18 + 0.07 * p).toFixed(2);
+      const ag = ctx.createLinearGradient(sx, sy + 12, sx, sy + T);
+      ag.addColorStop(0, "rgba(6,17,32,0)");
+      ag.addColorStop(1, `rgba(56,189,248,${glowA})`);
+      ctx.fillStyle = ag;
+      if (off === 0) ctx.fillRect(sx, sy + 12, T, T - 12);
+      else if (off < 0) ctx.fillRect(sx + 24, sy + 14, 8, T - 14);
+      else ctx.fillRect(sx, sy + 14, 8, T - 14);
       return true;
     }
 
     if (e.dir === "N") {
-      fr(ctx, isCave ? "#16283e" : "#2d4a66", sx, sy, T, T);
-      spr(ctx, isCave ? "g6.cwall_f" : "g6.icliff_f", sx, sy, T, T);
-      fr(ctx, isCave ? "rgba(18,52,96,0.34)" : "rgba(52,118,186,0.22)", sx, sy, T, T);
-      ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
-      sprClean(ctx, "g6.cave_arch_rock", sx - (off + 1) * T, sy - 4, T * 3, T + 4);
-      ctx.restore();
-      if (off === 0) {
-        fr(ctx, "#071324", sx, sy + 6, T, T - 6);
-        fr(ctx, "#0d2544", sx + 4, sy + 11, T - 8, T - 11);
-        fr(ctx, "#bae6fd", sx + 6, sy + 6, 2, 5);
-        fr(ctx, "#bae6fd", sx + 15, sy + 6, 2, 6);
-        fr(ctx, "#bae6fd", sx + 24, sy + 6, 2, 5);
+      if (!isCave && GH.drawGlacierCliffBase) {
+        GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC: 2, th });
       } else {
-        const lf = off < 0;
-        fr(ctx, "#071324", lf ? sx + 15 : sx, sy + 10, lf ? T - 15 : 17, T - 10);
-        fr(ctx, "#bae6fd", lf ? sx + 21 : sx + 9, sy + 10, 2, 5);
+        fr(ctx, isCave ? "#16283e" : "#2d4a66", sx, sy, T, T);
+        spr(ctx, isCave ? "g6.cwall_f" : "g6.icliff_f", sx, sy, T, T);
+        fr(ctx, isCave ? "rgba(18,52,96,0.34)" : "rgba(52,118,186,0.22)", sx, sy, T, T);
+      }
+      const archCv = getCliffCaveArchCanvas();
+      if (archCv) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+        const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(archCv, sx - (off + 1) * T + 10, sy, 76, T);
+        ctx.imageSmoothingEnabled = prev;
+        ctx.restore();
+      } else {
+        if (off === 0) {
+          fr(ctx, "#061120", sx, sy + 6, T, T - 6);
+          fr(ctx, "#0e1f36", sx + 4, sy + 11, T - 8, T - 11);
+        } else {
+          const lf = off < 0;
+          fr(ctx, "#061120", lf ? sx + 24 : sx, sy + 10, 8, T - 10);
+        }
       }
       return true;
     }
@@ -264,7 +319,7 @@
       const ag = ctx.createLinearGradient(wDir ? sx : sx + T, sy, wDir ? sx + T : sx, sy);
       ag.addColorStop(0, "#050e1c"); ag.addColorStop(0.62, "#0c2442"); ag.addColorStop(1, `rgba(103,232,249,${glowA})`);
       const cavX = wDir ? sx + 4 : sx, cavW = T - 4;
-      const stoneDark = "#4a444d", stoneMid = "#7d6b72";
+      const stoneOutline = "#2e343d", stoneDark = "#5c5959", stoneMid = "#a08989", lipCyan = "#56acd9", lipIce = "#bdeff4";
       if (off === 0) {
         ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, T);
         fr(ctx, "rgba(186,230,253,0.12)", wDir ? sx + T - 6 : sx, sy, 6, T);
@@ -281,9 +336,10 @@
         if (wDir) { ctx.moveTo(sx, sy + 4); ctx.lineTo(sx + T, sy + 4); ctx.lineTo(sx + T, sy + 16); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 4, sy + 12); ctx.lineTo(sx, sy + 12); }
         else { ctx.moveTo(sx + T, sy + 4); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx, sy + 16); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + T - 4, sy + 12); ctx.lineTo(sx + T, sy + 12); }
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = stoneMid;
-        ctx.fillRect(sx, sy + 5, T, 5);
-        fr(ctx, "#e6f7ff", sx, sy + 2, T, 3);
+        fr(ctx, stoneMid, sx, sy + 5, T, 5);
+        fr(ctx, stoneOutline, sx, sy + 11, T, 1);
+        fr(ctx, lipIce, sx, sy + 2, T, 2);
+        fr(ctx, lipCyan, sx, sy + 4, T, 1);
         fr(ctx, "#bae6fd", wDir ? sx + 10 : sx + 18, sy + 12, 2, 5);
         fr(ctx, "#bae6fd", wDir ? sx + 22 : sx + 8, sy + 14, 2, 4);
       } else {
@@ -299,7 +355,9 @@
         if (wDir) { ctx.moveTo(sx, sy + 22); ctx.quadraticCurveTo(sx + 22, sy + 22, sx + T, sy + 18); ctx.lineTo(sx + T, sy + 26); ctx.lineTo(sx, sy + 26); }
         else { ctx.moveTo(sx + T, sy + 22); ctx.quadraticCurveTo(sx + 10, sy + 22, sx, sy + 18); ctx.lineTo(sx, sy + 26); ctx.lineTo(sx + T, sy + 26); }
         ctx.closePath(); ctx.fill();
-        fr(ctx, "#c6e8fb", sx, sy + 21, T, 2);
+        fr(ctx, stoneOutline, sx, sy + 25, T, 1);
+        fr(ctx, lipCyan, sx, sy + 21, T, 1);
+        fr(ctx, lipIce, sx, sy + 22, T, 1);
       }
       return true;
     }
@@ -318,8 +376,8 @@
     gr.addColorStop(1, "rgba(56,189,248,0)");
     ctx.fillStyle = gr;
     if (e.dir === "N") {
-      const gx = off === -1 ? sx + 12 : sx;
-      const gw = off === 0 ? T : 20;
+      const gx = off === -1 ? sx + 22 : sx;
+      const gw = off === 0 ? T : 10;
       ctx.fillRect(gx, sy, gw, T);
     } else {
       ctx.fillRect(sx, sy, T, T);
