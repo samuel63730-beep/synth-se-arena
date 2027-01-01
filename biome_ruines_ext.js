@@ -456,6 +456,7 @@ window._WE = window._WE || {};
 
     // Grande Avenue Solaire, Rosace Impériale (7×7) & 4 ponts droits verticaux
     drawPath(g, [[20, 36], [20, 34], [19, 34], [19, 1]], 3, T_PATH, true); // Z5 → Z8
+    fillRect(g, 21, 33, 21, 33, T_PATH);                                   // Raccord lisse palier escalier Sud
     fillRect(g, 16, 13, 22, 19, T_PATH);                                   // Rosace Impériale (7×7)
     drawPath(g, [[1, 19], [30, 19]], 3, T_PATH, true);                     // Arrivée Z6 → Esplanade
     drawPath(g, [[8, 34], [8, 5]], 2, T_PATH, true);                       // Axe & ponts Ouest (x=8..9)
