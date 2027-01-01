@@ -641,11 +641,7 @@ window._WE = window._WE || {};
     fillRect(g, 15, 21, 16, 22, T_WALL); // Pilier Ouest Arche d'Honneur
     fillRect(g, 20, 21, 21, 22, T_WALL); // Pilier Est Arche d'Honneur
 
-    // 4 Massifs symétriques d'herbes hautes émeraude (avant les chemins pour préserver T_PATH)
-    fillEllipse(g, 7.5, 27.5, 1.5, 1.2, T_GRASS);
-    fillEllipse(g, 27.5, 27.5, 1.5, 1.2, T_GRASS);
-    fillEllipse(g, 12.5, 20.5, 1.4, 1.2, T_GRASS);
-    fillEllipse(g, 23.5, 20.5, 1.4, 1.2, T_GRASS);
+    // Ambiance solennelle du sanctuaire royal : zéro massif d'herbe dans la nef ni sur la terrasse
 
     // Allées cérémonielles, Sceau Solaire (7×7) & 4 ponts droits alignés
     drawPath(g, [[10, 34], [10, 29], [18, 29], [18, 1]], 3, T_PATH, true); // Pont Sud (y=23..25) & Pont Nord (y=7..9)
@@ -752,7 +748,7 @@ window._WE = window._WE || {};
         brokenColumns: [
           { x: 7, y: 32 }, { x: 28, y: 32 },
           { x: 12, y: 22 }, { x: 24, y: 22 },
-          { x: 24, y: 6 }
+          { x: 12, y: 6 }, { x: 24, y: 6 }
         ],
         statues: [
           { x: 12, y: 27, kind: "automaton" }, { x: 24, y: 27, kind: "automaton" }
@@ -787,8 +783,7 @@ window._WE = window._WE || {};
         trees: [
           { x: 6, y: 32 }, { x: 29, y: 32 },
           { x: 6, y: 28 }, { x: 29, y: 28 },
-          { x: 5, y: 20 }, { x: 31, y: 20 },
-          { x: 11, y: 21 }, { x: 25, y: 21 }
+          { x: 5, y: 20 }, { x: 31, y: 20 }
         ],
         props: [
           { x: 7, y: 29, kind: "bench" }, { x: 28, y: 29, kind: "bench" },
