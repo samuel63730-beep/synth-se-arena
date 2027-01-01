@@ -978,7 +978,7 @@ window._WE = window._WE || {};
           { x: 12, y: 10 }, { x: 18, y: 10 }
         ],
         lanterns: [
-          { x: 13, y: 29 }, { x: 17, y: 29 },
+          { x: 12, y: 29 }, { x: 18, y: 29 },
           { x: 8, y: 15 }, { x: 22, y: 15 }
         ],
         banners: [
@@ -989,13 +989,9 @@ window._WE = window._WE || {};
           { x: 11, y: 8 }, { x: 12, y: 8 }, { x: 13, y: 8 },
           { x: 17, y: 8 }, { x: 18, y: 8 }, { x: 19, y: 8 }
         ],
-        trees: [
-          { x: 6, y: 12 }, { x: 24, y: 12 },
-          { x: 6, y: 14 }, { x: 24, y: 14 },
-          { x: 11, y: 29 }, { x: 19, y: 29 }
-        ],
+        trees: [],
         props: [
-          { x: 9, y: 11, kind: "tablet_stack" }, { x: 21, y: 11, kind: "gear_heap" },
+          { x: 9, y: 11, kind: "royal_urn" }, { x: 21, y: 11, kind: "royal_urn" },
           { x: 10, y: 19, kind: "monolith" }, { x: 20, y: 19, kind: "monolith" }
         ]
       }

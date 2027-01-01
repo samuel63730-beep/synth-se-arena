@@ -923,7 +923,6 @@
     ctx.strokeStyle = alive ? `rgba(232,196,112,${(.42 + .24 * p).toFixed(2)})` : "rgba(120,110,145,.25)"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.ellipse(sx + 16, sy + 17, 7.5, 5.2, 0, 0, 6.2832); ctx.stroke();
     if (alive) {
-      sprClean(ctx, "r7.throne_dark", sx - 8, sy - 20, 48, 24);
       sprClean(ctx, R_RUNE_W[f], sx + 8, sy - 6, 16, 16);
       sprClean(ctx, R_RUNE_A[(f + 1) & 3], sx - 12, sy + 2, 12, 12);
       sprClean(ctx, R_RUNE_A[(f + 3) & 3], sx + 32, sy + 2, 12, 12);
