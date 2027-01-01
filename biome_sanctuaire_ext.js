@@ -178,6 +178,7 @@
       props: tk([[14, 21, "astral_urn"], [23, 17, "celestial_sundial"], [17, 24, "star_shard"]]),
       signs: [{ x: 22, y: 24, text: "N : Pont de l'Éther · NE : Vestibule" }]
     }, [...passages, ...chests, ...pois, campSpot, { x: startX, y: startY }]);
+    clearGrassUnderDecors(g, lm, chests, pois, [campSpot, { x: startX, y: startY }]);
 
     return makeResult(7, g, startX, startY, {
       campSpot, chestSpots: chests, poiSpots: pois, passages,
@@ -233,6 +234,7 @@
       props: tk([[22, 24, "astral_urn"], [7, 13, "star_shard"], [31, 13, "star_shard"]]),
       signs: [{ x: 22, y: 31, text: "N : Vestibule des Astres" }]
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }]);
+    clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }]);
 
     return makeResult(8, g, startX, startY, {
       chestSpots: chests, poiSpots: pois, passages,
