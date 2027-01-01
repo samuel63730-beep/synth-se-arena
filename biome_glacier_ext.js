@@ -103,32 +103,17 @@
       if (g[y][x] === T_HAZARD && (y > 24 || x > 27)) g[y][x] = T_FLOOR;
     }
 
-    // 4. Grand Pont de Rondins Enneigé traversant le lac (x=15..25, y=18..20)
-    for (let y = 18; y <= 20; y++) {
-      for (let x = 15; x <= 25; x++) {
-        if (g[y][x] === T_HAZARD) g[y][x] = T_BRIDGE;
-      }
-    }
-    fillRect(g, 13, 18, 14, 20, T_PATH);
-    fillRect(g, 26, 18, 27, 20, T_PATH);
-    // Sécuriser les 4 berges adjacentes au pont (aucun pixel d'eau orphelin)
-    for (const [bx, by] of [[13, 17], [14, 17], [26, 17], [27, 17], [13, 21], [14, 21], [26, 21], [27, 21]]) {
-      if (g[by][bx] === T_HAZARD) g[by][bx] = T_FLOOR;
-    }
-
-    // 5. Congères de rencontre (uniquement sur T_FLOOR, hors axes principaux)
+    // 4. Congères de rencontre (uniquement sur T_FLOOR, hors axes principaux)
     fillGrass(7, 11, 2.2, 1.8);
     fillGrass(7, 25, 1.8, 1.6);
     fillGrass(15, 27, 2.4, 1.6);
     fillGrass(25, 8, 2.4, 1.6);
     fillGrass(32, 14, 1.4, 1.5);
 
-    // 6. Réseau de sentiers lisibles sur terre uniquement
+    // 5. Réseau de sentiers lisibles sur terre uniquement
     paintLandPath([[10, 36], [10, 20]], 3);                     // Axe Sud -> Carrefour
     paintLandPath([[10, 20], [1, 20]], 3);                      // Axe Ouest -> Crevasses
     paintLandPath([[10, 20], [10, 10], [14, 10], [14, 1]], 3);  // Axe Nord -> Corniche
-    paintLandPath([[10, 19], [13, 19]], 3);                     // Approche Ouest du Grand Pont
-    paintLandPath([[27, 19], [30, 19]], 3);                     // Approche Est du Grand Pont
     paintLandPath([[30, 19], [30, 29], [27, 29], [23, 29], [10, 29]], 2); // Boucle Est -> Abri -> Sud
     paintLandPath([[30, 19], [30, 11], [28, 10], [14, 10]], 2); // Boucle Est -> Grand Sapin -> Nord
     paintLandPath([[29, 10], [31, 8]], 2);                      // Accès clairière coffre NE
@@ -217,9 +202,7 @@
           hearthX: 27, hearthY: 29
         },
         frozenLake: { cx: 20, cy: 19, rx: 6.8, ry: 5.4 },
-        bridges: [
-          { x0: 15, y0: 18, x1: 25, y1: 20, orient: "h", style: "pinede_bridge" }
-        ],
+        bridges: [],
         stairs: [
           { x0: 9, y0: 34, x1: 11, y1: 35, style: "snow" }
         ],
@@ -233,7 +216,6 @@
           { x: 8, y: 9 }, { x: 23, y: 9 }, { x: 32, y: 9 }, { x: 7, y: 17 }
         ],
         lanterns: [
-          { x: 12, y: 17 }, { x: 12, y: 21 }, { x: 28, y: 17 }, { x: 28, y: 21 },
           { x: 25, y: 28 }, { x: 30, y: 28 },
           { x: 8, y: 33 }, { x: 12, y: 33 },
           { x: 4, y: 18 }, { x: 4, y: 22 },
