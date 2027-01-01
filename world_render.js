@@ -555,6 +555,8 @@
           const nwIsWall = c > 0 && (rowAbove ? rowAbove[c - 1] === T_WALL : true);
           if (!(biomeRenderer && biomeRenderer.skipWallCastShadow)) drawWallCastShadow(ctx, sx, sy, r, c, biomeId, isTower, nIsWall, wIsWall, nwIsWall);
           if (biomeRenderer && biomeRenderer.drawGroundDecal) biomeRenderer.drawGroundDecal(ctx, sx, sy, r, c, tile, rc);
+        } else if ((tile === T_HAZARD || tile === T_BRIDGE) && biomeRenderer && biomeRenderer.drawHazardDecal) {
+          biomeRenderer.drawHazardDecal(ctx, sx, sy, r, c, tile, rc);
         }
         if (tile === T_GRASS) {
           const nG = rowAbove ? rowAbove[c] === T_GRASS : false;

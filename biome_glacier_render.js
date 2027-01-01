@@ -453,11 +453,6 @@
     if (nW && eW && !neW) drawConcave(sx + T, sy, Math.PI * 0.5, Math.PI);
     if (sW && eW && !seW) drawConcave(sx + T, sy + T, Math.PI, Math.PI * 1.5);
     if (sW && wW && !swW) drawConcave(sx, sy + T, Math.PI * 1.5, Math.PI * 2);
-    const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
-    if (list) for (let i = 0; i < list.length; i++) {
-      if (list[i].type === "icebergs") drawIceberg(ctx, sx, sy, r, c, t, list[i].item);
-      else if (list[i].type === "crystals" || list[i].type === "minerals") drawCrystal(ctx, sx, sy, r, c, t, list[i].item, th);
-    }
   }
 
   /* 5. PONTS AUTO-ORIENTÉS (BOIS UNIFIÉ, MINE, PIERRE DE GIVRE) */
@@ -520,8 +515,6 @@
     const style = (meta && meta.style) || getProf(th).bridge;
     const useMine = style === "wood" && th === "glacier_banquise";
     drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: useMine, rope: false });
-    const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
-    if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, th);
   }
 
   /* 6. FALAISES PROPRES (SOMMET UNI, PAROI EN BAS), GROTTE BLEUE, REMPARTS & CHALET */
@@ -1049,6 +1042,16 @@
     } else if (tile === T_FLOOR && (!idx || !idx.keepOut[c + "," + r])) drawScatter(ctx, sx, sy, r, c, th, s, idx);
     if (gb && gb.drawGroundDecal) gb.drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th);
   }
+  function drawHazardDecal(ctx, sx, sy, r, c, tile, rc, th) {
+    const s = rc && rc.session, t = (rc && rc.t) || 0, idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
+    if (!list) return;
+    for (let i = 0; i < list.length; i++) {
+      const ty = list[i].type;
+      if (tile === T_BRIDGE) { if (ty === "lanterns") drawLantern(ctx, sx, sy, r, c, t, th); }
+      else if (ty === "icebergs") drawIceberg(ctx, sx, sy, r, c, t, list[i].item);
+      else if (ty === "crystals" || ty === "minerals") drawCrystal(ctx, sx, sy, r, c, t, list[i].item, th);
+    }
+  }
 
   /* 10. ATMOSPHÈRE : NEIGE, AURORES BORÉALES (Z6/Z9), ÉTINCELLES (Z4/Z9), HALOS */
   function drawAurora(ctx, w, h, t, isPeak) {
@@ -1160,6 +1163,7 @@
         return true;
       },
       drawGroundDecal(ctx, sx, sy, r, c, tile, rc) { drawGroundDecal(ctx, sx, sy, r, c, tile, rc, resolveTheme(id, rc && rc.session)); },
+      drawHazardDecal(ctx, sx, sy, r, c, tile, rc) { drawHazardDecal(ctx, sx, sy, r, c, tile, rc, resolveTheme(id, rc && rc.session)); },
       drawReliefTile(ctx, sx, sy, r, c, tile, rc, extra) {
         const s = rc && rc.session, th = resolveTheme(id, s), t = (rc && rc.t) || 0, gb = WE.GLACIER_BUILDINGS;
         setContext(th, s);
@@ -1195,10 +1199,10 @@
 
   const R = { id: "glacier", skipWallCastShadow: true, zones: ZONE_IDS, ensureLoaded,
     resolve: s => WE.BIOME_RENDERERS[resolveTheme(null, s)] || WE.BIOME_RENDERERS.glacier_debarcadere };
-  ["drawGroundTile","drawGroundDecal","drawReliefTile","drawTallGrassForeground","drawWallTile","drawWallCanopy","drawPoiEntity","drawAtmosphere"].forEach(m => {
+  ["drawGroundTile","drawGroundDecal","drawHazardDecal","drawReliefTile","drawTallGrassForeground","drawWallTile","drawWallCanopy","drawPoiEntity","drawAtmosphere"].forEach(m => {
     R[m] = function () {
       const s = m === "drawGroundTile" ? arguments[7] && arguments[7].session
-              : m === "drawGroundDecal" || m === "drawReliefTile" ? arguments[6] && arguments[6].session
+              : m === "drawGroundDecal" || m === "drawHazardDecal" || m === "drawReliefTile" ? arguments[6] && arguments[6].session
               : m === "drawPoiEntity" ? (arguments[5] || _activeSession)
               : m === "drawAtmosphere" ? arguments[0] && arguments[0].session : _activeSession;
       const fn = R.resolve(s)[m];
@@ -1208,7 +1212,7 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v81l", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v81p", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
     getCell, isWall, isSolidDecor, getFloorTile, isWater, isPath, isWalk, osc, getLmIndex,
     traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawTileBridge, drawWoodDeck, drawGlacierCliffBase,
