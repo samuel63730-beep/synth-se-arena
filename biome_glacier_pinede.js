@@ -204,7 +204,17 @@
   }
 
   function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s) {
-    if (!s || (tile !== T_HAZARD && tile !== T_BRIDGE)) return false;
+    if (!s) return false;
+    if (tile === T_WALL && !isEdgeOpening(s, r, c)) {
+      const lm = s.landmarks || {};
+      if (!(lm.shelterBuilding && inBox(lm.shelterBuilding, c, r)) && !findBox(lm.cliffHeights, r, c)) {
+        const isInner = isWall(s, r - 1, c) && isWall(s, r + 1, c) && isWall(s, r, c - 1) && isWall(s, r, c + 1);
+        if (isInner) fr(ctx, "#2a648c", sx, sy, T, T);
+        else if (!spr(ctx, "g6.snow_0", sx, sy, T, T)) fr(ctx, P.sn1, sx, sy, T, T);
+        return true;
+      }
+    }
+    if (tile !== T_HAZARD && tile !== T_BRIDGE) return false;
     const t = (rc && rc.t) || 0;
     drawFrozenLakeTile(ctx, sx, sy, r, c, t, s, tile === T_BRIDGE);
     if (tile === T_BRIDGE) drawPinedeBridge(ctx, sx, sy, r, c, t, s);
@@ -277,16 +287,9 @@
     const isInner = wn && ws && ww && we;
 
     if (!isInner) {
-      // Lisière forestière sur vraie neige propre (0 carré sombre en grille)
-      if (!spr(ctx, "g6.snow_0", sx, sy, T, T)) fr(ctx, P.sn1, sx, sy, T, T);
+      // Lisière forestière : fond peint en Passe 1 (0 coupure sur les cimes voisines)
       const ox = ((r & 1) ? 4 : -4) + ((h % 5) - 2);
       const oy = (((h >>> 3) % 5) - 2);
-      if (!ws && h % 13 === 0) {
-        drawShadow(ctx, sx + 16 + ox * 0.4, sy + 26, 13, 5, 0.24);
-        sprClean(ctx, "g6.pine_round_" + "abcd"[h & 3], sx - 6 + ox, sy - 14 + oy, 44, 44);
-        sprClean(ctx, "g6.bush_snow_" + (h & 3), sx + 2 + ox, sy + 6 + oy, 28, 28);
-        return true;
-      }
       if (!ws && h % 5 === 0) {
         drawShadow(ctx, sx + 16 + ox * 0.4, sy + 27, 9, 4, 0.24);
         sprClean(ctx, "g6.pine_sm_" + ((h & 1) ? "a" : "b"), sx + 2 + ox, sy - 8 + oy, 28, 40);
@@ -300,10 +303,9 @@
       return true;
     }
 
-    // Intérieur profond : fond bleu-sapin uni + grand sapin entier en quinconce organique sur chaque tuile
-    fr(ctx, "#2a648c", sx, sy, T, T);
-    const ox = ((r & 1) ? 10 : -10) + ((h % 9) - 4);
-    const oy = ((h >>> 3) % 9) - 7;
+    // Intérieur profond : fond peint en Passe 1 + canopée dense et régulière
+    const ox = ((r & 1) ? 5 : -5) + ((h % 5) - 2);
+    const oy = ((h >>> 3) % 5) - 4;
     if ((h & 1) === 0) sprClean(ctx, "g6.pine_lg_" + "abcd"[h & 3], sx - 11 + ox, sy - 18 + oy, 54, 54);
     else sprClean(ctx, "g6.pine_round_" + "abcd"[h & 3], sx - 8 + ox, sy - 14 + oy, 48, 48);
     return true;

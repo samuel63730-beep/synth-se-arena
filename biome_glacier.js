@@ -726,7 +726,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     ensurePassage(g, passages, { id: "g_z2_to_z3", axis: "x", x: Z2_N_TO_Z3.x, y: Z2_N_TO_Z3.y, approachDy: 1, target: 3, dir: "next", kind: "bridge", label: "🏔️ Crevasses Givrées", destX: Z3_S_TO_Z2.x, destY: Z3_S_TO_Z2.y - 2, destDir: "up" });
     const chests = [], pois = [];
     placeChest(chests, 7, 5); placeChest(chests, 33, 5); placeChest(chests, 26, 35);
-    placePoi(pois, 18, 31, "stele"); placePoi(pois, 35, 15, "shrine");
+    placePoi(pois, 18, 31, "stele"); placePoi(pois, 36, 15, "shrine");
 
     return makeResult(2, g, 4, 28, {
       campSpot: { x: 34, y: 14 }, chestSpots: chests, poiSpots: pois,

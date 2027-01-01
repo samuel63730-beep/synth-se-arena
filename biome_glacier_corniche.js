@@ -325,15 +325,16 @@
     ctx.restore();
   }
 
-  function drawScenicParapet(ctx, sx, sy, c, s) {
+  function drawScenicParapet(ctx, sx, sy, r, c, s) {
     // Rambarde panoramique basse bois/givre le long du Gouffre Boréal (non bloquante)
-    const wG = getCell(s, Math.floor((sy + 1) / T), c - 1);
-    void wG;
-    fr(ctx, P.sn0, sx, sy, T, 3);
-    fr(ctx, P.wd0, sx, sy + 1, T, 4);
-    fr(ctx, P.wd2, sx, sy + 2, T, 2);
-    fr(ctx, P.auC, sx, sy, T, 1);
-    if ((c % 2) === 0) {
+    const wH = getCell(s, r, c - 1) === T_HAZARD;
+    const eH = getCell(s, r, c + 1) === T_HAZARD;
+    const x0 = wH ? 12 : 0, rw = T - x0 - (eH ? 12 : 0);
+    fr(ctx, P.sn0, sx + x0, sy, rw, 3);
+    fr(ctx, P.wd0, sx + x0, sy + 1, rw, 4);
+    fr(ctx, P.wd2, sx + x0, sy + 2, rw, 2);
+    fr(ctx, P.auC, sx + x0, sy, rw, 1);
+    if ((c % 2) === 0 && !wH) {
       fr(ctx, P.wd0, sx + 1, sy - 2, 5, 8);
       fr(ctx, P.wd3, sx + 2, sy - 1, 3, 6);
       fr(ctx, P.sn0, sx + 1, sy - 3, 5, 2);
@@ -366,7 +367,7 @@
     if (!s || tile === T_WALL || tile === T_HAZARD) return false;
     const t = (rc && rc.t) || 0, lm = s.landmarks || {};
     // Parapet panoramique givré le long du Gouffre Boréal au Nord
-    if (getCell(s, r - 1, c) === T_HAZARD) drawScenicParapet(ctx, sx, sy, c, s);
+    if (getCell(s, r - 1, c) === T_HAZARD) drawScenicParapet(ctx, sx, sy, r, c, s);
     // Cadran des Aurores gravé au centre du Grand Belvédère
     if (lm.auroraCompass && c === lm.auroraCompass.x && r === lm.auroraCompass.y) drawAuroraCompass(ctx, sx, sy, t);
     // Props dédiés
@@ -444,7 +445,7 @@
 
   function drawSolidProp(ctx, sx, sy, r, c, t, s) {
     if (!s) return false;
-    if (getCell(s, r - 1, c) === T_HAZARD) drawScenicParapet(ctx, sx, sy, c, s);
+    if (getCell(s, r - 1, c) === T_HAZARD) drawScenicParapet(ctx, sx, sy, r, c, s);
     const idx = getCornicheIdx(s.landmarks), list = idx && idx.props[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) drawCornicheProp(ctx, sx, sy, r, c, t, list[i]);
     return true;

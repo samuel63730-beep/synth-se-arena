@@ -626,9 +626,9 @@
   function drawGlacierWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
     const gb = WE.GLACIER_BUILDINGS;
     if (s && isSolidDecor(s, r, c)) {
+      if(gb&&gb.drawSolidProp)gb.drawSolidProp(ctx,sx,sy,r,c,t,th,s);
       const idx=getLmIndex(s),list=idx&&idx.byKey[c+","+r];
       if(list)for(let i=0;i<list.length;i++){const fn=DECAL_FN[list[i].type];if(fn)fn({ctx,sx,sy,r,c,t,it:list[i].item,idx,th,gb,s});}
-      if(gb&&gb.drawSolidProp)gb.drawSolidProp(ctx,sx,sy,r,c,t,th,s);
       return true;
     }
     if (gb && gb.drawWallTile && gb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s)) return true;
@@ -1158,7 +1158,7 @@
         if (eff === T_BRIDGE) { drawGlacierBridge(ctx, sx, sy, r, c, t, nb, th, s); return true; }
         drawGlacierFloor(ctx, sx, sy, r, c, th, s);
         if (eff === T_GRASS) { drawSnowDriftBase(ctx, sx, sy, r, c, th); return true; }
-        if (eff === T_PATH || eff === T_PASSAGE || eff === T_CAMP || eff === T_ALTAR || eff === T_FOUNTAIN) drawGlacierPath(ctx, sx, sy, r, c, nb, th, s);
+        if (eff === T_PATH || eff === T_PASSAGE || eff === T_ALTAR || eff === T_FOUNTAIN || (eff === T_CAMP && (isPath(s, r - 1, c) || isPath(s, r + 1, c) || isPath(s, r, c - 1) || isPath(s, r, c + 1)))) drawGlacierPath(ctx, sx, sy, r, c, nb, th, s);
         if (dk) drawDockTile(ctx, sx, sy, r, c, dk);
         return true;
       },
