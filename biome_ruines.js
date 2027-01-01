@@ -767,11 +767,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 6, 10, 12, 18, T_HAZARD);
     fillRect(g, 6, 22, 14, 28, T_HAZARD);
     fillRect(g, 23, 13, 30, 20, T_HAZARD);
-    // Massifs de fougères & mousses émeraude de rencontre
-    fillEllipse(g, 12, 8, 2.0, 1.2, T_GRASS);
-    fillEllipse(g, 5, 20, 1.6, 1.7, T_GRASS);
-    fillEllipse(g, 28, 28, 2.3, 1.7, T_GRASS);
-    fillEllipse(g, 14, 31, 2.0, 1.3, T_GRASS);
+    // Crypte souterraine : zéro herbe extérieure (T_GRASS)
     // Chaussées cérémonielles, Rotonde du Reliquaire & 3 ponts droits (zéro croisement)
     drawPath(g, [[18, 1], [18, 30]], 3, T_PATH, true);
     fillRect(g, 15, 15, 21, 21, T_PATH);
