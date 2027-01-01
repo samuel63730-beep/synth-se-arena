@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v81v` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v81w` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v81v — Glacier Z9 : Pic du Gardien Polaire monumental ✅)
+## 4. État actuel (V8.0-v81w — Glacier Z9 : correctif visuel complet ✅)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -45,7 +45,7 @@
 - **Biome 3 Marais ✅ :** `7` zones (BFS `7/7`, Boss `venom_coil`), terminé.
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
-- **Biome 6 Glacier (`v79p→v81v`, Clos + polish visuel) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, `v81n` Grand Chalet `7×8` (`Z1`), `v81o` bords océan, 2 icebergs `Z2`, lac gelé `Z5`, statues `Z7`/`Z9`, `v81p` rochers/icebergs sans coupure, `v81q` retrait ponton `Z5`, `v81r` espacement sapins `Z1`, `v81s` chemins dégagés `Z0..Z7` & barrières retirées, `v81t` feu de camp `Z2`, sapins `Z5`, rambarde `Z6`, `v81u` vitrines `Z7` remplacées par bûches/caisses enneigées, `v81v` refonte monumentale `Z9` (*Pic du Gardien Polaire* : Cathédrale-Couronne `7×4`, 4 Tours-Relais polaires, éperons cristallins, îlots flottants, cascades de glace, chaînes alpines continues, Grand Sceau Polaire clippé par tuile, 8 conduits, 5 faisceaux boréaux & 4 éclats en orbite 3D).
+- **Biome 6 Glacier (`v79p→v81w`, Clos + polish visuel) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, `v81n` Grand Chalet `7×8` (`Z1`), `v81o` bords océan, 2 icebergs `Z2`, lac gelé `Z5`, statues `Z7`/`Z9`, `v81p` rochers/icebergs sans coupure, `v81q` retrait ponton `Z5`, `v81r` espacement sapins `Z1`, `v81s` chemins dégagés `Z0..Z7` & barrières retirées, `v81t` feu de camp `Z2`, sapins `Z5`, rambarde `Z6`, `v81u` vitrines `Z7` remplacées, `v81v` refonte monumentale `Z9`, `v81w` nettoyage complet `Z9` (retrait falaises/éperons/îlots/cascades flottantes & sprites bruns, 4 Tours-Relais `4×4` & Couronne sans coupure, fenêtres sur façade, cristaux polaires facettés centrés avec faisceaux exacts, abîme alpin continu `r=4..31`, bords d'arène sans trait sur le pont, portail Sud aligné `c=13..17`).
 - **Biome 7 Ruines (`v77a→v81a`, Clos 11/11) ✅ :** `11/11` (BFS `11/11`, `34` liens, Boss `steel_brute`), **`biome_ruines_atlas.js` (`18,5 Ko`, `1319` `r7.*`, `0` OOB)**, `11` modules **100 % vraies tuiles**, audit `11/11` `0` anomalie.
 - **Biome 8 Sanctuaire (`v78a→v81g`, Clos 12/12) ✅ :** `12/12` (BFS `12/12`, `38` liens, `97` cases passage, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,5 Ko`, `978` `s8.*`, `0` OOB)**, `11` modules **100 % vraies tuiles** (`astral`/`observatoire`/`bosquet`/`degres`/`voutes`/`jardins`/`miroir`/`cloitre`/`pont`/`vestibule`/`coeur`), `0` herbe sous décor `Z0..Z11`, audit `12/12` `0` anomalie.
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
