@@ -137,7 +137,9 @@ function build(){
   rw(rc,"c_brazier_w",3,16,8,16,32);rw(rc,"c_brazier_s",3,18,8,16,32);
   p(rc,{stair_w:[160,208,32,48],stair_w_full:[144,208,64,48],stair_s:[416,208,32,48],stair_s_full:[400,208,64,48],
     ladder_w:[224,208,16,48],ladder_s:[480,208,16,48],
-    w_pil_pair:[96,32,32,48],w_pil_pair2:[224,32,32,48],
+    w_pil_pair:[96,32,32,48],w_pil_pair2:[224,32,32,48],s_pil_pair:[352,32,32,48],s_pil_pair2:[480,32,32,48],
+    w_bwin_0:[0,200,16,16],w_bwin_1:[16,200,16,16],w_bwin_2:[32,200,16,16],w_bwin_3:[48,200,16,16],
+    s_bwin_0:[256,200,16,16],s_bwin_1:[272,200,16,16],s_bwin_2:[288,200,16,16],s_bwin_3:[304,200,16,16],
     cdoor_w_c:[192,256,48,32],cdoor_w_h:[240,256,48,32],cdoor_w_o:[288,256,48,32],cdoor_w_a:[336,256,48,32],
     cdoor_s_c:[192,288,48,32],cdoor_s_h:[240,288,48,32],cdoor_s_o:[288,288,48,32],cdoor_s_a:[336,288,48,32],
     cgrate_w_c:[112,320,48,32],cgrate_w_1:[160,320,48,32],cgrate_w_2:[208,320,48,32],cgrate_w_o:[304,320,48,32],
@@ -190,7 +192,9 @@ function build(){
   b3(ct,"sol_plaza",10,1);b3(ct,"sol_brick",10,5);b3(ct,"sol_light",10,9);b3(ct,"sol_warm",10,13);
   b3(ct,"sol_sand",16,10);b3(ct,"sol_sand2",16,13);
   g(ct,{sol_swatch_g:[2,0],sol_swatch_s:[5,0],sol_swatch_i:[7,0],sol_crate_w0:[26,5],sol_crate_w1:[27,5],sol_crate_s0:[20,5]});
-  p(ct,{sol_bench_h:[448,192,32,16],sol_terra_top:[80,256,48,48],sol_terra_wall:[80,304,48,32],sol_terra_arch:[256,320,32,32]});
+  p(ct,{sol_bench_h:[448,192,32,16],sol_terra_top:[80,256,48,48],sol_terra_wall:[80,304,48,32],
+    sol_ivory_arch:[264,256,32,32],sol_ivory_lintel:[264,288,32,32],
+    sol_terra_arch:[264,320,32,32],sol_terra_lintel:[264,352,32,32],sol_slate_arch:[264,384,32,32]});
 
   // 11. fd_animated_water_city (240x368, 15x23) — canaux turquoise & or solaire animés (4 frames)
   var cwc=d.fd_animated_water_city;
@@ -229,7 +233,7 @@ function build(){
   var vl=d.fdr_village;
   rw(vl,"sol_cobble",0,1,3);b3(vl,"sol_bal",7,13);
   p(vl,{fnt_lg:[0,400,64,64],fnt_md:[144,416,48,48],fnt_sm:[96,416,48,48],fnt_jet:[64,416,32,48],sol_well:[128,128,32,32],
-    sol_pav_red:[256,144,160,112],sol_pav_red_sm:[256,34,128,110],sol_pav_blue:[256,354,160,78],sol_pav_blue_sm:[432,354,64,78],sol_pav_side:[432,144,64,112],
+    sol_pav_red:[256,144,160,112],sol_pav_red_sm:[256,34,128,110],sol_pav_blue:[256,354,160,78],sol_pav_blue_sm:[432,354,64,78],sol_pav_stone:[384,274,128,78],sol_pav_side:[432,144,64,112],
     sol_win_0:[400,0,16,32],sol_win_1:[416,0,16,32],sol_win_2:[432,0,16,32],sol_win_3:[448,0,16,32],
     sol_win_r0:[464,0,16,32],sol_win_r1:[480,0,16,32],sol_rose_win:[480,8,16,16],sol_win_t0:[448,64,16,32],sol_win_t1:[464,64,16,32],
     sol_lantern_l:[192,384,32,32],sol_lantern_r:[224,384,32,32],sol_door_st:[16,176,32,24]});
