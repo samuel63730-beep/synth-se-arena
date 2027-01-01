@@ -290,8 +290,8 @@
     const off = c - 19, p = osc(t, 2.3, off * 0.45), bf = Math.floor((t || 0) * 7) & 7;
     if (off === -3 || off === 3) {
       if (!spr(ctx, "g6.cs_wall_f0", sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
-      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy - 12, 20, 44);
-      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 2, 17, 29);
+      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy, 20, 32);
+      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 3, 17, 28);
       fr(ctx, P.sn0, sx, sy, T, 2); return true;
     }
     if (off === -2 || off === 2) {
@@ -313,9 +313,9 @@
     if (off === -1) { sprClean(ctx, "g6.rc_pil_sl", sx - 2, sy, 14, T); fr(ctx, P.gold, sx + 10, sy + lh, 2, T - lh); }
     else if (off === 1) { sprClean(ctx, "g6.rc_pil_sr", sx + T - 12, sy, 14, T); fr(ctx, P.gold, sx + T - 12, sy + lh, 2, T - lh); }
     else {
-      sprClean(ctx, "g6.rc_crest_0", sx + 8, sy - 2, 16, 16);
+      sprClean(ctx, "g6.rc_crest_0", sx + 8, sy + 1, 16, 14);
       ctx.save(); ctx.fillStyle = `rgba(186,246,255,${(0.75 + 0.25 * p).toFixed(2)})`;
-      ctx.beginPath(); ctx.moveTo(sx + 16, sy + 1); ctx.lineTo(sx + 21, sy + 7); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx + 11, sy + 7); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(sx + 16, sy + 2); ctx.lineTo(sx + 21, sy + 8); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx + 11, sy + 8); ctx.closePath(); ctx.fill(); ctx.restore();
       drawGlow(ctx, sx + 16, sy + 12, 28 + p * 5, "52,211,153", 0.26 + 0.1 * p);
     }
     void r; return true;

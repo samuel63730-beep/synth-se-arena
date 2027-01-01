@@ -47,7 +47,7 @@
     for (let i = 0; i < ls.length; i++) if (inBox(ls[i], c, r)) return ls[i];
     return null;
   };
-  const isAbyss = (s, r, c) => getCell(s, r, c) === T_HAZARD;
+  const isAbyss = (s, r, c) => getCell(s, r, c) === T_HAZARD || (r <= 0 && c >= 3 && c <= 34);
 
   // Ouvertures exactes vers Z5 (SE) et Z7 (O) — laissées au fondu de sortie standard
   function isEdgeOpening(s, r, c) {
@@ -232,9 +232,19 @@
     const ww = isWall(s, r, c - 1), we = isWall(s, r, c + 1);
     const cb = findBox(s.landmarks && s.landmarks.cliffHeights, r, c);
     const hC = cb ? Math.max(2, Math.min(4, cb.h)) : 2;
-    if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_corniche" });
-    else fr(ctx, !ws ? P.ic2 : P.ic0, sx, sy, T, T);
-    if (wn && ws && ww && we) fr(ctx, "rgba(18,52,86,0.12)", sx, sy, T, T);
+    if (wn && ws && (r === 13 || r === 24)) {
+      const fKey = hC >= 4 ? "g6.icliff_h_f" : "g6.icliff_f";
+      if (!spr(ctx, fKey, sx, sy, T, T)) fr(ctx, P.ic2, sx, sy, T, T);
+      fr(ctx, "rgba(18,52,86,0.22)", sx, sy, T, T);
+      fr(ctx, "rgba(230,248,255,0.45)", sx, sy, T, 2);
+      fr(ctx, "rgba(14,36,60,0.38)", sx, sy + T - 3, T, 3);
+      const fh = tileHash(r, c, 661);
+      fr(ctx, (fh & 1) ? "rgba(218,244,255,0.20)" : "rgba(12,32,54,0.18)", sx + 4 + (fh % 8), sy + 6, 6, 18);
+      if (fh % 3 === 0) fr(ctx, "rgba(52,211,153,0.16)", sx + 2, sy + 2, T - 4, 2);
+    } else if (GH.drawGlacierCliffBase) {
+      GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC, th: "glacier_corniche" });
+    } else fr(ctx, !ws ? P.ic2 : P.ic0, sx, sy, T, T);
+    if (wn && ws && ww && we && r !== 13 && r !== 24) fr(ctx, "rgba(18,52,86,0.12)", sx, sy, T, T);
     if (!wn) {
       fr(ctx, P.sn0, sx, sy, T, 2);
       fr(ctx, "rgba(52,211,153,0.34)", sx, sy + 2, T, 2);
@@ -257,6 +267,7 @@
 
   function drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
     if (!s || isEdgeOpening(s, r, c)) return false;
+    if (r === 0 && c >= 3 && c <= 34) { drawAuroraAbyssTile(ctx, sx, sy, r, c, t, s); return true; }
     const lm = s.landmarks || {};
     if (lm.bivouacPavilion && inBox(lm.bivouacPavilion, c, r)) {
       return drawPavilionWall(ctx, sx, sy, r, c, t, lm.bivouacPavilion);
@@ -266,7 +277,7 @@
   }
 
   function drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
-    if (!s || isEdgeOpening(s, r, c)) return false;
+    if (!s || isEdgeOpening(s, r, c) || (r === 0 && c >= 3 && c <= 34)) return false;
     const lm = s.landmarks || {}, pav = lm.bivouacPavilion;
     // Crête enneigée supérieure quand le joueur passe derrière le Pavillon
     if (pav && c >= pav.x0 && c <= pav.x1 && r === pav.y0) {

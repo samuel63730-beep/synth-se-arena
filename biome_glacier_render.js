@@ -154,8 +154,22 @@
     else if (dir === "W") ctx.fillRect(sx, sy, 16, T);
     else ctx.fillRect(sx + T - 16, sy, 16, T);
   }
+  function isOceanBorderWall(s, r, c, th) {
+    const k = th || _activeTheme;
+    if (!s || !s.grid || (k !== "glacier_debarcadere" && k !== "glacier_village" && k !== "glacier_banquise")) return false;
+    const g = s.grid, H = g.length, W = g[0].length;
+    if (r < 0 || c < 0 || r >= H || c >= W || (r !== 0 && r !== H - 1 && c !== 0 && c !== W - 1) || g[r][c] !== T_WALL || isBorderExitOpening(s, r, c)) return false;
+    const ir = r === 0 ? 1 : r === H - 1 ? H - 2 : r, ic = c === 0 ? 1 : c === W - 1 ? W - 2 : c;
+    if (g[ir][ic] !== T_HAZARD) return false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
+      const rr = r + dy, cc = c + dx;
+      if (rr >= 0 && cc >= 0 && rr < H && cc < W && g[rr][cc] !== T_WALL && g[rr][cc] !== T_HAZARD) return false;
+    }
+    return true;
+  }
   const isWall = (s, r, c) => getCell(s, r, c) === T_WALL && !isBorderExitOpening(s, r, c);
-  const isWater = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE; };
+  const isWater = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE || isOceanBorderWall(s, r, c); };
   const isPath = (s, r, c) => {
     const g = s && s.grid;
     if (g && (r < 0 || c < 0 || r >= g.length || c >= g[0].length)) {
@@ -459,16 +473,25 @@
     const wHaz = getCell(s, r, c - 1) === T_HAZARD, eHaz = getCell(s, r, c + 1) === T_HAZARD;
     const meta = findBox(s.landmarks && s.landmarks.bridges, r, c);
     const horiz = meta && meta.orient ? meta.orient === "h" : (vB === 2 && hB < 2 ? false : hB === 2 && vB < 2 ? true : rB - rT > cR - cL ? false : cR - cL > rB - rT ? true : (wHaz || eHaz) && !(nHaz || sHaz) ? false : (nHaz || sHaz) && !(wHaz || eHaz) ? true : hB > vB);
-    return { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta };
+    const thinH = horiz && (rB - rT === 1);
+    return { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta };
   }
   function drawTileBridge(ctx, sx, sy, r, c, opts) {
     const o = opts || {};
-    const { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine, rope } = o;
+    const { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine, rope } = o;
     const pref = horiz ? (mine ? "g6.mbridge_h_" : "g6.bridge_") : "g6.mbridge_v_";
     const ry = horiz ? (nHaz ? "t" : sHaz ? "b" : "") : ((!sBr && !sHaz) ? "b" : "");
     const rx = horiz ? ((!wBr && !wHaz) ? "l" : (!eBr && !eHaz) ? "r" : "") : (wHaz ? "l" : eHaz ? "r" : "");
     const pos = (ry + rx) || "c";
-    if (!spr(ctx, pref + pos, sx, sy, T, T)) fr(ctx, "#7a5638", sx, sy, T, T);
+    if (horiz && thinH && (nHaz || sHaz)) {
+      if (!spr(ctx, pref + (rx || "c"), sx, sy, T, T)) fr(ctx, "#7a5638", sx, sy, T, T);
+      const clipH = 7, clipY = nHaz ? sy : sy + T - clipH;
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, clipY, T, clipH); ctx.clip();
+      spr(ctx, pref + (nHaz ? "t" : "b") + rx, sx, sy, T, T);
+      ctx.restore();
+      if (nHaz) fr(ctx, "rgba(42,38,28,0.55)", sx, sy + clipH, T, 1);
+      if (sHaz) fr(ctx, "rgba(42,38,28,0.45)", sx, sy + T - clipH - 1, T, 1);
+    } else if (!spr(ctx, pref + pos, sx, sy, T, T)) fr(ctx, "#7a5638", sx, sy, T, T);
     if (!horiz && !nBr && !nHaz) {
       fr(ctx, mine ? "rgba(42,30,22,0.42)" : "rgba(232,248,255,0.52)", sx + (wHaz ? 4 : 0), sy, T - (wHaz ? 4 : 0) - (eHaz ? 4 : 0), 2);
     }
@@ -489,12 +512,12 @@
     }
     void r; void c;
   }
-  function drawWoodDeck(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
-    drawTileBridge(ctx, sx, sy, r, c, { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: false, rope: false });
+  function drawWoodDeck(ctx, sx, sy, r, c, horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
+    drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: false, rope: false });
   }
   function drawGlacierBridge(ctx, sx, sy, r, c, t, nb, th, s) {
     drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s, true);
-    const { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta } = analyzeBridgeAxis(s, r, c);
+    const { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta } = analyzeBridgeAxis(s, r, c);
     const style = (meta && meta.style) || getProf(th).bridge;
     if (style === "ice_stone" || style === "stone") {
       if (!spr(ctx, F_FICE[(r + c) % 4], sx, sy, T, T)) fr(ctx, "#8ab4d6", sx, sy, T, T);
@@ -515,7 +538,7 @@
       if (!sBr && !sHaz) fr(ctx, "rgba(232,248,255,0.42)", sx, sy + T - 2, T, 2);
       if (!wBr && !wHaz) fr(ctx, "rgba(232,248,255,0.48)", sx, sy, 2, T);
       if (!eBr && !eHaz) fr(ctx, "rgba(232,248,255,0.42)", sx + T - 2, sy, 2, T);
-    } else drawWoodDeck(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz);
+    } else drawWoodDeck(ctx, sx, sy, r, c, horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz);
     const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, th);
   }
@@ -597,6 +620,7 @@
     const gb = WE.GLACIER_BUILDINGS;
     if (gb && gb.drawWallTile && gb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s)) return true;
     if (s && isBorderExitOpening(s, r, c)) return true;
+    if (isOceanBorderWall(s, r, c, th)) { drawGlacierWater(ctx, sx, sy, r, c, t, null, th, s, true); return true; }
     if (s) { nW = isWall(s, r - 1, c); sW = isWall(s, r + 1, c); wW = isWall(s, r, c - 1); eW = isWall(s, r, c + 1); }
     if (th === "glacier_chalet") return drawInteriorWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);
     if (th === "glacier_caverne") return drawCaveWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);
@@ -839,7 +863,7 @@
     drawGlow(ctx, sx + 16, sy + 16, 24, "82,226,214", 0.14 + 0.08 * p);
   }
   function drawScatter(ctx, sx, sy, r, c, th, s, idx) {
-    if (th === "glacier_chalet") return;
+    if (th === "glacier_chalet" || th === "glacier_sanctuaire") return;
     const ch = th === "glacier_village" && s && s.landmarks && s.landmarks.chaletBuilding;
     if (ch && (inBox(ch, c, r, 1) || (c >= ch.parvisX0 && c <= ch.parvisX1 && r >= ch.parvisY0 && r <= ch.parvisY1))) return;
     const h = tileHash(r, c, 991);

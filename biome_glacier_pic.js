@@ -90,11 +90,11 @@
     const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
     // 5 grandes aiguilles hivernales superposées (contreforts -> flèches -> grande aiguille centrale)
-    sprClean(g, "g6.spire_e", 0, 42, 48, 58);
-    sprClean(g, "g6.spire_f", 112, 42, 48, 58);
-    sprClean(g, "g6.spire_b", 22, 18, 54, 78);
-    sprClean(g, "g6.spire_c", 84, 18, 54, 78);
-    sprClean(g, "g6.spire_a", 46, 4, 68, 92);
+    sprClean(g, "g6.spire_e", 0, 44, 48, 56);
+    sprClean(g, "g6.spire_f", 112, 44, 48, 56);
+    sprClean(g, "g6.spire_b", 22, 22, 54, 74);
+    sprClean(g, "g6.spire_c", 84, 22, 54, 74);
+    sprClean(g, "g6.spire_a", 46, 10, 68, 86);
 
     // Base maçonnée en vraies tuiles château ardoise (y=86..120)
     for (let x = 16; x < 144; x += 32) {
@@ -362,16 +362,20 @@
     const off = c - 15, p = osc(t, 2.3, off * 0.45), bf = Math.floor((t || 0) * 7) & 7;
     if (off === -3 || off === 3) {
       if (!spr(ctx, "g6.cs_wall_f0", sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
-      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy - 12, 20, 44);
-      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 2, 17, 29);
-      fr(ctx, P.sn0, sx, sy, T, 2); return true;
+      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy - 8, 20, 40);
+      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 2, 17, 27);
+      fr(ctx, P.sn0, sx, sy, T, 2);
+      fr(ctx, P.st0, sx, sy + T - 3, T, 3); fr(ctx, P.goldDk, sx, sy + T - 4, T, 1);
+      return true;
     }
     if (off === -2 || off === 2) {
       if (!spr(ctx, "g6.cs_wall_f1", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, T);
       fr(ctx, P.goldDk, sx + 1, sy, T - 2, 3); fr(ctx, P.sn0, sx, sy, T, 2);
-      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 15), sy + 4, 16, 20);
-      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 12 : 4), sy + 2, 18, 26);
-      drawGlow(ctx, sx + 16, sy + 12, 24 + p * 4, "255,184,78", 0.24 + 0.08 * p); return true;
+      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 15), sy + 3, 16, 20);
+      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 12 : 4), sy + 2, 18, 25);
+      drawGlow(ctx, sx + 16, sy + 12, 24 + p * 4, "255,184,78", 0.24 + 0.08 * p);
+      fr(ctx, P.st0, sx, sy + T - 3, T, 3); fr(ctx, P.goldDk, sx, sy + T - 4, T, 1);
+      return true;
     }
     // Arche boréale 3 tuiles (c=14..16)
     const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
@@ -385,15 +389,25 @@
     if (!spr(ctx, "g6.cs_ramp_t", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, lh);
     ctx.restore();
     fr(ctx, P.gold, sx, sy + lh - 1, T, 2); fr(ctx, P.sn0, sx, sy, T, 2);
-    if (off === -1) { sprClean(ctx, "g6.rc_pil_sl", sx - 2, sy, 14, T); fr(ctx, P.gold, sx + 10, sy + lh, 2, T - lh); }
-    else if (off === 1) { sprClean(ctx, "g6.rc_pil_sr", sx + T - 12, sy, 14, T); fr(ctx, P.gold, sx + T - 12, sy + lh, 2, T - lh); }
+    if (off === -1) { sprClean(ctx, "g6.rc_pil_sl", sx - 2, sy, 14, T - 3); fr(ctx, P.gold, sx + 10, sy + lh, 2, T - lh - 3); }
+    else if (off === 1) { sprClean(ctx, "g6.rc_pil_sr", sx + T - 12, sy, 14, T - 3); fr(ctx, P.gold, sx + T - 12, sy + lh, 2, T - lh - 3); }
     else {
-      sprClean(ctx, "g6.rc_crest_0", sx + 8, sy - 2, 16, 16);
+      sprClean(ctx, "g6.rc_crest_0", sx + 8, sy - 1, 16, 15);
       ctx.save(); ctx.fillStyle = `rgba(254,240,138,${(0.78 + 0.22 * p).toFixed(2)})`;
       ctx.beginPath(); ctx.moveTo(sx + 16, sy + 1); ctx.lineTo(sx + 21, sy + 7); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx + 11, sy + 7); ctx.closePath(); ctx.fill(); ctx.restore();
       drawGlow(ctx, sx + 16, sy + 12, 28 + p * 5, "52,211,153", 0.28 + 0.1 * p);
     }
+    fr(ctx, P.st0, sx, sy + T - 3, T, 3); fr(ctx, P.goldDk, sx, sy + T - 4, T, 1);
     void r; return true;
+  }
+
+  function isAbyssBorderWall(s, r, c) {
+    if (!s || !s.grid) return false;
+    if (r !== 0 && r !== 31 && c !== 0 && c !== 31) return false;
+    if (r <= 3 && c >= 13 && c <= 17) return false;
+    if (r === 31 && c >= 12 && c <= 18) return false;
+    const ir = r === 0 ? 1 : r === 31 ? 30 : r, ic = c === 0 ? 1 : c === 31 ? 30 : c;
+    return getCell(s, ir, ic) === T_HAZARD;
   }
 
   function drawIcePeakWall(ctx, sx, sy, r, c, t, s, idx) {
@@ -413,12 +427,13 @@
     if (r === 31 && c >= 12 && c <= 18) return drawSouthPortalWall(ctx, sx, sy, r, c, t);
     const cr = lm.peakCrown || { x0: 13, y0: 0, x1: 17, y1: 3 };
     if (inBox(cr, c, r)) return drawCrownWallTile(ctx, sx, sy, r, c, t, cr);
+    if (isAbyssBorderWall(s, r, c)) { drawAbyssBg(ctx, sx, sy, r, c, t); return true; }
     void nW; void sW; void wW; void eW;
     return drawIcePeakWall(ctx, sx, sy, r, c, t, s, getPicIdx(lm));
   }
 
   function drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, s) {
-    if (!s) return false;
+    if (!s || isAbyssBorderWall(s, r, c)) return false;
     const lm = s.landmarks || {}, cr = lm.peakCrown || { x0: 13, y0: 0, x1: 17, y1: 3 };
     if (r === 0 && c === 15) {
       const p = osc(t, 1.8, 0.2);

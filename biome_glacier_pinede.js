@@ -124,25 +124,11 @@
       fr(ctx, `rgba(235,250,255,${a})`, sx + 5 + (h % 8), sy + 9 + ((h >>> 4) % 8), 11, 2);
       fr(ctx, `rgba(255,255,255,${a})`, sx + 9 + (h % 6), sy + 13 + ((h >>> 4) % 6), 6, 1);
     }
-    const px0 = wL ? 0 : 6, px1 = eL ? 0 : 6, py0 = nL ? 0 : 6, py1 = sL ? 0 : 6;
-    if (!nL) {
-      fr(ctx, P.sn0, sx + px0, sy, T - px0 - px1, 3);
-      fr(ctx, P.lkHi, sx + px0, sy + 3, T - px0 - px1, 2);
-      fr(ctx, "rgba(18,52,86,0.24)", sx + px0, sy + 5, T - px0 - px1, 3);
-    }
-    if (!sL) {
-      fr(ctx, "rgba(18,52,86,0.22)", sx + px0, sy + T - 6, T - px0 - px1, 2);
-      fr(ctx, P.lkHi, sx + px0, sy + T - 4, T - px0 - px1, 2);
-      fr(ctx, P.sn1, sx + px0, sy + T - 2, T - px0 - px1, 2);
-    }
-    if (!wL) {
-      fr(ctx, P.sn0, sx, sy + py0, 3, T - py0 - py1);
-      fr(ctx, P.lkHi, sx + 3, sy + py0, 2, T - py0 - py1);
-    }
-    if (!eL) {
-      fr(ctx, P.lkHi, sx + T - 5, sy + py0, 2, T - py0 - py1);
-      fr(ctx, P.sn1, sx + T - 3, sy + py0, 3, T - py0 - py1);
-    }
+    const px0 = wL ? 0 : 3, px1 = eL ? 0 : 3, py0 = nL ? 0 : 3, py1 = sL ? 0 : 3;
+    if (!nL) fr(ctx, "rgba(18,52,86,0.22)", sx + px0, sy + 2, T - px0 - px1, 2);
+    if (!sL) fr(ctx, "rgba(18,52,86,0.18)", sx + px0, sy + T - 4, T - px0 - px1, 2);
+    if (!wL) fr(ctx, "rgba(218,244,255,0.22)", sx + 2, sy + py0, 2, T - py0 - py1);
+    if (!eL) fr(ctx, "rgba(218,244,255,0.18)", sx + T - 4, sy + py0, 2, T - py0 - py1);
   }
 
   /* 2. GRAND PONT DE RONDINS ENNEIGÉ (T_BRIDGE — vraies tuiles d'hiver) */

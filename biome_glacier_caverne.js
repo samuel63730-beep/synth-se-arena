@@ -230,7 +230,8 @@
       return;
     }
 
-    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: true });
+    const thinH = horiz && ((nHaz && sBr && getCell(s, r + 2, c) === T_HAZARD) || (sHaz && nBr && getCell(s, r - 2, c) === T_HAZARD));
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: true });
     else fr(ctx, P.wood2, sx, sy, T, T);
   }
 

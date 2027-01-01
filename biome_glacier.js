@@ -271,7 +271,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 5, 6, 9, 9, T_WALL);
     fillRect(g, 35, 6, 39, 10, T_WALL);
     // Congères de rencontre (4 zones organiques)
-    fillEllipse(g, 6, 17, 2.0, 1.8, T_GRASS);
+    fillEllipse(g, 7, 17, 2.0, 1.8, T_GRASS);
     fillEllipse(g, 19, 10, 2.6, 1.8, T_GRASS);
     fillEllipse(g, 32, 12, 2.3, 1.8, T_GRASS);
     fillEllipse(g, 33, 20, 2.2, 1.7, T_GRASS);
@@ -281,7 +281,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     drawPath(g, [[9, 28], [8, 22]], 2, T_PATH, true);
     drawPath(g, [[11, 29], [20, 29]], 2, T_PATH, true);
     drawPath(g, [[24, 29], [29, 29]], 2, T_PATH, true);
-    drawPath(g, [[31, 16], [31, 10]], 2, T_PATH, true);
+    drawPath(g, [[31, 16], [31, 9]], 2, T_PATH, true);
     protectRect(prot, 11, 0, 17, 6);
     protectRect(prot, 6, 30, 12, 37);
     protectRect(prot, 35, 13, 39, 19);
@@ -345,7 +345,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 25, y: 14 }, { x: 36, y: 14 }, { x: 26, y: 28 }
         ],
         fences: [
-          { x: 6, y: 21 }, { x: 6, y: 23 }, { x: 10, y: 21 }, { x: 10, y: 23 }
+          { x: 6, y: 21 }, { x: 7, y: 21 }, { x: 8, y: 21 }
         ],
         props: [
           { x: 7, y: 22, kind: "stall" }, { x: 9, y: 23, kind: "firewood" },
@@ -401,7 +401,6 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 0, 5, 4, 11, T_WALL);
     fillRect(g, 23, 0, 39, 5, T_WALL);
     fillRect(g, 36, 6, 39, 39, T_WALL);
-    fillRect(g, 34, 16, 35, 19, T_WALL);
     fillRect(g, 9, 4, 15, 11, T_WALL);
 
     // 4. Congères de rencontre (3 zones organiques en bordure)
@@ -432,7 +431,6 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     protectRect(prot, 0, 5, 4, 11);
     protectRect(prot, 23, 0, 39, 5);
     protectRect(prot, 36, 6, 39, 39);
-    protectRect(prot, 34, 16, 35, 19);
     protectRect(prot, 12, 27, 14, 30);
     protectRect(prot, 19, 28, 22, 33);
     protectRect(prot, 24, 32, 29, 35);
@@ -443,6 +441,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 9, 4, 15, 11, T_WALL);
     fillRect(g, 9, 12, 15, 15, T_PATH);
     fillRect(g, 18, 2, 22, 4, T_FLOOR);
+    fillRect(g, 18, 0, 18, 4, T_WALL);
+    fillRect(g, 22, 0, 22, 4, T_WALL);
     drawPath(g, [[20, 6], [20, 2]], 3, T_PATH, false);
     // Ponton des pêcheurs (bordé d'eau nette à l'O, S, E)
     fillRect(g, 12, 27, 14, 30, T_PATH);
@@ -471,7 +471,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     placeChest(chests, 6, 10); placeChest(chests, 34, 14); placeChest(chests, 16, 35);
     placePoi(pois, 17, 15, "shrine"); placePoi(pois, 22, 34, "stele");
     for (let fx = 16; fx <= 18; fx++) fences.push({ x: fx, y: 26 });
-    fences.push({ x: 23, y: 27 }, { x: 24, y: 27 }, { x: 29, y: 8 }, { x: 30, y: 13 }, { x: 31, y: 13 });
+    fences.push({ x: 23, y: 27 }, { x: 24, y: 27 }, { x: 30, y: 13 }, { x: 31, y: 13 });
 
     return makeResult(1, g, 4, 20, {
       fountainSpot: { x: 23, y: 20 }, chestSpots: chests, poiSpots: pois,
@@ -480,7 +480,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         cliffHeights: [
           { x0: 0, y0: 0, x1: 17, y1: 4, h: 3 }, { x0: 0, y0: 5, x1: 4, y1: 11, h: 3 },
           { x0: 23, y0: 0, x1: 39, y1: 5, h: 3 }, { x0: 36, y0: 6, x1: 39, y1: 19, h: 3 },
-          { x0: 34, y0: 16, x1: 35, y1: 19, h: 2 }, { x0: 36, y0: 20, x1: 39, y1: 39, h: 2 }
+          { x0: 36, y0: 20, x1: 39, y1: 39, h: 2 }
         ],
         chaletBuilding: { x0: 9, y0: 5, x1: 15, y1: 11, doorX0: 11, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 12, parvisX1: 15, parvisY1: 15 },
         fountain: { x: 23, y: 20, style: "frozen" },
@@ -651,11 +651,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 31, 20, 34, 22, T_HAZARD);
     fillRect(g, 26, 32, 29, 33, T_HAZARD);
 
-    // 4 éperons de falaises de glace asymétriques (blocs 3×3)
-    fillRect(g, 3, 3, 5, 5, T_WALL);
-    fillRect(g, 13, 35, 15, 37, T_WALL);
-    fillRect(g, 36, 11, 38, 13, T_WALL);
-    fillRect(g, 34, 30, 36, 32, T_WALL);
+    // 4 grands icebergs de dérive remplacent les anciens blocs carrés (cf. landmarks.icebergs)
 
     // 5 congères de rencontre en bordure d'îlots (uniquement sur T_FLOOR)
     fillGrass(6, 31, 1.9, 1.3);
@@ -711,14 +707,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       campSpot: { x: 32, y: 15 }, chestSpots: chests, poiSpots: pois,
       passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.28, allowForgeShard: false,
       landmarks: {
-        cliffHeights: [
-          { x0: 3, y0: 3, x1: 5, y1: 5, h: 2 },
-          { x0: 13, y0: 35, x1: 15, y1: 37, h: 2 },
-          { x0: 36, y0: 11, x1: 38, y1: 13, h: 2 },
-          { x0: 34, y0: 30, x1: 36, y1: 32, h: 2 }
-        ],
+        cliffHeights: [],
         bridges,
         icebergs: [
+          { x: 4, y: 4, kind: "berg_lg" }, { x: 14, y: 36, kind: "berg_lg" },
+          { x: 37, y: 12, kind: "berg_lg" }, { x: 35, y: 31, kind: "berg_lg" },
           { x: 3, y: 10, kind: "berg_lg" }, { x: 3, y: 21, kind: "berg_sm" },
           { x: 12, y: 23, kind: "berg_md" }, { x: 5, y: 36, kind: "berg_lg" },
           { x: 20, y: 36, kind: "berg_sm" }, { x: 35, y: 36, kind: "berg_md" },
@@ -740,7 +733,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 29, y: 15 }, { x: 33, y: 14 }, { x: 31, y: 18 }, { x: 35, y: 25 }
         ],
         fences: [
-          { x: 28, y: 13 }, { x: 28, y: 16 }, { x: 33, y: 12 }, { x: 34, y: 12 }
+          { x: 32, y: 12 }, { x: 33, y: 12 }, { x: 34, y: 12 }
         ],
         props: [
           { x: 30, y: 13, kind: "stall" },

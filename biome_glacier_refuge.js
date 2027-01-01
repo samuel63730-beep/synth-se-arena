@@ -90,21 +90,23 @@
     const isHearth = c >= 7 && c <= 12 && r >= 3 && r <= 6;
     const isStudy = c >= splitX + 1 && r <= 12;
     if (isHearth) {
-      put(ctx, "g6.int_stone_0", sx, sy, T, T, P.s1);
-      if (r === 6) fr(ctx, "rgba(20,26,34,0.34)", sx, sy + T - 2, T, 2);
-      if (c === 7) fr(ctx, "rgba(20,26,34,0.28)", sx, sy, 2, T);
-      if (c === 12) fr(ctx, "rgba(20,26,34,0.28)", sx + T - 2, sy, 2, T);
+      put(ctx, "g6.bs_stone_0", sx, sy, T, T, P.s1);
+      fr(ctx, "rgba(20,16,14,0.16)", sx, sy, T, T);
+      if (r === 6) fr(ctx, "rgba(20,16,14,0.34)", sx, sy + T - 2, T, 2);
+      if (c === 7) fr(ctx, "rgba(20,16,14,0.30)", sx, sy, 2, T);
+      if (c === 12) fr(ctx, "rgba(20,16,14,0.30)", sx + T - 2, sy, 2, T);
     } else if (isStudy) {
-      put(ctx, "g6.int_study_0", sx, sy, T, T, P.stW0);
+      put(ctx, "g6.int_wood_0", sx, sy, T, T, P.stW0);
+      fr(ctx, "rgba(44,24,12,0.14)", sx, sy, T, T);
     } else {
       put(ctx, "g6.int_wood_0", sx, sy, T, T, P.fl0);
     }
     void h;
 
-    // Seuil laiton entre Foyer et Cabinet des Cartes
+    // Seuil chêne sombre discret entre Foyer et Cabinet des Cartes
     if (c === splitX && r >= 8 && r <= 12) {
-      fr(ctx, P.w0, sx, sy, 4, T); fr(ctx, P.br3, sx + 1, sy, 2, T);
-      for (let ry = 4; ry < T; ry += 8) fr(ctx, P.fir2, sx + 1, sy + ry, 1, 2);
+      fr(ctx, "rgba(42,24,14,0.24)", sx, sy, 3, T);
+      fr(ctx, "rgba(180,140,95,0.18)", sx + 3, sy, 1, T);
     }
     // Faisceaux bleutés des 3 fenêtres givrées Nord (c=4, 15, 18)
     if ((c === 4 || c === 15 || c === 18) && r >= 3 && r <= 4) {
@@ -192,7 +194,8 @@
           put(ctx, "g6.bs_swall_b" + (dx & 1), sx, sy, 32, 32, P.s1);
           putC(ctx, brazKey(t, dx * 2.1), sx + 8, sy - 2, 16, 16);
         } else {
-          put(ctx, "g6.int_stone_0", sx, sy, 32, 32, P.s1);
+          put(ctx, "g6.bs_stone_0", sx, sy, 32, 32, P.s1);
+          fr(ctx, "rgba(20,16,14,0.16)", sx, sy, 32, 32);
           if (dx === 0) putC(ctx, "g6.logs_a", sx + 1, sy + 6, 30, 22);
           else putC(ctx, "g6.crate_a", sx + 4, sy + 6, 24, 24);
         }
@@ -342,24 +345,26 @@
         put(ctx, "g6.int_wf_t", sx, sy, T, T, P.w0);
         return true;
       }
-      const isHearthWall = c >= 8 && c <= 11;
+      const isHearthWall = c >= 9 && c <= 10;
       const v = c % 3;
       if (r === 1) {
         put(ctx, (isHearthWall ? "g6.bs_swall_u" : "g6.bs_wall_u") + v, sx, sy, T, T, isHearthWall ? P.s1 : P.w1);
+        if (isHearthWall) fr(ctx, "rgba(54,38,30,0.32)", sx, sy, T, T);
         if (c === 4 || c === 15 || c === 18) {
           putC(ctx, "g6.int_win_a", sx + 1, sy + 4, 30, 44);
         } else if (c === 2) {
-          putC(ctx, "g6.int_pic_aurora", sx + 4, sy + 2, 24, 20);
+          putC(ctx, "g6.int_pic_aurora", sx + 4, sy + 8, 24, 18);
         } else if (c === 6) {
-          putC(ctx, "g6.int_pic_peak", sx + 4, sy + 2, 24, 20);
+          putC(ctx, "g6.int_pic_peak", sx + 4, sy + 8, 24, 18);
         } else if (c === 16) {
-          putC(ctx, "g6.int_map_b", sx + 4, sy + 2, 24, 20);
+          putC(ctx, "g6.int_map_b", sx + 4, sy + 8, 24, 18);
         } else if (c === 10) {
           // Bouclier centré à cheval sur la hotte (c=9..10) — dessiné sur c=10 pour ne pas être écrasé
           putC(ctx, "g6.bs_shield_b", sx - 14, sy + 4, 28, 28);
         }
       } else {
         put(ctx, (isHearthWall ? "g6.bs_swall_b" : "g6.bs_wall_b") + v, sx, sy, T, T, isHearthWall ? P.s1 : P.w1);
+        if (isHearthWall) fr(ctx, "rgba(54,38,30,0.32)", sx, sy, T, T);
         if (c === 7 || c === 12 || c === 16) {
           putC(ctx, brazKey(t, c * 0.7), sx + 8, sy + 4, 16, 16);
         }
@@ -379,12 +384,6 @@
     if ((c === 1 || c === 20) && r >= 1 && r <= 19) {
       const isW = c === 1;
       put(ctx, isW ? "g6.int_wf_l" : "g6.int_wf_r", sx, sy, T, T, P.w1);
-      if (r === 9 || r === 15) {
-        const lx = isW ? sx + 22 : sx + 4;
-        fr(ctx, P.iron, lx, sy + 8, 6, 12);
-        fr(ctx, P.ice2, lx + 1, sy + 10, 4, 8);
-        fr(ctx, P.iceHi, lx + 1, sy + 10, 2, 4);
-      }
       return true;
     }
 

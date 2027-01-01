@@ -41,57 +41,60 @@
     ctx.restore();
   }
 
-  /* 2. Z1 — GRAND CHALET / REFUGE BORÉAL (224×256 = 7×8 tuiles, 100 % vraies tuiles) */
+  /* 2. Z1 — GRAND CHALET / REFUGE BORÉAL (224×224 = 7×7 tuiles, 100 % vraies tuiles) */
   let _chaletStaticCanvas = null;
   function buildChaletStaticCanvas() {
     if (typeof document === "undefined" || !(ready && ready("g6.vh_red_lg"))) return null;
-    const cvs = document.createElement("canvas"); cvs.width = 224; cvs.height = 256;
+    const cvs = document.createElement("canvas"); cvs.width = 224; cvs.height = 224;
     const g = cvs.getContext("2d"); if (!g) return null;
-    g.imageSmoothingEnabled = false; g.clearRect(0, 0, 224, 256);
+    g.imageSmoothingEnabled = false; g.clearRect(0, 0, 224, 224);
 
     // Ombre douce sous le chalet
     g.fillStyle = "rgba(18,32,52,0.40)";
-    g.beginPath(); g.ellipse(112, 248, 104, 8, 0, 0, Math.PI * 2); g.fill();
-    // Cheminée pierre enneigée derrière le versant droit du toit
-    spr(g, "g6.chimney_a", 152, 26, 28, 54);
+    g.beginPath(); g.ellipse(112, 214, 102, 8, 0, 0, Math.PI * 2); g.fill();
+    // Cheminée pierre enneigée posée sur le versant droit du toit
+    spr(g, "g6.chimney_a", 154, 42, 26, 48);
     // Corps du Grand Chalet hivernal (échelle uniforme 1.75×)
-    if (!spr(g, "g6.vh_red_lg", 0, 26, 224, 224)) return null;
+    if (!spr(g, "g6.vh_red_lg", 0, 22, 224, 196)) return null;
     // Porte centrale voûtée en pierre + fenêtres hivernales
-    spr(g, "g6.door_arch_c", 89, 200, 46, 46);
-    spr(g, "g6.win_round", 99, 122, 26, 26);
-    spr(g, "g6.win_blue", 16, 176, 26, 26);
-    spr(g, "g6.win_blue", 182, 176, 26, 26);
-    spr(g, "g6.win_blue", 64, 212, 22, 22);
-    spr(g, "g6.win_blue", 138, 212, 22, 22);
+    spr(g, "g6.door_arch_c", 89, 168, 46, 46);
+    spr(g, "g6.win_round", 99, 90, 26, 26);
+    spr(g, "g6.win_blue", 16, 144, 26, 26);
+    spr(g, "g6.win_blue", 182, 144, 26, 26);
+    spr(g, "g6.win_blue", 64, 180, 22, 22);
+    spr(g, "g6.win_blue", 138, 180, 22, 22);
     // Léger glacis ambré chaud sur les carreaux
     g.fillStyle = "rgba(255,196,82,0.34)";
-    g.fillRect(103, 126, 18, 18);
-    g.fillRect(20, 180, 18, 18);
-    g.fillRect(186, 180, 18, 18);
-    g.fillRect(67, 215, 16, 16);
-    g.fillRect(141, 215, 16, 16);
+    g.fillRect(103, 94, 18, 18);
+    g.fillRect(20, 148, 18, 18);
+    g.fillRect(186, 148, 18, 18);
+    g.fillRect(67, 183, 16, 16);
+    g.fillRect(141, 183, 16, 16);
 
     return (_chaletStaticCanvas = cvs);
   }
   const getChaletCanvas = () => _chaletStaticCanvas || buildChaletStaticCanvas();
 
   const CHALET_LIGHTS = [
-    { x: 112, y: 135, r: 16, rgb: "255,192,72" },
-    { x: 29, y: 189, r: 18, rgb: "255,186,68" },
-    { x: 195, y: 189, r: 18, rgb: "255,186,68" },
-    { x: 75, y: 223, r: 14, rgb: "255,178,64" },
-    { x: 149, y: 223, r: 14, rgb: "255,178,64" },
-    { x: 112, y: 224, r: 18, rgb: "255,204,96" }
+    { x: 112, y: 103, r: 16, rgb: "255,192,72" },
+    { x: 29, y: 157, r: 18, rgb: "255,186,68" },
+    { x: 195, y: 157, r: 18, rgb: "255,186,68" },
+    { x: 75, y: 191, r: 14, rgb: "255,178,64" },
+    { x: 149, y: 191, r: 14, rgb: "255,178,64" },
+    { x: 112, y: 192, r: 18, rgb: "255,204,96" }
   ];
 
   function drawChaletWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
     const ch = th === "glacier_village" && s && s.landmarks && s.landmarks.chaletBuilding;
     if (!ch || c < ch.x0 || c > ch.x1 || r < ch.y0 - 1 || r > ch.y1) return false;
-    const lx = c - ch.x0, ly = r - (ch.y0 - 1);
-    if (ly <= 2) {
-      fr(ctx, "#324961", sx, sy, T, T); spr(ctx, ly === 0 ? "g6.scliff_t" : "g6.scliff_m", sx, sy, T, T);
-      if (ly === 0) fr(ctx, "rgba(235,248,255,0.22)", sx, sy, T, 2);
-    } else { fr(ctx, "#c6def0", sx, sy, T, T); spr(ctx, "g6.snow_0", sx, sy, T, T); }
+    if (r === ch.y0 - 1) {
+      fr(ctx, "#324961", sx, sy, T, T);
+      spr(ctx, "g6.scliff_f", sx, sy, T, T);
+      fr(ctx, "#33475c", sx, sy + T - 2, T, 2);
+      return true;
+    }
+    const lx = c - ch.x0, ly = r - ch.y0;
+    fr(ctx, "#c6def0", sx, sy, T, T); spr(ctx, "g6.snow_0", sx, sy, T, T);
     const cvs = getChaletCanvas();
     if (cvs) {
       const prev = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
@@ -290,20 +293,23 @@
       fr(ctx, isCave ? "rgba(18,52,96,0.28)" : "rgba(52,118,186,0.18)", sx, sy, T, T);
       const ag = ctx.createLinearGradient(wDir ? sx : sx + T, sy, wDir ? sx + T : sx, sy);
       ag.addColorStop(0, "#050e1c"); ag.addColorStop(0.6, "#0c2442"); ag.addColorStop(1, `rgba(103,232,249,${glowA})`);
-      const cavX = wDir ? sx : sx + 6, cavW = T - 6;
+      const cavX = wDir ? sx + 3 : sx + 6, cavW = T - 9;
       const pilX = wDir ? sx + 22 : sx + 2, rimX = wDir ? sx + 21 : sx + 9;
+      const edgeX = wDir ? sx : sx + T - 3;
       if (off === 0) {
         ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, T);
+        fr(ctx, "#2c5072", edgeX, sy, 3, T); fr(ctx, "#5b8fb8", wDir ? edgeX + 2 : edgeX, sy, 1, T);
         fr(ctx, "#2c5072", pilX, sy, 8, T);
         fr(ctx, "#5b8fb8", wDir ? pilX + 6 : pilX, sy, 2, T);
         fr(ctx, "rgba(147,225,252,0.55)", rimX, sy, 2, T);
       } else if (off < 0) {
         ctx.fillStyle = "#050e1c";
         ctx.beginPath();
-        if (wDir) { ctx.moveTo(sx, sy + 12); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 22, sy + T); ctx.lineTo(sx, sy + T); }
-        else { ctx.moveTo(sx + T, sy + 12); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + 10, sy + T); ctx.lineTo(sx + T, sy + T); }
+        if (wDir) { ctx.moveTo(sx + 3, sy + 12); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 22, sy + T); ctx.lineTo(sx + 3, sy + T); }
+        else { ctx.moveTo(sx + T - 3, sy + 12); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + 10, sy + T); ctx.lineTo(sx + T - 3, sy + T); }
         ctx.closePath(); ctx.fill();
         ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy + 12, cavW, 20); ctx.restore();
+        fr(ctx, "#2c5072", edgeX, sy + 6, 3, 26); fr(ctx, "#5b8fb8", wDir ? edgeX + 2 : edgeX, sy + 12, 1, 20);
         fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 6, 22, 6);
         fr(ctx, "#5b8fb8", wDir ? sx : sx + 10, sy + 6, 22, 2);
         fr(ctx, "#e6f5ff", wDir ? sx : sx + 9, sy + 3, 24, 3);
@@ -313,10 +319,11 @@
       } else {
         ctx.fillStyle = "#050e1c";
         ctx.beginPath();
-        if (wDir) { ctx.moveTo(sx, sy); ctx.lineTo(sx + 22, sy); ctx.quadraticCurveTo(sx + 20, sy + 20, sx, sy + 22); }
-        else { ctx.moveTo(sx + T, sy); ctx.lineTo(sx + 10, sy); ctx.quadraticCurveTo(sx + 12, sy + 20, sx + T, sy + 22); }
+        if (wDir) { ctx.moveTo(sx + 3, sy); ctx.lineTo(sx + 22, sy); ctx.quadraticCurveTo(sx + 20, sy + 20, sx + 3, sy + 22); }
+        else { ctx.moveTo(sx + T - 3, sy); ctx.lineTo(sx + 10, sy); ctx.quadraticCurveTo(sx + 12, sy + 20, sx + T - 3, sy + 22); }
         ctx.closePath(); ctx.fill();
         ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, 22); ctx.restore();
+        fr(ctx, "#2c5072", edgeX, sy, 3, 25); fr(ctx, "#5b8fb8", wDir ? edgeX + 2 : edgeX, sy, 1, 22);
         fr(ctx, "#2c5072", pilX, sy, 8, 22);
         fr(ctx, "#5b8fb8", wDir ? pilX + 6 : pilX, sy, 2, 20);
         fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 20, 22, 5);
@@ -402,7 +409,7 @@
     const t = rc.t || 0, lm = session.landmarks || {};
 
     if (theme === "glacier_village" && lm.chaletBuilding) {
-      const ch = lm.chaletBuilding, chx = (ch.x0 + 5.18) * T - camX, chy = (ch.y0 - 0.15) * T - camY;
+      const ch = lm.chaletBuilding, chx = (ch.x0 + 5.18) * T - camX, chy = (ch.y0 + 1.35) * T - camY;
       if (chx > -60 && chy > -90 && chx < W + 60 && chy < H + 60) {
         for (let i = 0; i < 6; i++) {
           const cyc = (t * 0.30 + i / 6) % 1;

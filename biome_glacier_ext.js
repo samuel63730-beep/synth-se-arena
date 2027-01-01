@@ -89,7 +89,7 @@
     fillRect(g, 1, 5, 4, 15, T_WALL);     // rideau boisé NO
     fillRect(g, 1, 24, 6, 31, T_WALL);    // rideau boisé SO
     fillRect(g, 14, 32, 19, 36, T_WALL);  // bosquet Sud-Central (seuil Hameau)
-    fillRect(g, 18, 5, 22, 8, T_WALL);    // bosquet Nord-Central (sépare Sentier & Grand Sapin)
+    fillRect(g, 18, 6, 22, 8, T_WALL);    // bosquet Nord-Central (sépare Sentier & Grand Sapin)
     fillRect(g, 34, 5, 36, 36, T_WALL);   // rideau boisé Est
     fillRect(g, 33, 5, 36, 7, T_WALL);    // arrondi coin NE
     fillRect(g, 33, 33, 36, 36, T_WALL);  // arrondi coin SE
@@ -166,6 +166,8 @@
       }
     }
     fillRect(g, 26, 25, 29, 27, T_WALL);
+    fillRect(g, 12, 0, 12, 4, T_WALL);
+    fillRect(g, 16, 0, 16, 4, T_WALL);
     for (let y = 28; y <= 30; y++) for (let x = 25; x <= 30; x++) g[y][x] = T_PATH;
 
     // 8. Passages stricts (coordonnées partagées Z1 / Z3 / Z6)
@@ -237,9 +239,7 @@
           { x: 4, y: 18 }, { x: 4, y: 22 },
           { x: 12, y: 7 }, { x: 16, y: 7 }
         ],
-        fences: [
-          { x: 25, y: 31 }, { x: 26, y: 31 }, { x: 29, y: 31 }, { x: 30, y: 31 }
-        ],
+        fences: [],
         props: [
           { x: 25, y: 26, kind: "firewood" }, { x: 31, y: 27, kind: "crate_snow" },
           { x: 30, y: 25, kind: "barrel_ice" },
@@ -302,7 +302,7 @@
 
     // 3. Palier Médian (Bivouac des Aurores & Passe du Bastion vers Z7 à l'Ouest)
     fillRect(g, 5, 15, 33, 22, T_FLOOR);
-    fillRect(g, 4, 16, 5, 20, T_FLOOR);   // parvis intérieur des lanternes Ouest
+    fillRect(g, 4, 15, 5, 20, T_FLOOR);   // parvis intérieur des lanternes Ouest
     fillRect(g, 1, 17, 4, 19, T_FLOOR);   // débouché Ouest strict (3 cases) -> Z7
     fillRect(g, 21, 16, 24, 17, T_WALL);  // Pavillon du Bivouac des Aurores (4×2)
 
@@ -355,7 +355,7 @@
     protectRect(prot, 1, 17, 4, 19);
     protectRect(prot, 1, 16, 3, 16);
     protectRect(prot, 1, 20, 3, 20);
-    protectRect(prot, 4, 16, 5, 20);
+    protectRect(prot, 4, 15, 5, 20);
     protectRect(prot, 1, 23, 36, 25);
     protectRect(prot, 1, 12, 36, 14);
     protectRect(prot, 11, 23, 13, 25);
@@ -455,9 +455,7 @@
           { x: 14, y: 16 }, { x: 18, y: 16 }, { x: 27, y: 16 }, { x: 31, y: 16 },
           { x: 14, y: 7 }, { x: 23, y: 7 }
         ],
-        fences: [
-          { x: 19, y: 21 }, { x: 20, y: 21 }, { x: 24, y: 21 }, { x: 25, y: 21 }
-        ],
+        fences: [],
         props: [
           { x: 20, y: 17, kind: "firewood" }, { x: 25, y: 17, kind: "crate_snow" },
           { x: 26, y: 17, kind: "barrel_ice" }
@@ -609,6 +607,7 @@
     fillRect(g, 14, 2, 24, 6, T_PATH);
     fillRect(g, 18, 1, 20, 6, T_PATH);
     fillRect(g, 22, 31, 26, 33, T_PATH);
+    for (let x = 15; x <= 27; x++) if (g[34][x] === T_FLOOR) g[34][x] = T_PATH;
 
     // 8. Passages bidirectionnels stricts (coordonnées partagées Z3 / Z4 / Z6 / Z9)
     const passages = [];
@@ -673,7 +672,7 @@
         ],
         pillars: [
           { x: 15, y: 16, kind: "ice_pillar" }, { x: 23, y: 16, kind: "ice_pillar" },
-          { x: 15, y: 20, kind: "ice_pillar" }, { x: 23, y: 20, kind: "ice_pillar" }
+          { x: 15, y: 22, kind: "ice_pillar" }, { x: 23, y: 22, kind: "ice_pillar" }
         ],
         lanterns: [
           { x: 12, y: 34 }, { x: 16, y: 34 },
@@ -794,7 +793,7 @@
           { x0: 10, y0: 9,  x1: 11, y1: 13, style: "runner" },
           { x0: 9,  y0: 14, x1: 12, y1: 18, style: "entry" },
           { x0: 3,  y0: 10, x1: 7,  y1: 13, style: "feast" },
-          { x0: 15, y0: 6,  x1: 18, y1: 10, style: "study" },
+          { x0: 14, y0: 6,  x1: 18, y1: 10, style: "study" },
           { x0: 15, y0: 15, x1: 16, y1: 18, style: "dorm" }
         ],
         interiorProps,
@@ -808,10 +807,8 @@
     const N = SIZES[9], g = createGrid(N, T_HAZARD);
 
     // 1. Pics glacés périphériques (tous ≥ 3 tuiles d'épaisseur, ≥ 2 tuiles d'abîme de l'arène)
-    // Monolithe Couronne Nord + contreforts
+    // Monolithe Couronne Nord encadré par l'abîme boréal
     fillRect(g, 13, 1, 17, 3, T_WALL);
-    fillRect(g, 10, 1, 12, 2, T_WALL);
-    fillRect(g, 18, 1, 20, 2, T_WALL);
     // 4 Massifs d'angle
     fillRect(g, 1, 1, 5, 5, T_WALL);
     fillRect(g, 25, 1, 30, 5, T_WALL);
@@ -864,7 +861,6 @@
       landmarks: {
         cliffHeights: [
           { x0: 13, y0: 0, x1: 17, y1: 3, h: 4 },
-          { x0: 10, y0: 0, x1: 12, y1: 2, h: 4 }, { x0: 18, y0: 0, x1: 20, y1: 2, h: 4 },
           { x0: 0, y0: 0, x1: 5, y1: 5, h: 4 }, { x0: 25, y0: 0, x1: 31, y1: 5, h: 4 },
           { x0: 0, y0: 11, x1: 3, y1: 17, h: 3 }, { x0: 27, y0: 11, x1: 31, y1: 17, h: 3 },
           { x0: 0, y0: 24, x1: 6, y1: 31, h: 3 }, { x0: 24, y0: 24, x1: 31, y1: 31, h: 3 }
@@ -880,7 +876,7 @@
           { x: 13, y: 29, text: "S : Bastion de Givre · N : Chaussée Sacrée & Autel du Gardien Polaire" }
         ],
         crystals: [
-          { x: 11, y: 2 }, { x: 19, y: 2 },
+          { x: 3, y: 3 }, { x: 27, y: 3 },
           { x: 4, y: 4 }, { x: 26, y: 4 },
           { x: 2, y: 14 }, { x: 28, y: 14 },
           { x: 5, y: 25 }, { x: 25, y: 25 }
