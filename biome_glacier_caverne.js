@@ -37,7 +37,6 @@
 
   const F_CFLOOR = ["g6.cfloor_0", "g6.cfloor_1", "g6.cfloor_2"];
   const F_CFLOOR_P = ["g6.cfloor_p0", "g6.cfloor_p1", "g6.cfloor_p2"];
-  const F_FICE = ["g6.f_ice_0", "g6.f_ice_1", "g6.f_ice_2", "g6.f_ice_3"];
 
   const fr = (ctx, col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h)); };
   const el = (ctx, col, x, y, rx, ry) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
@@ -211,28 +210,14 @@
     const wHaz = getCell(s, r, c - 1) === T_HAZARD, eHaz = getCell(s, r, c + 1) === T_HAZARD;
     const horiz = meta && meta.orient ? meta.orient === "h" : (wBr || eBr) && !(nBr || sBr);
 
-    if (style === "crystal") {
-      const p = osc(t, 2.4, r * 0.6 + c * 0.5);
-      if (!spr(ctx, F_FICE[(r + c) & 3], sx, sy, T, T)) fr(ctx, "#3898c9", sx, sy, T, T);
-      fr(ctx, `rgba(103,232,249,${(0.26 + 0.10 * p).toFixed(2)})`, sx, sy, T, T);
-      fr(ctx, "rgba(224,251,255,0.28)", sx + 2, sy + 2, T - 4, 3);
-      fr(ctx, "rgba(24,92,138,0.16)", sx, sy + 15, T, 1); fr(ctx, "rgba(24,92,138,0.14)", sx + 15, sy, 1, T);
-      if (wHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx, sy, 1, T); fr(ctx, "#67e8f9", sx + 1, sy, 2, T); fr(ctx, "#e0fbff", sx + 1, sy + 4, 1, 10); }
-      if (eHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx + T - 1, sy, 1, T); fr(ctx, "#67e8f9", sx + T - 3, sy, 2, T); fr(ctx, "#e0fbff", sx + T - 2, sy + 14, 1, 10); }
-      if (nHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx, sy, T, 1); fr(ctx, "#67e8f9", sx, sy + 1, T, 2); fr(ctx, "#e0fbff", sx + 4, sy + 1, 10, 1); }
-      if (sHaz) { fr(ctx, "rgba(14,116,164,0.48)", sx, sy + T - 1, T, 1); fr(ctx, "#67e8f9", sx, sy + T - 3, T, 2); fr(ctx, "#e0fbff", sx + 14, sy + T - 2, 10, 1); }
-      if (!nBr && !nHaz) fr(ctx, "rgba(224,251,255,0.48)", sx, sy, T, 2);
-      if (!sBr && !sHaz) fr(ctx, "rgba(224,251,255,0.42)", sx, sy + T - 2, T, 2);
-      if (c === 18 && (r & 1) === 0) {
-        ctx.fillStyle = `rgba(224,251,255,${(0.45 + 0.25 * p).toFixed(2)})`;
-        ctx.beginPath(); ctx.moveTo(sx + 16, sy + 10); ctx.lineTo(sx + 20, sy + 16); ctx.lineTo(sx + 16, sy + 22); ctx.lineTo(sx + 12, sy + 16); ctx.closePath(); ctx.fill();
-      }
-      return;
-    }
-
+    const isCrystal = style === "crystal";
     const thinH = horiz && ((nHaz && sBr && getCell(s, r + 2, c) === T_HAZARD) || (sHaz && nBr && getCell(s, r - 2, c) === T_HAZARD));
-    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: true });
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: !isCrystal });
     else fr(ctx, P.wood2, sx, sy, T, T);
+    if (isCrystal) {
+      const p = osc(t, 2.4, r * 0.6 + c * 0.5);
+      fr(ctx, `rgba(103,232,249,${(0.06 + 0.03 * p).toFixed(2)})`, sx + (wHaz ? 4 : 0), sy, T - (wHaz ? 4 : 0) - (eHaz ? 4 : 0), T);
+    }
   }
 
   function drawCavernFloor(ctx, sx, sy, r, c, s) {
@@ -720,7 +705,7 @@
   }
 
   WE.GLACIER_CAVERNE = {
-    VERSION: "V8.0-v80s",
+    VERSION: "V8.0-v81k",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

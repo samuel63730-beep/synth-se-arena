@@ -281,7 +281,7 @@
     add3(fca, "cs_ramp", 9, 2);
     add3(fca, "cs_roof", 2, 0);
     addP(fca, {
-      "cs_tower_full":[144,96,48,80],"cs_arch_wall":[32,128,48,64],"cs_pillar":[96,144,16,48],
+      "cs_tower_full":[144,96,48,80],"cs_arch_wall":[32,128,48,64],"cs_pillar":[96,152,16,40],
       "cs_gate_o":[144,192,32,64],"cs_gate_c":[208,192,48,64],
       "cs_bridge_arch":[48,205,48,51],"cs_bridge_m0":[48,224,16,16],"cs_bridge_m1":[64,224,16,15],"cs_bridge_m2":[80,224,16,16]
     });
@@ -303,9 +303,10 @@
       rca["g6.rc_braz_s" + cbf] = [48 + cbf * 16, 288, 16, 24];
     }
 
-    // 10. fdr_dungeon (512x512, 32x32) — stèles runiques violettes
+    // 10. fdr_dungeon (512x512, 32x32) — stèles runiques violettes & piliers isolés
     addP(d.fdr_dungeon, {
-      "stele_rune_lit":[448,304,16,16],"stele_rune_off":[384,304,16,16]
+      "stele_rune_lit":[448,304,16,16],"stele_rune_off":[384,304,16,16],
+      "pil_orb_b":[272,288,16,25],"pil_stone_t":[32,160,16,32]
     });
 
     // 11. fd_mountains (512x592) — vraie arche de grotte rocheuse (même palette exacte que scliff/icliff)
@@ -372,7 +373,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v80s", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    VERSION: "V8.0-v81k", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
     COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
     register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
   });

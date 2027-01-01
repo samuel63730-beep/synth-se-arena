@@ -480,7 +480,7 @@
   function drawTileBridge(ctx, sx, sy, r, c, opts) {
     const o = opts || {};
     const { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine, rope } = o;
-    const pref = horiz ? (mine ? "g6.mbridge_h_" : "g6.bridge_") : "g6.mbridge_v_";
+    const pref = horiz ? (mine ? "g6.mbridge_h_" : "g6.bridge_") : (mine ? "g6.mbridge_v_" : "g6.stair_");
     const ry = horiz ? (nHaz ? "t" : sHaz ? "b" : "") : ((!sBr && !sHaz) ? "b" : "");
     const rx = horiz ? ((!wBr && !wHaz) ? "l" : (!eBr && !eHaz) ? "r" : "") : (wHaz ? "l" : eHaz ? "r" : "");
     const pos = (ry + rx) || "c";
@@ -497,11 +497,7 @@
       fr(ctx, mine ? "rgba(42,30,22,0.42)" : "rgba(232,248,255,0.52)", sx + (wHaz ? 4 : 0), sy, T - (wHaz ? 4 : 0) - (eHaz ? 4 : 0), 2);
     }
     if (mine) fr(ctx, "rgba(110,185,240,0.12)", sx, sy, T, T);
-    else if (!horiz) {
-      fr(ctx, "rgba(190,226,248,0.16)", sx, sy, T, T);
-      if (wHaz) { fr(ctx, "#f1f8fe", sx + 1, sy + 2, 3, 2); fr(ctx, "#f1f8fe", sx + 1, sy + 18, 3, 2); }
-      if (eHaz) { fr(ctx, "#f1f8fe", sx + T - 4, sy + 2, 3, 2); fr(ctx, "#f1f8fe", sx + T - 4, sy + 18, 3, 2); }
-    }
+    else if (!horiz) fr(ctx, "rgba(190,226,248,0.10)", sx, sy, T, T);
     if (rope) {
       if (horiz) {
         if (nHaz) { fr(ctx, "#c79e6b", sx, sy + 1, T, 2); fr(ctx, "#ebd0a4", sx, sy + 1, T, 1); }
@@ -520,26 +516,8 @@
     drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s, true);
     const { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, meta } = analyzeBridgeAxis(s, r, c);
     const style = (meta && meta.style) || getProf(th).bridge;
-    if (style === "ice_stone" || style === "stone") {
-      if (!spr(ctx, F_FICE[(r + c) % 4], sx, sy, T, T)) fr(ctx, "#8ab4d6", sx, sy, T, T);
-      fr(ctx, "rgba(218,240,255,0.22)", sx, sy, T, T);
-      fr(ctx, "rgba(44,96,138,0.14)", sx, sy + 15, T, 1); ctx.fillRect(sx + 15, sy, 1, T);
-      const pH = (y, top) => {
-        fr(ctx, "rgba(48,104,148,0.52)", sx, top ? y : y + 2, T, 1);
-        fr(ctx, "#a8dcf5", sx, top ? y + 1 : y, T, 2);
-        fr(ctx, "#eef9ff", sx + 3, top ? y + 1 : y, 10, 1); ctx.fillRect(sx + 19, top ? y + 1 : y, 10, 1);
-      };
-      const pV = (x, lf) => {
-        fr(ctx, "rgba(48,104,148,0.52)", lf ? x : x + 2, sy, 1, T);
-        fr(ctx, "#a8dcf5", lf ? x + 1 : x, sy, 2, T);
-        fr(ctx, "#eef9ff", lf ? x + 1 : x, sy + 3, 1, 10); ctx.fillRect(lf ? x + 1 : x, sy + 19, 1, 10);
-      };
-      if (nHaz) pH(sy, true); if (sHaz) pH(sy + T - 3, false); if (wHaz) pV(sx, true); if (eHaz) pV(sx + T - 3, false);
-      if (!nBr && !nHaz) fr(ctx, "rgba(232,248,255,0.48)", sx, sy, T, 2);
-      if (!sBr && !sHaz) fr(ctx, "rgba(232,248,255,0.42)", sx, sy + T - 2, T, 2);
-      if (!wBr && !wHaz) fr(ctx, "rgba(232,248,255,0.48)", sx, sy, 2, T);
-      if (!eBr && !eHaz) fr(ctx, "rgba(232,248,255,0.42)", sx + T - 2, sy, 2, T);
-    } else drawWoodDeck(ctx, sx, sy, r, c, horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz);
+    const useMine = style === "wood" && th === "glacier_banquise";
+    drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: useMine, rope: false });
     const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, th);
   }
@@ -823,15 +801,21 @@
   }
   const el = (ctx, col, x, y, rx, ry) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
   const tri = (ctx, col, x1, y1, x2, y2, x3, y3) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath(); ctx.fill(); };
-  function drawPillar(ctx, sx, sy, r, c, th) {
-    drawShadow(ctx, sx + 16, sy + 28, 13, 5, 0.34);
-    if (sprClean(ctx, "g6.cs_pillar", sx + 4, sy - 24, 24, 54)) {
-      drawGlow(ctx, sx + 16, sy + 18, 20, "120,210,255", 0.12); return;
+  function drawPillar(ctx, sx, sy, r, c, th, t) {
+    if (th === "glacier_caverne") {
+      const p = osc(t || 0, 2.6, r * 0.7 + c * 0.9);
+      drawShadow(ctx, sx + 16, sy + 27, 10, 4, 0.34);
+      if (sprClean(ctx, "g6.pil_orb_b", sx + 4, sy - 10, 24, 38)) {
+        drawGlow(ctx, sx + 16, sy - 3, 18 + p * 4, "80,195,255", 0.22 + 0.08 * p); return;
+      }
+    } else {
+      drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.34);
+      if (sprClean(ctx, "g6.pil_stone_t", sx + 3, sy - 20, 26, 50)) {
+        drawGlow(ctx, sx + 16, sy + 14, 18, "120,210,255", 0.10); return;
+      }
     }
-    drawGlow(ctx, sx + 16, sy + 18, 22, "120,210,255", 0.14);
-    fr(ctx, "#2c4c6b", sx + 6, sy - 18, 20, 44); fr(ctx, "#6aa8d4", sx + 8, sy - 18, 16, 42);
-    fr(ctx, "#bfe6ff", sx + 9, sy - 18, 5, 40); fr(ctx, "#e2f5ff", sx + 4, sy - 20, 24, 5);
-    fr(ctx, "#3d6b91", sx + 4, sy + 22, 24, 6); fr(ctx, "#d8f0ff", sx + 4, sy + 22, 24, 2);
+    fr(ctx, "#5c7088", sx + 8, sy - 12, 16, 38); fr(ctx, "#9db2c8", sx + 10, sy - 12, 12, 36);
+    fr(ctx, "#dce9f5", sx + 6, sy - 14, 20, 5); fr(ctx, "#7187a1", sx + 6, sy + 22, 20, 6);
   }
   function drawBanner(ctx, sx, sy, r, c, t) {
     const sw = Math.sin((t || 0) * 2.5 + c * 0.9 + r * 0.4) * 2.2;
@@ -1035,7 +1019,7 @@
     lanterns: (a) => drawLantern(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.th),
     braziers: (a) => drawBrazier(a.ctx, a.sx, a.sy, a.r, a.c, a.t, a.th),
     signs: (a) => drawSign(a.ctx, a.sx, a.sy, a.r, a.c, a.th),
-    pillars: (a) => drawPillar(a.ctx, a.sx, a.sy, a.r, a.c, a.th),
+    pillars: (a) => drawPillar(a.ctx, a.sx, a.sy, a.r, a.c, a.th, a.t),
     auroraViewpoints: (a) => drawAuroraViewpoint(a.ctx, a.sx, a.sy, a.t),
     logs: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "logs" }, a.th),
     crates: (a) => drawProp(a.ctx, a.sx, a.sy, a.r, a.c, a.t, { kind: "crate_snow" }, a.th),

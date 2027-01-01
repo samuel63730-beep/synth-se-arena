@@ -146,43 +146,16 @@
   /* 2. PONTS : PASSERELLE SUSPENDUE ALPINE & ARCHE DE GLACE SCULPTÉE */
   function drawRopeBridge(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
     fr(ctx, "rgba(4,12,24,0.44)", horiz ? sx : sx + 4, horiz ? sy + 5 : sy, horiz ? T : T - 4, horiz ? T - 4 : T);
-    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, rope: true });
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: true, rope: true });
     else fr(ctx, P.wood2, sx, sy, T, T);
   }
 
-  function drawIceArchBridge(ctx, sx, sy, r, c, t, horiz, nHaz, sHaz, wHaz, eHaz) {
+  function drawIceArchBridge(ctx, sx, sy, r, c, t, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz) {
+    fr(ctx, "rgba(4,12,24,0.44)", horiz ? sx : sx + 4, horiz ? sy + 5 : sy, horiz ? T : T - 4, horiz ? T - 4 : T);
+    if (GH.drawTileBridge) GH.drawTileBridge(ctx, sx, sy, r, c, { horiz, thinH: false, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz, mine: false });
+    else fr(ctx, P.ice1, sx, sy, T, T);
     const p = osc(t, 2.2, r * 0.6 + c * 0.4);
-    fr(ctx, "rgba(4,16,32,0.44)", sx, sy + 6, T, T - 4);
-    if (!spr(ctx, "g6.f_ice_" + ((r + c) & 3), sx, sy, T, T)) fr(ctx, P.ice1, sx, sy, T, T);
-    fr(ctx, `rgba(125,232,255,${(0.24 + 0.10 * p).toFixed(2)})`, sx, sy, T, T);
-    // Dalles sculptées & reflets diagonaux
-    fr(ctx, "rgba(18,54,88,0.28)", sx, sy + 15, T, 1);
-    fr(ctx, "rgba(18,54,88,0.28)", sx + 15, sy, 1, T);
-    fr(ctx, "rgba(232,251,255,0.42)", sx + 3, sy + 3, 9, 2);
-    fr(ctx, "rgba(232,251,255,0.32)", sx + 19, sy + 19, 8, 2);
-    // Arche en relief sous le bord Sud pour les ponts horizontaux
-    if (horiz && sHaz) {
-      fr(ctx, P.ice3, sx, sy + T - 6, T, 6);
-      fr(ctx, P.ice2, sx, sy + T - 5, T, 3);
-      fr(ctx, P.cry, sx + 2, sy + T - 5, T - 4, 1);
-      fr(ctx, P.iceHi, sx + 6, sy + T - 6, 8, 1);
-      fr(ctx, P.iceHi, sx + 20, sy + T - 6, 6, 1);
-    }
-    if (horiz && nHaz) {
-      fr(ctx, P.ice3, sx, sy, T, 5);
-      fr(ctx, P.ice0, sx, sy + 1, T, 2);
-      fr(ctx, P.iceHi, sx + 3, sy + 1, 10, 1);
-      fr(ctx, P.iceHi, sx + 19, sy + 1, 9, 1);
-    }
-    if (!horiz && wHaz) { fr(ctx, P.ice3, sx, sy, 5, T); fr(ctx, P.ice0, sx + 1, sy, 2, T); }
-    if (!horiz && eHaz) { fr(ctx, P.ice3, sx + T - 5, sy, 5, T); fr(ctx, P.ice0, sx + T - 3, sy, 2, T); }
-    // Biseaux de glace discrets harmonisés avec les parapets aux extrémités
-    if ((horiz && nHaz && (c === 11 || c === 14 || c === 26 || c === 29)) ||
-        (horiz && sHaz && (c === 11 || c === 14 || c === 26 || c === 29))) {
-      const py = nHaz ? sy + 1 : sy + T - 5;
-      fr(ctx, "rgba(186,238,255,0.52)", sx + 12, py, 8, 4);
-      fr(ctx, "rgba(232,251,255,0.68)", sx + 14, py, 4, 2);
-    }
+    fr(ctx, `rgba(125,232,255,${(0.06 + 0.03 * p).toFixed(3)})`, sx + (wHaz ? 4 : 0), sy, T - (wHaz ? 4 : 0) - (eHaz ? 4 : 0), T);
   }
 
   function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, s) {
@@ -202,7 +175,7 @@
     const nHaz = getCell(s, r - 1, c) === T_HAZARD, sHaz = getCell(s, r + 1, c) === T_HAZARD;
     const wHaz = getCell(s, r, c - 1) === T_HAZARD, eHaz = getCell(s, r, c + 1) === T_HAZARD;
     const horiz = meta && meta.orient ? meta.orient === "h" : (wBr || eBr) && !(nBr || sBr);
-    if (meta && meta.style === "ice_arch") drawIceArchBridge(ctx, sx, sy, r, c, t, horiz, nHaz, sHaz, wHaz, eHaz);
+    if (meta && meta.style === "ice_arch") drawIceArchBridge(ctx, sx, sy, r, c, t, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz);
     else drawRopeBridge(ctx, sx, sy, r, c, horiz, nBr, sBr, wBr, eBr, nHaz, sHaz, wHaz, eHaz);
     const idx = getLmIndex(s), list = idx && idx.byKey[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) if (list[i].type === "lanterns") drawLantern(ctx, sx, sy, r, c, t, "glacier_crevasses");
@@ -371,7 +344,7 @@
   }
 
   WE.GLACIER_CREVASSES = {
-    VERSION: "V8.0-v80s",
+    VERSION: "V8.0-v81k",
     drawGroundTile,
     drawGroundDecal,
     drawWallTile,

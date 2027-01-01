@@ -522,15 +522,15 @@
     const f4 = Math.floor((t || 0) * 4 + c + r) & 3, f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
     if (k === "runic_pillar") {
       const bob = Math.sin((t || 0) * 2.5 + c * 0.9) * 2.2;
-      drawShadow(ctx, sx + 16, sy + 29, 14, 5.5, 0.38);
-      if (!sprClean(ctx, "g6.cs_pillar", sx + 4, sy - 26, 24, 56)) {
+      drawShadow(ctx, sx + 16, sy + 29, 13, 5, 0.36);
+      if (!sprClean(ctx, "g6.pil_stone_t", sx + 3, sy - 20, 26, 50)) {
         fr(ctx, P.ic3, sx + 7, sy - 20, 18, 40); fr(ctx, P.ic1, sx + 9, sy - 20, 14, 38);
       }
-      fr(ctx, "rgba(158,218,248,0.16)", sx + 4, sy - 26, 24, 54);
-      fr(ctx, P.gold, sx + 5, sy + 22, 22, 2); fr(ctx, P.gold, sx + 5, sy - 20, 22, 2);
+      fr(ctx, "rgba(158,218,248,0.14)", sx + 3, sy - 20, 26, 48);
+      fr(ctx, P.gold, sx + 5, sy + 22, 22, 2); fr(ctx, P.gold, sx + 5, sy - 16, 22, 2);
       ctx.fillStyle = P.icHi; ctx.beginPath();
-      ctx.moveTo(sx + 16, sy - 37 + bob); ctx.lineTo(sx + 21, sy - 30 + bob); ctx.lineTo(sx + 16, sy - 25 + bob); ctx.lineTo(sx + 11, sy - 30 + bob); ctx.closePath(); ctx.fill();
-      drawGlow(ctx, sx + 16, sy - 30 + bob, 18, "52,211,153", 0.24 + 0.1 * p);
+      ctx.moveTo(sx + 16, sy - 33 + bob); ctx.lineTo(sx + 21, sy - 26 + bob); ctx.lineTo(sx + 16, sy - 21 + bob); ctx.lineTo(sx + 11, sy - 26 + bob); ctx.closePath(); ctx.fill();
+      drawGlow(ctx, sx + 16, sy - 26 + bob, 18, "52,211,153", 0.24 + 0.1 * p);
     } else if (k === "aurora_brazier") {
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.36);
       if (!sprClean(ctx, "g6.rc_crest_0", sx + 6, sy + 16, 20, 14)) { fr(ctx, P.st0, sx + 6, sy + 18, 20, 10); fr(ctx, P.gold, sx + 6, sy + 17, 20, 2); }
