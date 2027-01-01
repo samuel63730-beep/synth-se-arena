@@ -18,7 +18,7 @@
     fd_caves_minerals_medium: { url: "assets/tiles/fdr/fd_caves_minerals_medium.png", tile: 16, cols: 20, rows: 12 },
     fd_castle:                { url: "assets/tiles/fdr/fd_castle.png",                tile: 16, cols: 32, rows: 16 }
   });
-  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior", "fdr_blacksmith", "fdr_castle", "fdr_dungeon"]);
+  var SHARED_SHEETS = Object.freeze(["fdr_winter_village", "fdr_water", "fdr_caves", "fdr_interior", "fdr_blacksmith", "fdr_castle", "fdr_dungeon", "fd_mountains"]);
   var POS9 = ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"];
 
   function addG(dst, tbl) {
@@ -58,7 +58,7 @@
   function buildGlacierCoords() {
     var d = {
       fd_winter_village: {}, fd_caves_minerals_medium: {}, fd_castle: {},
-      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}, fdr_blacksmith: {}, fdr_castle: {}, fdr_dungeon: {}
+      fdr_winter_village: {}, fdr_water: {}, fdr_caves: {}, fdr_interior: {}, fdr_blacksmith: {}, fdr_castle: {}, fdr_dungeon: {}, fd_mountains: {}
     };
 
     // 1. fd_winter_village (512x560, 32x35)
@@ -306,6 +306,11 @@
     // 10. fdr_dungeon (512x512, 32x32) — stèles runiques violettes
     addP(d.fdr_dungeon, {
       "stele_rune_lit":[448,304,16,16],"stele_rune_off":[384,304,16,16]
+    });
+
+    // 11. fd_mountains (512x592) — vraie arche de grotte rocheuse (même palette exacte que scliff/icliff)
+    addP(d.fd_mountains, {
+      "cave_arch_rock": [128, 30, 32, 18]
     });
 
     return d;

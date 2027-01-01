@@ -362,8 +362,9 @@
     const off = c - 15, p = osc(t, 2.3, off * 0.45), bf = Math.floor((t || 0) * 7) & 7;
     if (off === -3 || off === 3) {
       if (!spr(ctx, "g6.cs_wall_f0", sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
-      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy - 8, 20, 40);
-      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 2, 17, 27);
+      sprClean(ctx, "g6.cs_pillar", sx + 6, sy - 8, 20, 40);
+      ctx.save(); ctx.fillStyle = `rgba(125,211,252,${(0.70 + 0.25 * p).toFixed(2)})`;
+      ctx.beginPath(); ctx.moveTo(sx + 16, sy + 3); ctx.lineTo(sx + 19, sy + 7); ctx.lineTo(sx + 16, sy + 11); ctx.lineTo(sx + 13, sy + 7); ctx.closePath(); ctx.fill(); ctx.restore();
       fr(ctx, P.sn0, sx, sy, T, 2);
       fr(ctx, P.st0, sx, sy + T - 3, T, 3); fr(ctx, P.goldDk, sx, sy + T - 4, T, 1);
       return true;
@@ -371,9 +372,9 @@
     if (off === -2 || off === 2) {
       if (!spr(ctx, "g6.cs_wall_f1", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, T);
       fr(ctx, P.goldDk, sx + 1, sy, T - 2, 3); fr(ctx, P.sn0, sx, sy, T, 2);
-      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 15), sy + 3, 16, 20);
-      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 12 : 4), sy + 2, 18, 25);
-      drawGlow(ctx, sx + 16, sy + 12, 24 + p * 4, "255,184,78", 0.24 + 0.08 * p);
+      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 18), sy + 4, 13, 20);
+      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 15 : 2), sy + 4, 15, 24);
+      drawGlow(ctx, sx + (off < 0 ? 22 : 9), sy + 12, 22 + p * 4, "255,184,78", 0.24 + 0.08 * p);
       fr(ctx, P.st0, sx, sy + T - 3, T, 3); fr(ctx, P.goldDk, sx, sy + T - 4, T, 1);
       return true;
     }

@@ -130,7 +130,7 @@
       const e = list[i], d = e.dir;
       if (d === "N" || d === "S") {
         if (wallMode && d === "N" && e.y >= 2) {
-          if ((r === e.y - 2 || r === e.y - 1) && c >= e.x - 2 && c <= e.x + 2) {
+          if ((r === e.y - 2 || r === e.y - 1) && c >= e.x - 1 && c <= e.x + 1) {
             return { e, off: c - e.x, row: r - (e.y - 2), tall: true };
           }
           continue;
@@ -155,126 +155,89 @@
       if (GH.drawGlacierCliffBase) GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: isIceWall, hC: 3, th });
       else fr(ctx, "#2d4a66", sx, sy, T, T);
 
-      const p = osc(t, 2.4, off * 0.4), glowA = (0.24 + 0.08 * p).toFixed(2);
-      const stone0 = isIceWall ? "#1d354d" : "#24374a", stone1 = isIceWall ? "#2f5373" : "#3b5269", stone2 = isIceWall ? "#4f7da6" : "#5d7894";
+      const p = osc(t, 2.4, off * 0.4), glowA = (0.22 + 0.08 * p).toFixed(2);
       const snow0 = "#f3f9ff", snow1 = "#d8eaf6", trim = "#93c5fd";
 
       if (m.row === 0) {
-        if (off === -2 || off === 2) {
-          const lf = off < 0;
-          fr(ctx, stone0, lf ? sx + 22 : sx, sy + 14, 10, 18);
-          fr(ctx, stone1, lf ? sx + 24 : sx, sy + 16, 8, 16);
-          fr(ctx, snow1, lf ? sx + 22 : sx, sy + 12, 10, 4);
-          fr(ctx, snow0, lf ? sx + 23 : sx, sy + 11, 9, 2);
-        } else if (off === 0) {
-          // Clé de voûte centrale et arc supérieur
-          fr(ctx, stone0, sx, sy + 4, T, 28);
-          fr(ctx, stone1, sx, sy + 6, T, 26);
-          fr(ctx, stone2, sx + 2, sy + 7, T - 4, 8);
-          // Clé de voûte sculptée
-          fr(ctx, stone0, sx + 10, sy + 2, 12, 14);
-          fr(ctx, stone2, sx + 11, sy + 3, 10, 11);
-          fr(ctx, trim, sx + 13, sy + 7, 6, 4);
-          fr(ctx, "#e0f2fe", sx + 15, sy + 8, 2, 2);
-          // Bourrelet de neige sur l'arc
-          fr(ctx, snow1, sx, sy + 2, T, 4);
-          fr(ctx, snow0, sx, sy + 1, T, 2);
-          fr(ctx, snow0, sx + 9, sy, 14, 3);
-          // Début de la cavité sombre en bas de la ligne haute
-          ctx.fillStyle = "#061120";
-          ctx.beginPath(); ctx.moveTo(sx, sy + 32); ctx.lineTo(sx, sy + 19); ctx.quadraticCurveTo(sx + 16, sy + 11, sx + 32, sy + 19); ctx.lineTo(sx + 32, sy + 32); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = trim; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(sx, sy + 19); ctx.quadraticCurveTo(sx + 16, sy + 11, sx + 32, sy + 19); ctx.stroke();
-          // Stalactites suspendues sous l'intrados
-          fr(ctx, "#bae6fd", sx + 5, sy + 17, 2, 6); fr(ctx, "#e0f2fe", sx + 5, sy + 17, 1, 4);
-          fr(ctx, "#bae6fd", sx + 15, sy + 15, 2, 8); fr(ctx, "#e0f2fe", sx + 15, sy + 15, 1, 5);
-          fr(ctx, "#bae6fd", sx + 25, sy + 17, 2, 6); fr(ctx, "#e0f2fe", sx + 25, sy + 17, 1, 4);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+        sprClean(ctx, "g6.cave_arch_rock", sx - (off + 1) * T, sy + T - 4, T * 3, T + 4);
+        ctx.restore();
+        if (off === 0) {
+          fr(ctx, trim, sx, sy + T - 3, T, 2);
+          fr(ctx, snow1, sx, sy + T - 8, T, 5);
+          fr(ctx, snow0, sx, sy + T - 9, T, 3);
         } else {
           const lf = off < 0;
-          ctx.fillStyle = stone0;
+          ctx.fillStyle = snow1;
           ctx.beginPath();
-          if (lf) { ctx.moveTo(sx + 2, sy + 32); ctx.lineTo(sx + 14, sy + 10); ctx.lineTo(sx + 32, sy + 4); ctx.lineTo(sx + 32, sy + 32); }
-          else { ctx.moveTo(sx + 30, sy + 32); ctx.lineTo(sx + 18, sy + 10); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx, sy + 32); }
+          if (lf) { ctx.moveTo(sx, sy + T - 4); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 8); ctx.lineTo(sx + T, sy + T); ctx.lineTo(sx, sy + T); }
+          else { ctx.moveTo(sx, sy + T - 8); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 4); ctx.lineTo(sx + T, sy + T); ctx.lineTo(sx, sy + T); }
           ctx.closePath(); ctx.fill();
-          ctx.fillStyle = stone1;
+          ctx.strokeStyle = snow0; ctx.lineWidth = 2.5;
           ctx.beginPath();
-          if (lf) { ctx.moveTo(sx + 4, sy + 32); ctx.lineTo(sx + 15, sy + 12); ctx.lineTo(sx + 32, sy + 6); ctx.lineTo(sx + 32, sy + 32); }
-          else { ctx.moveTo(sx + 28, sy + 32); ctx.lineTo(sx + 17, sy + 12); ctx.lineTo(sx, sy + 6); ctx.lineTo(sx, sy + 32); }
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = snow0; ctx.lineWidth = 3;
-          ctx.beginPath();
-          if (lf) { ctx.moveTo(sx + 3, sy + 20); ctx.lineTo(sx + 14, sy + 10); ctx.lineTo(sx + 32, sy + 3); }
-          else { ctx.moveTo(sx + 29, sy + 20); ctx.lineTo(sx + 18, sy + 10); ctx.lineTo(sx, sy + 3); }
+          if (lf) { ctx.moveTo(sx, sy + T - 4); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 8); }
+          else { ctx.moveTo(sx, sy + T - 8); ctx.quadraticCurveTo(sx + 16, sy + T - 8, sx + T, sy + T - 4); }
           ctx.stroke();
-          // Retombée de la cavité sombre côté intérieur
-          ctx.fillStyle = "#061120";
-          ctx.beginPath();
-          if (lf) { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 18, sy + 22, sx + 32, sy + 19); ctx.lineTo(sx + 32, sy + 32); }
-          else { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 14, sy + 22, sx, sy + 19); ctx.lineTo(sx, sy + 32); }
-          ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = trim; ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          if (lf) { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 18, sy + 22, sx + 32, sy + 19); }
-          else { ctx.moveTo(sx + 16, sy + 32); ctx.quadraticCurveTo(sx + 14, sy + 22, sx, sy + 19); }
-          ctx.stroke();
-          fr(ctx, "#bae6fd", lf ? sx + 22 : sx + 8, sy + 22, 2, 6);
+          fr(ctx, trim, lf ? sx + 14 : sx, sy + T - 3, 18, 2);
         }
       } else {
-        // Ligne basse (m.row === 1) : ouverture 64px parfaitement centrée sur e.x
-        if (off === -2 || off === 2) {
-          const lf = off < 0;
-          fr(ctx, stone0, lf ? sx + 14 : sx + 2, sy + 4, 16, 28);
-          fr(ctx, stone1, lf ? sx + 16 : sx + 2, sy + 6, 12, 24);
-          fr(ctx, stone2, lf ? sx + 16 : sx + 2, sy + 6, 12, 3);
-          fr(ctx, snow0, lf ? sx + 14 : sx + 2, sy + 3, 15, 2);
-          const lx = lf ? sx + 11 : sx + 7;
-          sprClean(ctx, "g6.lamp_0", lx, sy + 4, 14, 26);
-          drawGlow(ctx, lx + 7, sy + 10, 18, "255,204,112", 0.24 + 0.06 * p);
-        } else if (off === 0) {
-          const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
-          ag.addColorStop(0, "#050e1c");
-          ag.addColorStop(0.55, "#0c2442");
-          ag.addColorStop(1, `rgba(56,189,248,${glowA})`);
-          fr(ctx, "#050e1c", sx, sy, T, T);
-          ctx.fillStyle = ag; ctx.fillRect(sx, sy, T, T);
-          fr(ctx, "rgba(186,230,253,0.16)", sx + 4, sy + 24, T - 8, 8);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+        if (!sprClean(ctx, "g6.cave_arch_rock", sx - (off + 1) * T, sy - 4, T * 3, T + 4)) {
+          fr(ctx, "#52464b", sx, sy, T, T);
+        }
+        ctx.restore();
+        const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
+        ag.addColorStop(0, "rgba(6,17,32,0.88)");
+        ag.addColorStop(0.55, "rgba(12,36,66,0.55)");
+        ag.addColorStop(1, `rgba(56,189,248,${glowA})`);
+        if (off === 0) {
+          ctx.fillStyle = ag; ctx.fillRect(sx, sy + 6, T, T - 6);
+          fr(ctx, "rgba(186,230,253,0.14)", sx + 4, sy + 24, T - 8, 8);
+          fr(ctx, "#bae6fd", sx + 6, sy + 6, 2, 5); fr(ctx, "#e0f2fe", sx + 6, sy + 6, 1, 3);
+          fr(ctx, "#bae6fd", sx + 15, sy + 6, 2, 6); fr(ctx, "#e0f2fe", sx + 15, sy + 6, 1, 4);
+          fr(ctx, "#bae6fd", sx + 24, sy + 6, 2, 5); fr(ctx, "#e0f2fe", sx + 24, sy + 6, 1, 3);
         } else {
           const lf = off < 0;
-          const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
-          ag.addColorStop(0, "#050e1c");
-          ag.addColorStop(0.55, "#0c2442");
-          ag.addColorStop(1, `rgba(56,189,248,${glowA})`);
-          fr(ctx, "#050e1c", lf ? sx + 16 : sx, sy, 16, T);
-          ctx.fillStyle = ag; ctx.fillRect(lf ? sx + 16 : sx, sy, 16, T);
-          // Piédroit rocheux symétrique
-          fr(ctx, stone0, lf ? sx + 2 : sx + 16, sy, 14, T);
-          fr(ctx, stone1, lf ? sx + 4 : sx + 16, sy, 10, T);
-          fr(ctx, stone2, lf ? sx + 12 : sx + 18, sy, 2, T);
-          fr(ctx, trim, lf ? sx + 14 : sx + 16, sy, 2, T);
-          sprClean(ctx, "g6.cry_tall_" + fc, lf ? sx + 1 : sx + 16, sy + 2, 15, 29);
+          ctx.save();
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 15, sy + T); ctx.lineTo(sx + 15, sy + 16); ctx.quadraticCurveTo(sx + 18, sy + 10, sx + T, sy + 10); ctx.lineTo(sx + T, sy + T); }
+          else { ctx.moveTo(sx, sy + 10); ctx.quadraticCurveTo(sx + 14, sy + 10, sx + 17, sy + 16); ctx.lineTo(sx + 17, sy + T); ctx.lineTo(sx, sy + T); }
+          ctx.closePath(); ctx.clip();
+          ctx.fillStyle = ag; ctx.fillRect(lf ? sx + 15 : sx, sy + 10, lf ? T - 15 : 17, T - 10);
+          ctx.restore();
+          fr(ctx, "#bae6fd", lf ? sx + 21 : sx + 9, sy + 10, 2, 5);
+          fr(ctx, "#e0f2fe", lf ? sx + 21 : sx + 9, sy + 10, 1, 3);
         }
       }
       return true;
     }
 
-    fr(ctx, isCave ? "#16283e" : "#2d4a66", sx, sy, T, T);
-    spr(ctx, isCave ? "g6.cwall_f" : "g6.icliff_f", sx, sy, T, T);
-    fr(ctx, isCave ? "rgba(18,52,96,0.34)" : "rgba(52,118,186,0.22)", sx, sy, T, T);
-
     if (e.dir === "N") {
+      fr(ctx, isCave ? "#16283e" : "#2d4a66", sx, sy, T, T);
+      spr(ctx, isCave ? "g6.cwall_f" : "g6.icliff_f", sx, sy, T, T);
+      fr(ctx, isCave ? "rgba(18,52,96,0.34)" : "rgba(52,118,186,0.22)", sx, sy, T, T);
+      ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+      sprClean(ctx, "g6.cave_arch_rock", sx - (off + 1) * T, sy - 4, T * 3, T + 4);
+      ctx.restore();
       if (off === 0) {
-        sprClean(ctx, "g6.carch_open", sx - 6, sy, T + 12, T);
-        fr(ctx, "#071324", sx + 1, sy + 7, T - 2, T - 7); fr(ctx, "#0d2544", sx + 4, sy + 11, T - 8, T - 11);
-        fr(ctx, "#7dd3fc", sx + 2, sy + 5, T - 4, 2); fr(ctx, "#e0f2fe", sx + 8, sy + 4, T - 16, 2);
-        sprClean(ctx, "g6.cstala_a", sx + 2, sy + 1, 14, 18); sprClean(ctx, "g6.cstala_b", sx + 16, sy + 1, 14, 16);
+        fr(ctx, "#071324", sx, sy + 6, T, T - 6);
+        fr(ctx, "#0d2544", sx + 4, sy + 11, T - 8, T - 11);
+        fr(ctx, "#bae6fd", sx + 6, sy + 6, 2, 5);
+        fr(ctx, "#bae6fd", sx + 15, sy + 6, 2, 6);
+        fr(ctx, "#bae6fd", sx + 24, sy + 6, 2, 5);
       } else {
         const lf = off < 0;
-        fr(ctx, "#0b1e36", lf ? sx + 18 : sx, sy + 9, 14, T - 9); fr(ctx, "#3f698f", sx + 12, sy + 2, 8, T - 2);
-        fr(ctx, "#93c5fd", lf ? sx + 15 : sx + 12, sy + 3, 2, T - 4);
-        sprClean(ctx, "g6.cry_tall_" + fc, lf ? sx + 1 : sx + 14, sy + 1, 17, 31);
-        sprClean(ctx, "g6.lamp_0", lf ? sx + 12 : sx + 6, sy + 6, 14, 26);
+        fr(ctx, "#071324", lf ? sx + 15 : sx, sy + 10, lf ? T - 15 : 17, T - 10);
+        fr(ctx, "#bae6fd", lf ? sx + 21 : sx + 9, sy + 10, 2, 5);
       }
-    } else if (e.dir === "S") {
+      return true;
+    }
+    if (e.dir === "S") {
+      fr(ctx, isCave ? "#16283e" : "#2d4a66", sx, sy, T, T);
+      spr(ctx, isCave ? "g6.cwall_f" : "g6.icliff_f", sx, sy, T, T);
+      fr(ctx, isCave ? "rgba(18,52,96,0.34)" : "rgba(52,118,186,0.22)", sx, sy, T, T);
       if (off === 0) {
         fr(ctx, "#071324", sx, sy, T, 22); fr(ctx, "#0e2948", sx + 4, sy, T - 8, 17);
         fr(ctx, "#3d6a92", sx, sy + 21, T, 6); fr(ctx, "#bae6fd", sx + 4, sy + 20, T - 8, 2);
@@ -286,49 +249,57 @@
       return true;
     }
     if (e.dir === "W" || e.dir === "E") {
-      const wDir = e.dir === "W", sideKey = isCave ? (wDir ? "g6.cwall_r" : "g6.cwall_l") : (wDir ? "g6.icliff_mr" : "g6.icliff_ml");
+      const wDir = e.dir === "W";
       const p = osc(t, 2.4, off * 0.4), glowA = (0.24 + 0.08 * p).toFixed(2);
-      fr(ctx, isCave ? "#142438" : "#284664", sx, sy, T, T);
-      spr(ctx, sideKey, sx, sy, T, T);
-      fr(ctx, isCave ? "rgba(18,52,96,0.28)" : "rgba(52,118,186,0.18)", sx, sy, T, T);
+      if (isCave) {
+        fr(ctx, "#142438", sx, sy, T, T);
+        spr(ctx, wDir ? "g6.cwall_r" : "g6.cwall_l", sx, sy, T, T);
+        fr(ctx, "rgba(18,52,96,0.28)", sx, sy, T, T);
+      } else if (GH.drawGlacierCliffBase) {
+        GH.drawGlacierCliffBase(ctx, sx, sy, r, c, s, { isIce: true, hC: 2, th });
+      } else {
+        fr(ctx, "#284664", sx, sy, T, T);
+        spr(ctx, wDir ? "g6.icliff_mr" : "g6.icliff_ml", sx, sy, T, T);
+      }
       const ag = ctx.createLinearGradient(wDir ? sx : sx + T, sy, wDir ? sx + T : sx, sy);
-      ag.addColorStop(0, "#050e1c"); ag.addColorStop(0.6, "#0c2442"); ag.addColorStop(1, `rgba(103,232,249,${glowA})`);
-      const cavX = wDir ? sx + 3 : sx + 6, cavW = T - 9;
-      const pilX = wDir ? sx + 22 : sx + 2, rimX = wDir ? sx + 21 : sx + 9;
-      const edgeX = wDir ? sx : sx + T - 3;
+      ag.addColorStop(0, "#050e1c"); ag.addColorStop(0.62, "#0c2442"); ag.addColorStop(1, `rgba(103,232,249,${glowA})`);
+      const cavX = wDir ? sx + 4 : sx, cavW = T - 4;
+      const stoneDark = "#4a444d", stoneMid = "#7d6b72";
       if (off === 0) {
         ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, T);
-        fr(ctx, "#2c5072", edgeX, sy, 3, T); fr(ctx, "#5b8fb8", wDir ? edgeX + 2 : edgeX, sy, 1, T);
-        fr(ctx, "#2c5072", pilX, sy, 8, T);
-        fr(ctx, "#5b8fb8", wDir ? pilX + 6 : pilX, sy, 2, T);
-        fr(ctx, "rgba(147,225,252,0.55)", rimX, sy, 2, T);
+        fr(ctx, "rgba(186,230,253,0.12)", wDir ? sx + T - 6 : sx, sy, 6, T);
       } else if (off < 0) {
-        ctx.fillStyle = "#050e1c";
+        ctx.save();
         ctx.beginPath();
-        if (wDir) { ctx.moveTo(sx + 3, sy + 12); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 22, sy + T); ctx.lineTo(sx + 3, sy + T); }
-        else { ctx.moveTo(sx + T - 3, sy + 12); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + 10, sy + T); ctx.lineTo(sx + T - 3, sy + T); }
+        if (wDir) { ctx.moveTo(sx + 4, sy + 12); ctx.quadraticCurveTo(sx + 22, sy + 12, sx + T, sy + 16); ctx.lineTo(sx + T, sy + T); ctx.lineTo(sx + 4, sy + T); }
+        else { ctx.moveTo(sx + T - 4, sy + 12); ctx.quadraticCurveTo(sx + 10, sy + 12, sx, sy + 16); ctx.lineTo(sx, sy + T); ctx.lineTo(sx + T - 4, sy + T); }
+        ctx.closePath(); ctx.clip();
+        ctx.fillStyle = ag; ctx.fillRect(cavX, sy + 12, cavW, 20);
+        ctx.restore();
+        ctx.fillStyle = stoneDark;
+        ctx.beginPath();
+        if (wDir) { ctx.moveTo(sx, sy + 4); ctx.lineTo(sx + T, sy + 4); ctx.lineTo(sx + T, sy + 16); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 4, sy + 12); ctx.lineTo(sx, sy + 12); }
+        else { ctx.moveTo(sx + T, sy + 4); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx, sy + 16); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + T - 4, sy + 12); ctx.lineTo(sx + T, sy + 12); }
         ctx.closePath(); ctx.fill();
-        ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy + 12, cavW, 20); ctx.restore();
-        fr(ctx, "#2c5072", edgeX, sy + 6, 3, 26); fr(ctx, "#5b8fb8", wDir ? edgeX + 2 : edgeX, sy + 12, 1, 20);
-        fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 6, 22, 6);
-        fr(ctx, "#5b8fb8", wDir ? sx : sx + 10, sy + 6, 22, 2);
-        fr(ctx, "#e6f5ff", wDir ? sx : sx + 9, sy + 3, 24, 3);
-        fr(ctx, "#2c5072", pilX, sy + 10, 8, 22);
-        fr(ctx, "#5b8fb8", wDir ? pilX + 6 : pilX, sy + 10, 2, 22);
-        fr(ctx, "rgba(147,225,252,0.55)", rimX, sy + 12, 2, 20);
+        ctx.fillStyle = stoneMid;
+        ctx.fillRect(sx, sy + 5, T, 5);
+        fr(ctx, "#e6f7ff", sx, sy + 2, T, 3);
+        fr(ctx, "#bae6fd", wDir ? sx + 10 : sx + 18, sy + 12, 2, 5);
+        fr(ctx, "#bae6fd", wDir ? sx + 22 : sx + 8, sy + 14, 2, 4);
       } else {
-        ctx.fillStyle = "#050e1c";
+        ctx.save();
         ctx.beginPath();
-        if (wDir) { ctx.moveTo(sx + 3, sy); ctx.lineTo(sx + 22, sy); ctx.quadraticCurveTo(sx + 20, sy + 20, sx + 3, sy + 22); }
-        else { ctx.moveTo(sx + T - 3, sy); ctx.lineTo(sx + 10, sy); ctx.quadraticCurveTo(sx + 12, sy + 20, sx + T - 3, sy + 22); }
+        if (wDir) { ctx.moveTo(sx + 4, sy); ctx.lineTo(sx + T, sy); ctx.lineTo(sx + T, sy + 18); ctx.quadraticCurveTo(sx + 22, sy + 22, sx + 4, sy + 22); }
+        else { ctx.moveTo(sx + T - 4, sy); ctx.lineTo(sx, sy); ctx.lineTo(sx, sy + 18); ctx.quadraticCurveTo(sx + 10, sy + 22, sx + T - 4, sy + 22); }
+        ctx.closePath(); ctx.clip();
+        ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, 22);
+        ctx.restore();
+        ctx.fillStyle = stoneDark;
+        ctx.beginPath();
+        if (wDir) { ctx.moveTo(sx, sy + 22); ctx.quadraticCurveTo(sx + 22, sy + 22, sx + T, sy + 18); ctx.lineTo(sx + T, sy + 26); ctx.lineTo(sx, sy + 26); }
+        else { ctx.moveTo(sx + T, sy + 22); ctx.quadraticCurveTo(sx + 10, sy + 22, sx, sy + 18); ctx.lineTo(sx, sy + 26); ctx.lineTo(sx + T, sy + 26); }
         ctx.closePath(); ctx.fill();
-        ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, 22); ctx.restore();
-        fr(ctx, "#2c5072", edgeX, sy, 3, 25); fr(ctx, "#5b8fb8", wDir ? edgeX + 2 : edgeX, sy, 1, 22);
-        fr(ctx, "#2c5072", pilX, sy, 8, 22);
-        fr(ctx, "#5b8fb8", wDir ? pilX + 6 : pilX, sy, 2, 20);
-        fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 20, 22, 5);
-        fr(ctx, "#d8eeff", wDir ? sx : sx + 10, sy + 20, 22, 2);
-        fr(ctx, "rgba(147,225,252,0.50)", rimX, sy, 2, 20);
+        fr(ctx, "#c6e8fb", sx, sy + 21, T, 2);
       }
       return true;
     }
@@ -342,10 +313,17 @@
              : e.dir === "S" ? ctx.createLinearGradient(sx, sy + T, sx, sy)
              : e.dir === "W" ? ctx.createLinearGradient(sx, sy, sx + T, sy)
              : ctx.createLinearGradient(sx + T, sy, sx, sy);
-    gr.addColorStop(0, "rgba(7,19,36,0.62)");
-    gr.addColorStop(0.55, `rgba(56,189,248,${(0.16 + 0.08 * p).toFixed(2)})`);
+    gr.addColorStop(0, "rgba(7,19,36,0.58)");
+    gr.addColorStop(0.55, `rgba(56,189,248,${(0.15 + 0.08 * p).toFixed(2)})`);
     gr.addColorStop(1, "rgba(56,189,248,0)");
-    ctx.fillStyle = gr; ctx.fillRect(sx, sy, T, T);
+    ctx.fillStyle = gr;
+    if (e.dir === "N") {
+      const gx = off === -1 ? sx + 12 : sx;
+      const gw = off === 0 ? T : 20;
+      ctx.fillRect(gx, sy, gw, T);
+    } else {
+      ctx.fillRect(sx, sy, T, T);
+    }
     if (off === 0) {
       drawGlow(ctx, sx + 16, sy + 16, 20, "103,232,249", 0.20 + 0.08 * p);
       drawChevron(ctx, sx, sy, e.dir, t, "186,230,253", 0.9);

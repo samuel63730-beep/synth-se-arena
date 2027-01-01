@@ -1097,7 +1097,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 15, y: 7, kind: "ice_pillar" }, { x: 21, y: 7, kind: "ice_pillar" }
         ],
         lanterns: [
-          { x: 24, y: 32 }, { x: 28, y: 32 }, { x: 24, y: 28 }, { x: 30, y: 17 },
+          { x: 24, y: 33 }, { x: 28, y: 33 }, { x: 24, y: 28 }, { x: 30, y: 17 },
           { x: 30, y: 20 }, { x: 16, y: 13 }, { x: 20, y: 13 }, { x: 16, y: 3 },
           { x: 20, y: 3 }, { x: 14, y: 19 }, { x: 6, y: 25 }, { x: 13, y: 6 }
         ],

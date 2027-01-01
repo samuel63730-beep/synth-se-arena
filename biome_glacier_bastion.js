@@ -290,16 +290,17 @@
     const off = c - 19, p = osc(t, 2.3, off * 0.45), bf = Math.floor((t || 0) * 7) & 7;
     if (off === -3 || off === 3) {
       if (!spr(ctx, "g6.cs_wall_f0", sx, sy, T, T)) fr(ctx, P.st1, sx, sy, T, T);
-      sprClean(ctx, "g6.cs_pillar", sx + (off < 0 ? 4 : 8), sy, 20, 32);
-      sprClean(ctx, "g6.cry_tall_" + (bf & 3), sx + (off < 0 ? 3 : 12), sy + 3, 17, 28);
+      sprClean(ctx, "g6.cs_pillar", sx + 6, sy, 20, 32);
+      ctx.save(); ctx.fillStyle = `rgba(125,211,252,${(0.70 + 0.25 * p).toFixed(2)})`;
+      ctx.beginPath(); ctx.moveTo(sx + 16, sy + 5); ctx.lineTo(sx + 19, sy + 9); ctx.lineTo(sx + 16, sy + 13); ctx.lineTo(sx + 13, sy + 9); ctx.closePath(); ctx.fill(); ctx.restore();
       fr(ctx, P.sn0, sx, sy, T, 2); return true;
     }
     if (off === -2 || off === 2) {
       if (!spr(ctx, "g6.cs_wall_f1", sx, sy, T, T)) fr(ctx, P.st2, sx, sy, T, T);
       fr(ctx, P.goldDk, sx + 1, sy, T - 2, 3); fr(ctx, P.sn0, sx, sy, T, 2);
-      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 15), sy + 4, 16, 20);
-      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 12 : 4), sy + 2, 18, 26);
-      drawGlow(ctx, sx + 16, sy + 12, 24 + p * 4, "255,184,78", 0.24 + 0.08 * p); return true;
+      sprClean(ctx, "g6.rc_ban_b2", sx + (off < 0 ? 1 : 18), sy + 4, 13, 20);
+      sprClean(ctx, "g6.rc_braz_s" + bf, sx + (off < 0 ? 15 : 2), sy + 4, 15, 24);
+      drawGlow(ctx, sx + (off < 0 ? 22 : 9), sy + 12, 22 + p * 4, "255,184,78", 0.24 + 0.08 * p); return true;
     }
     const ag = ctx.createLinearGradient(sx, sy, sx, sy + T);
     ag.addColorStop(0, "rgba(12,32,58,0.92)"); ag.addColorStop(0.35, `rgba(52,211,153,${(0.34 + 0.16 * p).toFixed(2)})`);

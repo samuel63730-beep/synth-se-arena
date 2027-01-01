@@ -398,9 +398,9 @@
           fr(ctx, "#26486c", lf ? sx + 16 : sx + 2, sy, 12, T);
           fr(ctx, accent, lf ? sx + 26 : sx + 4, sy + (sRow === 0 ? 4 : 0), 2, sRow === 0 ? 28 : 22);
           if (sRow === 0) {
-            const lx = lf ? sx + 8 : sx + 10;
-            sprClean(ctx, "g6.lamp_0", lx, sy + 4, 14, 26);
-            drawGlow(ctx, lx + 7, sy + 10, 18, "255,204,112", 0.24 + 0.06 * p);
+            const vx = lf ? sx + 22 : sx + 8;
+            fr(ctx, accent, vx, sy + 6, 2, 20);
+            drawGlow(ctx, vx + 1, sy + 16, 16, "103,232,249", 0.16 + 0.05 * p);
           }
         } else {
           // Large tunnel marin lumineux (72px x 60px) vers le fjord glacé
@@ -458,46 +458,72 @@
       fr(ctx, "rgba(12,38,74,0.34)", sx, sy, T, T);
 
       if (d === "N") {
+        const p = osc(t, 2.4, off * 0.4), glowA = (0.30 + 0.10 * p).toFixed(2);
+        const ng = ctx.createLinearGradient(sx, sy, sx, sy + T);
+        ng.addColorStop(0, "#061120");
+        ng.addColorStop(0.55, `rgba(${glow},${glowA})`);
+        ng.addColorStop(1, "rgba(103,232,249,0.18)");
         if (off === 0) {
-          fr(ctx, "#061120", sx + 1, sy + 7, T - 2, T - 7);
-          fr(ctx, `rgba(${glow},0.34)`, sx + 4, sy + 10, T - 8, T - 10);
-          fr(ctx, "#2c5072", sx, sy + 2, T, 5);
-          fr(ctx, accent, sx + 2, sy + 6, T - 4, 2);
+          fr(ctx, "#2c5072", sx, sy + 2, T, 6);
+          fr(ctx, "#4e7ca4", sx, sy + 2, T, 2);
+          fr(ctx, accent, sx, sy + 7, T, 2);
+          ctx.fillStyle = ng; ctx.fillRect(sx, sy + 8, T, T - 8);
+          fr(ctx, "#bae6fd", sx + 7, sy + 8, 2, 5);
+          fr(ctx, "#bae6fd", sx + 23, sy + 8, 2, 5);
         } else {
           const lf = off < 0;
-          fr(ctx, "#0a1b30", lf ? sx + 18 : sx, sy + 9, 14, T - 9);
-          fr(ctx, "#2c5072", lf ? sx + 10 : sx + 10, sy + 2, 10, T - 2);
-          fr(ctx, accent, lf ? sx + 16 : sx + 12, sy + 3, 2, T - 4);
-          sprClean(ctx, "g6.lamp_0", lf ? sx + 6 : sx + 14, sy + 6, 14, 26);
+          ctx.save();
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 12, sy + T); ctx.lineTo(sx + 12, sy + 16); ctx.quadraticCurveTo(sx + 14, sy + 8, sx + T, sy + 8); ctx.lineTo(sx + T, sy + T); }
+          else { ctx.moveTo(sx, sy + 8); ctx.quadraticCurveTo(sx + 18, sy + 8, sx + 20, sy + 16); ctx.lineTo(sx + 20, sy + T); ctx.lineTo(sx, sy + T); }
+          ctx.closePath(); ctx.clip();
+          ctx.fillStyle = ng; ctx.fillRect(lf ? sx + 12 : sx, sy + 8, 20, T - 8);
+          ctx.restore();
+          ctx.fillStyle = "#2c5072";
+          ctx.beginPath();
+          if (lf) { ctx.moveTo(sx + 4, sy + T); ctx.lineTo(sx + 4, sy + 12); ctx.quadraticCurveTo(sx + 10, sy + 2, sx + T, sy + 2); ctx.lineTo(sx + T, sy + 8); ctx.quadraticCurveTo(sx + 14, sy + 8, sx + 12, sy + 16); ctx.lineTo(sx + 12, sy + T); }
+          else { ctx.moveTo(sx + T - 4, sy + T); ctx.lineTo(sx + T - 4, sy + 12); ctx.quadraticCurveTo(sx + T - 10, sy + 2, sx, sy + 2); ctx.lineTo(sx, sy + 8); ctx.quadraticCurveTo(sx + 18, sy + 8, sx + 20, sy + 16); ctx.lineTo(sx + 20, sy + T); }
+          ctx.closePath(); ctx.fill();
+          fr(ctx, "#4e7ca4", lf ? sx + 6 : sx + T - 10, sy + 14, 4, T - 14);
+          fr(ctx, accent, lf ? sx + 11 : sx + 19, sy + 16, 2, T - 16);
         }
       } else {
         const wDir = d === "W";
         const p = osc(t, 2.4, off * 0.4), glowA = (0.24 + 0.08 * p).toFixed(2);
         const ag = ctx.createLinearGradient(wDir ? sx : sx + T, sy, wDir ? sx + T : sx, sy);
         ag.addColorStop(0, "#050e1c"); ag.addColorStop(0.6, "#0c2442"); ag.addColorStop(1, `rgba(${glow},${glowA})`);
-        const cavX = wDir ? sx : sx + 6, cavW = T - 6, pilX = wDir ? sx + 22 : sx + 2, rimX = wDir ? sx + 21 : sx + 9;
+        const cavX = wDir ? sx + 4 : sx, cavW = T - 4;
         if (off === 0) {
           ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, T);
-          fr(ctx, "#2c5072", pilX, sy, 8, T);
-          fr(ctx, accent, rimX, sy, 2, T);
+          fr(ctx, "rgba(186,230,253,0.12)", wDir ? sx + T - 6 : sx, sy, 6, T);
         } else if (off < 0) {
-          ctx.fillStyle = "#050e1c"; ctx.beginPath();
-          if (wDir) { ctx.moveTo(sx, sy + 12); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 22, sy + T); ctx.lineTo(sx, sy + T); }
-          else { ctx.moveTo(sx + T, sy + 12); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + 10, sy + T); ctx.lineTo(sx + T, sy + T); }
+          ctx.save(); ctx.beginPath();
+          if (wDir) { ctx.moveTo(sx + 4, sy + 12); ctx.quadraticCurveTo(sx + 22, sy + 12, sx + T, sy + 16); ctx.lineTo(sx + T, sy + T); ctx.lineTo(sx + 4, sy + T); }
+          else { ctx.moveTo(sx + T - 4, sy + 12); ctx.quadraticCurveTo(sx + 10, sy + 12, sx, sy + 16); ctx.lineTo(sx, sy + T); ctx.lineTo(sx + T - 4, sy + T); }
+          ctx.closePath(); ctx.clip();
+          ctx.fillStyle = ag; ctx.fillRect(cavX, sy + 12, cavW, 20);
+          ctx.restore();
+          ctx.fillStyle = "#2c5072";
+          ctx.beginPath();
+          if (wDir) { ctx.moveTo(sx, sy + 4); ctx.lineTo(sx + T, sy + 4); ctx.lineTo(sx + T, sy + 16); ctx.quadraticCurveTo(sx + 20, sy + 12, sx + 4, sy + 12); ctx.lineTo(sx, sy + 12); }
+          else { ctx.moveTo(sx + T, sy + 4); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx, sy + 16); ctx.quadraticCurveTo(sx + 12, sy + 12, sx + T - 4, sy + 12); ctx.lineTo(sx + T, sy + 12); }
           ctx.closePath(); ctx.fill();
-          ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy + 12, cavW, 20); ctx.restore();
-          fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 6, 22, 6);
-          fr(ctx, "#2c5072", pilX, sy + 10, 8, 22);
-          fr(ctx, accent, rimX, sy + 12, 2, 20);
+          fr(ctx, "#4e7ca4", sx, sy + 5, T, 3);
+          fr(ctx, accent, sx, sy + 11, T, 1);
+          fr(ctx, "#bae6fd", wDir ? sx + 10 : sx + 18, sy + 12, 2, 5);
         } else {
-          ctx.fillStyle = "#050e1c"; ctx.beginPath();
-          if (wDir) { ctx.moveTo(sx, sy); ctx.lineTo(sx + 22, sy); ctx.quadraticCurveTo(sx + 20, sy + 20, sx, sy + 22); }
-          else { ctx.moveTo(sx + T, sy); ctx.lineTo(sx + 10, sy); ctx.quadraticCurveTo(sx + 12, sy + 20, sx + T, sy + 22); }
+          ctx.save(); ctx.beginPath();
+          if (wDir) { ctx.moveTo(sx + 4, sy); ctx.lineTo(sx + T, sy); ctx.lineTo(sx + T, sy + 18); ctx.quadraticCurveTo(sx + 22, sy + 22, sx + 4, sy + 22); }
+          else { ctx.moveTo(sx + T - 4, sy); ctx.lineTo(sx, sy); ctx.lineTo(sx, sy + 18); ctx.quadraticCurveTo(sx + 10, sy + 22, sx + T - 4, sy + 22); }
+          ctx.closePath(); ctx.clip();
+          ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, 22);
+          ctx.restore();
+          ctx.fillStyle = "#2c5072";
+          ctx.beginPath();
+          if (wDir) { ctx.moveTo(sx, sy + 22); ctx.quadraticCurveTo(sx + 22, sy + 22, sx + T, sy + 18); ctx.lineTo(sx + T, sy + 26); ctx.lineTo(sx, sy + 26); }
+          else { ctx.moveTo(sx + T, sy + 22); ctx.quadraticCurveTo(sx + 10, sy + 22, sx, sy + 18); ctx.lineTo(sx, sy + 26); ctx.lineTo(sx + T, sy + 26); }
           ctx.closePath(); ctx.fill();
-          ctx.save(); ctx.clip(); ctx.fillStyle = ag; ctx.fillRect(cavX, sy, cavW, 22); ctx.restore();
-          fr(ctx, "#2c5072", pilX, sy, 8, 22);
-          fr(ctx, "#2c5072", wDir ? sx : sx + 10, sy + 20, 22, 5);
-          fr(ctx, accent, rimX, sy, 2, 20);
+          fr(ctx, accent, sx, sy + 21, T, 2);
         }
       }
       return true;
