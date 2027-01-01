@@ -266,13 +266,8 @@ window._WE = window._WE || {};
     fillRect(g, 6, 15, 14, 21, T_HAZARD);   // Bassin Ouest
     fillRect(g, 24, 15, 29, 22, T_HAZARD);  // Bassin Est
 
-    // Herbes hautes émeraude (avant les chemins pour préserver T_PATH)
-    fillEllipse(g, 6, 27.5, 1.6, 1.4, T_GRASS);
-    fillEllipse(g, 14, 27.5, 1.9, 1.2, T_GRASS);
-    fillEllipse(g, 25, 27.5, 1.9, 1.2, T_GRASS);
-    fillEllipse(g, 6, 22.5, 1.4, 1.0, T_GRASS);
-    fillEllipse(g, 25, 13, 1.4, 1.0, T_GRASS);
-    g[13][27] = T_FLOOR; g[27][7] = T_FLOOR;
+    // Galerie mécanique couverte : aucun massif d'herbe (strictement T_FLOOR)
+
 
     // Allées dallées, Place de l'Horlogerie (7×7) & 2 ponts droits alignés
     drawPath(g, [[9, 36], [9, 13], [19, 13], [19, 1]], 3, T_PATH, true); // Pont vertical Ouest (x=8..10, y=15..21)
