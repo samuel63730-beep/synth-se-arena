@@ -1,6 +1,8 @@
-/* BIOME 7 — RUINES OUBLIÉES : Z2 AQUEDUC SOLAIRE (v80v — Vraies Tuiles 2/7)
-   Château d'Eau Solaire, Tour de Prise d'Eau NO, 2 arches surplombantes irriguées,
-   piliers & déversoirs, roues à aubes, cascades turquoise & rosace de l'Écluse en vraies tuiles r7.*. */
+/* BIOME 7 — RUINES OUBLIÉES : Z2 AQUEDUC SOLAIRE (v82c — Refonte Visuelle Soignée)
+   Château d'Eau Solaire (sol_pav_blue natif + tourelle + doubles vannes cgrate_w_1),
+   Tour de Prise d'Eau NO, arches surplombantes irriguées posées sur leurs piles,
+   piliers propres (zéro w_cpillar_v / zéro bande noire), déversoirs irrigués,
+   roues à aubes, cascades fondues & rosace de l'Écluse en vraies tuiles r7.*. */
 (() => {
   "use strict";
   const WE = (window._WE = window._WE || {});
@@ -8,7 +10,8 @@
   const RS = WE.RUINES_SOLAR;
   if (!RH || !RS) return;
 
-  const T = WE.TILE_PX || 32;
+  // Source de vérité unique : toujours 32px (WE.TILE_PX vaut 36 par héritage UI)
+  const T = (window.MapEngine && window.MapEngine.Config && window.MapEngine.Config.TILE_PX) || 32;
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
   const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
   const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1;
@@ -25,7 +28,30 @@
   const isPathTile = t => t === T_PATH || t === T_CAMP || t === T_ALTAR || t === T_BRIDGE || t === T_FOUNTAIN || t === T_PASSAGE;
   const watKey = t => "r7.cwat_l_c_" + (Math.floor((t || 0) * 3) & 3);
 
-  /* === 1. ROUES À AUBES EN LAITON & GRILLE MÉCANIQUE (CLIPPÉES PAR TUILE) === */
+  /* === 0. CACHE PILASTRE PROPRE (16×48 découpé dans r7.w_pil_pair2 — zéro bande noire) === */
+  let _pilSliceCache = null;
+  function drawCleanPilaster(ctx, x, y, w, h, side, vPart) {
+    if (!_pilSliceCache && ready("r7.w_pil_pair2") && typeof document !== "undefined") {
+      const c = document.createElement("canvas"); c.width = 32; c.height = 48;
+      const o = c.getContext("2d");
+      if (o) {
+        o.imageSmoothingEnabled = false;
+        sprClean(o, "r7.w_pil_pair2", 0, 0, 32, 48);
+        _pilSliceCache = c;
+      }
+    }
+    if (_pilSliceCache) {
+      const sx = side === "R" ? 16 : 0;
+      const sy = vPart === "bot" ? 24 : 0;
+      const sh = (vPart === "top" || vPart === "bot") ? 24 : 48;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(_pilSliceCache, sx, sy, 16, sh, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      return true;
+    }
+    return sprClean(ctx, "r7.pil_w_4", x, y, w, h);
+  }
+
+  /* === 1. ROUES À AUBES EN LAITON & MOYEU CIRCULAIRE (CLIPPÉES PAR TUILE) === */
   function drawWaterwheelsInTile(ctx, sx, sy, r, c, t, wheels) {
     if (!wheels || !wheels.length) return;
     for (let i = 0; i < wheels.length; i++) {
@@ -35,13 +61,13 @@
       const ang = (t || 0) * (wh.speed || 0.7) * (wh.dir || 1) + i * 0.9;
       const p = osc(t, 3.2, i * 1.4);
       ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
-      // Sillage d'écume turquoise & ombre sur l'eau
-      el(ctx, `rgba(168,240,247,${(0.24 + 0.14 * p).toFixed(2)})`, cx, cy + 4, rPx + 6, rPx * 0.72);
-      ctx.strokeStyle = `rgba(255,255,255,${(0.30 + 0.22 * p).toFixed(2)})`;
+      // Sillage d'écume turquoise & ombre immergée
+      el(ctx, `rgba(168,240,247,${(0.22 + 0.14 * p).toFixed(2)})`, cx, cy + 4, rPx + 6, rPx * 0.74);
+      ctx.strokeStyle = `rgba(255,255,255,${(0.32 + 0.22 * p).toFixed(2)})`;
       ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(cx, cy + 2, rPx + 2 + p * 2.5, 0.2, 2.94); ctx.stroke();
-      el(ctx, "rgba(10,48,60,0.42)", cx + 2, cy + 5, rPx * 0.92, rPx * 0.88);
-      // Corps tournant : pales + engrenage laiton + vraie grille clk_grid + moyeu crest_w_0
+      ctx.beginPath(); ctx.arc(cx, cy + 2, rPx + 2 + p * 2.2, 0.2, 2.94); ctx.stroke();
+      el(ctx, "rgba(10,48,60,0.40)", cx + 2, cy + 4, rPx * 0.92, rPx * 0.88);
+      // Roue tournante : pales bois/laiton + engrenage laiton + moyeu circulaire net
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
       for (let j = 0; j < 12; j++) {
         ctx.save(); ctx.rotate((j / 12) * 6.2832);
@@ -51,22 +77,27 @@
         fr(ctx, P.brLt, -5, rPx - 2, 10, 2);
         ctx.restore();
       }
-      if (RS.drawBrassGear) RS.drawBrassGear(ctx, 0, 0, rPx * 0.80, 0, 0.96, p);
-      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, rPx * 0.66, 0, 6.2832); ctx.clip();
-      ctx.globalAlpha = 0.62;
-      sprClean(ctx, "r7.clk_grid", -rPx * 0.66, -rPx * 0.66, rPx * 1.32, rPx * 1.32);
-      ctx.globalAlpha = 1;
+      if (RS.drawBrassGear) RS.drawBrassGear(ctx, 0, 0, rPx * 0.78, 0, 0.96, p);
+      ctx.strokeStyle = P.brLt; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, rPx * 0.66, 0, 6.2832); ctx.stroke();
+      ctx.strokeStyle = P.brDk; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(0, 0, rPx * 0.50, 0, 6.2832); ctx.stroke();
+      // Moyeu circulaire en calcaire ivoire & laiton (aucune tuile carrée qui dépasse)
+      el(ctx, P.brDk, 0, 0, 11.5, 11.5);
+      el(ctx, P.ivoryHi, 0, 0, 9.2, 9.2);
+      el(ctx, P.brLt, 0, 0, 6.8, 6.8);
+      el(ctx, "#2196b0", 0, 0, 4.2, 4.2);
+      el(ctx, "#a8f0f7", -1.2, -1.2, 1.8, 1.8);
+      for (let b = 0; b < 4; b++) {
+        const ba = (b / 4) * 6.2832;
+        el(ctx, P.brDk, Math.cos(ba) * 14, Math.sin(ba) * 14, 1.8, 1.8);
+      }
       ctx.restore();
-      ctx.strokeStyle = P.brLt; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(0, 0, rPx * 0.72, 0, 6.2832); ctx.stroke();
-      if (!sprClean(ctx, "r7.crest_w_0", -12, -12, 24, 24)) el(ctx, P.brDk, 0, 0, 9.5, 9.5);
-      sprClean(ctx, "r7.sol_rose_win", -8, -8, 16, 16);
-      ctx.restore();
-      // Gerbes d'écume animées
+      // Fines gerbes d'écume animées
       for (let k = 0; k < 4; k++) {
         const sp = ((t || 0) * 2.4 + k * 0.65 + i) % 1;
-        const sx0 = cx + (k & 1 ? 1 : -1) * (rPx * 0.78 + sp * 7);
-        const sy0 = cy + (k < 2 ? 1 : -0.4) * (4 + sp * 10);
+        const sx0 = cx + (k & 1 ? 1 : -1) * (rPx * 0.76 + sp * 7);
+        const sy0 = cy + (k < 2 ? 1 : -0.4) * (4 + sp * 9);
         ctx.fillStyle = `rgba(232,252,255,${((1 - sp) * 0.75).toFixed(2)})`;
         ctx.fillRect(Math.round(sx0 - 1), Math.round(sy0 - 1), 3, 2);
       }
@@ -74,7 +105,7 @@
     }
   }
 
-  /* === 2. CASCADES EN VRAIES TUILES D'EAU ANIMÉE DÉFILANTES === */
+  /* === 2. CASCADES TURQUOISE FONDUES (ZÉRO BORDURE BRUTE / ZÉRO SOL_BAL) === */
   function drawCascadesInTile(ctx, sx, sy, r, c, t, cascades) {
     if (!cascades || !cascades.length) return;
     const f = Math.floor((t || 0) * 4) & 3;
@@ -82,42 +113,66 @@
       const cs = cascades[i];
       if (!inBox(cs, c, r, 0)) continue;
       const isTop = r === cs.y0, isBot = r === cs.y1;
+      const isLeft = c === cs.x0, isRight = c === cs.x1;
       const flow = ((t || 0) * 42 + i * 11) % T;
       ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+      // Fond eau défilante avec léger glacis turquoise
       const wk = "r7.cwat_l_c_" + f;
       if (!spr(ctx, wk, sx, sy + flow - T, T, T)) fr(ctx, P.wat, sx, sy, T, T);
       spr(ctx, wk, sx, sy + flow, T, T);
-      fr(ctx, "rgba(66,198,217,0.20)", sx, sy, T, T);
-      // Filets verticaux d'écume blanche scintillante
-      for (let x = 2; x < T - 1; x += 6) {
-        const off = (flow + x * 1.7 + i * 5) % T;
-        fr(ctx, "rgba(168,240,247,0.58)", sx + x, sy, 2, T);
-        fr(ctx, "rgba(255,255,255,0.82)", sx + x, sy + off, 2, Math.min(8, T - off));
-        if (off + 8 > T) fr(ctx, "rgba(255,255,255,0.72)", sx + x, sy, 2, off + 8 - T);
+      fr(ctx, "rgba(38,184,210,0.28)", sx, sy, T, T);
+      // Douce ombre de paroi sur la bordure extérieure gauche/droite (pas de barre brune !)
+      if (isLeft) fr(ctx, "rgba(8,56,74,0.34)", sx, sy, 3, T);
+      if (isRight) fr(ctx, "rgba(8,56,74,0.34)", sx + T - 3, sy, 3, T);
+      // Filets verticaux d'écume blanche scintillante (moins denses sur les bords)
+      for (let x = 3; x < T - 2; x += 5) {
+        const edgeFade = (isLeft && x < 7) || (isRight && x > T - 8) ? 0.45 : 1.0;
+        const off = (flow + x * 2.1 + i * 7) % T;
+        fr(ctx, `rgba(182,244,250,${(0.46 * edgeFade).toFixed(2)})`, sx + x, sy, 2, T);
+        fr(ctx, `rgba(255,255,255,${(0.84 * edgeFade).toFixed(2)})`, sx + x, sy + off, 2, Math.min(9, T - off));
+        if (off + 9 > T) fr(ctx, `rgba(255,255,255,${(0.76 * edgeFade).toFixed(2)})`, sx + x, sy, 2, off + 9 - T);
       }
-      // Crête de chute en haut & écume bouillonnante en bas
+      // Crête de chute en haut : ombre d'arête + bouillons arrondis
       if (isTop) {
-        fr(ctx, "rgba(255,255,255,0.80)", sx, sy, T, 4);
-        for (let bx = 2; bx < T - 2; bx += 7) {
-          el(ctx, "#e8fcff", sx + bx + 2, sy + 5 + Math.round(Math.sin((t || 0) * 5.2 + bx) * 1.2), 3.2, 2.0);
+        fr(ctx, "rgba(8,46,60,0.36)", sx, sy, T, 3);
+        fr(ctx, "rgba(255,255,255,0.82)", sx, sy + 2, T, 3);
+        for (let bx = 3; bx < T - 2; bx += 7) {
+          el(ctx, "#e8fcff", sx + bx + 2, sy + 6 + Math.round(Math.sin((t || 0) * 5.2 + bx) * 1.2), 3.6, 2.2);
         }
+        // Petits guide-eaux pierre en haut uniquement (disparaissent vers le bas)
+        if (isLeft) { fr(ctx, P.ivorySh, sx, sy, 3, 12); fr(ctx, P.ivoryHi, sx, sy, 2, 9); }
+        if (isRight) { fr(ctx, P.ivorySh, sx + T - 3, sy, 3, 12); fr(ctx, P.ivoryHi, sx + T - 2, sy, 2, 9); }
       }
+      // Bas de cascade : fondu continu + rideau d'écume organique (zéro boule blanche ni rectangle dur)
       if (isBot) {
         const p = osc(t, 4.4, c * 0.8 + i);
-        el(ctx, `rgba(220,252,255,${(0.68 + 0.24 * p).toFixed(2)})`, sx + 16, sy + T - 6, 18 + p * 2, 7 + p * 1.5);
-        el(ctx, "#ffffff", sx + 10 + (c % 2) * 8, sy + T - 7, 7, 3.2);
-        el(ctx, "#ffffff", sx + 22 - (c % 2) * 8, sy + T - 5, 6, 2.8);
-      }
-      // Bordures latérales en pierre (vraies tuiles sol_bal_l / sol_bal_r)
-      if (c === cs.x0) {
-        ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, 4, T); ctx.clip();
-        if (!sprClean(ctx, "r7.sol_bal_l", sx - 2, sy, 12, T)) fr(ctx, P.ivoryHi, sx, sy, 3, T);
-        ctx.restore();
-      }
-      if (c === cs.x1) {
-        ctx.save(); ctx.beginPath(); ctx.rect(sx + T - 4, sy, 4, T); ctx.clip();
-        if (!sprClean(ctx, "r7.sol_bal_r", sx + T - 10, sy, 12, T)) fr(ctx, P.ivoryHi, sx + T - 3, sy, 3, T);
-        ctx.restore();
+        const grad = ctx.createLinearGradient(0, sy + T - 15, 0, sy + T);
+        grad.addColorStop(0, "rgba(26,158,184,0.0)");
+        grad.addColorStop(0.55, "rgba(24,148,176,0.48)");
+        grad.addColorStop(1, "rgba(18,132,162,0.88)");
+        ctx.fillStyle = grad; ctx.fillRect(sx, sy + T - 15, T, 15);
+        // Bandeau de brume continue reliant les colonnes sans coupure
+        const mist = ctx.createLinearGradient(0, sy + T - 14, 0, sy + T - 3);
+        mist.addColorStop(0, "rgba(220,252,255,0.0)");
+        mist.addColorStop(0.45, `rgba(228,252,255,${(0.52 + 0.16 * p).toFixed(2)})`);
+        mist.addColorStop(1, "rgba(170,236,246,0.0)");
+        ctx.fillStyle = mist;
+        ctx.fillRect(sx + (isLeft ? 2 : 0), sy + T - 14, T - (isLeft ? 2 : 0) - (isRight ? 2 : 0), 11);
+        // Fine onde horizontale ondulante à la base
+        ctx.strokeStyle = `rgba(232,254,255,${(0.48 + 0.22 * p).toFixed(2)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx + (isLeft ? 4 : 0), sy + T - 7 + Math.sin((t || 0) * 4 + c) * 0.8);
+        ctx.quadraticCurveTo(sx + 16, sy + T - 4.5 - p * 1.2, sx + T - (isRight ? 4 : 0), sy + T - 7 + Math.sin((t || 0) * 4 + c + 1) * 0.8);
+        ctx.stroke();
+        // Petits éclats d'écume discrets et irréguliers
+        for (let k = 0; k < 3; k++) {
+          const fx = sx + 5 + k * 9 + ((c * 3 + k * 5) % 4);
+          const fy = sy + T - 9 - ((Math.floor((t || 0) * 5) + k + c) % 3);
+          el(ctx, "rgba(255,255,255,0.72)", fx, fy, 3.2, 1.5);
+        }
+        if (isLeft) fr(ctx, "rgba(16,136,162,0.50)", sx, sy + T - 8, 4, 8);
+        if (isRight) fr(ctx, "rgba(16,136,162,0.50)", sx + T - 4, sy + T - 8, 4, 8);
       }
       ctx.restore();
     }
@@ -132,12 +187,12 @@
     if ((r + c) % 2 === 0) {
       const drift = ((t || 0) * 18 + (h % 20)) % 32;
       const ly = sy + 7 + (h % 16);
-      fr(ctx, "rgba(168,240,247,0.22)", sx + drift, ly, Math.min(10, T - drift), 1.5);
-      if (drift > 22) fr(ctx, "rgba(168,240,247,0.18)", sx, ly, drift - 22, 1.5);
+      fr(ctx, "rgba(168,240,247,0.20)", sx + drift, ly, Math.min(10, T - drift), 1.5);
+      if (drift > 22) fr(ctx, "rgba(168,240,247,0.16)", sx, ly, drift - 22, 1.5);
     }
     if (s && getCell(s, r - 1, c) === T_BRIDGE) {
-      fr(ctx, "rgba(8,42,54,0.42)", sx, sy, T, 7);
-      fr(ctx, "rgba(15,109,130,0.24)", sx, sy + 7, T, 5);
+      fr(ctx, "rgba(8,42,54,0.40)", sx, sy, T, 7);
+      fr(ctx, "rgba(15,109,130,0.22)", sx, sy + 7, T, 5);
     }
     if (lm) {
       if (lm.waterwheels) drawWaterwheelsInTile(ctx, sx, sy, r, c, t, lm.waterwheels);
@@ -146,53 +201,72 @@
     return true;
   }
 
-  /* === 4. ROSACE DE L'ÉCLUSE SOLAIRE (sol_dais_lg + rigoles + crests) === */
+  /* === 4. ROSACE DE L'ÉCLUSE SOLAIRE (sol_light_c natif + sol_dais_sm + rigoles nettes) === */
   function drawSluicePlazaInTile(ctx, sx, sy, r, c, t, sp) {
     const rPx = (sp.r || 3.1) * T;
     if (Math.hypot(c - sp.x, r - sp.y) * T > rPx + T) return;
     const cx = sx + (sp.x - c) * T + 16, cy = sy + (sp.y - r) * T + 16;
     const p = osc(t, 2.0, 0.5), wk = watKey(t);
     ctx.save(); ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
-    // Socle calcaire réel clippé sur le disque
+    // Ombre périphérique douce + disque calcaire en dalles natives sol_light_c (zéro flou)
+    el(ctx, "rgba(72,58,38,0.22)", cx, cy + 2, rPx + 2, rPx + 2);
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
-    if (!sprClean(ctx, "r7.sol_dais_lg", cx - rPx, cy - rPx, rPx * 2, rPx * 2)) el(ctx, P.ivoryHi, cx, cy, rPx, rPx);
-    fr(ctx, "rgba(255,246,218,0.20)", cx - rPx, cy - rPx, rPx * 2, rPx * 2);
+    const ox0 = Math.floor((cx - rPx) / T) * T, oy0 = Math.floor((cy - rPx) / T) * T;
+    for (let py = oy0; py < cy + rPx; py += T) {
+      for (let px = ox0; px < cx + rPx; px += T) {
+        if (!spr(ctx, "r7.sol_light_c", px, py, T, T)) fr(ctx, P.ivoryHi, px, py, T, T);
+      }
+    }
+    fr(ctx, "rgba(255,248,224,0.16)", cx - rPx, cy - rPx, rPx * 2, rPx * 2);
     ctx.restore();
-    ctx.strokeStyle = P.brDk; ctx.lineWidth = 3.8;
+    // Double anneau laiton & bordure calcaire ciselée
+    ctx.strokeStyle = P.ivorySh; ctx.lineWidth = 4.2;
+    ctx.beginPath(); ctx.arc(cx, cy, rPx - 2, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = P.brDk; ctx.lineWidth = 3.2;
     ctx.beginPath(); ctx.arc(cx, cy, rPx - 5, 0, 6.2832); ctx.stroke();
-    ctx.strokeStyle = P.brLt; ctx.lineWidth = 1.8;
+    ctx.strokeStyle = P.brLt; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(cx, cy, rPx - 5, 0, 6.2832); ctx.stroke();
-    // 4 rigoles hydrauliques cardinales remplies de vraie eau animée
+    // Anneau hydraulique turquoise fin
+    ctx.strokeStyle = `rgba(42,174,198,${(0.46 + 0.22 * p).toFixed(2)})`;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(cx, cy, rPx * 0.65, 0, 6.2832); ctx.stroke();
+    // 4 rigoles hydrauliques cardinales fluides (zéro couture de tuile 32px)
     for (let i = 0; i < 4; i++) {
       ctx.save(); ctx.translate(cx, cy); ctx.rotate((i * Math.PI) / 2);
-      fr(ctx, P.brDk, -5, rPx * 0.28, 10, rPx * 0.64);
-      ctx.save(); ctx.beginPath(); ctx.rect(-3.5, rPx * 0.28, 7, rPx * 0.64); ctx.clip();
-      const syOff = ((t || 0) * 26 + i * 13) % T;
-      spr(ctx, wk, -16, rPx * 0.28 + syOff - T, T, T);
-      spr(ctx, wk, -16, rPx * 0.28 + syOff, T, T);
-      spr(ctx, wk, -16, rPx * 0.28 + syOff + T, T, T);
-      fr(ctx, "rgba(168,240,247,0.45)", -1.5, rPx * 0.30 + (((t || 0) * 26 + i * 13) % (rPx * 0.56)), 3, 7);
+      const chY0 = rPx * 0.34, chLen = rPx * 0.54;
+      fr(ctx, P.brDk, -5, chY0, 10, chLen);
+      fr(ctx, P.brLt, -4, chY0, 8, chLen);
+      ctx.save(); ctx.beginPath(); ctx.rect(-3, chY0 + 2, 6, chLen - 4); ctx.clip();
+      fr(ctx, "#1b89a6", -3, chY0 + 2, 6, chLen - 4);
+      fr(ctx, "#2cb3cc", -2, chY0 + 2, 4, chLen - 4);
+      const syOff = ((t || 0) * 28 + i * 13) % (chLen - 8);
+      const syOff2 = ((t || 0) * 28 + i * 13 + (chLen - 8) * 0.5) % (chLen - 8);
+      fr(ctx, "rgba(196,250,255,0.72)", -1, chY0 + 3 + syOff, 2, 7);
+      fr(ctx, "rgba(168,242,250,0.48)", -1, chY0 + 3 + syOff2, 2, 5);
       ctx.restore();
+      el(ctx, P.brDk, 0, rPx * 0.88, 4.5, 4.5);
+      el(ctx, "#42c6d9", 0, rPx * 0.88, 2.4, 2.4);
       ctx.restore();
     }
-    // 4 blasons sculptés aux diagonales NE/SE/SO/NO
+    // 4 blasons sculptés aux diagonales à échelle native nette (16×16)
     const diag = [[1, -1, "r7.crest_w_0"], [1, 1, "r7.crest_w_1"], [-1, 1, "r7.crest_w_2"], [-1, -1, "r7.crest_w_3"]];
     for (let i = 0; i < 4; i++) {
-      sprClean(ctx, diag[i][2], cx + diag[i][0] * rPx * 0.50 - 11, cy + diag[i][1] * rPx * 0.50 - 11, 22, 22);
+      const dx = cx + diag[i][0] * rPx * 0.48, dy = cy + diag[i][1] * rPx * 0.48;
+      fr(ctx, P.brDk, dx - 10, dy - 10, 20, 20);
+      fr(ctx, P.brLt, dx - 9, dy - 9, 18, 18);
+      sprClean(ctx, diag[i][2], dx - 8, dy - 8, 16, 16);
     }
-    // Anneau turquoise & médaillon central en vraie dalle sol_dais_sm
-    ctx.strokeStyle = `rgba(66,198,217,${(0.45 + 0.22 * p).toFixed(2)})`;
-    ctx.lineWidth = 2.8;
-    ctx.beginPath(); ctx.arc(cx, cy, rPx * 0.66, 0, 6.2832); ctx.stroke();
-    const cr = rPx * 0.34;
+    // Médaillon central (sol_dais_sm 48×48 net pour le foyer T_CAMP)
+    const cr = 27;
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.2832); ctx.clip();
-    if (!sprClean(ctx, "r7.sol_dais_sm", cx - cr, cy - cr, cr * 2, cr * 2)) el(ctx, P.ivory, cx, cy, cr, cr);
-    fr(ctx, "rgba(255,244,218,0.16)", cx - cr, cy - cr, cr * 2, cr * 2);
+    if (!sprClean(ctx, "r7.sol_dais_sm", cx - 28, cy - 28, 56, 56)) el(ctx, P.ivory, cx, cy, cr, cr);
     ctx.restore();
-    ctx.strokeStyle = P.brLt; ctx.lineWidth = 2;
+    ctx.strokeStyle = P.brDk; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.2832); ctx.stroke();
-    drawGlow(ctx, cx, cy, rPx * 0.48, "66,198,217", 0.09 + 0.05 * p);
-    drawGlow(ctx, cx, cy, rPx * 0.32, P.sunRgb, 0.09 + 0.05 * p);
+    ctx.strokeStyle = P.brLt; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.2832); ctx.stroke();
+    drawGlow(ctx, cx, cy, rPx * 0.46, "66,198,217", 0.08 + 0.04 * p);
+    drawGlow(ctx, cx, cy, rPx * 0.30, P.sunRgb, 0.08 + 0.04 * p);
     ctx.restore();
   }
 
@@ -203,81 +277,102 @@
     return false;
   }
 
-  /* === 5. CHÂTEAU D'EAU SOLAIRE — 100 % VRAIES TUILES (160×160) === */
+  /* === 5. CHÂTEAU D'EAU SOLAIRE — 100 % NATIF & SYMÉTRIQUE (160×160) === */
   let _waterhouseCache = null;
   function getWaterhouseCanvas(b) {
     if (!b || typeof document === "undefined") return null;
     const w = (b.x1 - b.x0 + 1) * T, h = (b.y1 - b.y0 + 1) * T;
-    const rdy = (ready("r7.sol_pav_blue") && ready("r7.w_wall_f0") && ready("r7.w_tower_full") && ready("r7.w_cpillar_v") && ready("r7.w_cgate_o") && ready("r7.sol_rose_win") && ready("r7.cwat_l_c_0")) ? 1 : 0;
-    const sig = `wh_vt_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
+    const rdy = (ready("r7.sol_pav_blue") && ready("r7.w_wall_f0") && ready("r7.w_tower_full") && ready("r7.cgrate_w_1") && ready("r7.sol_win_t1") && ready("r7.sol_rose_win") && ready("r7.w_bwin_0") && ready("r7.cwat_l_c_0")) ? 1 : 0;
+    const sig = `wh_v82c_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
     if (_waterhouseCache && _waterhouseCache.sig === sig) return _waterhouseCache.canvas;
     if (!rdy) return null;
 
     const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
     const o = cv.getContext("2d"); if (!o) return null;
     o.imageSmoothingEnabled = false;
-    const cx = Math.floor(w * 0.5), fTop = 82;
+    const cx = Math.floor(w * 0.5);
 
-    // 1. Soubassement maçonné calcaire ivoire (y=76..160)
-    for (let ty = 76; ty < h; ty += 32) {
+    // 1. Soubassement maçonné calcaire ivoire (y=68..160) — zéro trou transparent
+    for (let ty = 68; ty < h; ty += 32) {
       for (let tx = 0; tx < w; tx += 32) {
         const ki = ((tx / 32 | 0) + (ty / 32 | 0)) % 3;
         spr(o, ty < 112 ? "r7.w_wall_b" + ki : "r7.w_wall_f" + ki, tx, ty, 32, 32);
       }
     }
-    fr(o, "rgba(255,246,220,0.20)", 0, 76, w, h - 76);
-
-    // 2. Toiture & corps principal bleu hydraulique + lierre
-    sprClean(o, "r7.sol_pav_blue", 0, 22, w, 86);
-    sprClean(o, "r7.em_vine_l", 10, 80, 22, 26);
-    sprClean(o, "r7.em_vine_d", w - 32, 82, 22, 26);
-
-    // 3. Coupole-tourelle centrale avec glacis turquoise sur la moitié haute
-    const tc = document.createElement("canvas"); tc.width = 64; tc.height = 80;
-    const to = tc.getContext("2d");
-    if (to) {
-      to.imageSmoothingEnabled = false;
-      sprClean(to, "r7.w_tower_full", 0, 0, 64, 80);
-      to.globalCompositeOperation = "source-atop";
-      to.fillStyle = "rgba(42,190,210,0.34)";
-      to.fillRect(0, 0, 64, 40);
-      to.globalCompositeOperation = "source-over";
-      o.drawImage(tc, cx - 32, 0);
-    } else {
-      sprClean(o, "r7.w_tower_full", cx - 32, 0, 64, 80);
-    }
-    sprClean(o, "r7.sol_rose_win", cx - 11, 28, 22, 22);
-
-    // 4. 4 colonnes cannelées + rosace-manomètre + fenêtres turquoise
-    [4, 38, w - 58, w - 24].forEach(px => sprClean(o, "r7.w_cpillar_v", px, fTop, 20, h - fTop));
-    sprClean(o, "r7.sol_win_t0", 22, fTop + 10, 16, 30);
-    sprClean(o, "r7.sol_win_t1", w - 38, fTop + 10, 16, 30);
-    sprClean(o, "r7.crest_w_0", cx - 14, fTop + 2, 28, 28);
-    sprClean(o, "r7.sol_rose_win", cx - 9, fTop + 6, 18, 18);
-
-    // 5. Double voûte de déversoir turquoise à la base
-    [cx - 34, cx + 6].forEach(vx => {
-      o.save(); o.beginPath(); o.rect(vx + 4, h - 38, 20, 38); o.clip();
-      spr(o, "r7.cwat_l_c_0", vx - 2, h - 40, 32, 40);
-      fr(o, "rgba(255,255,255,0.48)", vx + 9, h - 34, 3, 34);
-      fr(o, "rgba(255,255,255,0.36)", vx + 17, h - 28, 2, 28);
-      o.restore();
-      sprClean(o, "r7.w_cgate_o", vx - 2, h - 48, 32, 48);
-    });
-    fr(o, P.brLt, 0, h - 3, w, 1);
+    fr(o, "rgba(255,244,218,0.16)", 0, 68, w, h - 68);
+    // Assise humide en bas au bord de la cascade
+    fr(o, "rgba(18,108,128,0.28)", 0, h - 8, w, 8);
     fr(o, P.ivorySh, 0, h - 2, w, 2);
+
+    // 2. Toiture bleu hydraulique à échelle 1:1 EXACTE (160×78 posé à y=18..96)
+    sprClean(o, "r7.sol_pav_blue", 0, 18, 160, 78);
+    // Corniche laiton continue liant les avant-toits ivoire à la maçonnerie (y=96)
+    fr(o, P.ivorySh, 0, 95, w, 3);
+    fr(o, P.brDk, 0, 94, w, 2);
+    fr(o, P.brLt, 0, 93, w, 1);
+
+    // 3. Tourelle-réservoir centrale (48×80 natif) posée proprement sur le faîte du toit
+    o.save(); o.beginPath(); o.rect(cx - 24, 0, 48, 56); o.clip();
+    sprClean(o, "r7.w_tower_full", cx - 24, 0, 48, 80);
+    o.restore();
+    // Bassin turquoise rond DANS la cuvette supérieure de la tourelle (jamais un carré sur la brique !)
+    o.save(); o.beginPath(); o.ellipse(cx, 13, 15, 7.5, 0, 0, 6.2832); o.clip();
+    spr(o, "r7.cwat_l_c_0", cx - 16, 4, 32, 24);
+    fr(o, "rgba(255,255,255,0.24)", cx - 12, 8, 24, 3);
+    o.restore();
+    o.strokeStyle = P.brDk; o.lineWidth = 1.6;
+    o.beginPath(); o.ellipse(cx, 13, 15.5, 7.8, 0, 0, 6.2832); o.stroke();
+    // Rosace vitrail cyan centrée sur la paroi de la tourelle & bague laiton de jonction au toit
+    sprClean(o, "r7.sol_rose_win", cx - 8, 30, 16, 16);
+    fr(o, "rgba(24,36,68,0.28)", cx - 26, 56, 52, 4);
+    fr(o, P.brDk, cx - 24, 54, 48, 3);
+    fr(o, P.brLt, cx - 23, 55, 46, 1);
+
+    // 4. Pilastres propres aux bords centraux, blason & fenêtres symétriques (zéro bande noire)
+    drawCleanPilaster(o, 22, 96, 14, 62, "L");
+    drawCleanPilaster(o, w - 36, 96, 14, 62, "R");
+    sprClean(o, "r7.w_bwin_0", 48, 102, 16, 16);
+    sprClean(o, "r7.w_bwin_0", w - 64, 102, 16, 16);
+    fr(o, P.brDk, cx - 9, 101, 18, 18);
+    sprClean(o, "r7.crest_w_0", cx - 8, 102, 16, 16);
+    // Lierre léger sur les pilastres intérieurs (laisse les bannières des ailes 100 % dégagées)
+    sprClean(o, "r7.em_vine_l", 24, 95, 14, 18);
+    sprClean(o, "r7.em_vine_d", w - 38, 95, 14, 18);
+
+    // 5. Double voûte de déversoir turquoise (cgrate_w_1 48×32 natif — zéro trou noir carré !)
+    [32, 80].forEach(vx => {
+      o.save(); o.beginPath(); o.rect(vx + 6, 130, 36, 30); o.clip();
+      spr(o, "r7.cwat_l_c_0", vx + 6, 128, 36, 32);
+      fr(o, "rgba(255,255,255,0.44)", vx + 13, 130, 3, 30);
+      fr(o, "rgba(255,255,255,0.34)", vx + 25, 132, 2, 28);
+      o.restore();
+      sprClean(o, "r7.cgrate_w_1", vx, 124, 48, 32);
+      // Flux continu plongeant sans rupture vers la cascade (y=149..160)
+      o.save(); o.beginPath(); o.rect(vx + 7, 149, 34, 11); o.clip();
+      spr(o, "r7.cwat_l_c_0", vx + 7, 144, 34, 24);
+      fr(o, "rgba(38,184,210,0.30)", vx + 7, 149, 34, 11);
+      fr(o, "rgba(255,255,255,0.58)", vx + 12, 150, 3, 10);
+      fr(o, "rgba(255,255,255,0.50)", vx + 22, 151, 2, 9);
+      fr(o, "rgba(255,255,255,0.68)", vx + 9, 157, 30, 2);
+      o.restore();
+    });
+    // Pilier de séparation net entre les deux grilles & cadre bas laiton
+    fr(o, P.ivorySh, 78, 124, 4, 34);
+    fr(o, P.ivoryHi, 79, 124, 2, 32);
+    fr(o, P.brLt, 28, 122, 104, 2);
+    fr(o, P.brDk, 28, 124, 104, 1);
 
     _waterhouseCache = { sig, canvas: cv };
     return cv;
   }
 
-  /* === 6. TOUR DE PRISE D'EAU NO — 100 % VRAIES TUILES (128×160) === */
+  /* === 6. TOUR DE PRISE D'EAU NO — 100 % PROPRE (128×160) === */
   let _intakeCache = null;
   function getIntakeTowerCanvas(b) {
     if (!b || typeof document === "undefined") return null;
     const w = (b.x1 - b.x0 + 1) * T, h = (b.y1 - b.y0 + 1) * T;
-    const rdy = (ready("r7.w_wall_f0") && ready("r7.w_ramp_t") && ready("r7.w_cpillar_v") && ready("r7.cgrate_w_1") && ready("r7.cwat_l_c_0") && ready("r7.sol_well")) ? 1 : 0;
-    const sig = `it_vt_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
+    const rdy = (ready("r7.w_wall_f0") && ready("r7.w_ramp_t") && ready("r7.w_pil_pair2") && ready("r7.cgrate_w_1") && ready("r7.cwat_l_c_0") && ready("r7.sol_well") && ready("r7.w_bwin_0")) ? 1 : 0;
+    const sig = `it_v82c_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
     if (_intakeCache && _intakeCache.sig === sig) return _intakeCache.canvas;
     if (!rdy) return null;
 
@@ -293,40 +388,59 @@
         spr(o, ty < 96 ? "r7.w_wall_b" + ki : "r7.w_wall_f" + ki, tx, ty, 32, 32);
       }
     }
-    fr(o, "rgba(255,246,220,0.20)", 0, 48, w, h - 48);
+    fr(o, "rgba(255,244,218,0.16)", 0, 48, w, h - 48);
+    fr(o, "rgba(18,108,128,0.28)", 0, h - 8, w, 8);
 
-    // 2. Bassin réservoir en crête (parapet w_ramp_* + eau + sol_well)
+    // 2. Bassin réservoir en crête (parapet w_ramp_* propre + eau turquoise + puits sol_well)
     for (let ry = 0; ry < 2; ry++) for (let rx = 0; rx < 4; rx++) {
       const k = ry === 0 ? (rx === 0 ? "tl" : rx === 3 ? "tr" : "t") : (rx === 0 ? "bl" : rx === 3 ? "br" : "b");
       spr(o, "r7.w_ramp_" + k, rx * T, ry * 28, T, 28);
     }
-    o.save(); o.beginPath(); o.rect(14, 12, w - 28, 32); o.clip();
+    o.save(); o.beginPath(); o.rect(14, 12, w - 28, 30); o.clip();
     for (let wx = 0; wx < w; wx += 32) spr(o, "r7.cwat_l_c_0", wx, 12, 32, 32);
+    fr(o, "rgba(255,255,255,0.18)", 14, 14, w - 28, 3);
     o.restore();
-    sprClean(o, "r7.sol_well", cx - 16, 12, 32, 32);
-    fr(o, P.brLt, 0, 56, w, 2);
+    sprClean(o, "r7.sol_well", cx - 16, 11, 32, 32);
+    // Corniche laiton de finition
+    fr(o, P.ivorySh, 0, 56, w, 3);
+    fr(o, P.brDk, 0, 55, w, 2);
+    fr(o, P.brLt, 0, 54, w, 1);
 
-    // 3. 2 pilastres d'angle, lierre & blason central
-    sprClean(o, "r7.w_cpillar_v", 4, 58, 22, h - 58);
-    sprClean(o, "r7.w_cpillar_v", w - 26, 58, 22, h - 58);
-    sprClean(o, "r7.em_vine_l", 22, 60, 20, 26);
-    sprClean(o, "r7.em_vine_d", w - 42, 60, 20, 26);
-    sprClean(o, "r7.crest_w_1", cx - 14, 68, 28, 28);
+    // 3. Pilastres propres d'angle (zéro bande noire!), fenêtres & blason
+    drawCleanPilaster(o, 4, 59, 18, h - 61, "L");
+    drawCleanPilaster(o, w - 22, 59, 18, h - 61, "R");
+    sprClean(o, "r7.w_bwin_0", 28, 74, 16, 16);
+    sprClean(o, "r7.w_bwin_0", w - 44, 74, 16, 16);
+    fr(o, P.brDk, cx - 9, 73, 18, 18);
+    sprClean(o, "r7.crest_w_1", cx - 8, 74, 16, 16);
+    sprClean(o, "r7.em_vine_l", 20, 58, 16, 18);
+    sprClean(o, "r7.em_vine_d", w - 36, 58, 16, 18);
 
-    // 4. Arche de vanne au Sud (alignée sur la cascade [2..3, 6..7])
-    o.save(); o.beginPath(); o.rect(cx - 22, h - 46, 44, 46); o.clip();
-    spr(o, "r7.cwat_l_c_0", cx - 22, h - 46, 32, 46);
-    spr(o, "r7.cwat_l_c_0", cx + 2, h - 46, 32, 46);
+    // 4. Arche de vanne unique propre au Sud (cgrate_w_1 alignée sur la cascade x=2..3)
+    o.save(); o.beginPath(); o.rect(cx - 28, h - 38, 56, 38); o.clip();
+    spr(o, "r7.cwat_l_c_0", cx - 32, h - 40, 32, 42);
+    spr(o, "r7.cwat_l_c_0", cx, h - 40, 32, 42);
+    fr(o, "rgba(255,255,255,0.44)", cx - 10, h - 36, 3, 36);
+    fr(o, "rgba(255,255,255,0.36)", cx + 6, h - 34, 3, 34);
     o.restore();
-    sprClean(o, "r7.w_cgate_o", cx - 26, h - 56, 52, 56);
-    sprClean(o, "r7.cgrate_w_1", cx - 24, h - 44, 48, 36);
+    sprClean(o, "r7.cgrate_w_1", cx - 32, h - 44, 64, 42);
+    // Flux continu plongeant sans bordure sombre vers la cascade (y=148..160)
+    o.save(); o.beginPath(); o.rect(cx - 26, h - 12, 52, 12); o.clip();
+    spr(o, "r7.cwat_l_c_0", cx - 26, h - 16, 32, 20);
+    spr(o, "r7.cwat_l_c_0", cx + 2, h - 16, 32, 20);
+    fr(o, "rgba(38,184,210,0.30)", cx - 26, h - 12, 52, 12);
+    fr(o, "rgba(255,255,255,0.58)", cx - 14, h - 11, 3, 11);
+    fr(o, "rgba(255,255,255,0.48)", cx + 6, h - 10, 3, 10);
+    fr(o, "rgba(255,255,255,0.68)", cx - 22, h - 3, 44, 2);
+    o.restore();
+    fr(o, P.brLt, cx - 32, h - 46, 64, 2);
     fr(o, P.ivorySh, 0, h - 2, w, 2);
 
     _intakeCache = { sig, canvas: cv };
     return cv;
   }
 
-  /* === 7. PILIERS D'ARCHES & PILES DE DÉVERSOIR (VRAIES TUILES) === */
+  /* === 7. PILIERS D'ARCHES & DÉVERSOIRS IRRIGUÉS (ZÉRO W_CPILLAR_V / ZÉRO W_RAMP_C) === */
   function findArchPier(s, r, c) {
     const arches = s && s.landmarks && s.landmarks.aqueductArches;
     if (!arches) return null;
@@ -341,26 +455,29 @@
   function drawArchPierTile(ctx, sx, sy, r, c, pr, t) {
     const b = pr.box, isBot = r === b.y1, isTop = r === b.y0;
     const isOut = pr.side === "L" ? c === b.x0 : c === b.x1;
-    fr(ctx, P.ivoryDk, sx, sy, T, T);
-    if (!spr(ctx, isBot ? "r7.w_wall_f1" : isTop ? "r7.w_ramp_t" : "r7.w_wall_b1", sx, sy, T, T)) fr(ctx, P.ivory, sx, sy, T, T);
-    fr(ctx, "rgba(255,244,218,0.18)", sx, sy, T, T);
-    if (!isTop) {
-      const colX = isOut ? (pr.side === "L" ? sx + 2 : sx + 10) : (pr.side === "L" ? sx + 10 : sx + 2);
-      sprClean(ctx, "r7.w_cpillar_v", colX, sy - (isBot ? 6 : 0), 20, T + (isBot ? 6 : 2));
+    // Maçonnerie calcaire pleine sans bande noire
+    const baseKey = isTop ? "r7.w_wall_b1" : (isBot ? "r7.w_wall_f0" : "r7.w_wall_b0");
+    if (!spr(ctx, baseKey, sx, sy, T, T)) fr(ctx, P.ivory, sx, sy, T, T);
+    fr(ctx, "rgba(255,244,218,0.16)", sx, sy, T, T);
+    // Pilastre continu sans couture sur les deux rangées extérieures
+    if (isOut) {
+      drawCleanPilaster(ctx, pr.side === "L" ? sx + 2 : sx + T - 18, sy, 16, T, pr.side, isTop ? "top" : "bot");
+    }
+    // Finitions corniche & ombres latérales
+    if (isTop) {
+      fr(ctx, P.ivoryHi, sx, sy, T, 3);
+      fr(ctx, P.brLt, sx, sy + 2, T, 1);
     }
     if (isOut) fr(ctx, P.ivorySh, pr.side === "L" ? sx : sx + T - 3, sy, 3, T);
-    else fr(ctx, P.br, pr.side === "L" ? sx + T - 3 : sx, sy, 3, T);
-    if (isTop) {
-      fr(ctx, P.brLt, sx, sy + T - 3, T, 2);
-      fr(ctx, P.brHi, sx, sy + T - 3, T, 1);
-    } else if (isBot) {
+    else fr(ctx, P.brDk, pr.side === "L" ? sx + T - 2 : sx, sy, 2, T);
+    if (isBot) {
       fr(ctx, P.ivorySh, sx, sy + T - 3, T, 3);
       if (isOut) {
-        sprClean(ctx, pr.side === "L" ? "r7.em_vine_l" : "r7.em_vine_d", sx + 5, sy + 2, 22, 26);
+        sprClean(ctx, pr.side === "L" ? "r7.em_vine_l" : "r7.em_vine_d", sx + (pr.side === "L" ? 10 : 4), sy + 2, 16, 20);
       } else {
         const p = osc(t, 2.2, pr.side === "L" ? 0 : 1.5);
-        sprClean(ctx, "r7.crest_w_2", sx + 6, sy + 2, 20, 20);
-        drawGlow(ctx, sx + 16, sy + 12, 18 + p * 3, "66,198,217", 0.22 + 0.08 * p);
+        sprClean(ctx, "r7.crest_w_2", sx + 8, sy + 6, 16, 16);
+        drawGlow(ctx, sx + 16, sy + 14, 16 + p * 3, "66,198,217", 0.16 + 0.06 * p);
       }
     }
     return true;
@@ -368,29 +485,77 @@
 
   function drawSpillwayPierTile(ctx, sx, sy, r, c, sp, t) {
     const isBot = r === sp.y1, isTop = r === sp.y0;
-    const isMidX = c > sp.x0 && c < sp.x1;
-    fr(ctx, P.ivoryDk, sx, sy, T, T);
-    const baseKey = isTop ? "r7.w_ramp_t" : (isBot ? "r7.w_wall_f0" : "r7.w_ramp_c");
-    if (!spr(ctx, baseKey, sx, sy, T, T)) fr(ctx, P.ivory, sx, sy, T, T);
-    fr(ctx, "rgba(255,244,218,0.18)", sx, sy, T, T);
-    if (isTop) {
-      fr(ctx, "#fbf5e4", sx, sy, T, 2);
-      fr(ctx, P.brLt, sx, sy + 2, T, 2);
-    }
-    if (c === sp.x0) fr(ctx, P.ivoryHi, sx, sy, 2, T);
-    if (c === sp.x1) fr(ctx, P.ivorySh, sx + T - 3, sy, 3, T);
+    const isLeft = c === sp.x0, isRight = c === sp.x1;
+    const isMidX = !isLeft && !isRight;
     if (isBot) {
-      fr(ctx, P.ivorySh, sx, sy + T - 3, T, 3);
+      // Paroi Sud en calcaire ivoire solide
+      if (!spr(ctx, "r7.w_wall_f" + ((r + c) % 3), sx, sy, T, T)) fr(ctx, P.ivoryDk, sx, sy, T, T);
+      fr(ctx, "rgba(255,244,218,0.16)", sx, sy, T, T);
+      fr(ctx, "rgba(18,108,128,0.28)", sx, sy + T - 7, T, 7);
+      fr(ctx, P.ivorySh, sx, sy + T - 2, T, 2);
       if (sp.kind === "east" && isMidX) {
+        // Vannes de déversement turquoise alignées sur la cascade (x=33..34)
         const p = osc(t, 3.4, c * 0.9);
         ctx.save(); ctx.beginPath(); ctx.rect(sx + 2, sy + 4, T - 4, T - 4); ctx.clip();
-        spr(ctx, watKey(t), sx, sy + 4, T, T);
-        fr(ctx, `rgba(168,240,247,${(0.45 + 0.25 * p).toFixed(2)})`, sx + 8, sy + 8, 6, T - 8);
+        spr(ctx, watKey(t), sx, sy + 2, T, T);
+        fr(ctx, `rgba(182,248,255,${(0.46 + 0.24 * p).toFixed(2)})`, sx + 8, sy + 6, 5, T - 6);
+        fr(ctx, `rgba(255,255,255,${(0.42 + 0.20 * p).toFixed(2)})`, sx + 19, sy + 8, 3, T - 8);
         ctx.restore();
-        sprClean(ctx, "r7.cgrate_w_1", sx + 1, sy + 2, T - 2, T - 2);
-      } else if ((c + r) % 2 === 0) {
-        sprClean(ctx, c & 1 ? "r7.em_vine_l" : "r7.em_bush_0", sx + 4, sy + 4, 24, 24);
+        sprClean(ctx, "r7.cgrate_w_1", sx - 1, sy + 1, T + 2, T - 1);
+        // Petit avant-bec pierre entre les deux arches (zéro fente brune)
+        if (c === sp.x0 + 1) fr(ctx, P.ivoryHi, sx + T - 2, sy + 2, 2, T - 2);
+        if (c === sp.x1 - 1) fr(ctx, P.ivorySh, sx, sy + 2, 2, T - 2);
+      } else if (sp.kind === "south" && isMidX) {
+        // Arches à barreaux nettes de bastion-déversoir (lierre retiré des fenêtres!)
+        if (c === sp.x0 + 2) {
+          fr(ctx, P.brDk, sx + 7, sy + 7, 18, 18);
+          sprClean(ctx, "r7.crest_w_0", sx + 8, sy + 8, 16, 16);
+        } else {
+          sprClean(ctx, "r7.w_bwin_0", sx + 8, sy + 8, 16, 16);
+        }
+      } else {
+        drawCleanPilaster(ctx, isLeft ? sx + 2 : sx + T - 18, sy, 16, T, isLeft ? "L" : "R");
+        if (sp.kind === "east" && isRight) sprClean(ctx, "r7.em_vine_d", sx + 4, sy + 2, 16, 18);
+        if (sp.kind === "south") sprClean(ctx, isLeft ? "r7.em_vine_l" : "r7.em_vine_d", sx + (isLeft ? 10 : 6), sy + 2, 16, 18);
       }
+      if (isLeft) fr(ctx, P.ivoryHi, sx, sy, 2, T);
+      if (isRight) fr(ctx, P.ivorySh, sx + T - 3, sy, 3, T);
+      return true;
+    }
+
+    // Dalle supérieure propre (sol_light_c — zéro w_ramp_c pointillé!)
+    if (!spr(ctx, "r7.sol_light_c", sx, sy, T, T)) fr(ctx, P.ivory, sx, sy, T, T);
+    fr(ctx, "rgba(255,244,218,0.12)", sx, sy, T, T);
+    const isEastChan = sp.kind === "east" && isMidX;
+    // Rigole hydraulique continue alimentant les vannes du déversoir Est
+    if (isEastChan) {
+      const chL = c === sp.x0 + 1 ? 3 : 0;
+      const chR = c === sp.x1 - 1 ? 3 : 0;
+      ctx.save(); ctx.beginPath(); ctx.rect(sx + chL, sy + (isTop ? 9 : 0), T - chL - chR, T); ctx.clip();
+      spr(ctx, watKey(t), sx, sy, T, T);
+      fr(ctx, "rgba(24,148,176,0.22)", sx + chL, sy + (isTop ? 9 : 0), T - chL - chR, T);
+      fr(ctx, "rgba(255,255,255,0.28)", sx + 7, sy + (isTop ? 12 : 0), 3, T);
+      fr(ctx, "rgba(255,255,255,0.22)", sx + 20, sy + (isTop ? 14 : 0), 2, T);
+      ctx.restore();
+      if (c === sp.x0 + 1) fr(ctx, P.brDk, sx + 1, sy + (isTop ? 9 : 0), 2, T);
+      if (c === sp.x1 - 1) fr(ctx, P.brDk, sx + T - 3, sy + (isTop ? 9 : 0), 2, T);
+      // Avant-bec central séparant proprement le flux vers les 2 vannes
+      if (r === sp.y1 - 1) {
+        if (c === sp.x0 + 1) fr(ctx, P.ivoryHi, sx + T - 2, sy + T - 10, 2, 10);
+        if (c === sp.x1 - 1) fr(ctx, P.ivorySh, sx, sy + T - 10, 2, 10);
+      }
+    }
+    // Parapet calcaire propre sur le pourtour
+    if (isTop) {
+      fr(ctx, P.ivorySh, sx, sy, T, 7);
+      fr(ctx, P.ivoryHi, sx, sy, T, 3);
+      fr(ctx, P.brLt, sx, sy + 6, T, 2);
+    }
+    if (isLeft) { fr(ctx, P.ivorySh, sx, sy, 5, T); fr(ctx, P.ivoryHi, sx, sy, 2, T); }
+    if (isRight) { fr(ctx, P.ivorySh, sx + T - 5, sy, 5, T); fr(ctx, P.ivoryHi, sx + T - 2, sy, 2, T); }
+    if (r === sp.y1 - 1 && !isEastChan) {
+      fr(ctx, P.brLt, sx, sy + T - 3, T, 2);
+      fr(ctx, P.brDk, sx, sy + T - 1, T, 1);
     }
     return true;
   }
@@ -405,11 +570,17 @@
         ctx.drawImage(cv, (c - b.x0) * T, (r - b.y0) * T, T, T, Math.round(sx), Math.round(sy), T, T);
       } else {
         spr(ctx, "r7.w_wall_f" + ((r + c) % 3), sx, sy, T, T);
-        fr(ctx, "rgba(255,244,218,0.18)", sx, sy, T, T);
+        fr(ctx, "rgba(255,244,218,0.16)", sx, sy, T, T);
       }
-      if (r === b.y1 - 2 && (c === b.x0 || c === b.x1)) {
-        const sw = Math.round(Math.sin((t || 0) * 2.4 + c * 0.7) * 1.1);
-        sprClean(ctx, c === b.x0 ? "r7.rc_banner_g_2" : "r7.rc_banner_r_2", sx + 6 + sw, sy + 4, 20, 28);
+      // Bannières animées sur les ailes en pierre propres (y=31)
+      if (r === b.y1 - 1 && (c === b.x0 || c === b.x1)) {
+        const sw = Math.round(Math.sin((t || 0) * 2.4 + c * 0.7) * 1.0);
+        sprClean(ctx, c === b.x0 ? "r7.rc_banner_g_2" : "r7.rc_banner_r_2", sx + 6 + sw, sy + 2, 18, 28);
+      }
+      // Scintillement turquoise vivant sur le bassin de la tourelle
+      if (r === b.y0 && c === b.x0 + 2) {
+        const p = osc(t, 3.0, 0.4);
+        el(ctx, `rgba(210,250,255,${(0.32 + 0.25 * p).toFixed(2)})`, sx + 14 + p * 3, sy + 12, 5, 2);
       }
       return true;
     }
@@ -420,6 +591,11 @@
         ctx.drawImage(cv, (c - b.x0) * T, (r - b.y0) * T, T, T, Math.round(sx), Math.round(sy), T, T);
       } else {
         spr(ctx, "r7.w_wall_f" + ((r + c) % 3), sx, sy, T, T);
+      }
+      // Reflet vivant dans le réservoir de crête
+      if (r === b.y0 && (c === b.x0 + 1 || c === b.x0 + 2)) {
+        const p = osc(t, 2.8, c * 1.1);
+        fr(ctx, `rgba(210,250,255,${(0.28 + 0.24 * p).toFixed(2)})`, sx + 6, sy + 18, 12, 2);
       }
       return true;
     }
@@ -444,52 +620,67 @@
     return false;
   }
 
-  /* === 9. ARCHES SURPLOMBANTES IRRIGUÉES (VRAIES TUILES) === */
+  /* === 9. ARCHES SURPLOMBANTES IRRIGUÉES (POSÉES SOLIDEMENT SUR LEURS PILIERS) === */
   function drawAqueductArch(ctx, ar, camX, camY, t, viewW) {
     const x0 = ar.x0 * T - camX, x1 = (ar.x1 + 1) * T - camX, pw = x1 - x0;
-    const ay = (ar.y0 - 1) * T - camY + 4, ah = 40, cx = (x0 + x1) * 0.5;
+    // Posée à ras du sommet des piles (ar.y0 * T - 20) — zéro flottement !
+    const ay = ar.y0 * T - camY - 18, ah = 36, cx = (x0 + x1) * 0.5;
     if (x1 < -40 || x0 > (viewW || 448) + 40) return;
-    fr(ctx, "rgba(72,58,40,0.22)", x0 + 62, ay + ah + 14, pw - 124, 12);
-    // Architrave en vraies tuiles calcaire ivoire
-    let drewAny = false;
+    const spanX0 = (ar.leftPier.x1 + 1) * T - camX, spanX1 = ar.rightPier.x0 * T - camX;
+    // Ombre douce au sol sous la voûte ouverte
+    fr(ctx, "rgba(62,50,34,0.22)", spanX0, ay + ah + 26, spanX1 - spanX0, 12);
+    // Architrave continue en vraies tuiles calcaire ivoire
     for (let tx = x0, i = 0; tx < x1; tx += T, i++) {
       const tw = Math.min(T, x1 - tx);
       ctx.save(); ctx.beginPath(); ctx.rect(tx, ay, tw, ah); ctx.clip();
-      const topOk = spr(ctx, "r7.w_ramp_t", tx, ay - 2, T, 16);
-      const midOk = spr(ctx, "r7.w_wall_f" + (i % 3), tx, ay + 12, T, 28);
-      if (topOk || midOk) drewAny = true;
+      spr(ctx, "r7.w_wall_f" + (i % 3), tx, ay + 8, T, 28);
+      spr(ctx, "r7.w_ramp_t", tx, ay - 2, T, 14);
       ctx.restore();
     }
-    if (!drewAny) fr(ctx, P.ivory, x0, ay, pw, ah);
-    else fr(ctx, "rgba(255,244,218,0.16)", x0, ay, pw, ah);
-    // Canal d'eau turquoise animé en vraies tuiles au sommet
-    const chY = ay + 4, chH = 10, wk = watKey(t), flow = ((t || 0) * 28) % T;
+    fr(ctx, "rgba(255,244,218,0.16)", x0, ay, pw, ah);
+    // Voussoirs sculptés en écoinçon aux deux épaules de l'ouverture centrale
+    const archR = 14;
+    [spanX0, spanX1].forEach((ex, side) => {
+      const sgn = side === 0 ? 1 : -1;
+      ctx.fillStyle = P.ivoryDk;
+      ctx.beginPath();
+      ctx.moveTo(ex, ay + ah);
+      ctx.lineTo(ex + sgn * archR, ay + ah);
+      ctx.arcTo(ex, ay + ah, ex, ay + ah + archR, archR);
+      ctx.lineTo(ex, ay + ah + archR);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = P.ivorySh; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+    // Canal d'eau turquoise animé en vraies tuiles au sommet de l'aqueduc
+    const chY = ay + 5, chH = 11, wk = watKey(t), flow = ((t || 0) * 28) % T;
     fr(ctx, P.brDk, x0 + 2, chY - 1, pw - 4, chH + 2);
     ctx.save(); ctx.beginPath(); ctx.rect(x0 + 2, chY, pw - 4, chH); ctx.clip();
     for (let wx = x0 + 2 - T + flow; wx < x1; wx += T) {
       if (!spr(ctx, wk, wx, chY - 8, T, T)) fr(ctx, P.wat, wx, chY, T, chH);
     }
-    fr(ctx, "rgba(255,255,255,0.28)", x0 + 2, chY + 2, pw - 4, 2);
+    fr(ctx, "rgba(255,255,255,0.30)", x0 + 2, chY + 2, pw - 4, 2);
     ctx.restore();
-    // Filets laiton de finition
+    // Filets laiton & pierre de finition (bords gauche/droit propres)
     fr(ctx, P.brLt, x0, ay, pw, 2);
     fr(ctx, P.brHi, x0, ay, pw, 1);
     fr(ctx, P.br, x0, ay + ah - 3, pw, 2);
     fr(ctx, P.ivorySh, x0, ay + ah - 1, pw, 2);
-    // Médaillon central (crest_w_0 + sol_rose_win + halo turquoise)
+    fr(ctx, P.ivorySh, x0, ay, 2, ah);
+    fr(ctx, P.ivorySh, x1 - 2, ay, 2, ah);
+    // Clé de voûte centrale : blason sculpté net posé sous le canal + petit cabochon turquoise serti
     const p = osc(t, 2.0, ar.style === "cloitre" ? 1.2 : 0);
-    if (!sprClean(ctx, "r7.crest_w_0", cx - 18, ay + 1, 36, 36)) {
-      el(ctx, P.brDk, cx, ay + 15, 16, 16);
-      el(ctx, P.brLt, cx, ay + 15, 13, 13);
-    }
-    sprClean(ctx, "r7.sol_rose_win", cx - 10, ay + 6, 20, 20);
-    drawGlow(ctx, cx, ay + 15, 40 + p * 6, "66,198,217", 0.16 + 0.06 * p);
-    // Guirlandes de lierre émeraude réelles & fines gouttelettes
-    [x0 + 18, x0 + 50, x1 - 60, x1 - 28].forEach((vx, i) => {
-      sprClean(ctx, i & 1 ? "r7.em_vine_d" : "r7.em_vine_l", vx - 5, ay + ah - 6, 20, 26);
-      const dy = ((t || 0) * 20 + i * 7) % 18;
-      ctx.fillStyle = `rgba(168,240,247,${(1 - dy / 18).toFixed(2)})`;
-      ctx.fillRect(Math.round(vx + 4), Math.round(ay + ah + 14 + dy), 2, 3);
+    fr(ctx, P.brDk, cx - 12, ay + 15, 24, 20);
+    fr(ctx, P.brLt, cx - 11, ay + 16, 22, 18);
+    if (!sprClean(ctx, "r7.crest_w_0", cx - 8, ay + 17, 16, 16)) el(ctx, P.ivoryHi, cx, ay + 25, 7, 7);
+    el(ctx, P.brDk, cx, ay + 16, 3.3, 3.3);
+    el(ctx, `rgba(66,214,234,${(0.78 + 0.22 * p).toFixed(2)})`, cx, ay + 16, 2.1, 2.1);
+    drawGlow(ctx, cx, ay + 16, 32 + p * 5, "66,198,217", 0.13 + 0.05 * p);
+    // Guirlandes discrètes de lierre émeraude sur les pilastres extérieurs & fines gouttelettes
+    [x0 + 8, x1 - 26].forEach((vx, i) => {
+      sprClean(ctx, i & 1 ? "r7.em_vine_d" : "r7.em_vine_l", vx, ay + ah - 4, 18, 22);
+      const dy = ((t || 0) * 20 + i * 9) % 16;
+      ctx.fillStyle = `rgba(168,240,247,${(1 - dy / 16).toFixed(2)})`;
+      ctx.fillRect(Math.round(vx + 8), Math.round(ay + ah + 14 + dy), 2, 3);
     });
   }
 
@@ -505,26 +696,26 @@
     }
     if (lm && lm.waterhouse) {
       const b = lm.waterhouse;
-      drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, (b.y0 + 1.4) * T - cy, 82 + p * 7, P.sunRgb, 0.14 + 0.05 * p);
+      drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, (b.y0 + 1.2) * T - cy, 78 + p * 7, P.sunRgb, 0.13 + 0.05 * p);
       drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, (b.y1 + 0.5) * T - cy, 52, "66,198,217", 0.12 + 0.05 * p);
     }
     if (lm && lm.intakeTower) {
       const b = lm.intakeTower;
-      drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, (b.y0 + 1.2) * T - cy, 62 + p * 5, "66,198,217", 0.12 + 0.04 * p);
+      drawGlow(ctx, ((b.x0 + b.x1 + 1) * 0.5) * T - cx, (b.y0 + 1.0) * T - cy, 58 + p * 5, "66,198,217", 0.12 + 0.04 * p);
     }
     if (lm && lm.sluicePlaza) {
-      drawGlow(ctx, (lm.sluicePlaza.x + 0.5) * T - cx, (lm.sluicePlaza.y + 0.5) * T - cy, 72 + p * 6, "66,198,217", 0.09 + 0.04 * p);
+      drawGlow(ctx, (lm.sluicePlaza.x + 0.5) * T - cx, (lm.sluicePlaza.y + 0.5) * T - cy, 68 + p * 6, "66,198,217", 0.08 + 0.04 * p);
     }
     if (lm && lm.cascades) {
       for (let i = 0; i < lm.cascades.length; i++) {
         const cs = lm.cascades[i];
-        drawGlow(ctx, ((cs.x0 + cs.x1 + 1) * 0.5) * T - cx, (cs.y1 + 0.4) * T - cy, 48 + p * 5, "168,240,247", 0.13 + 0.05 * p);
+        drawGlow(ctx, ((cs.x0 + cs.x1 + 1) * 0.5) * T - cx, (cs.y1 + 0.4) * T - cy, 44 + p * 5, "168,240,247", 0.12 + 0.05 * p);
       }
     }
     if (lm && lm.waterwheels) {
       for (let i = 0; i < lm.waterwheels.length; i++) {
         const wh = lm.waterwheels[i];
-        drawGlow(ctx, (wh.x + 0.5) * T - cx, (wh.y + 0.5) * T - cy, 44 + p * 4, "168,240,247", 0.09 + 0.04 * p);
+        drawGlow(ctx, (wh.x + 0.5) * T - cx, (wh.y + 0.5) * T - cy, 42 + p * 4, "168,240,247", 0.09 + 0.04 * p);
       }
     }
     for (let i = 0; i < 14; i++) {
@@ -532,7 +723,7 @@
       if (tw < 0.3) continue;
       const x = (((sd % w) + t * (9 + (i % 4) * 2) - cx * 0.32) % w + w) % w;
       const y = ((((sd >>> 10) % h) + t * 5 - cy * 0.32) % h + h) % h;
-      ctx.fillStyle = `rgba(168,240,247,${Math.min(0.62, (tw - 0.25) * 0.85).toFixed(2)})`;
+      ctx.fillStyle = `rgba(168,240,247,${Math.min(0.60, (tw - 0.25) * 0.85).toFixed(2)})`;
       ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
     }
     void th;
@@ -541,7 +732,7 @@
   RS.registerZone("ruines_aqueduc", { drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere });
 
   WE.RUINES_AQUEDUC = {
-    VERSION: "V8.0-v80v",
+    VERSION: "V8.2c",
     drawWaterwheelsInTile, drawCascadesInTile, drawSluicePlazaInTile,
     getWaterhouseCanvas, getIntakeTowerCanvas, drawAqueductArch,
     drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere
