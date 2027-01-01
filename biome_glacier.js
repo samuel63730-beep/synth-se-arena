@@ -740,7 +740,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         bridges,
         icebergs: [
           { x: 4, y: 4, kind: "berg_lg" }, { x: 14, y: 36, kind: "berg_lg" },
-          { x: 37, y: 12, kind: "berg_lg" }, { x: 35, y: 31, kind: "berg_lg" },
+          { x: 36, y: 9, kind: "berg_lg" }, { x: 36, y: 33, kind: "berg_lg" },
           { x: 3, y: 10, kind: "berg_lg" }, { x: 3, y: 21, kind: "berg_sm" },
           { x: 12, y: 23, kind: "berg_md" }, { x: 5, y: 36, kind: "berg_lg" },
           { x: 20, y: 36, kind: "berg_sm" }, { x: 35, y: 36, kind: "berg_md" },

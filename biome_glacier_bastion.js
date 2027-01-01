@@ -374,13 +374,15 @@
   }
 
   function drawBastionProp(ctx, sx, sy, r, c, t, it) {
-    const k = it && it.kind, f4 = Math.floor((t || 0) * 4 + c + r) & 3, f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
+    const k = it && it.kind, f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
     if (k === "frost_statue") {
+      const p = osc(t, 2.4, c * 0.7 + r * 0.5);
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.34);
-      if (!sprClean(ctx, "g6.rc_crest_0", sx + 6, sy + 14, 20, 16)) { fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2); }
-      if (!sprClean(ctx, "g6.rc_pil_sl", sx + 8, sy - 4, 16, 26)) fr(ctx, P.ic2, sx + 11, sy + 2, 10, 17);
-      sprClean(ctx, "g6.cry_tall_" + f4, sx + 8, sy - 16, 16, 26);
-      drawGlow(ctx, sx + 16, sy - 2, 18, "56,214,248", 0.20 + 0.08 * osc(t, 2.4, c + r));
+      if (!sprClean(ctx, "g6.rc_crest_0", sx + 5, sy + 14, 22, 16)) { fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2); }
+      fr(ctx, P.gold, sx + 9, sy + 14, 14, 1);
+      if (!sprClean(ctx, "g6.pil_orb_b", sx + 3, sy - 16, 26, 38)) { fr(ctx, P.st2, sx + 10, sy - 2, 12, 20); el(ctx, P.auC, sx + 16, sy - 6, 6, 6); }
+      drawGlow(ctx, sx + 16, sy - 8, 20 + p * 4, "56,214,248", 0.24 + 0.10 * p);
+      fr(ctx, `rgba(224,251,255,${(0.65 + 0.30 * p).toFixed(2)})`, sx + 14, sy - 11, 3, 3);
     } else if (k === "royal_banner") {
       const sw = Math.sin((t || 0) * 3.0 + c * 0.8 + r * 0.5) * 2.4;
       drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.28);

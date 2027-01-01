@@ -159,20 +159,19 @@
     if (!s || !s.grid || (k !== "glacier_debarcadere" && k !== "glacier_village" && k !== "glacier_banquise")) return false;
     const g = s.grid, H = g.length, W = g[0].length;
     if (r < 0 || c < 0 || r >= H || c >= W || (r !== 0 && r !== H - 1 && c !== 0 && c !== W - 1) || g[r][c] !== T_WALL || isBorderExitOpening(s, r, c)) return false;
+    if (findBox(s.landmarks && s.landmarks.cliffHeights, r, c)) return false;
     const ir = r === 0 ? 1 : r === H - 1 ? H - 2 : r, ic = c === 0 ? 1 : c === W - 1 ? W - 2 : c;
-    if (g[ir][ic] !== T_HAZARD) return false;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      if (Math.abs(dx) + Math.abs(dy) !== 1) continue;
-      const rr = r + dy, cc = c + dx;
-      if (rr >= 0 && cc >= 0 && rr < H && cc < W && g[rr][cc] !== T_WALL && g[rr][cc] !== T_HAZARD) return false;
-    }
-    return true;
+    return g[ir][ic] !== T_WALL || isSolidDecor(s, ir, ic);
   }
   const getSolidDecorFloor=(s,r,c)=>{const m=s&&s.landmarks&&s.landmarks.solidDecorFloor;return m?m[c+","+r]:undefined;};
   const isSolidDecor=(s,r,c)=>getSolidDecorFloor(s,r,c)!==undefined;
   const getFloorTile=(s,r,c)=>{const f=getSolidDecorFloor(s,r,c);return f!==undefined?f:getCell(s,r,c);};
-  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL && !isSolidDecor(s, r, c) && !isBorderExitOpening(s, r, c);
-  const isWater = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE || isOceanBorderWall(s, r, c); };
+  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL && !isSolidDecor(s, r, c) && !isBorderExitOpening(s, r, c) && !isOceanBorderWall(s, r, c);
+  const isWater = (s, r, c) => {
+    const g = s && s.grid;
+    if (g && (r < 0 || c < 0 || r >= g.length || c >= g[0].length)) return isOceanBorderWall(s, Math.max(0, Math.min(g.length - 1, r)), Math.max(0, Math.min(g[0].length - 1, c)));
+    const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE || isOceanBorderWall(s, r, c);
+  };
   const isPath = (s, r, c) => {
     const g = s && s.grid;
     if (g && (r < 0 || c < 0 || r >= g.length || c >= g[0].length)) {
@@ -641,7 +640,7 @@
     }
     if (gb && gb.drawWallTile && gb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s)) return true;
     if (s && isBorderExitOpening(s, r, c)) return true;
-    if (isOceanBorderWall(s, r, c, th)) { drawGlacierWater(ctx, sx, sy, r, c, t, null, th, s, true); return true; }
+    if (isOceanBorderWall(s, r, c, th)) { drawGlacierWater(ctx, sx, sy, r, c, t, null, th, s, false); return true; }
     if (s) { nW = isWall(s, r - 1, c); sW = isWall(s, r + 1, c); wW = isWall(s, r, c - 1); eW = isWall(s, r, c + 1); }
     if (th === "glacier_chalet") return drawInteriorWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);
     if (th === "glacier_caverne") return drawCaveWall(ctx, sx, sy, r, c, nW, sW, wW, eW, s);

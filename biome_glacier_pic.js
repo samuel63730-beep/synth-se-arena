@@ -519,7 +519,7 @@
   /* 7. PROPS DÉDIÉS DU PIC (100 % vraies tuiles) */
   function drawPeakProp(ctx, sx, sy, r, c, t, it) {
     const k = it && it.kind, p = osc(t, 2.6, c * 0.7 + r * 0.5);
-    const f4 = Math.floor((t || 0) * 4 + c + r) & 3, f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
+    const f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
     if (k === "runic_pillar") {
       const bob = Math.sin((t || 0) * 2.5 + c * 0.9) * 2.2;
       drawShadow(ctx, sx + 16, sy + 29, 13, 5, 0.36);
@@ -539,11 +539,14 @@
       drawGlow(ctx, sx + 16, sy + 4, 28 + p * 4, "255,180,74", 0.24 + 0.09 * p);
       drawGlow(ctx, sx + 16, sy + 2, 20, "34,211,238", 0.12 + 0.06 * p);
     } else if (k === "guardian_statue") {
+      const bob = Math.sin((t || 0) * 2.8 + c * 0.8 + r * 0.4) * 1.8;
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.36);
-      if (!sprClean(ctx, "g6.rc_crest_4", sx + 6, sy + 14, 20, 16)) { fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2); }
-      if (!sprClean(ctx, "g6.rc_pil_sr", sx + 8, sy - 4, 16, 26)) fr(ctx, P.ic2, sx + 10, sy + 2, 12, 17);
-      sprClean(ctx, "g6.cry_tall_" + f4, sx + 8, sy - 18, 16, 28);
-      drawGlow(ctx, sx + 16, sy - 4, 18, "56,214,248", 0.20 + 0.08 * p);
+      if (!sprClean(ctx, "g6.rc_crest_4", sx + 5, sy + 14, 22, 16)) { fr(ctx, P.st0, sx + 7, sy + 20, 18, 9); fr(ctx, P.gold, sx + 8, sy + 19, 16, 2); }
+      fr(ctx, P.gold, sx + 9, sy + 14, 14, 1);
+      if (!sprClean(ctx, "g6.pil_orb_b", sx + 3, sy - 18, 26, 40)) { fr(ctx, P.st2, sx + 10, sy - 2, 12, 20); el(ctx, P.auC, sx + 16, sy - 8, 6, 6); }
+      drawGlow(ctx, sx + 16, sy - 10, 22 + p * 4, "56,214,248", 0.25 + 0.10 * p);
+      ctx.fillStyle = P.goldHi; ctx.beginPath();
+      ctx.moveTo(sx + 16, sy - 27 + bob); ctx.lineTo(sx + 19, sy - 22 + bob); ctx.lineTo(sx + 16, sy - 18 + bob); ctx.lineTo(sx + 13, sy - 22 + bob); ctx.closePath(); ctx.fill();
     } else if (k === "aurora_banner") {
       const sw = Math.sin((t || 0) * 3.0 + c * 0.8 + r * 0.5) * 2.4;
       drawShadow(ctx, sx + 16, sy + 28, 8, 3, 0.28);

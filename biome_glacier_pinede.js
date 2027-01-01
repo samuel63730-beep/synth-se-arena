@@ -79,26 +79,73 @@
     return out;
   }
 
-  /* 1. GRAND LAC GELÉ STRATIFIÉ (T_HAZARD) */
+  /* 1. GRAND LAC GELÉ STRATIFIÉ (T_HAZARD) — rivages arrondis & raccords neige */
+  function traceRoundedLake(ctx, sx, sy, inset, rad, n, s, w, e) {
+    const x0 = sx + (w ? 0 : inset), y0 = sy + (n ? 0 : inset);
+    const x1 = sx + T - (e ? 0 : inset), y1 = sy + T - (s ? 0 : inset);
+    const rTL = (!n && !w) ? rad : 0, rTR = (!n && !e) ? rad : 0;
+    const rBR = (!s && !e) ? rad : 0, rBL = (!s && !w) ? rad : 0;
+    ctx.beginPath();
+    ctx.moveTo(x0 + rTL, y0); ctx.lineTo(x1 - rTR, y0);
+    if (rTR) ctx.quadraticCurveTo(x1, y0, x1, y0 + rTR);
+    ctx.lineTo(x1, y1 - rBR);
+    if (rBR) ctx.quadraticCurveTo(x1, y1, x1 - rBR, y1);
+    ctx.lineTo(x0 + rBL, y1);
+    if (rBL) ctx.quadraticCurveTo(x0, y1, x0, y1 - rBL);
+    ctx.lineTo(x0, y0 + rTL);
+    if (rTL) ctx.quadraticCurveTo(x0, y0, x0 + rTL, y0);
+    ctx.closePath();
+  }
+  function strokeLakeEdges(ctx, sx, sy, inset, rad, n, s, w, e) {
+    const x0 = sx + (w ? 0 : inset), y0 = sy + (n ? 0 : inset);
+    const x1 = sx + T - (e ? 0 : inset), y1 = sy + T - (s ? 0 : inset);
+    const rTL = (!n && !w) ? rad : 0, rTR = (!n && !e) ? rad : 0;
+    const rBR = (!s && !e) ? rad : 0, rBL = (!s && !w) ? rad : 0;
+    ctx.beginPath();
+    if (!n) { ctx.moveTo(x0 + rTL, y0); ctx.lineTo(x1 - rTR, y0); }
+    if (rTR) { ctx.moveTo(x1 - rTR, y0); ctx.quadraticCurveTo(x1, y0, x1, y0 + rTR); }
+    if (!e) { ctx.moveTo(x1, y0 + rTR); ctx.lineTo(x1, y1 - rBR); }
+    if (rBR) { ctx.moveTo(x1, y1 - rBR); ctx.quadraticCurveTo(x1, y1, x1 - rBR, y1); }
+    if (!s) { ctx.moveTo(x1 - rBR, y1); ctx.lineTo(x0 + rBL, y1); }
+    if (rBL) { ctx.moveTo(x0 + rBL, y1); ctx.quadraticCurveTo(x0, y1, x0, y1 - rBL); }
+    if (!w) { ctx.moveTo(x0, y1 - rBL); ctx.lineTo(x0, y0 + rTL); }
+    if (rTL) { ctx.moveTo(x0, y0 + rTL); ctx.quadraticCurveTo(x0, y0, x0 + rTL, y0); }
+    ctx.stroke();
+  }
+  function drawConcaveSnow(ctx, sx, sy, cx, cy, a0, a1) {
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 8, a0, a1); ctx.closePath(); ctx.clip();
+    if (!spr(ctx, "g6.snow_0", sx, sy, T, T)) fr(ctx, P.sn0, sx, sy, T, T);
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = "rgba(232,248,255,0.82)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 7.5, a0, a1); ctx.stroke();
+    ctx.restore();
+  }
   function drawFrozenLakeTile(ctx, sx, sy, r, c, t, s, isBridge) {
-    const nL = isLake(s, r - 1, c), sL = isLake(s, r + 1, c);
-    const wL = isLake(s, r, c - 1), eL = isLake(s, r, c + 1);
-    const pos = (!nL && !wL) ? "tl" : (!nL && !eL) ? "tr" : (!sL && !wL) ? "bl" : (!sL && !eL) ? "br"
-      : !nL ? "t" : !sL ? "b" : !wL ? "l" : !eL ? "r" : "c";
-    const h = tileHash(r, c, 389), p = osc(t, 1.5, r * 0.55 + c * 0.42);
-    const deep = nL && sL && wL && eL && isLake(s, r - 2, c) && isLake(s, r + 2, c);
     if (isBridge) {
       if (!spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) fr(ctx, P.lkMid, sx, sy, T, T);
-      fr(ctx, "rgba(32,96,144,0.18)", sx, sy, T, T);
+      fr(ctx, "rgba(24,72,114,0.18)", sx, sy, T, T);
       return;
     }
-
-    if (!spr(ctx, "g6.lake_ice_" + pos, sx, sy, T, T) && !spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) {
-      fr(ctx, deep ? P.lkDeep : pos === "c" ? P.lkMid : P.lkEdge, sx, sy, T, T);
+    const nL = isLake(s, r - 1, c), sL = isLake(s, r + 1, c);
+    const wL = isLake(s, r, c - 1), eL = isLake(s, r, c + 1);
+    const nwL = isLake(s, r - 1, c - 1), neL = isLake(s, r - 1, c + 1);
+    const swL = isLake(s, r + 1, c - 1), seL = isLake(s, r + 1, c + 1);
+    const isShore = !nL || !sL || !wL || !eL;
+    const deep = nL && sL && wL && eL && isLake(s, r - 2, c) && isLake(s, r + 2, c);
+    const h = tileHash(r, c, 389), p = osc(t, 1.5, r * 0.55 + c * 0.42);
+    if (isShore) {
+      if (!spr(ctx, "g6.snow_0", sx, sy, T, T)) fr(ctx, P.sn0, sx, sy, T, T);
     }
-    if (deep) fr(ctx, "rgba(14,50,86,0.34)", sx, sy, T, T);
-    else if (pos === "c") fr(ctx, "rgba(32,96,144,0.18)", sx, sy, T, T);
-    else fr(ctx, "rgba(145,212,246,0.12)", sx, sy, T, T);
+    ctx.save();
+    if (isShore) { traceRoundedLake(ctx, sx, sy, 3, 10, nL, sL, wL, eL); ctx.clip(); }
+    if (!spr(ctx, "g6.lake_ice_c", sx, sy, T, T)) {
+      fr(ctx, deep ? P.lkDeep : !isShore ? P.lkMid : P.lkEdge, sx, sy, T, T);
+    }
+    if (deep) fr(ctx, "rgba(14,50,86,0.30)", sx, sy, T, T);
+    else if (!isShore) fr(ctx, "rgba(28,86,134,0.16)", sx, sy, T, T);
+    else fr(ctx, "rgba(176,228,255,0.14)", sx, sy, T, T);
 
     if ((h % 4) === 0) {
       ctx.strokeStyle = P.lkCrack; ctx.lineWidth = 1;
@@ -107,7 +154,7 @@
       ctx.lineTo(sx + 15 + ((h >>> 2) % 6), sy + 16);
       ctx.lineTo(sx + 25 - (h % 6), sy + 13 + ((h >>> 4) % 9));
       ctx.stroke();
-    } else if ((h % 7) === 0 && pos === "c") {
+    } else if ((h % 7) === 0 && !isShore) {
       ctx.strokeStyle = P.lkVein; ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(sx + 3, sy + 20); ctx.lineTo(sx + 14, sy + 12); ctx.lineTo(sx + 29, sy + 18);
@@ -119,16 +166,28 @@
       el(ctx, "rgba(255,255,255,0.42)", bx - 0.5, by - 0.5, 1, 0.7);
       if ((h & 1) === 0) el(ctx, "rgba(205,238,255,0.22)", bx + 6, by + 4, 1.4, 1);
     }
-    if (pos === "c" && p > 0.64) {
+    if (!isShore && p > 0.64) {
       const a = ((p - 0.64) * 0.92).toFixed(2);
       fr(ctx, `rgba(235,250,255,${a})`, sx + 5 + (h % 8), sy + 9 + ((h >>> 4) % 8), 11, 2);
       fr(ctx, `rgba(255,255,255,${a})`, sx + 9 + (h % 6), sy + 13 + ((h >>> 4) % 6), 6, 1);
     }
-    const px0 = wL ? 0 : 3, px1 = eL ? 0 : 3, py0 = nL ? 0 : 3, py1 = sL ? 0 : 3;
-    if (!nL) fr(ctx, "rgba(18,52,86,0.22)", sx + px0, sy + 2, T - px0 - px1, 2);
-    if (!sL) fr(ctx, "rgba(18,52,86,0.18)", sx + px0, sy + T - 4, T - px0 - px1, 2);
-    if (!wL) fr(ctx, "rgba(218,244,255,0.22)", sx + 2, sy + py0, 2, T - py0 - py1);
-    if (!eL) fr(ctx, "rgba(218,244,255,0.18)", sx + T - 4, sy + py0, 2, T - py0 - py1);
+    if (!nL) {
+      fr(ctx, "rgba(18,52,86,0.22)", sx, sy + 3, T, 3);
+      fr(ctx, "rgba(232,248,255,0.52)", sx, sy + 3, T, 1);
+    }
+    ctx.restore();
+    if (isShore) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(116,166,204,0.32)"; ctx.lineWidth = 3.5;
+      strokeLakeEdges(ctx, sx, sy, 3, 10, nL, sL, wL, eL);
+      ctx.strokeStyle = "rgba(236,249,255,0.88)"; ctx.lineWidth = 2;
+      strokeLakeEdges(ctx, sx, sy, 3, 10, nL, sL, wL, eL);
+      ctx.restore();
+    }
+    if (nL && wL && !nwL) drawConcaveSnow(ctx, sx, sy, sx, sy, 0, Math.PI * 0.5);
+    if (nL && eL && !neL) drawConcaveSnow(ctx, sx, sy, sx + T, sy, Math.PI * 0.5, Math.PI);
+    if (sL && eL && !seL) drawConcaveSnow(ctx, sx, sy, sx + T, sy + T, Math.PI, Math.PI * 1.5);
+    if (sL && wL && !swL) drawConcaveSnow(ctx, sx, sy, sx, sy + T, Math.PI * 1.5, Math.PI * 2);
   }
 
   /* 2. GRAND PONT DE RONDINS ENNEIGÉ (T_BRIDGE — vraies tuiles d'hiver) */
@@ -307,11 +366,6 @@
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, s) {
     if (!s || tile === T_WALL || tile === T_HAZARD || tile === T_BRIDGE) return false;
     const t = (rc && rc.t) || 0, lm = s.landmarks || {};
-    // Lèvre neigeuse surplombant le bord Nord du Grand Lac Gelé
-    if (getCell(s, r + 1, c) === T_HAZARD) {
-      fr(ctx, "rgba(244,250,255,0.68)", sx, sy + T - 3, T, 3);
-      fr(ctx, "rgba(28,68,108,0.32)", sx, sy + T - 1, T, 1);
-    }
     // Props dédiés
     const idx = getPinedeIdx(lm), list = idx && idx.props[c + "," + r];
     if (list) for (let i = 0; i < list.length; i++) drawPinedeProp(ctx, sx, sy, r, c, t, list[i]);
