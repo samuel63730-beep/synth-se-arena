@@ -527,9 +527,9 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 10, y: 35, kind: "berg_md" }
         ],
         trees: [
-          { x: 6, y: 8, kind: "pine_snow" }, { x: 7, y: 8, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_snow" },
-          { x: 7, y: 12, kind: "pine_snow" }, { x: 17, y: 7, kind: "pine_snow" }, { x: 24, y: 8, kind: "pine_snow" },
-          { x: 28, y: 8, kind: "pine_snow" }, { x: 33, y: 8, kind: "pine_snow" }, { x: 33, y: 13, kind: "pine_snow" },
+          { x: 6, y: 6, kind: "pine_snow" }, { x: 7, y: 8, kind: "pine_snow" }, { x: 6, y: 14, kind: "pine_snow" },
+          { x: 7, y: 12, kind: "pine_snow" }, { x: 17, y: 9, kind: "pine_snow" }, { x: 24, y: 8, kind: "pine_snow" },
+          { x: 28, y: 8, kind: "pine_snow" }, { x: 32, y: 8, kind: "pine_snow" }, { x: 33, y: 13, kind: "pine_snow" },
           { x: 31, y: 15, kind: "pine_snow" }, { x: 32, y: 20, kind: "pine_snow" }, { x: 33, y: 24, kind: "pine_snow" },
           { x: 33, y: 26, kind: "pine_snow" }, { x: 33, y: 29, kind: "pine_snow" }, { x: 33, y: 34, kind: "pine_snow" },
           { x: 10, y: 17, kind: "pine_snow" }, { x: 16, y: 24, kind: "pine_snow" }
