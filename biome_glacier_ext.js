@@ -789,8 +789,8 @@
     const N = SIZES[9], g = createGrid(N, T_HAZARD);
 
     // 1. Pics glacés périphériques (tous ≥ 3 tuiles d'épaisseur, ≥ 2 tuiles d'abîme de l'arène)
-    // Monolithe Couronne Nord encadré par l'abîme boréal
-    fillRect(g, 13, 1, 17, 3, T_WALL);
+    // Monolithe Couronne Nord (7×4) encadré par l'abîme boréal
+    fillRect(g, 12, 1, 18, 3, T_WALL);
     // 4 Massifs d'angle
     fillRect(g, 1, 1, 5, 5, T_WALL);
     fillRect(g, 25, 1, 30, 5, T_WALL);
@@ -842,12 +842,35 @@
       patrolCount: 0, levelShift: 5, sectorProgress: 1.0, allowForgeShard: true,
       landmarks: {
         cliffHeights: [
-          { x0: 13, y0: 0, x1: 17, y1: 3, h: 4 },
+          { x0: 12, y0: 0, x1: 18, y1: 3, h: 4 },
           { x0: 0, y0: 0, x1: 5, y1: 5, h: 4 }, { x0: 25, y0: 0, x1: 31, y1: 5, h: 4 },
           { x0: 0, y0: 11, x1: 3, y1: 17, h: 3 }, { x0: 27, y0: 11, x1: 31, y1: 17, h: 3 },
           { x0: 0, y0: 24, x1: 6, y1: 31, h: 3 }, { x0: 24, y0: 24, x1: 31, y1: 31, h: 3 }
         ],
-        peakCrown: { x0: 13, y0: 0, x1: 17, y1: 3 },
+        peakCrown: { x0: 12, y0: 0, x1: 18, y1: 3 },
+        bossTowers: [
+          { id: "nw", x0: 2, y0: 1, x1: 5, y1: 4 },
+          { id: "ne", x0: 25, y0: 1, x1: 28, y1: 4 },
+          { id: "sw", x0: 3, y0: 24, x1: 6, y1: 27 },
+          { id: "se", x0: 24, y0: 24, x1: 27, y1: 27 }
+        ],
+        lateralSpires: [
+          { id: "w", x0: 1, y0: 11, x1: 3, y1: 17 },
+          { id: "e", x0: 27, y0: 11, x1: 29, y1: 17 }
+        ],
+        abyssIslets: [
+          { x: 10, y: 26, kind: "spire" }, { x: 20, y: 26, kind: "spire" },
+          { x: 11, y: 23, kind: "shard" }, { x: 19, y: 23, kind: "shard" },
+          { x: 9, y: 3, kind: "spire" }, { x: 21, y: 3, kind: "spire" },
+          { x: 8, y: 6, kind: "shard" }, { x: 22, y: 6, kind: "shard" },
+          { x: 4, y: 9, kind: "shard" }, { x: 26, y: 9, kind: "shard" },
+          { x: 4, y: 20, kind: "shard" }, { x: 26, y: 20, kind: "shard" }
+        ],
+        iceCascades: [
+          { x: 13, y: 4, len: 2 }, { x: 17, y: 4, len: 2 },
+          { x: 4, y: 6, len: 2 }, { x: 26, y: 6, len: 2 },
+          { x: 2, y: 18, len: 2 }, { x: 28, y: 18, len: 2 }
+        ],
         arena: { cx: 15, cy: 14, rx: 9.8, ry: 8.2 },
         parvis: { x0: 13, y0: 29, x1: 17, y1: 30 },
         bossAltar: { x: 15, y: 13, radius: 4, style: "runic_frost", bossId: "snow_hare" },
