@@ -33,6 +33,7 @@ function build(){
   b3(dr,"rim_bv",0,7);b3(dr,"rim_pr",8,7);
   b3(dr,"pit_b",0,10,1);b3(dr,"pit_p",8,10,1);
   b3(dr,"wall_r",0,13,1);b3(dr,"wall_v",8,13,1);
+  b3(dr,"dstair_w",16,2);b3(dr,"dstair_v",24,2);
   g(dr,{
     sky_floor_0:[1,2],sky_floor_1:[1,4],sky_floor_2:[2,4],sky_star:[3,1],
     gold_floor_0:[9,2],gold_floor_1:[9,4],gold_floor_2:[10,4],gold_star:[11,1],
@@ -266,7 +267,7 @@ function isReady(){
 }
 function has(k){var a=atlas();return(a&&typeof a.hasTile==="function")?a.hasTile(k):KEYS.indexOf(k)>=0;}
 var MAPPED=register();loadAll();
-var api=Object.freeze({VERSION:"V8.0-v81c",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
+var api=Object.freeze({VERSION:"V8.0-v81d",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
   COORDS:COORDS,KEYS:KEYS,MAPPED:MAPPED,register:register,loadSheet:loadSheet,loadAll:loadAll,isReady:isReady,has:has});
 G.SanctuaireAtlas=api;G._WE=G._WE||{};G._WE.SANCTUAIRE_ATLAS=api;
 })(typeof window!=="undefined"?window:this);

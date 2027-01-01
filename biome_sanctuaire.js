@@ -538,6 +538,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       props: tk([[14, 35, "astral_urn"], [27, 5, "celestial_sundial"]]),
       signs: [{ x: 23, y: 34, text: "O : Voûtes · E : Jardins · N : Bassin Miroir" }]
     }, [...passages, ...chests, ...pois, minibossSpot, guardianChestSpot, { x: startX, y: startY }]);
+    clearGrassUnderDecors(g, lm, chests, pois, [minibossSpot, guardianChestSpot, { x: startX, y: startY }]);
 
     return makeResult(3, g, startX, startY, {
       minibossSpot, guardianChestSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 4, levelShift: 2, sectorProgress: 0.31, landmarks: lm
@@ -585,6 +586,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       banners: pts(16, 8, 20, 8),
       props: tk([[19, 23, "star_shard"], [15, 23, "astral_urn"], [5, 20, "glow_mushroom"]])
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }]);
+    clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }]);
 
     return makeResult(4, g, startX, startY, {
       chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 2, sectorProgress: 0.40, landmarks: lm
