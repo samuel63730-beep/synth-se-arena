@@ -171,7 +171,7 @@
       ctx.restore();
     }
     if (s) {
-      const isLand = (rr, cc) => { const v = getCell(s, rr, cc); return v !== T_WALL && v !== T_HAZARD && v !== T_BRIDGE; };
+      const isLand = (rr, cc) => { const v = GH.getFloorTile ? GH.getFloorTile(s, rr, cc) : getCell(s, rr, cc); return v !== T_WALL && v !== T_HAZARD && v !== T_BRIDGE; };
       const cap = (cx, cy, a0, a1) => {
         ctx.save();
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, 6, a0, a1); ctx.closePath(); ctx.clip();
@@ -704,10 +704,27 @@
     return true;
   }
 
+  function drawSolidProp(ctx, sx, sy, r, c, t, s) {
+    const lm = s && s.landmarks; if (!lm) return false;
+    const ch = lm.crystalHeart;
+    if (ch && c >= ch.x0 - 1 && c <= ch.x1 + 1 && r >= ch.y0 - 1 && r <= ch.y1 + 1) {
+      const p = osc(t, 2.2, c * 0.4 + r * 0.6);
+      fr(ctx, `rgba(103,232,249,${(0.08 + 0.05 * p).toFixed(2)})`, sx, sy, T, T);
+    }
+    const idx = getCaveIdx(lm), list = idx && idx.props[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) {
+      const k = list[i].kind;
+      if (k === "geode_giant") drawGeodeGiant(ctx, sx, sy, r, c, t);
+      else if (k === "stalagmite_ice") drawStalagmite(ctx, sx, sy, r, c, t);
+    }
+    return true;
+  }
+
   WE.GLACIER_CAVERNE = {
-    VERSION: "V8.0-v81k",
+    VERSION: "V8.0-v81l",
     drawGroundTile,
     drawGroundDecal,
+    drawSolidProp,
     drawWallTile,
     drawWallCanopy,
     drawReliefTile,

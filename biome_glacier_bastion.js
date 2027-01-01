@@ -453,5 +453,12 @@
     ctx.restore();
   }
 
-  WE.GLACIER_BASTION = { VERSION: "V8.0-v80t", drawGroundTile, drawGroundDecal, drawWallTile, drawWallCanopy, drawAtmosphere };
+  function drawSolidProp(ctx, sx, sy, r, c, t, s) {
+    if (!s) return false;
+    const idx = getBastionIdx(s.landmarks), list = idx && idx.props[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) drawBastionProp(ctx, sx, sy, r, c, t, list[i]);
+    return true;
+  }
+
+  WE.GLACIER_BASTION = { VERSION: "V8.0-v81l", drawGroundTile, drawGroundDecal, drawSolidProp, drawWallTile, drawWallCanopy, drawAtmosphere };
 })();

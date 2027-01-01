@@ -218,13 +218,42 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     restoreSpecials();
     cleanHazardSpecks(g);
     const lm = opts.landmarks || {};
-    const DECOR_KEYS = ["trees","pines","boulders","rocks","crystals","lanterns","braziers","signs","fences","props","cornicheProps","bastionProps","pinedeProps","crevassesProps","caverneProps","peakProps"];
+    const DECOR_KEYS = ["trees","pines","bushes","stalls","pillars","boulders","rocks","crystals","lanterns","braziers","signs","fences","props","cornicheProps","bastionProps","pinedeProps","crevasseProps","caverneProps","peakProps"];
     for (const dk of DECOR_KEYS) {
       const arr = lm[dk];
       if (!Array.isArray(arr)) continue;
       for (const it of arr) {
         if (it && Number.isFinite(it.x) && Number.isFinite(it.y) && g[it.y] && g[it.y][it.x] === T_GRASS) g[it.y][it.x] = T_FLOOR;
       }
+    }
+    if (idx !== 8) {
+      const SOLID_KEYS = ["trees","pines","bushes","boulders","rocks","iceBlocks","spikes","crystals","minerals","lanterns","braziers","signs","fences","guardrails","logs","crates","barrels","stalls","banners","pillars","props","crevasseProps","caverneProps","pinedeProps","cornicheProps","bastionProps","peakProps"];
+      const WALK_PROPS = new Set(["crevasse_crack","tide_pool","submerged_crystal","frozen_reed","flower"]);
+      const prot = new Set([startX + "," + startY]);
+      for (const p of passages) prot.add(p.x + "," + p.y);
+      for (const c of chestSpots) prot.add(c.x + "," + c.y);
+      for (const po of poiSpots) prot.add(po.x + "," + po.y);
+      if (opts.campSpot) prot.add(opts.campSpot.x + "," + opts.campSpot.y);
+      if (opts.fountainSpot) prot.add(opts.fountainSpot.x + "," + opts.fountainSpot.y);
+      if (opts.minibossSpot) prot.add(opts.minibossSpot.x + "," + opts.minibossSpot.y);
+      if (opts.guardianChestSpot) prot.add(opts.guardianChestSpot.x + "," + opts.guardianChestSpot.y);
+      if (opts.hasBoss && opts.bossX >= 0) prot.add(opts.bossX + "," + opts.bossY);
+      const floorMap = Object.create(null);
+      lm.solidDecorFloor = floorMap;
+      const mark = it => {
+        if (!it || !Number.isFinite(it.x) || !Number.isFinite(it.y) || (it.kind && WALK_PROPS.has(it.kind)) || !inB(g, it.x, it.y, 1)) return;
+        const k = it.x + "," + it.y;
+        if (prot.has(k)) return;
+        const cur = g[it.y][it.x];
+        if (cur === T_WALL || cur === T_HAZARD || cur === T_BRIDGE || cur === T_PASSAGE || cur === T_CAMP || cur === T_FOUNTAIN || cur === T_ALTAR) return;
+        floorMap[k] = cur;
+        g[it.y][it.x] = T_WALL;
+      };
+      for (const dk of SOLID_KEYS) {
+        const arr = lm[dk];
+        if (Array.isArray(arr)) for (let i = 0; i < arr.length; i++) mark(arr[i]);
+      }
+      if (lm.well) mark(lm.well);
     }
     return {
       mapSize: g.length, grid: g, startX, startY,

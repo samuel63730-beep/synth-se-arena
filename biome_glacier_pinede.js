@@ -368,10 +368,22 @@
     ctx.restore();
   }
 
+  function drawSolidProp(ctx, sx, sy, r, c, t, s) {
+    if (!s) return false;
+    if (getCell(s, r + 1, c) === T_HAZARD) {
+      fr(ctx, "rgba(244,250,255,0.68)", sx, sy + T - 3, T, 3);
+      fr(ctx, "rgba(28,68,108,0.32)", sx, sy + T - 1, T, 1);
+    }
+    const idx = getPinedeIdx(s.landmarks), list = idx && idx.props[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) if (list[i].kind !== "frozen_reed") drawPinedeProp(ctx, sx, sy, r, c, t, list[i]);
+    return true;
+  }
+
   WE.GLACIER_PINEDE = {
-    VERSION: "V8.0-v80s",
+    VERSION: "V8.0-v81l",
     drawGroundTile,
     drawGroundDecal,
+    drawSolidProp,
     drawWallTile,
     drawWallCanopy,
     drawAtmosphere

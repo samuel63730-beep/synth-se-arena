@@ -241,7 +241,7 @@
         ],
         fences: [],
         props: [
-          { x: 25, y: 26, kind: "firewood" }, { x: 31, y: 27, kind: "crate_snow" },
+          { x: 25, y: 26, kind: "firewood" }, { x: 31, y: 28, kind: "crate_snow" },
           { x: 30, y: 25, kind: "barrel_ice" },
           { x: 21, y: 12, kind: "stump" }, { x: 13, y: 27, kind: "stump" }
         ],
@@ -621,8 +621,8 @@
     placeChest(chests, 14, 15);
     placeChest(chests, 24, 15, { rare: true });
     placeChest(chests, 33, 32);
-    placePoi(pois, 15, 22, "stele");
-    placePoi(pois, 23, 22, "shrine");
+    placePoi(pois, 15, 23, "stele");
+    placePoi(pois, 23, 23, "shrine");
 
     return makeResult(7, g, 14, 34, {
       campSpot: { x: 24, y: 32 },
@@ -686,7 +686,7 @@
           { x: 4, y: 6 }, { x: 34, y: 6 }, { x: 4, y: 26 }, { x: 34, y: 26 }
         ],
         signs: [
-          { x: 16, y: 32, text: "S : Crevasses · N : Bastion & Grand Portail · E : Halte de la Garde" },
+          { x: 16, y: 33, text: "S : Crevasses · N : Bastion & Grand Portail · E : Halte de la Garde" },
           { x: 17, y: 23, text: "O : Caverne des Cristaux · E : Corniche des Aurores · N : Pic du Gardien Polaire" }
         ],
         bastionProps: [

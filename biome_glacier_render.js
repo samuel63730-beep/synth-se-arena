@@ -168,16 +168,19 @@
     }
     return true;
   }
-  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL && !isBorderExitOpening(s, r, c);
+  const getSolidDecorFloor=(s,r,c)=>{const m=s&&s.landmarks&&s.landmarks.solidDecorFloor;return m?m[c+","+r]:undefined;};
+  const isSolidDecor=(s,r,c)=>getSolidDecorFloor(s,r,c)!==undefined;
+  const getFloorTile=(s,r,c)=>{const f=getSolidDecorFloor(s,r,c);return f!==undefined?f:getCell(s,r,c);};
+  const isWall = (s, r, c) => getCell(s, r, c) === T_WALL && !isSolidDecor(s, r, c) && !isBorderExitOpening(s, r, c);
   const isWater = (s, r, c) => { const t = getCell(s, r, c); return t === T_HAZARD || t === T_BRIDGE || isOceanBorderWall(s, r, c); };
   const isPath = (s, r, c) => {
     const g = s && s.grid;
     if (g && (r < 0 || c < 0 || r >= g.length || c >= g[0].length)) {
       return Boolean(isBorderExitOpening(s, Math.max(0, Math.min(g.length - 1, r)), Math.max(0, Math.min(g[0].length - 1, c))));
     }
-    return isPathTile(getCell(s, r, c)) || Boolean(isBorderExitOpening(s, r, c));
+    return isPathTile(getFloorTile(s, r, c)) || Boolean(isBorderExitOpening(s, r, c));
   };
-  const isWalk = (s, r, c) => { const t = getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
+  const isWalk = (s, r, c) => { const t = getFloorTile(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
   const pick3x3 = (n, s, w, e) => !n && !w ? "tl" : !n && !e ? "tr" : !s && !w ? "bl" : !s && !e ? "br" : !n ? "t" : !s ? "b" : !w ? "l" : !e ? "r" : "c";
   const findBox = (ls, r, c) => { if (!ls) return null; for (let i = 0; i < ls.length; i++) { const b = ls[i]; if (c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1) return b; } return null; };
   const drawRim = (ctx, col, sx, sy, n, s, w, e, k) => {
@@ -329,8 +332,8 @@
       }
       return;
     }
-    const nC = s ? getCell(s, r - 1, c) : -1, sC = s ? getCell(s, r + 1, c) : -1;
-    const wC = s ? getCell(s, r, c - 1) : -1, eC = s ? getCell(s, r, c + 1) : -1;
+    const nC = s ? getFloorTile(s, r - 1, c) : -1, sC = s ? getFloorTile(s, r + 1, c) : -1;
+    const wC = s ? getFloorTile(s, r, c - 1) : -1, eC = s ? getFloorTile(s, r, c + 1) : -1;
     const nJoin = nP || nC === T_BRIDGE || nC === T_PASSAGE, sJoin = sP || sC === T_BRIDGE || sC === T_PASSAGE;
     const wJoin = wP || wC === T_BRIDGE || wC === T_PASSAGE, eJoin = eP || eC === T_BRIDGE || eC === T_PASSAGE;
     const useIce = th === "glacier_citadelle" || th === "glacier_sanctuaire";
@@ -630,6 +633,12 @@
   }
   function drawGlacierWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s) {
     const gb = WE.GLACIER_BUILDINGS;
+    if (s && isSolidDecor(s, r, c)) {
+      const idx=getLmIndex(s),list=idx&&idx.byKey[c+","+r];
+      if(list)for(let i=0;i<list.length;i++){const fn=DECAL_FN[list[i].type];if(fn)fn({ctx,sx,sy,r,c,t,it:list[i].item,idx,th,gb,s});}
+      if(gb&&gb.drawSolidProp)gb.drawSolidProp(ctx,sx,sy,r,c,t,th,s);
+      return true;
+    }
     if (gb && gb.drawWallTile && gb.drawWallTile(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, s)) return true;
     if (s && isBorderExitOpening(s, r, c)) return true;
     if (isOceanBorderWall(s, r, c, th)) { drawGlacierWater(ctx, sx, sy, r, c, t, null, th, s, true); return true; }
@@ -689,7 +698,7 @@
     let nearWall = false;
     if (s && s.grid && k !== "flower" && k !== "bush") {
       const H = s.grid.length, W = s.grid[0].length, cell = s.grid[r] && s.grid[r][c];
-      if (r <= 1 || c <= 1 || r >= H - 2 || c >= W - 2 || cell === T_WALL || cell === T_HAZARD) return;
+      if (r <= 1 || c <= 1 || r >= H - 2 || c >= W - 2 || (cell === T_WALL && !isSolidDecor(s, r, c)) || cell === T_HAZARD) return;
       nearWall = isWall(s, r - 1, c) || isWall(s, r, c - 1) || isWall(s, r, c + 1);
     }
     if (k === "bush") {
@@ -1031,8 +1040,7 @@
     interiorProps: (a) => { if (!a.gb) drawInteriorPropFallback(a.ctx, a.sx, a.sy, a.t, a.it); }
   };
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
-    const s = rc && rc.session, t = (rc && rc.t) || 0, idx = getLmIndex(s), lm = s && s.landmarks, gb = WE.GLACIER_BUILDINGS;
-    if (lm && lm.dock && inBox(lm.dock, c, r, 0)) drawDockTile(ctx, sx, sy, r, c, lm.dock);
+    const s = rc && rc.session, t = (rc && rc.t) || 0, idx = getLmIndex(s), gb = WE.GLACIER_BUILDINGS;
     const list = idx && idx.byKey[c + "," + r];
     if (list) {
       for (let i = 0; i < list.length; i++) {
@@ -1132,8 +1140,10 @@
       drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc) {
         const s = rc && rc.session, th = resolveTheme(id, s), t = (rc && rc.t) || 0, gb = WE.GLACIER_BUILDINGS;
         setContext(th, s);
-        if (gb && gb.drawGroundTile && gb.drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th)) return true;
-        if (tile === T_WALL) {
+        const eff=(tile===T_WALL&&isSolidDecor(s,r,c))?getSolidDecorFloor(s,r,c):tile;
+        const lm=s&&s.landmarks,dk=lm&&lm.dock&&inBox(lm.dock,c,r,0)?lm.dock:null;
+        if (gb && gb.drawGroundTile && gb.drawGroundTile(ctx, sx, sy, r, c, eff, nb, rc, th)) { if (dk) drawDockTile(ctx, sx, sy, r, c, dk); return true; }
+        if (eff === T_WALL) {
           const ex = isBorderExitOpening(s, r, c);
           if (ex) {
             drawGlacierFloor(ctx, sx, sy, r, c, th, s);
@@ -1142,11 +1152,12 @@
             return true;
           }
         }
-        if (tile === T_HAZARD) { drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s); return true; }
-        if (tile === T_BRIDGE) { drawGlacierBridge(ctx, sx, sy, r, c, t, nb, th, s); return true; }
+        if (eff === T_HAZARD) { drawGlacierWater(ctx, sx, sy, r, c, t, nb, th, s); return true; }
+        if (eff === T_BRIDGE) { drawGlacierBridge(ctx, sx, sy, r, c, t, nb, th, s); return true; }
         drawGlacierFloor(ctx, sx, sy, r, c, th, s);
-        if (tile === T_GRASS) { drawSnowDriftBase(ctx, sx, sy, r, c, th); return true; }
-        if (tile === T_PATH || tile === T_PASSAGE || tile === T_CAMP || tile === T_ALTAR || tile === T_FOUNTAIN) drawGlacierPath(ctx, sx, sy, r, c, nb, th, s);
+        if (eff === T_GRASS) { drawSnowDriftBase(ctx, sx, sy, r, c, th); return true; }
+        if (eff === T_PATH || eff === T_PASSAGE || eff === T_CAMP || eff === T_ALTAR || eff === T_FOUNTAIN) drawGlacierPath(ctx, sx, sy, r, c, nb, th, s);
+        if (dk) drawDockTile(ctx, sx, sy, r, c, dk);
         return true;
       },
       drawGroundDecal(ctx, sx, sy, r, c, tile, rc) { drawGroundDecal(ctx, sx, sy, r, c, tile, rc, resolveTheme(id, rc && rc.session)); },
@@ -1169,6 +1180,7 @@
         return drawGlacierWall(ctx, sx, sy, r, c, t, nW, sW, wW, eW, th, _activeSession);
       },
       drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW) {
+        if (_activeSession && isSolidDecor(_activeSession, r, c)) return true;
         const gb = WE.GLACIER_BUILDINGS;
         if (gb && gb.drawWallCanopy) gb.drawWallCanopy(ctx, sx, sy, r, c, t, nW, sW, wW, eW, _activeTheme, _activeSession);
         return true;
@@ -1197,9 +1209,9 @@
   WE.BIOME_RENDERERS.glacier = R;
 
   WE._glacierRenderHelpers = {
-    VERSION: "V8.0-v80s", ZONE_PROFILES, ZONE_IDS,
+    VERSION: "V8.0-v81l", ZONE_PROFILES, ZONE_IDS,
     ensureLoaded, ready, spr, sprClean, tileHash, drawGlow, drawShadow,
-    getCell, isWall, isWater, isPath, isWalk, osc, getLmIndex,
+    getCell, isWall, isSolidDecor, getFloorTile, isWater, isPath, isWalk, osc, getLmIndex,
     traceRoundedCell, strokeShoreEdges, drawInnerCornerCap, drawTileBridge, drawWoodDeck, drawGlacierCliffBase,
     drawGlacierFloor, drawGlacierPath, drawGlacierWater, drawGlacierBridge,
     drawGlacierWall, drawPassageMarker, drawRock, drawTree, drawCrystal,

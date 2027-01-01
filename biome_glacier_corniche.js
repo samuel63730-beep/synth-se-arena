@@ -442,10 +442,19 @@
     ctx.restore();
   }
 
+  function drawSolidProp(ctx, sx, sy, r, c, t, s) {
+    if (!s) return false;
+    if (getCell(s, r - 1, c) === T_HAZARD) drawScenicParapet(ctx, sx, sy, c, s);
+    const idx = getCornicheIdx(s.landmarks), list = idx && idx.props[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) drawCornicheProp(ctx, sx, sy, r, c, t, list[i]);
+    return true;
+  }
+
   WE.GLACIER_CORNICHE = {
-    VERSION: "V8.0-v80r",
+    VERSION: "V8.0-v81l",
     drawGroundTile,
     drawGroundDecal,
+    drawSolidProp,
     drawWallTile,
     drawWallCanopy,
     drawAtmosphere

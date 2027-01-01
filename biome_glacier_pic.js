@@ -48,7 +48,7 @@
   const inBox = (b, c, r) => Boolean(b && c >= b.x0 && c <= b.x1 && r >= b.y0 && r <= b.y1);
   const findBox = (ls, r, c) => { if (!ls) return null; for (let i = 0; i < ls.length; i++) if (inBox(ls[i], c, r)) return ls[i]; return null; };
   const isAbyss = (s, r, c) => getCell(s, r, c) === T_HAZARD;
-  const isWalk = (s, r, c) => { const t = getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
+  const isWalk = (s, r, c) => { const t = GH.getFloorTile ? GH.getFloorTile(s, r, c) : getCell(s, r, c); return t !== T_WALL && t !== T_HAZARD; };
   const isBossAlive = (s, extra) => (extra && extra.bossAlive !== undefined) ? Boolean(extra.bossAlive) : !(s && s.bossEntity && s.bossEntity.defeated);
 
   const _idxCache = typeof WeakMap === "function" ? new WeakMap() : null;
@@ -641,10 +641,18 @@
     ctx.restore();
   }
 
+  function drawSolidProp(ctx, sx, sy, r, c, t, s) {
+    if (!s) return false;
+    const idx = getPicIdx(s.landmarks), list = idx && idx.props[c + "," + r];
+    if (list) for (let i = 0; i < list.length; i++) drawPeakProp(ctx, sx, sy, r, c, t, list[i]);
+    return true;
+  }
+
   WE.GLACIER_PIC = {
-    VERSION: "V8.0-v80r",
+    VERSION: "V8.0-v81l",
     drawGroundTile: drawArenaGroundTile,
     drawGroundDecal,
+    drawSolidProp,
     drawWallTile,
     drawWallCanopy,
     drawReliefTile,
