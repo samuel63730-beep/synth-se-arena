@@ -115,11 +115,12 @@
       "spire_d":[96,192,32,32],"spire_e":[128,192,32,32],"spire_f":[160,192,32,32],
       "boulder_a":[0,224,32,32],"boulder_b":[32,224,32,32],"boulder_c":[64,224,32,32],
       "boulder_d":[96,224,32,32],"boulder_e":[128,224,32,32],"boulder_f":[160,224,32,32],
-      "logs_a":[416,128,32,16],"logs_b":[448,128,32,16],"logs_c":[480,128,32,16],
+      "logs_a":[432,128,32,16],"logs_b":[416,128,16,16],"logs_c":[480,128,32,16],"logs_snow_sm":[464,128,16,16],
       "logs_stack_a":[416,144,32,32],"logs_stack_b":[464,144,32,32],
-      "barrel_a":[192,256,16,16],"barrel_b":[208,256,16,16],"barrel_c":[224,256,16,16],
+      "barrel_a":[192,256,16,16],"barrel_b":[208,256,16,16],"barrel_c":[224,256,16,16],"barrel_snow_b":[240,256,16,16],
       "stump_snow":[208,176,32,16],
-      "crate_a":[192,352,16,16],"crate_b":[208,352,16,16],"crate_c":[224,352,16,16],
+      "crate_a":[192,336,16,16],"crate_b":[208,336,16,16],"crate_c":[224,336,16,16],"crate_snow_sm_b":[240,336,16,16],
+      "crate_stack_a":[192,360,32,24],"crate_stack_b":[192,392,32,24],
       "crate_snow_a":[224,360,32,24],"crate_snow_b":[224,392,32,24],
       "chalet_red_s":[256,96,64,80],"chalet_red_e":[320,112,64,64],
       "chalet_slate_s":[256,176,64,80],"chalet_slate_e":[320,192,64,64],
@@ -373,7 +374,7 @@
   loadAll();
 
   var api = Object.freeze({
-    VERSION: "V8.0-v81k", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
+    VERSION: "V8.0-v81x", TILE: 16, SHEETS: SHEETS, SHARED_SHEETS: SHARED_SHEETS,
     COORDS: COORDS, KEYS: KEYS, MAPPED: MAPPED,
     register: register, loadSheet: loadSheet, loadAll: loadAll, isReady: isReady, has: has
   });

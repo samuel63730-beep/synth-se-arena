@@ -31,10 +31,10 @@
   const F_PINE_R = abc("pine_round_", "abcdef"), F_PINE_L = abc("pine_lg_", "abcd"), F_PINE_S = abc("pine_sm_", "ab");
   const F_TREE_I = abc("tree_ice_", "ab"), F_TREE_B = abc("tree_bare_", "ab");
   const F_BUSH = seq("bush_snow_", 4), F_FLOWER = seq("flower_", 6);
-  const F_LAMP = seq("lamp_", 6), F_LAMP_T = seq("lamp_tall_", 4);
+  const F_LAMP_D = ["g6.lamp_0","g6.lamp_3","g6.lamp_4"], F_LAMP_S = ["g6.lamp_1","g6.lamp_2","g6.lamp_5"], F_LAMP_T = ["g6.lamp_tall_2","g6.lamp_tall_3"];
   const F_SIGN = abc("sign_board_", "abc"), F_SIGN_S = abc("sign_snow_", "abc");
-  const F_BARREL = abc("barrel_", "abc"), F_CRATE = abc("crate_", "abc"), F_CRATE_S = abc("crate_snow_", "ab");
-  const F_LOGS = abc("logs_", "abc"), F_LOGS_S = abc("logs_stack_", "ab"), F_STALL = abc("stall_", "ab");
+  const F_BAR_D = abc("barrel_", "ab"), F_BAR_S = ["g6.barrel_c","g6.barrel_snow_b"], F_CRT_D = abc("crate_stack_", "ab"), F_CRT_S = abc("crate_snow_", "ab");
+  const F_STALL = abc("stall_", "ab");
 
   const CLIFF_PAL = {
     scliff: { top:"#fefefe", hi:"#f3f9ff", face:"#6b849e", face2:"#4b627a", rim:"#33475c", base:"#243447", edge:"rgba(56,82,110,0.34)" },
@@ -755,7 +755,8 @@
   }
   function drawLantern(ctx, sx, sy, r, c, t, th) {
     const h = tileHash(r, c, 311), p = osc(t, 4.6, r * 1.1 + c * 0.7);
-    const key = (th === "glacier_citadelle" || th === "glacier_sanctuaire") ? F_LAMP_T[h % F_LAMP_T.length] : F_LAMP[h % F_LAMP.length];
+    const lp = (th === "glacier_citadelle" || th === "glacier_sanctuaire") ? F_LAMP_T : th === "glacier_caverne" ? F_LAMP_D : F_LAMP_S;
+    const key = lp[h % lp.length];
     drawShadow(ctx, sx + 16, sy + 27, 7, 3, 0.28);
     if (!sprClean(ctx, key, sx + 5, sy - 12, 22, 42)) {
       fr(ctx, "#3d4f63", sx + 14, sy + 2, 4, 25); fr(ctx, "#fcd34d", sx + 12, sy - 2, 8, 7);
@@ -838,7 +839,7 @@
     if (r === dock.y0) fr(ctx, "rgba(232,248,255,0.48)", sx + 2, sy, T - 4, 2);
   }
   function drawProp(ctx, sx, sy, r, c, t, it, th) {
-    const h = tileHash(r, c, 557), k = (it && it.kind) || "";
+    const h = tileHash(r, c, 557), k = (it && it.kind) || "", dry = th === "glacier_caverne" || th === "glacier_chalet";
     if (k === "tent_snow") { drawShadow(ctx, sx + 16, sy + 27, 16, 5.5, 0.28); return sprClean(ctx, "g6.stall_a", sx - 2, sy - 16, 36, 48); }
     if (k === "banner_ice") return drawBanner(ctx, sx, sy, r, c, t);
     if (k === "crystal_cluster") return drawCrystal(ctx, sx, sy, r, c, t, it, th);
@@ -848,9 +849,9 @@
       if (!sprClean(ctx, (c & 1) ? "g6.hpost_l" : "g6.hpost_r", sx + 2, sy - 2, 28, 30)) { fr(ctx, "#5c3a22", sx + 13, sy + 8, 6, 18); fr(ctx, "#e8f4ff", sx + 13, sy + 7, 6, 2); }
       return;
     }
-    if (k === "firewood" || k === "logs") { drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.24); if (!sprClean(ctx, F_LOGS_S[h % 2], sx + 2, sy + 2, 28, 28)) sprClean(ctx, F_LOGS[h % 3], sx + 2, sy + 12, 28, 16); return; }
-    if (k === "barrel_ice" || k === "barrel") { drawShadow(ctx, sx + 16, sy + 27, 8, 3.5, 0.26); return sprClean(ctx, F_BARREL[h % 3], sx + 5, sy + 5, 22, 22); }
-    if (k === "crate_snow" || k === "crate") { drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.26); if (!sprClean(ctx, F_CRATE_S[h % 2], sx, sy + 6, 32, 24)) sprClean(ctx, F_CRATE[h % 3], sx + 5, sy + 5, 22, 22); return; }
+    if (k === "firewood" || k === "logs") { drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.24); return sprClean(ctx, dry ? "g6.logs_stack_a" : "g6.logs_stack_b", sx + 2, sy + 2, 28, 28); }
+    if (k === "barrel_ice" || k === "barrel") { drawShadow(ctx, sx + 16, sy + 27, 8, 3.5, 0.26); return sprClean(ctx, (dry ? F_BAR_D : F_BAR_S)[h & 1], sx + 5, sy + 5, 22, 22); }
+    if (k === "crate_snow" || k === "crate") { drawShadow(ctx, sx + 16, sy + 27, 11, 4, 0.26); return sprClean(ctx, (dry ? F_CRT_D : F_CRT_S)[h & 1], sx, sy + 6, 32, 24); }
     if (k === "stall") { drawShadow(ctx, sx + 16, sy + 27, 15, 5, 0.28); return sprClean(ctx, F_STALL[h % 2], sx - 2, sy - 16, 36, 48); }
     if (k === "well") { drawShadow(ctx, sx + 16, sy + 27, 13, 5, 0.28); return sprClean(ctx, "g6.well_ice", sx, sy - 4, 32, 32); }
     if (k === "stump") { drawShadow(ctx, sx + 16, sy + 24, 13, 4.5, 0.24); return sprClean(ctx, "g6.stump_snow", sx - 2, sy + 8, 36, 18); }
@@ -865,7 +866,7 @@
       drawGlow(ctx, sx + 47, sy + 28, 56, "255,176,82", 0.24 + 0.08 * p);
     } else if (k === "bed_wood") sprClean(ctx, "g6.int_bed_a", sx, sy - 4, 36, 36);
     else if (k === "bookshelf" || k === "shelf_food") sprClean(ctx, k === "bookshelf" ? "g6.int_shelf_a" : "g6.int_shelf_b", sx, sy - 8, 32, 32);
-    else if (k === "crate_snow") sprClean(ctx, "g6.int_crate", sx + 6, sy - 6, 20, 34);
+    else if (k === "crate_snow") sprClean(ctx, "g6.crate_stack_a", sx, sy + 6, 32, 24);
     else if (k === "barrel_ice") sprClean(ctx, "g6.barrel_a", sx + 5, sy + 5, 22, 22);
     else if (k === "chair") sprClean(ctx, "g6.int_stool", sx + 7, sy + 8, 18, 18);
     else if (k === "long_table" || k === "map_table") {

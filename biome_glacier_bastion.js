@@ -404,11 +404,11 @@
         tri(ctx, P.sn0, sx + 16, sy - 6, sx + 27, sy + 14, sx + 5, sy + 14);
       }
       drawGlow(ctx, sx + 16, sy + 16, 22, "255,196,98", 0.22 + 0.08 * osc(t, 3.8, 0.5));
-      sprClean(ctx, "g6.crate_a", sx - 4, sy + 16, 14, 14);
+      sprClean(ctx, "g6.crate_c", sx - 4, sy + 16, 14, 14);
     } else if (k === "shield_stand") {
       drawShadow(ctx, sx + 16, sy + 27, 12, 4.2, 0.28);
       if (c < 24) {
-        if (!sprClean(ctx, "g6.logs_stack_a", sx + 2, sy + 2, 28, 28)) {
+        if (!sprClean(ctx, "g6.logs_stack_b", sx + 2, sy + 2, 28, 28)) {
           fr(ctx, P.wd0, sx + 5, sy + 10, 22, 16); fr(ctx, P.wd2, sx + 7, sy + 12, 18, 12);
         }
       } else if (!sprClean(ctx, "g6.crate_snow_a", sx, sy + 6, 32, 24)) {

@@ -348,7 +348,7 @@
       GH.sprClean(ctx, "g6.crate_snow_a", sx, sy + 6, 32, 24);
     } else if (k === "supply_rack") {
       drawShadow(ctx, sx + 16, sy + 27, 12, 4.5, 0.26);
-      GH.sprClean(ctx, "g6.logs_stack_a", sx + 2, sy + 2, 28, 28);
+      GH.sprClean(ctx, "g6.logs_stack_b", sx + 2, sy + 2, 28, 28);
     } else if (k === "aurora_spire") {
       const p = osc(t, 2.0, c * 0.6 + r * 0.5), f8 = Math.floor((t || 0) * 5.2 + c + r) & 7;
       drawShadow(ctx, sx + 16, sy + 28, 12, 4.5, 0.30);
