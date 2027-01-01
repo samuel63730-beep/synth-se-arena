@@ -193,6 +193,7 @@ function build(){
     obs_chart_0:[320,136,16,16],obs_chart_1:[384,136,16,16],obs_chart_2:[400,136,16,16],
     obs_stool_0:[256,232,16,16],obs_stool_1:[288,232,16,16],obs_plant_sm:[256,136,16,16],
     rug_red_c:[48,192,32,32],rug_dark_c:[128,192,32,32],rug_blue_c:[208,192,32,32],
+    rug_red_m:[16,208,16,16],rug_dark_m:[96,208,16,16],rug_blue_m:[176,208,16,16],
     obs_tbl_wood:[256,16,48,48],obs_tbl_pink:[320,16,48,48],obs_tbl_dark:[384,16,48,48],obs_tbl_gold:[448,16,48,48],
     obs_shelf_1:[272,96,16,24],obs_shelf_2:[288,96,16,24],obs_shelf_w:[416,96,32,24],obs_cab_w:[384,96,32,24],
     obs_win_0:[320,192,16,24],obs_win_1:[336,192,16,24],obs_win_2:[352,192,16,24],
@@ -265,7 +266,7 @@ function isReady(){
 }
 function has(k){var a=atlas();return(a&&typeof a.hasTile==="function")?a.hasTile(k):KEYS.indexOf(k)>=0;}
 var MAPPED=register();loadAll();
-var api=Object.freeze({VERSION:"V8.0-v81b",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
+var api=Object.freeze({VERSION:"V8.0-v81c",TILE:16,SHEETS:SHEETS,SHARED_SHEETS:SHARED_SHEETS,
   COORDS:COORDS,KEYS:KEYS,MAPPED:MAPPED,register:register,loadSheet:loadSheet,loadAll:loadAll,isReady:isReady,has:has});
 G.SanctuaireAtlas=api;G._WE=G._WE||{};G._WE.SANCTUAIRE_ATLAS=api;
 })(typeof window!=="undefined"?window:this);

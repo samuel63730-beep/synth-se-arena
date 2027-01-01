@@ -264,6 +264,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     for (const k of keys) if (lm[k]) lm[k] = filterDecorList(g, lm[k], blocked);
     return lm;
   }
+  function clearGrassUnderDecors(g, lm, chests, pois, extra) {
+    const clearList = ls => { if (Array.isArray(ls)) for (const it of ls) if (it && inB(g, it.x, it.y, 0) && g[it.y][it.x] === T_GRASS) g[it.y][it.x] = T_FLOOR; };
+    if (lm) ["pillars", "obelisks", "statues", "trees", "crystals", "braziers", "lanterns", "banners", "props", "signs", "fences", "npcSpots"].forEach(k => clearList(lm[k]));
+    clearList(chests); clearList(pois); clearList(extra);
+  }
 
   const placeChest = (arr, x, y, ex) => arr.push(ex ? Object.assign({ x, y }, ex) : { x, y });
   const placePoi = (arr, x, y, type, ex) => arr.push(ex ? Object.assign({ x, y, type }, ex) : { x, y, type });
@@ -353,9 +358,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       props: tk([[10, 23, "glow_mushroom"], [15, 34, "astral_urn"], [25, 33, "star_shard"], [29, 16, "glow_mushroom"]]),
       signs: [{ x: 23, y: 32, text: "N : Observatoire · E : Bosquet d'Azur" }]
     }, [...passages, ...chests, ...pois, campSpot, { x: startX, y: startY }]);
-    const clearGrass = ls => { if (Array.isArray(ls)) for (const it of ls) if (it && inB(g, it.x, it.y, 0) && g[it.y][it.x] === T_GRASS) g[it.y][it.x] = T_FLOOR; };
-    ["pillars", "obelisks", "trees", "crystals", "braziers", "lanterns", "banners", "props", "signs"].forEach(k => clearGrass(lm[k]));
-    clearGrass(chests); clearGrass(pois);
+    clearGrassUnderDecors(g, lm, chests, pois, [campSpot]);
 
     return makeResult(0, g, startX, startY, {
       campSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 0, sectorProgress: 0.04, landmarks: lm
@@ -422,6 +425,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       signs: [{ x: 23, y: 31, text: "O : Portail Île 2 · N : Degrés · E : Bosquet" }]
     }, [...passages, ...chests, ...pois, ...npcSpots, fountainSpot, { x: startX, y: startY }]);
 
+    clearGrassUnderDecors(g, lm, chests, pois, [fountainSpot]);
+
     return makeResult(1, g, startX, startY, {
       fountainSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 2, levelShift: 1, sectorProgress: 0.13, landmarks: lm
     });
@@ -477,6 +482,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       props: tk([[19, 22, "astral_urn"], [21, 22, "star_shard"], [30, 27, "glow_mushroom"], [7, 25, "glow_mushroom"], [7, 15, "glow_mushroom"]]),
       signs: [{ x: 18, y: 24, text: "N : Degrés · NE : Portail Jardins (Île 2)" }]
     }, [...passages, ...chests, ...pois, campSpot, { x: startX, y: startY }]);
+
+    clearGrassUnderDecors(g, lm, chests, pois, [campSpot]);
 
     return makeResult(2, g, startX, startY, {
       campSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.22, landmarks: lm
@@ -710,7 +717,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     createGrid, inB, setT, fillRect, drawCircle, fillEllipse,
     drawThickLine, drawPath, sealBorder, sealVoidBorder, cleanCliffContours, cleanHazardSpecks,
     protectRect, ensurePassage, placeAstralPortal, collectBridgeSpans, isSafeDecorTile,
-    filterDecorList, sanitizeLandmarks, placeChest, placePoi, ensureReachable, makeResult
+    filterDecorList, sanitizeLandmarks, clearGrassUnderDecors, placeChest, placePoi, ensureReachable, makeResult
   }, COORDS);
 
   window._WE.CONNECTED_BIOMES.sanctuaire = Object.assign({
