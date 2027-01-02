@@ -801,14 +801,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillRect(g, 5, 3, 9, 6, T_WALL);       // Chapelle du Reliquaire Solaire NO
     fillRect(g, 24, 3, 28, 6, T_WALL);     // Chambre de l'Écluse Souterraine NE
     fillRect(g, 15, 7, 16, 8, T_WALL);   fillRect(g, 20, 7, 21, 8, T_WALL);   // Piliers Arche Nord (x=17..19)
-    fillRect(g, 15, 26, 16, 27, T_WALL); fillRect(g, 20, 26, 21, 27, T_WALL); // Piliers Arche Sud (x=17..19)
     fillRect(g, 31, 13, 35, 21, T_WALL);   // Contrefort rocheux Est
     // Protection des contours architecturaux avant lissage
     protectRect(prot, 15, 1, 21, 9);
     protectRect(prot, 5, 3, 9, 6);
     protectRect(prot, 24, 3, 28, 6);
     protectRect(prot, 15, 7, 16, 8);   protectRect(prot, 20, 7, 21, 8);
-    protectRect(prot, 15, 26, 16, 27); protectRect(prot, 20, 26, 21, 27);
     protectRect(prot, 30, 8, 35, 26);
     cleanCliffContours(g, prot); sealBorder(g);
 
@@ -832,14 +830,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         cliffHeights: [
           { x0: 0, y0: 0, x1: 35, y1: 2, h: 3 }, { x0: 0, y0: 33, x1: 35, y1: 35, h: 2 },
           { x0: 15, y0: 7, x1: 16, y1: 8, h: 2 }, { x0: 20, y0: 7, x1: 21, y1: 8, h: 2 },
-          { x0: 15, y0: 26, x1: 16, y1: 27, h: 2 }, { x0: 20, y0: 26, x1: 21, y1: 27, h: 2 },
           { x0: 31, y0: 13, x1: 35, y1: 21, h: 3 }
         ],
         reliquaryChapel: { x0: 5, y0: 3, x1: 9, y1: 6 },
         sluiceChamber: { x0: 24, y0: 3, x1: 28, y1: 6 },
         cryptArches: [
-          { x0: 15, y0: 7, x1: 21, y1: 8, leftPier: { x0: 15, y0: 7, x1: 16, y1: 8 }, rightPier: { x0: 20, y0: 7, x1: 21, y1: 8 }, style: "north" },
-          { x0: 15, y0: 26, x1: 21, y1: 27, leftPier: { x0: 15, y0: 26, x1: 16, y1: 27 }, rightPier: { x0: 20, y0: 26, x1: 21, y1: 27 }, style: "south" }
+          { x0: 15, y0: 7, x1: 21, y1: 8, leftPier: { x0: 15, y0: 7, x1: 16, y1: 8 }, rightPier: { x0: 20, y0: 7, x1: 21, y1: 8 }, style: "north" }
         ],
         rotundaSeal: { x: 18, y: 18, r: 3.4 },
         cryptSpouts: [
