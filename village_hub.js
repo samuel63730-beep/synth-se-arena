@@ -137,7 +137,7 @@ window.VillageHub = (() => {
       triggers: [[8, 26], [9, 26]], gateRect: { x0: 8, x1: 9, y0: 27, y1: 28 },
       returnSpawn: { x: 8, y: 24, dir: "up" }, atmCenter: { x: 8.5, y: 24.5 },
       frameTop: [[7, 22], [7, 24], [7, 26]], frameBot: [[10, 22], [10, 24], [10, 26]],
-      atm: { tintRgb: "168,85,247", tintMax: 0.20, vigRgb: "59,7,100", vigMax: 0.40, accent: "#c084fc", particle: "runes" }
+      atm: { tintRgb: "214,192,140", tintMax: 0.16, vigRgb: "74,62,42", vigMax: 0.34, accent: "#e2c275", particle: "runes" }
     },
     {
       id: "sanctuaire", shortName: "Sanctuaire", icon: "✨", dir: "south", side: "south",
@@ -335,7 +335,7 @@ window.VillageHub = (() => {
     let bestW = 0;
     for (const r of ROADS) {
       const dist = Math.hypot(px - r.atmCenter.x, py - r.atmCenter.y);
-      const t = Math.max(0, Math.min(1, (5.0 - dist) / (5.0 - 1.5)));
+      const t = Math.max(0, Math.min(1, (5.8 - dist) / (5.8 - 1.2)));
       const w = t * t * (3 - 2 * t);
       if (w > bestW) { bestW = w; bestRoad = r; }
     }
@@ -648,6 +648,17 @@ window.VillageHub = (() => {
 
   function loadAllAtlases() {
     const inv = () => { const r = getRenderer(); if (r && typeof r.invalidateCache === "function") r.invalidateCache(); };
+    if (typeof window !== "undefined" && window._WE) {
+      const br = window._WE.BIOME_RENDERERS || {};
+      ["prairie_overworld", "foret_lisieres", "marais_lisiere", "desert_porte"].forEach(k => {
+        if (br[k] && typeof br[k].ensureLoaded === "function") {
+          try { br[k].ensureLoaded(); } catch (_) {}
+        }
+      });
+      if (window._WE.DESERT_BUILDINGS && typeof window._WE.DESERT_BUILDINGS.ensureLoaded === "function") {
+        try { window._WE.DESERT_BUILDINGS.ensureLoaded(); } catch (_) {}
+      }
+    }
     const ta = getTA();
     if (ta) {
       if (typeof ta.loadSheet === "function") {
@@ -656,11 +667,15 @@ window.VillageHub = (() => {
         ta.loadSheet("characters").then(() => {});
       }
       if (typeof ta.loadFdrSheet === "function") {
-        ta.loadFdrSheet("fd_desert").then(r => { if (r && r.ok) inv(); });
-        ta.loadFdrSheet("fd_desert_ground").then(r => { if (r && r.ok) inv(); });
-        ta.loadFdrSheet("fd_desert_houses").then(r => { if (r && r.ok) inv(); });
-        ta.loadFdrSheet("fdr_dungeon").then(r => { if (r && r.ok) inv(); });
-        ta.loadFdrSheet("fdr_caves").then(r => { if (r && r.ok) inv(); });
+        [
+          "fdr_grasslands", "fdr_village",
+          "fd_forest", "fdr_enchanted_grounds",
+          "fd_marshlands", "fd_marshlands_anim", "fdr_interior",
+          "fd_desert", "fd_desert_ground", "fd_desert_houses", "fdr_ground",
+          "fdr_dungeon", "fdr_caves"
+        ].forEach(sid => {
+          try { Promise.resolve(ta.loadFdrSheet(sid)).then(r => { if (r && r.ok) inv(); }).catch(() => {}); } catch (_) {}
+        });
       }
     }
     if (typeof window !== "undefined") {
@@ -671,6 +686,7 @@ window.VillageHub = (() => {
         }
       });
     }
+    inv();
   }
 
   function applyEnterMidpoint(hostCallbacks, enterOpts) {
