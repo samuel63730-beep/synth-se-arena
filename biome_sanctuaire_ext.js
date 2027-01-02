@@ -62,28 +62,30 @@
   /* === Z6 — BASSIN DES ÉTOILES (38×38, Île 2 Miroir Sommital) === */
   function buildZ6() {
     const N = SIZES[6], g = createGrid(N, T_HAZARD), passages = [], chests = [], pois = [];
-    // Grand lac miroir étoilé : îlot central circulaire + belvédères cardinaux + îlots trésors NO/NE
-    fillEllipse(g, 19, 19, 6.2, 5.8, T_FLOOR);
-    fillRect(g, 16, 16, 22, 22, T_FLOOR);
-    fillEllipse(g, 14, 33, 9.8, 3.8, T_FLOOR);  // Rive Sud (entrées Z4 & Z3)
-    fillEllipse(g, 19, 5, 6.6, 4.0, T_FLOOR);   // Belvédère Nord (pont vers Z8 Île 3)
-    fillEllipse(g, 32, 19, 4.4, 4.6, T_FLOOR);  // Belvédère Est (portail astral vers Z7 Île 3)
-    fillEllipse(g, 6, 19, 4.2, 5.0, T_FLOOR);   // Belvédère Ouest
-    fillEllipse(g, 7, 6, 4.2, 3.8, T_FLOOR);    // Îlot NO trésor
-    fillEllipse(g, 31, 6, 4.2, 3.8, T_FLOOR);   // Îlot NE trésor rare
-    // Touches de flore bleue et dorée
-    fillEllipse(g, 14, 32, 2.0, 1.4, T_GRASS);
-    fillEllipse(g, 5, 17, 1.7, 1.5, T_GRASS);
-    fillEllipse(g, 16, 4, 1.8, 1.4, T_GRASS);
-    fillEllipse(g, 22, 4, 1.8, 1.4, T_GRASS);
-    fillEllipse(g, 8, 7, 1.6, 1.3, T_GRASS);
-    fillEllipse(g, 30, 7, 1.6, 1.3, T_GRASS);
-    // Chaussées & ponts de cristal orthogonaux
+    // Grand lac miroir étoilé : îlot central octogonal parfait + belvédères symétriques + îlots trésors NO/NE
+    fillRect(g, 15, 13, 23, 25, T_FLOOR);
+    fillRect(g, 13, 15, 25, 23, T_FLOOR);
+    fillRect(g, 14, 14, 24, 24, T_FLOOR);
+    fillRect(g, 5, 29, 25, 35, T_FLOOR);    // Rive Sud nette (entrées Z4 & Z3)
+    fillRect(g, 12, 2, 26, 7, T_FLOOR);     // Belvédère Nord net (pont vers Z8 Île 3)
+    fillRect(g, 29, 16, 35, 22, T_FLOOR);   // Belvédère Est 7×7 (portail astral vers Z7 Île 3)
+    fillRect(g, 3, 16, 9, 22, T_FLOOR);     // Belvédère Ouest 7×7 (miroir exact de l'Est)
+    fillRect(g, 3, 3, 10, 9, T_FLOOR);      // Îlot NO trésor (8×7)
+    fillRect(g, 28, 3, 35, 9, T_FLOOR);     // Îlot NE trésor rare (8×7, miroir exact)
+    // Parterres d'herbe sacrée turquoise proprement délimités loin des chemins et escaliers
+    fillRect(g, 5, 30, 7, 32, T_GRASS);     // Rive SO (arbre dojo_blue)
+    fillRect(g, 22, 30, 24, 32, T_GRASS);   // Rive SE (arbre pourpre céleste)
+    fillRect(g, 13, 3, 15, 5, T_GRASS);     // Belvédère NO (arbre dojo_blue)
+    fillRect(g, 23, 3, 25, 5, T_GRASS);     // Belvédère NE (arbre pourpre céleste)
+    fillRect(g, 3, 16, 4, 17, T_GRASS);     // Belvédère Ouest jardinière NO
+    fillRect(g, 3, 7, 4, 8, T_GRASS);       // Îlot NO touffe sacrée
+    fillRect(g, 34, 7, 35, 8, T_GRASS);     // Îlot NE touffe sacrée (miroir)
+    // Chaussées & ponts de cristal orthogonaux symétriques (x=6..7 miroir de x=31..32 autour de x=19)
     drawPath(g, [[19, 36], [19, 1]], 3, T_PATH, true);
     drawPath(g, [[6, 19], [32, 19]], 3, T_PATH, true);
     drawPath(g, [[9, 36], [9, 32], [19, 32]], 3, T_PATH, true);
-    drawPath(g, [[6, 15], [6, 7]], 2, T_PATH, true);
-    drawPath(g, [[32, 15], [32, 7]], 2, T_PATH, true);
+    drawPath(g, [[6, 16], [6, 9]], 2, T_PATH, true);
+    drawPath(g, [[31, 16], [31, 9]], 2, T_PATH, true);
     fillRect(g, 17, 17, 21, 21, T_PATH);
     cleanHazardSpecks(g);
 
@@ -103,18 +105,18 @@
     const lm = sanitizeLandmarks(g, {
       centralAltar: { x: 19, y: 19, style: "star_mirror", decorative: true },
       bridges: collectBridgeSpans(g, "crystal"),
-      runeCircles: [{ x: 19, y: 19, r: 52, style: "cyan" }],
+      runeCircles: [{ x: 19, y: 19, r: 58, style: "cyan" }],
       stairs: [box(18, 3, 20, 5, { style: "astral" }), box(8, 33, 10, 35, { style: "astral" })],
-      pillars: pts(16, 16, 22, 16, 16, 22, 22, 22, 15, 3, 23, 3),
-      obelisks: pts(14, 19, 24, 19, 9, 5, 29, 5),
+      pillars: pts(15, 15, 23, 15, 15, 23, 23, 23, 12, 2, 26, 2),
+      obelisks: pts(14, 17, 24, 17, 9, 5, 29, 5),
       statues: tk([[16, 6, "celestial"], [22, 6, "celestial"]]),
-      trees: tk([[6, 32, "dojo_blue"], [4, 16, "dojo_blue"], [14, 3, "dojo_blue"], [24, 3, "golden"], [22, 32, "golden"]]),
-      crystals: pts(15, 22, 23, 22, 3, 19, 13, 34, 8, 4, 29, 7),
-      braziers: pts(16, 31, 22, 31, 16, 5, 22, 5, 17, 17, 21, 17, 17, 21, 21, 21, 34, 17, 34, 21),
-      lanterns: pts(6, 34, 12, 34, 3, 21),
+      trees: tk([[6, 31, "dojo_blue"], [23, 31, "purple"], [14, 4, "dojo_blue"], [24, 4, "purple"], [4, 16, "dojo_blue"]]),
+      crystals: pts(14, 21, 24, 21, 8, 4, 30, 4, 13, 34, 24, 34),
+      braziers: pts(16, 29, 22, 29, 17, 5, 21, 5, 17, 17, 21, 17, 17, 21, 21, 21, 30, 17, 34, 17, 30, 21, 34, 21),
+      lanterns: pts(6, 34, 12, 34, 3, 21, 14, 6, 24, 6),
       banners: pts(16, 2, 22, 2, 16, 34, 22, 34),
-      props: tk([[5, 21, "star_shard"], [16, 18, "astral_urn"], [23, 31, "celestial_sundial"]]),
-      signs: [{ x: 22, y: 34, text: "N : Viaduc · E : Portail Cloître (Île 3)" }]
+      props: tk([[5, 21, "star_shard"], [16, 16, "astral_urn"], [22, 16, "astral_urn"], [10, 30, "celestial_sundial"]]),
+      signs: [{ x: 21, y: 34, text: "N : Viaduc · E : Portail Cloître (Île 3)" }]
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }, { x: 19, y: 19 }]);
     clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }, { x: 19, y: 19 }]);
 
