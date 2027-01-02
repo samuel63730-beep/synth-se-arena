@@ -454,18 +454,17 @@
   function buildZ11() {
     const N = SIZES[11], g = createGrid(N, T_HAZARD), passages = [], chests = [], pois = [];
     const bossX = 15, bossY = 13;
-    // 4 pylônes flottants 3×3 dans l'éther violet (ne touchent pas les bords extérieurs)
-    fillRect(g, 2, 2, 4, 4, T_WALL);
+    // 4 pylônes flottants 3×3 strictement symétriques autour de x=15 (1..3 & 27..29)
+    fillRect(g, 1, 2, 3, 4, T_WALL);
     fillRect(g, 27, 2, 29, 4, T_WALL);
-    fillRect(g, 2, 27, 4, 29, T_WALL);
-    fillRect(g, 27, 27, 29, 29, T_WALL);
-    // Arène circulaire cosmique centrée sur (bossX, bossY) = (15, 13) + 4 bastions
-    fillEllipse(g, 15, 13, 9.6, 8.6, T_FLOOR);
-    fillRect(g, 6, 5, 10, 9, T_FLOOR);
-    fillRect(g, 20, 5, 24, 9, T_FLOOR);
-    fillRect(g, 6, 17, 10, 21, T_FLOOR);
-    fillRect(g, 20, 17, 24, 21, T_FLOOR);
-    // Culée Sud + pont droit de cristal
+    fillRect(g, 1, 26, 3, 28, T_WALL);
+    fillRect(g, 27, 26, 29, 28, T_WALL);
+    // Arène octogonale-cruciforme monumentale centrée sur (bossX, bossY) = (15, 13)
+    fillRect(g, 11, 5, 19, 21, T_FLOOR);
+    fillRect(g, 9, 6, 21, 20, T_FLOOR);
+    fillRect(g, 7, 8, 23, 18, T_FLOOR);
+    fillRect(g, 6, 10, 24, 16, T_FLOOR);
+    // Culée Sud royale (strictement symétrique autour de x=15) + pont droit de cristal (y=22..25)
     fillRect(g, 12, 26, 18, 30, T_FLOOR);
     drawPath(g, [[15, 30], [15, 13]], 3, T_PATH, true);
     fillEllipse(g, 15, 13, 4.2, 3.8, T_PATH);
@@ -477,20 +476,24 @@
     const startX = 15, startY = 27;
     placeChest(chests, 7, 13, { rare: true });
     placeChest(chests, 23, 13, { rare: true });
+    // 2 POIs explicites et symétriques pour éviter tout placement aléatoire parasite sur un pilier
     placePoi(pois, 11, 17, "stele");
+    placePoi(pois, 19, 17, "shrine");
 
-    const pillars = pts(10, 8, 20, 8, 8, 12, 22, 12, 8, 14, 22, 14, 10, 18, 20, 18);
+    const pillars = pts(10, 8, 20, 8, 9, 11, 21, 11, 9, 15, 21, 15, 10, 18, 20, 18);
     const lm = sanitizeLandmarks(g, {
       bossId: "solar_eye",
       bossAltar: { x: bossX, y: bossY, style: "solar_core" },
       altarSpot: { x: bossX, y: bossY },
       bridges: collectBridgeSpans(g, "crystal"),
       pillars,
-      obelisks: pts(7, 6, 23, 6, 7, 20, 23, 20),
-      braziers: pts(13, 27, 17, 27, 13, 20, 17, 20, 12, 11, 18, 11, 12, 15, 18, 15),
-      crystals: pts(15, 6, 9, 10, 21, 10, 9, 16, 21, 16),
-      banners: pts(13, 29, 17, 29),
-      props: tk([[11, 9, "star_shard"], [19, 9, "star_shard"], [19, 17, "astral_urn"]])
+      obelisks: pts(12, 6, 18, 6, 12, 20, 18, 20),
+      statues: tk([[13, 7, "solar"], [17, 7, "solar"], [13, 26, "solar"], [17, 26, "solar"]]),
+      braziers: pts(13, 27, 17, 27, 13, 21, 17, 21, 12, 11, 18, 11, 12, 15, 18, 15),
+      crystals: pts(7, 10, 23, 10, 7, 16, 23, 16),
+      banners: pts(13, 29, 17, 29, 13, 19, 17, 19),
+      lanterns: pts(12, 29, 18, 29, 10, 10, 20, 10, 10, 16, 20, 16),
+      props: tk([[15, 5, "solar_throne"], [12, 27, "astral_urn"], [18, 27, "astral_urn"]])
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }, { x: bossX, y: bossY }]);
     if (!lm.pillars || lm.pillars.length !== 8) lm.pillars = pillars;
     clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }, { x: bossX, y: bossY }]);
