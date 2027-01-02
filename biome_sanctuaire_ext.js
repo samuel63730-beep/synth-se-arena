@@ -126,30 +126,32 @@
     });
   }
 
-  /* === Z7 — CLOÎTRE SOLAIRE (38×38, Île 3 Bastion Est & Bivouac) === */
+  /* === Z7 — CLOÎTRE SOLAIRE (38×38, Île 3 Bastion Solaire & Bivouac) === */
   function buildZ7() {
     const N = SIZES[7], g = createGrid(N, T_HAZARD), passages = [], chests = [], pois = [];
-    // Bastion cruciforme flottant autour de 4 puits célestes ouverts sur le vide étoilé
-    fillEllipse(g, 19, 19, 7.6, 6.8, T_FLOOR);  // Cour centrale du cloître
-    fillRect(g, 15, 15, 23, 23, T_FLOOR);
-    fillEllipse(g, 19, 31, 5.4, 4.4, T_FLOOR);  // Terrasse Sud (portail depuis Z5 Île 2)
-    fillEllipse(g, 6, 19, 4.6, 4.6, T_FLOOR);   // Terrasse Ouest (portail depuis Z6 Île 2)
-    fillEllipse(g, 19, 6, 5.6, 4.2, T_FLOOR);   // Terrasse Nord (pont vers Z8)
-    fillEllipse(g, 30, 6, 5.2, 4.2, T_FLOOR);   // Terrasse NE (pont vers Z9)
-    fillEllipse(g, 32, 19, 4.4, 5.2, T_FLOOR);  // Balcon Est (coffre rare)
-    fillEllipse(g, 7, 30, 4.4, 4.0, T_FLOOR);   // Îlot SO trésor
-    // Flore dorée & azur
-    fillEllipse(g, 14, 19, 1.8, 1.4, T_GRASS);
-    fillEllipse(g, 24, 19, 1.8, 1.4, T_GRASS);
-    fillEllipse(g, 31, 16, 1.8, 1.6, T_GRASS);
-    fillEllipse(g, 19, 13, 1.8, 1.4, T_GRASS);
-    // Réseau de ponts de cristal
+    // Bastion cruciforme symétrique à arêtes nettes (rectangles biseautés propres)
+    fillRect(g, 14, 13, 24, 25, T_FLOOR);   // Cour centrale du cloître (13×13 biseautée)
+    fillRect(g, 13, 14, 25, 24, T_FLOOR);
+    fillRect(g, 15, 28, 23, 34, T_FLOOR);   // Terrasse Sud 9×7 (portail Z5 sur socle 5×5)
+    fillRect(g, 3, 16, 9, 22, T_FLOOR);     // Terrasse Ouest 7×7 (portail Z6 sur socle 5×5)
+    fillRect(g, 14, 2, 24, 8, T_FLOOR);     // Terrasse Nord 11×7 (pont vers Z8)
+    fillRect(g, 26, 2, 34, 8, T_FLOOR);     // Terrasse NE 9×7 (pont vers Z9)
+    fillRect(g, 29, 15, 35, 23, T_FLOOR);   // Balcon Est 7×9 (coffre rare + jardins)
+    fillRect(g, 3, 27, 10, 33, T_FLOOR);    // Îlot SO trésor 8×7 (jardin sacré)
+
+    // Parterres d'herbe sacrée proprement encadrés (arbres ancrés UNIQUEMENT sur herbe !)
+    fillRect(g, 32, 15, 35, 17, T_GRASS);   // Balcon Est Nord (arbre sacré)
+    fillRect(g, 30, 22, 32, 23, T_GRASS);   // Balcon Est Sud (arbre pourpre)
+    fillRect(g, 6, 27, 9, 29, T_GRASS);     // Îlot SO Nord (arbre sacré)
+    fillRect(g, 3, 32, 5, 33, T_GRASS);     // Îlot SO Sud (fleurs & champignons)
+
+    // Chaussées & ponts de cristal orthogonaux larges et symétriques (largeur 3)
     drawPath(g, [[19, 31], [19, 1]], 3, T_PATH, true);
     drawPath(g, [[6, 19], [32, 19]], 3, T_PATH, true);
     drawPath(g, [[22, 6], [30, 6], [30, 1]], 3, T_PATH, true);
-    drawPath(g, [[30, 10], [30, 19]], 3, T_PATH, true);
-    drawPath(g, [[15, 31], [7, 31]], 2, T_PATH, true);
-    fillRect(g, 17, 17, 21, 21, T_PATH);
+    drawPath(g, [[30, 8], [30, 19]], 3, T_PATH, true);
+    drawPath(g, [[15, 31], [7, 31]], 3, T_PATH, true);
+    fillRect(g, 17, 17, 21, 21, T_PATH);    // Sanctuaire central 5×5
     cleanHazardSpecks(g);
 
     placeAstralPortal(g, passages, { id: "s_portal_z7_z5", x: Z7_S_TO_Z5.x, y: Z7_S_TO_Z5.y, approachDy: -1, target: 5, dir: "prev", label: "🌺 Portail : Jardins Suspendus", destX: 20, destY: 8, destDir: "down" });
@@ -167,18 +169,30 @@
 
     const lm = sanitizeLandmarks(g, {
       bridges: collectBridgeSpans(g, "crystal"),
-      runeCircles: [{ x: 19, y: 18, r: 46, style: "gold" }],
+      runeCircles: [{ x: 19, y: 19, r: 54, style: "gold" }],
       stairs: [box(29, 3, 31, 5, { style: "astral" })],
-      pillars: pts(15, 16, 23, 16, 15, 22, 23, 22, 16, 4, 22, 4, 27, 4, 33, 4),
-      obelisks: pts(13, 16, 25, 22),
-      statues: tk([[16, 3, "celestial"], [22, 3, "celestial"]]),
-      trees: tk([[33, 15, "golden"], [33, 23, "dojo_blue"], [16, 24, "golden"], [23, 24, "dojo_blue"], [7, 27, "golden"]]),
-      crystals: pts(13, 22, 34, 17, 27, 8),
-      braziers: pts(16, 18, 22, 18, 17, 29, 21, 29, 4, 17, 4, 21, 17, 3, 21, 3, 28, 3, 32, 3),
-      lanterns: pts(14, 20, 24, 20, 31, 17, 31, 21),
-      banners: pts(16, 14, 22, 14, 16, 23, 22, 23, 28, 7, 32, 7),
-      props: tk([[14, 21, "astral_urn"], [23, 17, "celestial_sundial"], [17, 24, "star_shard"]]),
-      signs: [{ x: 22, y: 24, text: "N : Pont de l'Éther · NE : Vestibule" }]
+      // Colonnes symétriques (zéro pilier devant campSpot 15,21 ni devant les statues !)
+      pillars: pts(16, 15, 22, 15, 16, 23, 22, 23, 14, 3, 24, 3, 27, 2, 33, 2),
+      obelisks: pts(13, 16, 25, 16),
+      // Statues angéliques solaires encadrant le pont Nord vers Z8
+      statues: tk([[16, 2, "solar"], [22, 2, "solar"]]),
+      // Arbres complets ancrés STRICTEMENT sur les parterres d'herbe (zéro wt_amb !)
+      trees: tk([[33, 16, "dojo_blue"], [31, 22, "purple"], [8, 28, "dojo_blue"]]),
+      crystals: pts(26, 7, 34, 7, 14, 7, 24, 7),
+      // Brasiers symétriques : cour, 4 coins portail S, 4 coins portail O, sorties N/NE
+      braziers: pts(
+        17, 17, 21, 17, 17, 21, 21, 21,
+        17, 29, 21, 29, 17, 33, 21, 33,
+        4, 17, 8, 17, 4, 21, 8, 21,
+        17, 3, 21, 3, 28, 3, 32, 3
+      ),
+      // Vrais lampadaires dorés sur socle (hors T_PATH pour ne pas être filtrés !)
+      lanterns: pts(13, 21, 25, 21, 15, 33, 23, 33, 34, 18),
+      // Bannières solaires sur mâts dorés parfaitement alignées
+      banners: pts(16, 13, 22, 13, 15, 29, 23, 29, 16, 7, 22, 7, 28, 7, 32, 7),
+      // Mobilier sacré équilibré autour du bivouac solaire & du cadran solaire Est
+      props: tk([[14, 22, "astral_urn"], [23, 21, "celestial_sundial"], [24, 24, "star_shard"], [9, 32, "star_shard"]]),
+      signs: [{ x: 21, y: 24, text: "N : Pont de l'Éther · NE : Vestibule" }]
     }, [...passages, ...chests, ...pois, campSpot, { x: startX, y: startY }]);
     clearGrassUnderDecors(g, lm, chests, pois, [campSpot, { x: startX, y: startY }]);
 
