@@ -299,7 +299,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     ensurePassage(g, passages, { id: "r_z0_to_z1", axis: "x", x: Z0_N_TO_Z1.x, y: Z0_N_TO_Z1.y, approachDy: 1, target: 1, dir: "next", kind: "stair_up", label: "⚙️ Cour des Automates", destX: Z1_S_TO_Z0.x, destY: Z1_S_TO_Z0.y - 2, destDir: "up" });
     ensurePassage(g, passages, { id: "r_z0_to_z2", axis: "y", x: Z0_E_TO_Z2.x, y: Z0_E_TO_Z2.y, approachDx: -1, target: 2, dir: "next", kind: "bridge", label: "🌉 Aqueduc Solaire", destX: Z2_WS_TO_Z0.x + 2, destY: Z2_WS_TO_Z0.y, destDir: "right" });
     const chests = [], pois = [];
-    placeChest(chests, 7, 9); placeChest(chests, 32, 10); placeChest(chests, 29, 28);
+    placeChest(chests, 7, 9); placeChest(chests, 33, 8); placeChest(chests, 29, 28);
     placePoi(pois, 14, 28, "stele"); placePoi(pois, 30, 15, "shrine");
 
     return makeResult(0, g, 20, 35, {
@@ -345,11 +345,11 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         trees: [
           { x: 6, y: 8 }, { x: 10, y: 8 }, { x: 6, y: 16 }, { x: 13, y: 15 },
-          { x: 31, y: 8 }, { x: 34, y: 11 }, { x: 24, y: 27 }, { x: 15, y: 26 }
+          { x: 31, y: 8 }, { x: 34, y: 12 }, { x: 24, y: 27 }, { x: 15, y: 26 }
         ],
         props: [
           { x: 12, y: 26, kind: "crate_ruin" }, { x: 13, y: 28, kind: "bench" },
-          { x: 25, y: 26, kind: "gear_heap" },  { x: 30, y: 13, kind: "fountain" },
+          { x: 25, y: 26, kind: "gear_heap" },  { x: 33, y: 10, kind: "fountain" },
           { x: 15, y: 12, kind: "monolith" },   { x: 26, y: 18, kind: "bench" }
         ],
         signs: [{ x: 22, y: 28, text: "N : Cour des Automates · E : Aqueduc Solaire" }]
@@ -490,7 +490,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 24, 17, 2.1, 1.5, T_GRASS);
     fillEllipse(g, 33, 21, 2.2, 1.6, T_GRASS);
     fillEllipse(g, 32, 7, 2.0, 1.4, T_GRASS);
-    g[16][7] = T_FLOOR; g[17][4] = T_FLOOR; g[18][23] = T_FLOOR;
+    g[16][7] = T_FLOOR; g[17][4] = T_FLOOR; g[17][22] = T_FLOOR; g[18][23] = T_FLOOR;
     // Chaussées cérémonielles & 6 ponts droits de calcaire/laiton (zéro croisement)
     drawPath(g, [[1, 28], [20, 28], [20, 20]], 3, T_PATH, true);             // Pont Sud (x=11..14, y=27..29)
     drawPath(g, [[1, 14], [20, 14], [20, 20]], 3, T_PATH, true);             // Pont Ouest (x=11..14, y=13..15)
@@ -521,7 +521,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     for (let fx = 2; fx <= 9; fx++) fences.push({ x: fx, y: 25 });
     for (let fx = 2; fx <= 9; fx++) fences.push({ x: fx, y: 19 });
     for (let fx = 23; fx <= 26; fx++) fences.push({ x: fx, y: 29 });
-    for (let fy = 17; fy <= 25; fy++) fences.push({ x: 15, y: fy });
+    for (let fy = 17; fy <= 23; fy++) fences.push({ x: 15, y: fy });
     for (let fx = 30; fx <= 33; fx++) fences.push({ x: fx, y: 32 });
 
     return makeResult(2, g, 5, 28, {
@@ -539,8 +539,26 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 18, y0: 35, x1: 22, y1: 38, kind: "south" }
         ],
         aqueductArches: [
-          { x0: 17, y0: 24, x1: 23, y1: 25, leftPier: { x0: 17, y0: 24, x1: 18, y1: 25 }, rightPier: { x0: 22, y0: 24, x1: 23, y1: 25 }, style: "main" },
-          { x0: 10, y0: 3, x1: 16, y1: 4, leftPier: { x0: 10, y0: 3, x1: 11, y1: 4 }, rightPier: { x0: 15, y0: 3, x1: 16, y1: 4 }, style: "cloitre" }
+          {
+            x0: 17, y0: 24, x1: 23, y1: 25,
+            leftPier: { x0: 17, y0: 24, x1: 18, y1: 25 },
+            rightPier: { x0: 22, y0: 24, x1: 23, y1: 25 },
+            spanX0: 14, spanX1: 27,
+            leftSource: { kind: "intake_pier", x0: 12, x1: 13 },
+            rightOutfall: { x: 27, dropPx: 44 },
+            supportPiers: [],
+            style: "main"
+          },
+          {
+            x0: 10, y0: 3, x1: 16, y1: 4,
+            leftPier: { x0: 10, y0: 3, x1: 11, y1: 4 },
+            rightPier: { x0: 15, y0: 3, x1: 16, y1: 4 },
+            spanX0: 5, spanX1: 19,
+            leftSource: { kind: "tower_joint", x: 5 },
+            rightOutfall: { x: 19, dropPx: 38 },
+            supportPiers: [{ x: 7, inWater: true }],
+            style: "cloitre"
+          }
         ],
         sluicePlaza: { x: 20, y: 20, r: 3.1 },
         stairs: [{ x0: 28, y0: 3, x1: 30, y1: 5, style: "ivory" }],
@@ -558,7 +576,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 29.0, y: 15.5, r: 1.35, speed: 0.70, dir: 1 }
         ],
         submergedGears: [
-          { x: 12.5, y: 22.0, r: 1.30 },
+          { x: 12.5, y: 20.0, r: 1.30 },
           { x: 20.0, y: 32.0, r: 1.55 }
         ],
         cascades: [
@@ -573,7 +591,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 26, y: 19 }, { x: 26, y: 23 }, { x: 30, y: 19 }, { x: 30, y: 23 },
           { x: 27, y: 4 },  { x: 31, y: 4 }
         ],
-        brokenColumns: [{ x: 3, y: 34 }, { x: 3, y: 11 }, { x: 17, y: 2 }, { x: 34, y: 2 }],
+        brokenColumns: [{ x: 3, y: 34 }, { x: 3, y: 11 }, { x: 17, y: 1 }, { x: 34, y: 2 }],
         statues: [
           { x: 17, y: 19, kind: "solar_automaton" }, { x: 23, y: 19, kind: "solar_automaton" },
           { x: 27, y: 2, kind: "solar_automaton" },  { x: 31, y: 2, kind: "solar_automaton" }
@@ -588,12 +606,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         banners: [
           { x: 4, y: 26, color: "sun" }, { x: 4, y: 18, color: "emerald" },
-          { x: 16, y: 23, color: "emerald" }, { x: 24, y: 23, color: "sun" },
+          { x: 16, y: 22, color: "emerald" }, { x: 24, y: 22, color: "sun" },
           { x: 25, y: 2, color: "sun" }, { x: 36, y: 25, color: "emerald" }
         ],
         trees: [
           { x: 2, y: 32 }, { x: 9, y: 34 }, { x: 2, y: 16 }, { x: 8, y: 11 },
-          { x: 16, y: 28 }, { x: 26, y: 26 }, { x: 26, y: 15 }, { x: 9, y: 2 },
+          { x: 16, y: 28 }, { x: 26, y: 26 }, { x: 26, y: 15 }, { x: 8, y: 5 },
           { x: 24, y: 2 }, { x: 35, y: 8 }, { x: 37, y: 24 }, { x: 31, y: 31 }
         ],
         props: [

@@ -12,6 +12,7 @@
 
   // Source de vérité unique : toujours 32px (WE.TILE_PX vaut 36 par héritage UI)
   const T = (window.MapEngine && window.MapEngine.Config && window.MapEngine.Config.TILE_PX) || 32;
+  const T_FLOOR = WE.T_FLOOR !== undefined ? WE.T_FLOOR : 0;
   const T_HAZARD = WE.T_HAZARD !== undefined ? WE.T_HAZARD : 4;
   const T_BRIDGE = WE.T_BRIDGE !== undefined ? WE.T_BRIDGE : 5;
   const T_PATH = WE.T_PATH !== undefined ? WE.T_PATH : 1;
@@ -272,7 +273,7 @@
 
   function drawGroundDecal(ctx, sx, sy, r, c, tile, rc, th) {
     const s = rc && rc.session, t = (rc && rc.t) || 0, lm = s && s.landmarks;
-    if (lm && lm.sluicePlaza && isPathTile(tile)) drawSluicePlazaInTile(ctx, sx, sy, r, c, t, lm.sluicePlaza);
+    if (lm && lm.sluicePlaza && (tile === T_FLOOR || isPathTile(tile))) drawSluicePlazaInTile(ctx, sx, sy, r, c, t, lm.sluicePlaza);
     void th;
     return false;
   }
@@ -620,68 +621,267 @@
     return false;
   }
 
-  /* === 9. ARCHES SURPLOMBANTES IRRIGUÉES (POSÉES SOLIDEMENT SUR LEURS PILIERS) === */
+  /* === 9. ARCHES SURPLOMBANTES IRRIGUÉES (SOURCES, PILES, VOÛTES & DÉVERSOIRS) === */
+  function drawAqueductSupportPier(ctx, px, ay, ah, pierBot, inWater, t, seed) {
+    const pw = T, top = ay + ah - 2, ph = Math.max(8, pierBot - top);
+    ctx.save(); ctx.beginPath(); ctx.rect(px, top, pw, ph); ctx.clip();
+    for (let py = top, k = 0; py < pierBot; py += T, k++) {
+      if (!spr(ctx, (k & 1) ? "r7.w_wall_f0" : "r7.w_wall_b1", px, py, pw, T)) fr(ctx, P.ivory, px, py, pw, T);
+    }
+    fr(ctx, "rgba(255,244,218,0.16)", px, top, pw, ph);
+    if (inWater) fr(ctx, "rgba(18,108,128,0.30)", px, pierBot - 9, pw, 9);
+    ctx.restore();
+    // Arêtes pierre & chapiteau laiton sous l'architrave
+    fr(ctx, P.ivoryHi, px, top, 2, ph);
+    fr(ctx, P.ivorySh, px + pw - 3, top, 3, ph);
+    fr(ctx, P.brDk, px - 1, top, pw + 2, 3);
+    fr(ctx, P.brLt, px, top + 1, pw, 1);
+    if (inWater) {
+      const p = osc(t, 3.0, seed || 0);
+      fr(ctx, P.ivorySh, px, pierBot - 2, pw, 2);
+      ctx.strokeStyle = `rgba(218,252,255,${(0.45 + 0.25 * p).toFixed(2)})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(px + pw * 0.5, pierBot + 1, 18 + p * 2.5, 4.2 + p * 0.8, 0, 0, 6.2832);
+      ctx.stroke();
+      el(ctx, `rgba(168,240,247,${(0.28 + 0.16 * p).toFixed(2)})`, px + pw * 0.5, pierBot + 1, 16, 2.5);
+    }
+  }
+
+  function drawAqueductIntakePier(ctx, src, ay, pierBot, camX, t) {
+    const ix0 = src.x0 * T - camX, iw = (src.x1 - src.x0 + 1) * T;
+    const itop = ay - 8, ih = Math.max(24, pierBot - itop);
+    const cx = ix0 + iw * 0.5, p = osc(t, 2.6, 0.7);
+    // Reflet & clapotis à la ligne d'eau
+    el(ctx, "rgba(10,48,60,0.34)", cx, pierBot + 3, iw * 0.56, 7);
+    ctx.strokeStyle = `rgba(218,252,255,${(0.48 + 0.24 * p).toFixed(2)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(cx, pierBot + 1, iw * 0.54 + p * 2.5, 5.2, 0, 0, 6.2832); ctx.stroke();
+    // Maçonnerie de la tour de prise d'eau
+    ctx.save(); ctx.beginPath(); ctx.rect(ix0, itop, iw, ih); ctx.clip();
+    for (let ty = itop; ty < pierBot; ty += T) {
+      for (let tx = ix0; tx < ix0 + iw; tx += T) {
+        const ki = ((Math.round((tx - ix0) / T) + Math.round((ty - itop) / T)) % 3);
+        if (!spr(ctx, ty < itop + 32 ? "r7.w_wall_b" + ki : "r7.w_wall_f" + ki, tx, ty, T, T)) fr(ctx, P.ivory, tx, ty, T, T);
+      }
+    }
+    fr(ctx, "rgba(255,244,218,0.16)", ix0, itop, iw, ih);
+    fr(ctx, "rgba(18,108,128,0.32)", ix0, pierBot - 10, iw, 10);
+    ctx.restore();
+    // Pilastres propres gauche/droite & corniche laiton
+    drawCleanPilaster(ctx, ix0 + 2, itop + 20, 14, ih - 22, "L");
+    drawCleanPilaster(ctx, ix0 + iw - 16, itop + 20, 14, ih - 22, "R");
+    fr(ctx, P.ivorySh, ix0, itop, iw, 4);
+    fr(ctx, P.ivoryHi, ix0, itop, iw, 2);
+    fr(ctx, P.ivorySh, ix0, itop, 3, ih);
+    fr(ctx, P.ivorySh, ix0 + iw - 3, itop, 3, ih);
+    fr(ctx, P.ivorySh, ix0, pierBot - 2, iw, 2);
+    // Bassin réservoir turquoise au sommet, relié à droite au canal de l'aqueduc
+    const wk = watKey(t), bY = itop + 4, bH = 20;
+    ctx.save(); ctx.beginPath(); ctx.rect(ix0 + 6, bY, iw - 6, bH); ctx.clip();
+    for (let wx = ix0; wx < ix0 + iw; wx += T) {
+      if (!spr(ctx, wk, wx, bY - 4, T, T)) fr(ctx, P.wat, wx, bY, T, bH);
+    }
+    fr(ctx, `rgba(210,250,255,${(0.30 + 0.24 * p).toFixed(2)})`, ix0 + 10, bY + 3, iw - 18, 3);
+    fr(ctx, "rgba(168,240,247,0.44)", ix0 + iw - 14, bY + 9, 14, 10);
+    ctx.restore();
+    fr(ctx, P.brDk, ix0 + 5, bY - 1, iw - 5, 2);
+    fr(ctx, P.brDk, ix0 + 5, bY + bH, iw - 5, 2);
+    fr(ctx, P.brLt, ix0 + 5, bY + bH + 1, iw - 5, 1);
+    // Grille de pompage en bas de la façade Sud (eau aspirée depuis le canal)
+    const gy = pierBot - 30;
+    ctx.save(); ctx.beginPath(); ctx.rect(cx - 18, gy + 4, 36, 26); ctx.clip();
+    spr(ctx, wk, cx - 18, gy, 36, 30);
+    fr(ctx, `rgba(182,248,255,${(0.36 + 0.24 * p).toFixed(2)})`, cx - 10, gy + 10 - p * 3, 4, 20);
+    fr(ctx, `rgba(255,255,255,${(0.34 + 0.20 * p).toFixed(2)})`, cx + 4, gy + 12 - p * 2, 3, 18);
+    ctx.restore();
+    sprClean(ctx, "r7.cgrate_w_1", cx - 22, gy, 44, 30);
+    drawGlow(ctx, cx, bY + 8, 28 + p * 4, "66,198,217", 0.14 + 0.06 * p);
+  }
+
+  function drawAqueductTowerJoint(ctx, src, ay, camX, t) {
+    const jx = src.x * T - camX - 6, p = osc(t, 2.8, 1.1);
+    // Collier de jonction laiton & pierre scellé dans le mur Est du château d'eau
+    fr(ctx, P.ivorySh, jx, ay - 2, 12, 40);
+    fr(ctx, P.ivoryHi, jx + 2, ay, 8, 36);
+    fr(ctx, P.brDk, jx - 1, ay - 3, 14, 3);
+    fr(ctx, P.brDk, jx - 1, ay + 35, 14, 3);
+    fr(ctx, P.brLt, jx, ay - 2, 12, 1);
+    // Embouchure sombre & flux turquoise sortant de la tour vers le canal
+    fr(ctx, "rgba(8,36,52,0.58)", jx + 3, ay + 4, 6, 13);
+    ctx.save(); ctx.beginPath(); ctx.rect(jx + 4, ay + 5, 12, 11); ctx.clip();
+    spr(ctx, watKey(t), jx + 2, ay - 2, T, T);
+    fr(ctx, `rgba(220,252,255,${(0.45 + 0.30 * p).toFixed(2)})`, jx + 4, ay + 7, 10, 3);
+    fr(ctx, "rgba(255,255,255,0.65)", jx + 5, ay + 10, 8, 2);
+    ctx.restore();
+    drawGlow(ctx, jx + 7, ay + 10, 18 + p * 3, "66,198,217", 0.16 + 0.07 * p);
+  }
+
+  function drawAqueductOutfall(ctx, out, ay, camX, t) {
+    const ox = out.x * T - camX + 12, dropPx = out.dropPx || 40;
+    const lipY = ay + 6, lipH = 12, wk = watKey(t), p = osc(t, 3.6, out.x * 0.5);
+    const flow = ((t || 0) * 48) % T, impactY = lipY + 6 + dropPx;
+    // Bec-déversoir en pierre & laiton débordant vers l'Est au-dessus du canal
+    fr(ctx, P.ivorySh, ox, ay + 2, 18, 22);
+    fr(ctx, P.ivoryHi, ox, ay + 2, 16, 18);
+    fr(ctx, P.brDk, ox, lipY - 2, 20, 2);
+    fr(ctx, P.brLt, ox, lipY - 1, 19, 1);
+    fr(ctx, P.brDk, ox, lipY + lipH, 20, 3);
+    fr(ctx, P.brLt, ox, lipY + lipH + 1, 18, 1);
+    // Eau débordant par la lèvre du canal
+    ctx.save(); ctx.beginPath(); ctx.rect(ox, lipY, 19, lipH); ctx.clip();
+    spr(ctx, wk, ox - 4 + ((t || 0) * 28) % T - T, lipY - 6, T, T);
+    spr(ctx, wk, ox - 4 + ((t || 0) * 28) % T, lipY - 6, T, T);
+    fr(ctx, "rgba(255,255,255,0.45)", ox, lipY + 2, 18, 2);
+    ctx.restore();
+    // Colonne de cascade animée tombant dans le canal
+    const colX = ox + 10, colW = 14, colY = lipY + 4;
+    ctx.save(); ctx.beginPath(); ctx.rect(colX, colY, colW, dropPx + 2); ctx.clip();
+    for (let cy0 = colY - T + flow; cy0 < colY + dropPx + T; cy0 += T) {
+      if (!spr(ctx, wk, colX - 8, cy0, T, T)) fr(ctx, P.wat, colX, cy0, colW, T);
+    }
+    fr(ctx, "rgba(38,184,210,0.32)", colX, colY, colW, dropPx + 2);
+    fr(ctx, "rgba(8,56,74,0.30)", colX, colY, 2, dropPx + 2);
+    fr(ctx, "rgba(8,56,74,0.28)", colX + colW - 2, colY, 2, dropPx + 2);
+    // Filets verticaux d'écume scintillante
+    for (let k = 0; k < 3; k++) {
+      const fx = colX + 3 + k * 4;
+      const fyOff = (flow + k * 11) % Math.max(12, dropPx);
+      fr(ctx, "rgba(210,252,255,0.62)", fx, colY, 1.5, dropPx);
+      fr(ctx, "rgba(255,255,255,0.92)", fx, colY + fyOff, 2, Math.min(10, colY + dropPx - (colY + fyOff)));
+    }
+    ctx.restore();
+    // Crête bouillonnante à la lèvre & éclaboussures à l'impact
+    el(ctx, "rgba(236,253,255,0.88)", colX + colW * 0.5, colY + 2, 7.5, 2.8);
+    ctx.strokeStyle = `rgba(220,252,255,${(0.45 + 0.25 * p).toFixed(2)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(colX + colW * 0.5, impactY, 13 + p * 5, 4.8 + p * 1.4, 0, 0, 6.2832);
+    ctx.stroke();
+    el(ctx, `rgba(196,250,255,${(0.55 + 0.22 * p).toFixed(2)})`, colX + colW * 0.5, impactY, 10 + p * 2, 4.2);
+    el(ctx, "rgba(255,255,255,0.84)", colX + colW * 0.5, impactY - 1, 6.5, 2.4);
+    drawGlow(ctx, colX + colW * 0.5, impactY, 26 + p * 4, "168,240,247", 0.16 + 0.06 * p);
+  }
+
   function drawAqueductArch(ctx, ar, camX, camY, t, viewW) {
-    const x0 = ar.x0 * T - camX, x1 = (ar.x1 + 1) * T - camX, pw = x1 - x0;
-    // Posée à ras du sommet des piles (ar.y0 * T - 20) — zéro flottement !
-    const ay = ar.y0 * T - camY - 18, ah = 36, cx = (x0 + x1) * 0.5;
-    if (x1 < -40 || x0 > (viewW || 448) + 40) return;
-    const spanX0 = (ar.leftPier.x1 + 1) * T - camX, spanX1 = ar.rightPier.x0 * T - camX;
-    // Ombre douce au sol sous la voûte ouverte
-    fr(ctx, "rgba(62,50,34,0.22)", spanX0, ay + ah + 26, spanX1 - spanX0, 12);
-    // Architrave continue en vraies tuiles calcaire ivoire
-    for (let tx = x0, i = 0; tx < x1; tx += T, i++) {
-      const tw = Math.min(T, x1 - tx);
+    const mainX0 = ar.x0 * T - camX, mainX1 = (ar.x1 + 1) * T - camX, mainCx = (mainX0 + mainX1) * 0.5;
+    const spanTile0 = ar.spanX0 !== undefined ? ar.spanX0 : ar.x0;
+    const spanTile1 = ar.spanX1 !== undefined ? (ar.spanX1 + 1) : (ar.x1 + 1);
+    const fullX0 = spanTile0 * T - camX - (ar.leftSource ? 6 : 0);
+    const fullX1 = ar.rightOutfall ? (ar.rightOutfall.x * T + 22 - camX) : (spanTile1 * T - camX);
+    const fullW = fullX1 - fullX0;
+    // Posée à ras du sommet des piles (ar.y0 * T - 18) — zéro flottement !
+    const ay = ar.y0 * T - camY - 18, ah = 36, pierBot = (ar.y1 + 1) * T - camY;
+    if (fullX1 + 48 < -40 || fullX0 - 80 > (viewW || 448) + 40) return;
+
+    // 1. Source hydraulique gauche (tour de prise d'eau en canal), piles intermédiaires & pile du déversoir
+    if (ar.leftSource && ar.leftSource.kind === "intake_pier") {
+      drawAqueductIntakePier(ctx, ar.leftSource, ay, pierBot, camX, t);
+    }
+    if (ar.supportPiers && ar.supportPiers.length) {
+      for (let i = 0; i < ar.supportPiers.length; i++) {
+        const sp = ar.supportPiers[i];
+        drawAqueductSupportPier(ctx, sp.x * T - camX, ay, ah, pierBot, Boolean(sp.inWater), t, i * 1.3);
+      }
+    }
+    if (ar.rightOutfall) {
+      drawAqueductSupportPier(ctx, ar.rightOutfall.x * T - camX, ay, ah, pierBot, true, t, 2.1);
+    }
+
+    // 2. Portées ouvertes : ombres au sol/eau & voussoirs sculptés aux deux épaules
+    const obstacles = [
+      [ar.leftPier.x0, ar.leftPier.x1 + 1],
+      [ar.rightPier.x0, ar.rightPier.x1 + 1]
+    ];
+    if (ar.supportPiers) {
+      for (let i = 0; i < ar.supportPiers.length; i++) {
+        obstacles.push([ar.supportPiers[i].x, ar.supportPiers[i].x + 1]);
+      }
+    }
+    obstacles.sort((a, b) => a[0] - b[0]);
+    const endTile = ar.rightOutfall ? ar.rightOutfall.x : spanTile1;
+    let cur = spanTile0;
+    const openSpans = [];
+    for (let i = 0; i < obstacles.length; i++) {
+      const [ox0, ox1] = obstacles[i];
+      if (ox0 > cur) openSpans.push([cur, ox0]);
+      if (ox1 > cur) cur = ox1;
+    }
+    if (endTile > cur) openSpans.push([cur, endTile]);
+    for (let i = 0; i < openSpans.length; i++) {
+      const sx0 = openSpans[i][0] * T - camX, sx1 = openSpans[i][1] * T - camX;
+      if (sx1 - sx0 < 8) continue;
+      fr(ctx, "rgba(62,50,34,0.22)", sx0, ay + ah + 26, sx1 - sx0, 12);
+      const archR = Math.min(14, Math.floor((sx1 - sx0) * 0.28));
+      [sx0, sx1].forEach((ex, side) => {
+        const sgn = side === 0 ? 1 : -1;
+        ctx.fillStyle = P.ivoryDk;
+        ctx.beginPath();
+        ctx.moveTo(ex, ay + ah);
+        ctx.lineTo(ex + sgn * archR, ay + ah);
+        ctx.arcTo(ex, ay + ah, ex, ay + ah + archR, archR);
+        ctx.lineTo(ex, ay + ah + archR);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = P.ivorySh; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+    }
+
+    // 3. Architrave continue en vraies tuiles calcaire ivoire sur toute la portée
+    const visX0 = Math.max(fullX0, -T), visX1 = Math.min(fullX1, (viewW || 448) + T);
+    const startIdx = Math.max(0, Math.floor((visX0 - fullX0) / T));
+    for (let i = startIdx; ; i++) {
+      const tx = fullX0 + i * T;
+      if (tx >= fullX1 || tx > visX1) break;
+      const tw = Math.min(T, fullX1 - tx);
       ctx.save(); ctx.beginPath(); ctx.rect(tx, ay, tw, ah); ctx.clip();
       spr(ctx, "r7.w_wall_f" + (i % 3), tx, ay + 8, T, 28);
       spr(ctx, "r7.w_ramp_t", tx, ay - 2, T, 14);
       ctx.restore();
     }
-    fr(ctx, "rgba(255,244,218,0.16)", x0, ay, pw, ah);
-    // Voussoirs sculptés en écoinçon aux deux épaules de l'ouverture centrale
-    const archR = 14;
-    [spanX0, spanX1].forEach((ex, side) => {
-      const sgn = side === 0 ? 1 : -1;
-      ctx.fillStyle = P.ivoryDk;
-      ctx.beginPath();
-      ctx.moveTo(ex, ay + ah);
-      ctx.lineTo(ex + sgn * archR, ay + ah);
-      ctx.arcTo(ex, ay + ah, ex, ay + ah + archR, archR);
-      ctx.lineTo(ex, ay + ah + archR);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = P.ivorySh; ctx.lineWidth = 1.5; ctx.stroke();
-    });
-    // Canal d'eau turquoise animé en vraies tuiles au sommet de l'aqueduc
+    fr(ctx, "rgba(255,244,218,0.16)", fullX0, ay, fullW, ah);
+
+    // 4. Canal d'eau turquoise animé (écoulement gauche -> droite vers le déversoir)
     const chY = ay + 5, chH = 11, wk = watKey(t), flow = ((t || 0) * 28) % T;
-    fr(ctx, P.brDk, x0 + 2, chY - 1, pw - 4, chH + 2);
-    ctx.save(); ctx.beginPath(); ctx.rect(x0 + 2, chY, pw - 4, chH); ctx.clip();
-    for (let wx = x0 + 2 - T + flow; wx < x1; wx += T) {
+    const chL = ar.leftSource ? fullX0 : fullX0 + 2;
+    const chR = ar.rightOutfall ? fullX1 : fullX1 - 2;
+    fr(ctx, P.brDk, chL, chY - 1, chR - chL, chH + 2);
+    ctx.save(); ctx.beginPath(); ctx.rect(chL, chY, chR - chL, chH); ctx.clip();
+    for (let wx = chL - T + flow; wx < chR; wx += T) {
       if (!spr(ctx, wk, wx, chY - 8, T, T)) fr(ctx, P.wat, wx, chY, T, chH);
     }
-    fr(ctx, "rgba(255,255,255,0.30)", x0 + 2, chY + 2, pw - 4, 2);
+    fr(ctx, "rgba(255,255,255,0.30)", chL, chY + 2, chR - chL, 2);
     ctx.restore();
-    // Filets laiton & pierre de finition (bords gauche/droit propres)
-    fr(ctx, P.brLt, x0, ay, pw, 2);
-    fr(ctx, P.brHi, x0, ay, pw, 1);
-    fr(ctx, P.br, x0, ay + ah - 3, pw, 2);
-    fr(ctx, P.ivorySh, x0, ay + ah - 1, pw, 2);
-    fr(ctx, P.ivorySh, x0, ay, 2, ah);
-    fr(ctx, P.ivorySh, x1 - 2, ay, 2, ah);
-    // Clé de voûte centrale : blason sculpté net posé sous le canal + petit cabochon turquoise serti
+
+    // 5. Filets laiton & pierre de finition
+    fr(ctx, P.brLt, fullX0, ay, fullW, 2);
+    fr(ctx, P.brHi, fullX0, ay, fullW, 1);
+    fr(ctx, P.br, fullX0, ay + ah - 3, fullW, 2);
+    fr(ctx, P.ivorySh, fullX0, ay + ah - 1, fullW, 2);
+    if (!ar.leftSource) fr(ctx, P.ivorySh, fullX0, ay, 2, ah);
+    if (!ar.rightOutfall) fr(ctx, P.ivorySh, fullX1 - 2, ay, 2, ah);
+
+    // 6. Clé de voûte centrale & lierre sur les piles principales
     const p = osc(t, 2.0, ar.style === "cloitre" ? 1.2 : 0);
-    fr(ctx, P.brDk, cx - 12, ay + 15, 24, 20);
-    fr(ctx, P.brLt, cx - 11, ay + 16, 22, 18);
-    if (!sprClean(ctx, "r7.crest_w_0", cx - 8, ay + 17, 16, 16)) el(ctx, P.ivoryHi, cx, ay + 25, 7, 7);
-    el(ctx, P.brDk, cx, ay + 16, 3.3, 3.3);
-    el(ctx, `rgba(66,214,234,${(0.78 + 0.22 * p).toFixed(2)})`, cx, ay + 16, 2.1, 2.1);
-    drawGlow(ctx, cx, ay + 16, 32 + p * 5, "66,198,217", 0.13 + 0.05 * p);
-    // Guirlandes discrètes de lierre émeraude sur les pilastres extérieurs & fines gouttelettes
-    [x0 + 8, x1 - 26].forEach((vx, i) => {
+    fr(ctx, P.brDk, mainCx - 12, ay + 15, 24, 20);
+    fr(ctx, P.brLt, mainCx - 11, ay + 16, 22, 18);
+    if (!sprClean(ctx, "r7.crest_w_0", mainCx - 8, ay + 17, 16, 16)) el(ctx, P.ivoryHi, mainCx, ay + 25, 7, 7);
+    el(ctx, P.brDk, mainCx, ay + 16, 3.3, 3.3);
+    el(ctx, `rgba(66,214,234,${(0.78 + 0.22 * p).toFixed(2)})`, mainCx, ay + 16, 2.1, 2.1);
+    drawGlow(ctx, mainCx, ay + 16, 32 + p * 5, "66,198,217", 0.13 + 0.05 * p);
+    [mainX0 + 8, mainX1 - 26].forEach((vx, i) => {
       sprClean(ctx, i & 1 ? "r7.em_vine_d" : "r7.em_vine_l", vx, ay + ah - 4, 18, 22);
       const dy = ((t || 0) * 20 + i * 9) % 16;
       ctx.fillStyle = `rgba(168,240,247,${(1 - dy / 16).toFixed(2)})`;
       ctx.fillRect(Math.round(vx + 8), Math.round(ay + ah + 14 + dy), 2, 3);
     });
+
+    // 7. Collier de raccord sur tour (gauche) & déversoir à cascade (droite)
+    if (ar.leftSource && ar.leftSource.kind === "tower_joint") {
+      drawAqueductTowerJoint(ctx, ar.leftSource, ay, camX, t);
+    }
+    if (ar.rightOutfall) {
+      drawAqueductOutfall(ctx, ar.rightOutfall, ay, camX, t);
+    }
   }
 
   /* === 10. AMBIANCE : ARCHES, HALOS & EMBRUNS IRISÉS === */
@@ -692,7 +892,13 @@
     const cx = rc.camX || 0, cy = rc.camY || 0, t = rc.t || 0;
     const p = osc(t, 2.1, 0.4);
     if (lm && lm.aqueductArches) {
-      for (let i = 0; i < lm.aqueductArches.length; i++) drawAqueductArch(ctx, lm.aqueductArches[i], cx, cy, t, w);
+      for (let i = 0; i < lm.aqueductArches.length; i++) {
+        const ar = lm.aqueductArches[i];
+        drawAqueductArch(ctx, ar, cx, cy, t, w);
+        if (ar.rightOutfall) {
+          drawGlow(ctx, (ar.rightOutfall.x + 0.9) * T - cx, (ar.y0 + 0.8) * T - cy + (ar.rightOutfall.dropPx || 40) * 0.5, 42 + p * 5, "168,240,247", 0.11 + 0.04 * p);
+        }
+      }
     }
     if (lm && lm.waterhouse) {
       const b = lm.waterhouse;
