@@ -450,26 +450,58 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   /* === Z2 — BOSQUET D'AZUR (40×40, Île 1 Forêt Bleue) === */
   function buildZ2() {
     const g = createGrid(SIZES[2], T_HAZARD), passages = [], chests = [], pois = [];
-    // Archipel de 5 îlots organiques de forêt bleue flottant dans les étoiles
-    fillEllipse(g, 7, 28, 5.8, 5.0, T_FLOOR);   // SO (depuis Z0)
-    fillEllipse(g, 7, 13, 5.8, 4.8, T_FLOOR);   // NO (depuis Z1)
-    fillEllipse(g, 20, 20, 6.8, 6.2, T_FLOOR);  // Centre (bivouac astral)
-    fillEllipse(g, 13, 6, 5.2, 4.2, T_FLOOR);   // N (vers Z3)
-    fillEllipse(g, 31, 7, 5.6, 4.6, T_FLOOR);   // NE (portail astral vers Z5 Île 2)
-    fillEllipse(g, 32, 26, 5.6, 5.2, T_FLOOR);  // SE (îlot trésor)
-    // Clairières de haute herbe bleue lumineuse
-    fillEllipse(g, 6, 30, 2.2, 1.7, T_GRASS);
-    fillEllipse(g, 20, 24, 2.2, 1.6, T_GRASS);
-    fillEllipse(g, 32, 27, 2.2, 1.8, T_GRASS);
-    fillEllipse(g, 15, 5, 2.0, 1.5, T_GRASS);
-    // Ponts de cristal reliant les 5 îlots + sorties Z0, Z1, Z3
-    drawPath(g, [[1, 28], [16, 28], [16, 20]], 3, T_PATH, true);
-    drawPath(g, [[1, 13], [16, 13], [16, 20]], 3, T_PATH, true);
-    drawPath(g, [[13, 1], [13, 13]], 3, T_PATH, true);
-    drawPath(g, [[20, 20], [32, 20], [32, 26]], 3, T_PATH, true);
-    drawPath(g, [[31, 7], [31, 20]], 3, T_PATH, true);
-    drawPath(g, [[16, 6], [28, 6]], 2, T_PATH, true);
+    // 6 îlots flottants harmonieux en forêt bleue (sans pics solitaires)
+    fillEllipse(g, 7, 28, 5.6, 4.6, T_FLOOR);   // SO (depuis Z0)
+    fillEllipse(g, 7, 13, 5.6, 4.6, T_FLOOR);   // NO (depuis Z1)
+    fillEllipse(g, 20, 20, 6.6, 5.8, T_FLOOR);  // Centre (clairière astrale)
+    fillEllipse(g, 13, 6, 5.3, 3.9, T_FLOOR);   // N (vers Z3)
+    fillEllipse(g, 31, 7, 5.6, 4.5, T_FLOOR);   // NE (portail astral vers Z5 Île 2)
+    fillEllipse(g, 32, 26, 5.6, 4.6, T_FLOOR);  // SE (îlot trésor)
+    // Culées propres pour que TOUS les ponts T_BRIDGE soient 100 % droits et rectangulaires
+    fillRect(g, 15, 12, 16, 17, T_FLOOR);       // Promenade NO ↔ Centre
+    fillRect(g, 15, 23, 16, 29, T_FLOOR);       // Promenade SO ↔ Centre
+    fillRect(g, 30, 19, 32, 22, T_FLOOR);       // Belvédère Est (carrefour NE / SE / Centre)
+    // Allées en marbre argent-bleu sur les îlots + parvis du camp et du portail NE
+    fillRect(g, 2, 27, 12, 29, T_PATH);
+    fillRect(g, 2, 12, 12, 14, T_PATH);
+    fillRect(g, 12, 2, 14, 12, T_PATH);
+    fillRect(g, 15, 5, 17, 7, T_PATH);          // Départ pont N → NE
+    fillRect(g, 15, 12, 16, 29, T_PATH);        // Promenade Ouest de l'îlot central
+    fillRect(g, 17, 17, 23, 23, T_PATH);        // Place centrale 7×7 (clairière astrale)
+    fillRect(g, 17, 19, 26, 21, T_PATH);        // Allée centrale Est
+    fillRect(g, 30, 19, 32, 26, T_PATH);        // Allée Belvédère Est → îlot SE
+    fillRect(g, 26, 5, 28, 7, T_PATH);          // Arrivée pont N → NE
+    fillRect(g, 29, 5, 33, 9, T_PATH);          // Socle 5×5 du portail astral NE
+    fillRect(g, 30, 10, 32, 11, T_PATH);        // Accès Sud du portail NE
+    // 5 ponts de cristal strictement rectangulaires (zéro L-shape)
+    fillRect(g, 13, 12, 14, 14, T_BRIDGE);      // Pont NO ↔ Centre
+    fillRect(g, 13, 27, 14, 29, T_BRIDGE);      // Pont SO ↔ Centre
+    fillRect(g, 18, 5, 25, 7, T_BRIDGE);        // Pont N ↔ NE
+    fillRect(g, 27, 19, 29, 21, T_BRIDGE);      // Pont Centre ↔ Belvédère Est
+    fillRect(g, 30, 12, 32, 18, T_BRIDGE);      // Pont Belvédère Est ↔ Portail NE
+    // Élimine les pics solitaires de 1 case en bordure d'îlot
+    for (let pass = 0; pass < 3; pass++) {
+      const toH = [];
+      for (let y = 1; y < 39; y++) for (let x = 1; x < 39; x++) {
+        if (g[y][x] !== T_FLOOR) continue;
+        const isL = (tx, ty) => inB(g, tx, ty, 0) && g[ty][tx] !== T_HAZARD && g[ty][tx] !== T_WALL;
+        if ((isL(x, y - 1) ? 1 : 0) + (isL(x, y + 1) ? 1 : 0) + (isL(x - 1, y) ? 1 : 0) + (isL(x + 1, y) ? 1 : 0) <= 1) toH.push([x, y]);
+      }
+      if (!toH.length) break;
+      for (const [x, y] of toH) g[y][x] = T_HAZARD;
+    }
     cleanHazardSpecks(g);
+    // Clairières de haute herbe bleue lumineuse (STRICTEMENT loin des dalles, ponts et décors)
+    fillEllipse(g, 5.5, 30.8, 1.8, 1.1, T_GRASS);
+    fillEllipse(g, 8.8, 30.8, 1.5, 1.0, T_GRASS);
+    fillEllipse(g, 5.5, 15.6, 1.5, 1.0, T_GRASS);
+    fillEllipse(g, 31.8, 29.0, 2.0, 1.2, T_GRASS);
+    fillEllipse(g, 9.8, 6.8, 1.2, 1.1, T_GRASS);
+    // Garde l'herbe hors des allées, du socle portail et de la place centrale
+    for (let y = 1; y < 39; y++) for (let x = 1; x < 39; x++) {
+      if (g[y][x] !== T_GRASS) continue;
+      if ((x >= 16 && x <= 24 && y >= 16 && y <= 24) || (x >= 28 && x <= 34 && y >= 4 && y <= 10)) g[y][x] = T_FLOOR;
+    }
 
     ensurePassage(g, passages, { id: "s_z2_to_z0", axis: "y", x: Z2_WS_TO_Z0.x, y: Z2_WS_TO_Z0.y, approachDx: 1, target: 0, dir: "prev", kind: "bridge", label: "🌅 Parvis de l'Aube", destX: Z0_E_TO_Z2.x - 2, destY: Z0_E_TO_Z2.y, destDir: "left" });
     ensurePassage(g, passages, { id: "s_z2_to_z1", axis: "y", x: Z2_WN_TO_Z1.x, y: Z2_WN_TO_Z1.y, approachDx: 1, target: 1, dir: "prev", kind: "bridge", label: "🏛️ Allée des Colonnes", destX: Z1_E_TO_Z2.x - 2, destY: Z1_E_TO_Z2.y, destDir: "left" });
@@ -483,22 +515,35 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const lm = sanitizeLandmarks(g, {
       bridges: collectBridgeSpans(g, "crystal"),
-      runeCircles: [{ x: 20, y: 16, r: 38, style: "cyan" }],
+      runeCircles: [
+        { x: 20, y: 20, r: 54, style: "cyan" },
+        { x: 31, y: 7, r: 52, style: "violet" }
+      ],
       trees: tk([
-        [4, 25, "dojo_blue"], [10, 31, "dojo_blue"], [4, 10, "dojo_blue"], [10, 16, "dojo_blue"],
-        [15, 17, "dojo_blue"], [24, 17, "dojo_blue"], [24, 23, "dojo_blue"],
-        [29, 29, "dojo_blue"], [35, 23, "dojo_blue"], [27, 9, "dojo_blue"], [34, 9, "golden"], [16, 3, "dojo_blue"]
+        [4, 25, "bt_blue"], [10, 31, "dojo_blue"], [4, 10, "bt_purp"], [10, 16, "dojo_blue"],
+        [15, 3, "bt_blue"], [10, 9, "dojo_blue"],
+        [19, 15, "bt_blue"], [24, 16, "bt_purp"], [24, 24, "bt_blue"], [19, 25, "dojo_blue"],
+        [29, 28, "bt_blue"], [35, 23, "bt_purp"], [35, 27, "dojo_blue"],
+        [27, 9, "dojo_blue"], [35, 9, "bt_purp"]
       ]),
-      crystals: pts(18, 15, 22, 24, 29, 24, 27, 5),
+      crystals: pts(17, 15, 25, 22, 29, 24, 27, 4),
       pillars: pts(11, 3, 15, 3, 29, 4, 33, 4),
-      braziers: pts(19, 18, 21, 18, 29, 9, 33, 9),
-      lanterns: pts(5, 26, 5, 15, 29, 21),
-      banners: pts(18, 20, 22, 20),
-      props: tk([[19, 22, "astral_urn"], [21, 22, "star_shard"], [30, 27, "glow_mushroom"], [7, 25, "glow_mushroom"], [7, 15, "glow_mushroom"]]),
+      braziers: pts(18, 18, 22, 18, 29, 9, 33, 9),
+      lanterns: pts(5, 26, 9, 26, 5, 11, 9, 11, 29, 23, 33, 23),
+      banners: pts(17, 17, 23, 17),
+      props: tk([
+        [18, 22, "astral_urn"], [22, 22, "star_shard"],
+        [30, 27, "glow_mushroom"], [34, 25, "purp_mushroom"],
+        [7, 25, "glow_mushroom"], [7, 15, "purp_mushroom"],
+        [9, 4, "glow_mushroom"], [25, 18, "glow_mushroom"]
+      ]),
       signs: [{ x: 18, y: 24, text: "N : Degrés · NE : Portail Jardins (Île 2)" }]
     }, [...passages, ...chests, ...pois, campSpot, { x: startX, y: startY }]);
 
     clearGrassUnderDecors(g, lm, chests, pois, [campSpot]);
+    // Sécurité absolue : zéro herbe sur la place centrale 7×7, le socle portail NE 5×5 et leurs bordures
+    for (let y = 17; y <= 23; y++) for (let x = 17; x <= 23; x++) if (g[y][x] === T_GRASS) g[y][x] = T_FLOOR;
+    for (let y = 5; y <= 9; y++) for (let x = 29; x <= 33; x++) if (g[y][x] === T_GRASS) g[y][x] = T_FLOOR;
 
     return makeResult(2, g, startX, startY, {
       campSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 1, sectorProgress: 0.22, landmarks: lm
