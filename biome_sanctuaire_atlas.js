@@ -132,14 +132,18 @@ function build(){
     chest_pg_c:[27,14],chest_pg_o:[27,15]
   });
   p(fb,{
-    bmush_md_0:[0,304,16,32],bmush_md_1:[32,304,32,32],
-    bmush_t_0:[192,400,16,32],bmush_t_1:[224,400,16,32],
-    pmush_md_0:[256,48,16,32],
+    bmush_md_0:[0,304,32,32],bmush_md_1:[32,304,32,32],
+    bmush_t_0:[192,400,32,32],bmush_t_1:[224,400,32,48],
+    bmush_tall_a:[192,400,32,32],bmush_tall_b:[224,400,32,48],
+    bmush_grp_a:[192,448,32,48],bmush_grp_b:[224,448,32,48],
+    pmush_md_0:[256,48,32,32],
     b_house_1:[64,272,96,96],b_house_2:[160,272,96,96],p_house_1:[320,16,96,96]
   });
 
   // 6. fdr_castle (512x384, 32x24, SHARED) — marbre chaud/doré (w) & azur/argent (s)
   var rc=d.fdr_castle;
+  b3(rc,"cfloor_w",0,7);b3(rc,"cfloor_s",16,7);
+  b3(rc,"cframe_w",3,7,1);b3(rc,"cframe_s",19,7,1);
   rw(rc,"cf_w",7,0,5);rw(rc,"cf_s",23,0,5);
   rw(rc,"crest_w",10,11,5);rw(rc,"crest_s",26,11,5);
   rw(rc,"crest_w2",10,12,5);rw(rc,"crest_s2",26,12,5);
@@ -168,7 +172,7 @@ function build(){
     ef["s8.wt_blue_"+ei]=[ec,432,48,64];
   }
   rw(ef,"amush_s",16,2,4);
-  p(ef,{amush_md:[256,48,16,32],amb_house:[320,16,96,96]});
+  p(ef,{amush_md:[256,48,32,32],amb_house:[320,16,96,96]});
 
   // 8. fdr_enchanted_grounds (384x192, 24x12, SHARED) — herbes dorées/émeraude & allées sable chaud
   var eg=d.fdr_enchanted_grounds;
@@ -201,7 +205,8 @@ function build(){
     obs_plant_0:[256,160,16,24],obs_plant_1:[272,160,16,24],
     obs_stool_t:[256,192,16,24],obs_vanity:[384,192,32,24],
     obs_bed_s:[384,160,16,24],obs_bed_d:[400,160,32,24],
-    obs_throne_c:[0,368,32,16],obs_throne_g:[64,368,32,16],obs_throne_r:[128,368,32,16],obs_throne_d:[192,368,32,16]
+    obs_throne_c:[0,368,32,16],obs_throne_g:[64,368,32,16],obs_throne_r:[128,368,32,16],obs_throne_d:[192,368,32,16],
+    obs_stair_d:[704,192,32,32],obs_stair_u:[736,192,32,32]
   });
 
   // 10. fdr_water (384x384, 24x24, SHARED) — bassins étoilés/miroir (colonnes numérotées 1..8 exclues)
