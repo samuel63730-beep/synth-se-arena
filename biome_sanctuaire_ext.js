@@ -399,6 +399,7 @@
     placeChest(chests, 4, 5);
     placeChest(chests, 17, 5, { rare: true });
     placePoi(pois, 10, 6, "stele");
+    placePoi(pois, 16, 18, "shrine");
 
     const astralSphere = { x: 10, y: 10, x0: 10, y0: 10, x1: 11, y1: 11, style: "orrery" };
     const bookshelves = [
