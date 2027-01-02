@@ -324,7 +324,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x0: 33, y0: 19, x1: 35, y1: 21, orient: "h" }
         ],
         stairs: [{ x0: 19, y0: 5, x1: 21, y1: 7, style: "ivory" }],
-        submergedGears: [{ x: 34, y: 16.5, r: 1.25 }, { x: 34, y: 23.5, r: 1.1 }],
+        submergedGears: [{ x: 34, y: 16, r: 1.05 }, { x: 33, y: 24, r: 1.05 }],
         pillars: [
           { x: 16, y: 16 }, { x: 24, y: 16 }, { x: 16, y: 22 }, { x: 24, y: 22 },
           { x: 17, y: 7 },  { x: 23, y: 7 },  { x: 32, y: 18 }, { x: 32, y: 22 }
@@ -554,13 +554,12 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
         ],
         waterwheels: [
           { x: 7.5, y: 22.0, r: 1.45, speed: 0.72, dir: 1 },
-          { x: 20.0, y: 10.8, r: 1.25, speed: 0.65, dir: -1 },
-          { x: 28.5, y: 16.0, r: 1.35, speed: 0.70, dir: 1 }
+          { x: 20.0, y: 11.0, r: 1.10, speed: 0.65, dir: -1 },
+          { x: 29.0, y: 15.5, r: 1.35, speed: 0.70, dir: 1 }
         ],
         submergedGears: [
-          { x: 12.5, y: 22.0, r: 1.4 },
-          { x: 20.0, y: 31.8, r: 1.55 },
-          { x: 29.0, y: 27.0, r: 1.35 }
+          { x: 12.5, y: 22.0, r: 1.30 },
+          { x: 20.0, y: 32.0, r: 1.55 }
         ],
         cascades: [
           { x0: 2, x1: 3, y0: 6, y1: 7 },
@@ -697,7 +696,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 29.0, y: 15.0, r: 1.1 }, { x: 29.5, y: 24.5, r: 1.15 }
         ],
         poolSpouts: [{ x: 10, y: 13 }, { x: 13, y: 13 }, { x: 27, y: 13 }, { x: 30, y: 13 }],
-        submergedGears: [{ x: 12.8, y: 23.0, r: 1.1 }, { x: 28.2, y: 21.6, r: 1.15 }],
+        submergedGears: [],
         cryptEntries: [{ x: 1, y: 20, dir: "W", style: "solar_crypt" }],
         stairs: [{ x0: 19, y0: 4, x1: 21, y1: 6, style: "ivory" }],
         bridges: [
@@ -831,8 +830,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
           { x: 24, y: 13 }, { x: 29, y: 13 }
         ],
         submergedGears: [
-          { x: 9.0, y: 11.5, r: 1.15 }, { x: 7.5, y: 25.5, r: 1.25 },
-          { x: 13.0, y: 25.5, r: 1.15 }, { x: 29.0, y: 17.0, r: 1.4 }
+          { x: 9.0, y: 11.0, r: 1.05 }, { x: 7.0, y: 25.5, r: 1.05 },
+          { x: 13.0, y: 25.5, r: 1.05 }, { x: 29.0, y: 17.0, r: 1.05 }
         ],
         sarcophagi: [
           { x: 14, y: 16, orient: "v" }, { x: 22, y: 16, orient: "v" },
