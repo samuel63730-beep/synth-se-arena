@@ -545,7 +545,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
             rightPier: { x0: 22, y0: 24, x1: 23, y1: 25 },
             spanX0: 14, spanX1: 27,
             leftSource: { kind: "intake_pier", x0: 12, x1: 13 },
-            rightOutfall: { x: 27, dropPx: 44 },
+            rightOutfall: { x: 27, waterMarginPx: 2 },
             supportPiers: [],
             style: "main"
           },
@@ -555,7 +555,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
             rightPier: { x0: 15, y0: 3, x1: 16, y1: 4 },
             spanX0: 5, spanX1: 19,
             leftSource: { kind: "tower_joint", x: 5 },
-            rightOutfall: { x: 19, dropPx: 38 },
+            rightOutfall: { x: 19, waterMarginPx: 6 },
             supportPiers: [{ x: 7, inWater: true }],
             style: "cloitre"
           }

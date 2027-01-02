@@ -701,12 +701,16 @@
 
   function drawAqueductTowerJoint(ctx, src, ay, camX, t) {
     const jx = src.x * T - camX - 6, p = osc(t, 2.8, 1.1);
-    // Collier de jonction laiton & pierre scellé dans le mur Est du château d'eau
+    // Collier de jonction laiton & pierre chaude scellé dans le mur Est du château d'eau
     fr(ctx, P.ivorySh, jx, ay - 2, 12, 40);
-    fr(ctx, P.ivoryHi, jx + 2, ay, 8, 36);
+    fr(ctx, P.ivoryDk, jx + 1, ay, 10, 36);
+    fr(ctx, P.ivory, jx + 3, ay + 1, 6, 34);
     fr(ctx, P.brDk, jx - 1, ay - 3, 14, 3);
-    fr(ctx, P.brDk, jx - 1, ay + 35, 14, 3);
     fr(ctx, P.brLt, jx, ay - 2, 12, 1);
+    fr(ctx, P.brDk, jx - 1, ay + 35, 14, 3);
+    fr(ctx, P.brLt, jx, ay + 36, 12, 1);
+    fr(ctx, P.brDk, jx + 10, ay, 2, 36);
+    fr(ctx, P.brLt, jx + 10, ay + 1, 1, 34);
     // Embouchure sombre & flux turquoise sortant de la tour vers le canal
     fr(ctx, "rgba(8,36,52,0.58)", jx + 3, ay + 4, 6, 13);
     ctx.save(); ctx.beginPath(); ctx.rect(jx + 4, ay + 5, 12, 11); ctx.clip();
@@ -717,11 +721,15 @@
     drawGlow(ctx, jx + 7, ay + 10, 18 + p * 3, "66,198,217", 0.16 + 0.07 * p);
   }
 
-  function drawAqueductOutfall(ctx, out, ay, camX, t) {
-    const ox = out.x * T - camX + 12, dropPx = out.dropPx || 40;
+  function drawAqueductOutfall(ctx, out, ay, pierBot, camX, t) {
+    const pierRight = out.x * T - camX + T;
+    const ox = pierRight - 4;
     const lipY = ay + 6, lipH = 12, wk = watKey(t), p = osc(t, 3.6, out.x * 0.5);
-    const flow = ((t || 0) * 48) % T, impactY = lipY + 6 + dropPx;
-    // Bec-déversoir en pierre & laiton débordant vers l'Est au-dessus du canal
+    const flow = ((t || 0) * 48) % T;
+    const colX = pierRight + 2, colW = 14, colY = lipY + 4;
+    const impactY = Math.max(colY + 24, pierBot - (out.waterMarginPx || 4));
+    const dropPx = impactY - colY;
+    // Bec-déversoir en pierre & laiton débordant vers l'Est hors du pilier au-dessus du canal
     fr(ctx, P.ivorySh, ox, ay + 2, 18, 22);
     fr(ctx, P.ivoryHi, ox, ay + 2, 16, 18);
     fr(ctx, P.brDk, ox, lipY - 2, 20, 2);
@@ -734,8 +742,7 @@
     spr(ctx, wk, ox - 4 + ((t || 0) * 28) % T, lipY - 6, T, T);
     fr(ctx, "rgba(255,255,255,0.45)", ox, lipY + 2, 18, 2);
     ctx.restore();
-    // Colonne de cascade animée tombant dans le canal
-    const colX = ox + 10, colW = 14, colY = lipY + 4;
+    // Colonne de cascade animée tombant entièrement hors du pilier dans l'eau libre
     ctx.save(); ctx.beginPath(); ctx.rect(colX, colY, colW, dropPx + 2); ctx.clip();
     for (let cy0 = colY - T + flow; cy0 < colY + dropPx + T; cy0 += T) {
       if (!spr(ctx, wk, colX - 8, cy0, T, T)) fr(ctx, P.wat, colX, cy0, colW, T);
@@ -751,7 +758,7 @@
       fr(ctx, "rgba(255,255,255,0.92)", fx, colY + fyOff, 2, Math.min(10, colY + dropPx - (colY + fyOff)));
     }
     ctx.restore();
-    // Crête bouillonnante à la lèvre & éclaboussures à l'impact
+    // Crête bouillonnante à la lèvre & éclaboussures à la ligne d'eau
     el(ctx, "rgba(236,253,255,0.88)", colX + colW * 0.5, colY + 2, 7.5, 2.8);
     ctx.strokeStyle = `rgba(220,252,255,${(0.45 + 0.25 * p).toFixed(2)})`;
     ctx.lineWidth = 1.5;
@@ -768,11 +775,11 @@
     const spanTile0 = ar.spanX0 !== undefined ? ar.spanX0 : ar.x0;
     const spanTile1 = ar.spanX1 !== undefined ? (ar.spanX1 + 1) : (ar.x1 + 1);
     const fullX0 = spanTile0 * T - camX - (ar.leftSource ? 6 : 0);
-    const fullX1 = ar.rightOutfall ? (ar.rightOutfall.x * T + 22 - camX) : (spanTile1 * T - camX);
+    const fullX1 = ar.rightOutfall ? (ar.rightOutfall.x * T + T - camX) : (spanTile1 * T - camX);
     const fullW = fullX1 - fullX0;
     // Posée à ras du sommet des piles (ar.y0 * T - 18) — zéro flottement !
     const ay = ar.y0 * T - camY - 18, ah = 36, pierBot = (ar.y1 + 1) * T - camY;
-    if (fullX1 + 48 < -40 || fullX0 - 80 > (viewW || 448) + 40) return;
+    if (fullX1 + 64 < -40 || fullX0 - 80 > (viewW || 448) + 40) return;
 
     // 1. Source hydraulique gauche (tour de prise d'eau en canal), piles intermédiaires & pile du déversoir
     if (ar.leftSource && ar.leftSource.kind === "intake_pier") {
@@ -880,7 +887,7 @@
       drawAqueductTowerJoint(ctx, ar.leftSource, ay, camX, t);
     }
     if (ar.rightOutfall) {
-      drawAqueductOutfall(ctx, ar.rightOutfall, ay, camX, t);
+      drawAqueductOutfall(ctx, ar.rightOutfall, ay, pierBot, camX, t);
     }
   }
 
@@ -896,7 +903,7 @@
         const ar = lm.aqueductArches[i];
         drawAqueductArch(ctx, ar, cx, cy, t, w);
         if (ar.rightOutfall) {
-          drawGlow(ctx, (ar.rightOutfall.x + 0.9) * T - cx, (ar.y0 + 0.8) * T - cy + (ar.rightOutfall.dropPx || 40) * 0.5, 42 + p * 5, "168,240,247", 0.11 + 0.04 * p);
+          drawGlow(ctx, (ar.rightOutfall.x + 1.28) * T - cx, (ar.y1 + 0.5) * T - cy, 42 + p * 5, "168,240,247", 0.11 + 0.04 * p);
         }
       }
     }
