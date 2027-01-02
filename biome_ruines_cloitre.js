@@ -277,11 +277,8 @@
     el(ctx, "rgba(62,54,34,0.28)", cx, cy + 2, rPx + 2, rPx + 2);
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
     el(ctx, "#e4dcc4", cx, cy, rPx, rPx);
-    const ox0 = Math.floor((cx - rPx) / T) * T, oy0 = Math.floor((cy - rPx) / T) * T;
     ctx.globalAlpha = 0.28;
-    for (let py = oy0; py < cy + rPx; py += T) {
-      for (let px = ox0; px < cx + rPx; px += T) spr(ctx, "r7.sol_light_c", px, py, T, T);
-    }
+    spr(ctx, "r7.sol_light_c", sx, sy, T, T);
     ctx.globalAlpha = 1;
     el(ctx, "rgba(226,242,226,0.20)", cx, cy, rPx, rPx);
     el(ctx, "rgba(176,208,186,0.28)", cx, cy, rPx * 0.84, rPx * 0.84);
@@ -402,11 +399,8 @@
     el(ctx, "rgba(62,54,34,0.24)", cx, cy + 1.5, rPx + 1, rPx + 1);
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
     el(ctx, "#ece5d0", cx, cy, rPx, rPx);
-    const ox0 = Math.floor((cx - rPx) / T) * T, oy0 = Math.floor((cy - rPx) / T) * T;
     ctx.globalAlpha = 0.24;
-    for (let py = oy0; py < cy + rPx; py += T) {
-      for (let px = ox0; px < cx + rPx; px += T) spr(ctx, "r7.sol_light_c", px, py, T, T);
-    }
+    spr(ctx, "r7.sol_light_c", sx, sy, T, T);
     ctx.globalAlpha = 1;
     el(ctx, "rgba(232,250,236,0.28)", cx, cy, rPx, rPx);
     ctx.restore();

@@ -57,11 +57,8 @@
     el(ctx, "rgba(72,56,36,0.28)", cx, cy + 2, rPx + 2, rPx + 2);
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
     el(ctx, "#ece3cd", cx, cy, rPx, rPx);
-    const ox0 = Math.floor((cx - rPx) / T) * T, oy0 = Math.floor((cy - rPx) / T) * T;
     ctx.globalAlpha = 0.28;
-    for (let py = oy0; py < cy + rPx; py += T) {
-      for (let px = ox0; px < cx + rPx; px += T) spr(ctx, "r7.sol_light_c", px, py, T, T);
-    }
+    spr(ctx, "r7.sol_light_c", sx, sy, T, T);
     ctx.globalAlpha = 1;
     el(ctx, "rgba(255,248,224,0.34)", cx, cy, rPx, rPx);
     // Couronnes concentriques pierre dorée & calcaire
@@ -182,10 +179,9 @@
       drawGlow(ctx, cx, cy, rPx * 0.75, "66,198,217", 0.14);
       // Mosaïque propre floor_grate_0 (16×16 non étirée)
       ctx.globalAlpha = 0.58;
-      const gx0 = Math.floor((cx - rPx) / 16) * 16, gy0 = Math.floor((cy - rPx) / 16) * 16;
-      for (let py = gy0; py < cy + rPx; py += 16) {
-        for (let px = gx0; px < cx + rPx; px += 16) {
-          sprClean(ctx, "r7.floor_grate_0", px, py, 16, 16);
+      for (let oy = 0; oy < T; oy += 16) {
+        for (let ox = 0; ox < T; ox += 16) {
+          sprClean(ctx, "r7.floor_grate_0", sx + ox, sy + oy, 16, 16);
         }
       }
       ctx.globalAlpha = 1;

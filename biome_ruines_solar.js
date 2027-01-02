@@ -476,11 +476,8 @@
     el(ctx, "rgba(72,56,36,0.28)", cx, cy + 2, rPx + 2, rPx + 2);
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
     el(ctx, "#ece3cd", cx, cy, rPx, rPx);
-    const ox0 = Math.floor((cx - rPx) / T) * T, oy0 = Math.floor((cy - rPx) / T) * T;
     ctx.globalAlpha = 0.26;
-    for (let py = oy0; py < cy + rPx; py += T) {
-      for (let px = ox0; px < cx + rPx; px += T) sprT(ctx, "r7.sol_light_c", px, py, SOLAR_PAL.ivoryHi);
-    }
+    sprT(ctx, "r7.sol_light_c", sx, sy, SOLAR_PAL.ivoryHi);
     ctx.globalAlpha = 1;
     el(ctx, "rgba(255,248,224,0.34)", cx, cy, rPx, rPx);
     // Couronne de pierre dorée concentrique

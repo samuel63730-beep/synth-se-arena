@@ -298,12 +298,11 @@
     }
     // Grille de sol symétrique sombre (remplace clk_grid asymétrique)
     ctx.globalAlpha = 0.36;
-    const gx0 = Math.floor(cx - rPx), gy0 = Math.floor(cy - rPx);
-    for (let gy = gy0; gy < cx + rPx + 24; gy += 24) {
-      for (let gx = gx0; gx < cx + rPx + 24; gx += 24) {
-        if (!sprClean(ctx, "r7.floor_grate_0", gx, gy, 24, 24)) {
+    for (let oy = 0; oy < T; oy += 16) {
+      for (let ox = 0; ox < T; ox += 16) {
+        if (!sprClean(ctx, "r7.floor_grate_0", sx + ox, sy + oy, 16, 16)) {
           ctx.strokeStyle = "#162026"; ctx.lineWidth = 1.5;
-          ctx.strokeRect(gx + 0.5, gy + 0.5, 23, 23);
+          ctx.strokeRect(sx + ox + 0.5, sy + oy + 0.5, 15, 15);
         }
       }
     }

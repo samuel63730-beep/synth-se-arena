@@ -212,12 +212,7 @@
     // Ombre périphérique douce + disque calcaire en dalles natives sol_light_c (zéro flou)
     el(ctx, "rgba(72,58,38,0.22)", cx, cy + 2, rPx + 2, rPx + 2);
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
-    const ox0 = Math.floor((cx - rPx) / T) * T, oy0 = Math.floor((cy - rPx) / T) * T;
-    for (let py = oy0; py < cy + rPx; py += T) {
-      for (let px = ox0; px < cx + rPx; px += T) {
-        if (!spr(ctx, "r7.sol_light_c", px, py, T, T)) fr(ctx, P.ivoryHi, px, py, T, T);
-      }
-    }
+    if (!spr(ctx, "r7.sol_light_c", sx, sy, T, T)) fr(ctx, P.ivoryHi, sx, sy, T, T);
     fr(ctx, "rgba(255,248,224,0.16)", cx - rPx, cy - rPx, rPx * 2, rPx * 2);
     ctx.restore();
     // Double anneau laiton & bordure calcaire ciselée

@@ -226,11 +226,8 @@
     el(ctx, "rgba(68,54,36,0.28)", cx, cy + 2, rPx + 2, rPx + 2);
     ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rPx, 0, 6.2832); ctx.clip();
     el(ctx, "#ece3cd", cx, cy, rPx, rPx);
-    const ox0 = Math.floor((cx - rPx) / T) * T, oy0 = Math.floor((cy - rPx) / T) * T;
     ctx.globalAlpha = 0.34;
-    for (let py = oy0; py < cy + rPx; py += T) {
-      for (let px = ox0; px < cx + rPx; px += T) spr(ctx, "r7.sol_light_c", px, py, T, T);
-    }
+    spr(ctx, "r7.sol_light_c", sx, sy, T, T);
     ctx.globalAlpha = 1;
     el(ctx, "rgba(255,248,224,0.28)", cx, cy, rPx, rPx);
     el(ctx, "rgba(208,186,142,0.34)", cx, cy, rPx * 0.72, rPx * 0.72);
