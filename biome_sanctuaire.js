@@ -560,17 +560,23 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 6, 20, 4.8, 5.4, T_FLOOR);   // Aile Ouest (vers Z4)
     fillEllipse(g, 34, 20, 4.8, 5.4, T_FLOOR);  // Aile Est (vers Z5)
     fillEllipse(g, 20, 7, 11.8, 4.8, T_FLOOR);  // Terrasse haute Nord (vers Z6)
-    // Touches de flore
-    fillEllipse(g, 10, 32, 2.2, 1.7, T_GRASS);
-    fillEllipse(g, 28, 32, 2.2, 1.7, T_GRASS);
-    fillEllipse(g, 14, 7, 2.0, 1.5, T_GRASS);
-    fillEllipse(g, 26, 7, 2.0, 1.5, T_GRASS);
-    // Quatre ponts de cristal cardinaux + liaisons diagonales
+    // Touches de flore (parterres symétriques dégagés des allées et décors)
+    fillRect(g, 13, 7, 15, 8, T_GRASS);
+    fillRect(g, 25, 7, 27, 8, T_GRASS);
+    fillRect(g, 14, 30, 16, 30, T_GRASS);
+    fillRect(g, 24, 30, 26, 30, T_GRASS);
+    fillRect(g, 32, 16, 34, 17, T_GRASS);
+    fillRect(g, 32, 23, 34, 24, T_GRASS);
+    // Quatre ponts de cristal cardinaux + liaisons latérales symétriques
     drawPath(g, [[20, 38], [20, 1]], 3, T_PATH, true);
     drawPath(g, [[1, 20], [38, 20]], 3, T_PATH, true);
     drawPath(g, [[31, 38], [31, 33], [20, 33]], 3, T_PATH, true);
     drawPath(g, [[6, 25], [6, 32], [13, 32]], 2, T_PATH, true);
-    drawPath(g, [[34, 25], [34, 32], [27, 32]], 2, T_PATH, true);
+    drawPath(g, [[33, 25], [33, 32], [27, 32]], 2, T_PATH, true);
+    // Paliers propres aux pieds des 2 passerelles latérales (zéro coin en escalier)
+    g[31][6] = T_PATH; g[31][7] = T_PATH;
+    g[31][33] = T_PATH; g[31][34] = T_PATH;
+    g[32][34] = T_PATH;
     cleanHazardSpecks(g);
 
     ensurePassage(g, passages, { id: "s_z3_to_z1", axis: "x", x: Z3_S_TO_Z1.x, y: Z3_S_TO_Z1.y, approachDy: -1, target: 1, dir: "prev", kind: "bridge", label: "🏛️ Allée des Colonnes", destX: Z1_N_TO_Z3.x, destY: Z1_N_TO_Z3.y + 2, destDir: "down" });
@@ -589,13 +595,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       runeCircles: [{ x: 20, y: 20, r: 52, style: "gold" }],
       stairs: [box(19, 3, 21, 5, { style: "astral" }), box(19, 9, 21, 11, { style: "astral" }), box(19, 29, 21, 31, { style: "astral" })],
       pillars: pts(16, 16, 24, 16, 16, 24, 24, 24, 16, 5, 24, 5, 16, 35, 24, 35),
-      obelisks: pts(12, 31, 27, 30, 12, 9, 28, 9),
+      obelisks: pts(12, 31, 28, 31, 12, 9, 28, 9),
       statues: tk([[17, 10, "celestial"], [23, 10, "celestial"]]),
-      trees: tk([[4, 17, "dojo_blue"], [36, 17, "golden"], [10, 34, "golden"]]),
-      crystals: pts(15, 18, 25, 22, 4, 23, 36, 23),
+      trees: tk([[4, 17, "dojo_blue"], [36, 17, "dojo_blue"], [10, 34, "dojo_blue"]]),
+      crystals: pts(15, 18, 25, 18, 15, 22, 25, 22, 4, 23, 36, 23),
       braziers: pts(17, 17, 23, 17, 17, 23, 23, 23, 18, 6, 22, 6, 4, 18, 36, 18),
       banners: pts(18, 31, 22, 31, 18, 8, 22, 8),
-      props: tk([[14, 35, "astral_urn"], [27, 5, "celestial_sundial"]]),
+      props: tk([[14, 35, "astral_urn"], [26, 35, "astral_urn"], [13, 5, "astral_urn"], [27, 5, "celestial_sundial"]]),
       signs: [{ x: 23, y: 34, text: "O : Voûtes · E : Jardins · N : Bassin Miroir" }]
     }, [...passages, ...chests, ...pois, minibossSpot, guardianChestSpot, { x: startX, y: startY }]);
     clearGrassUnderDecors(g, lm, chests, pois, [minibossSpot, guardianChestSpot, { x: startX, y: startY }]);
