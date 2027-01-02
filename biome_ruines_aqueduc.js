@@ -133,9 +133,14 @@
         fr(ctx, `rgba(255,255,255,${(0.84 * edgeFade).toFixed(2)})`, sx + x, sy + off, 2, Math.min(9, T - off));
         if (off + 9 > T) fr(ctx, `rgba(255,255,255,${(0.76 * edgeFade).toFixed(2)})`, sx + x, sy, 2, off + 9 - T);
       }
-      // Crête de chute en haut : ombre d'arête + bouillons arrondis
+      // Crête de chute en haut : ombre de surplomb marquée + bouillons arrondis
       if (isTop) {
-        fr(ctx, "rgba(8,46,60,0.36)", sx, sy, T, 3);
+        const crestGrad = ctx.createLinearGradient(0, sy, 0, sy + 7);
+        crestGrad.addColorStop(0, "rgba(6,34,48,0.62)");
+        crestGrad.addColorStop(0.65, "rgba(8,46,60,0.28)");
+        crestGrad.addColorStop(1, "rgba(8,46,60,0.0)");
+        ctx.fillStyle = crestGrad;
+        ctx.fillRect(sx, sy, T, 7);
         fr(ctx, "rgba(255,255,255,0.82)", sx, sy + 2, T, 3);
         for (let bx = 3; bx < T - 2; bx += 7) {
           el(ctx, "#e8fcff", sx + bx + 2, sy + 6 + Math.round(Math.sin((t || 0) * 5.2 + bx) * 1.2), 3.6, 2.2);
@@ -179,6 +184,249 @@
     }
   }
 
+  /* === 2b. PILIERS & ÉPERONS DE HAUTEUR SOUS LES BÂTIMENTS À CASCADES (v83r) === */
+  function getCascadePierSpecs(lm) {
+    if (!lm || !lm.cascades || !lm.cascades.length) return [];
+    const specs = [];
+    for (let i = 0; i < lm.cascades.length; i++) {
+      const cs = lm.cascades[i];
+      let matched = false;
+      if (lm.spillwayPiers) {
+        for (let j = 0; j < lm.spillwayPiers.length; j++) {
+          const sp = lm.spillwayPiers[j];
+          if (sp.kind === "east" && sp.y1 === cs.y0 - 1 && sp.x0 === cs.x0 - 1 && sp.x1 === cs.x1 + 1) {
+            specs.push({
+              kind: "spillway", leftX: sp.x0, rightX: sp.x1, y0: cs.y0, y1: cs.y1,
+              centerCutwaterPx: (cs.x0 + cs.x1 + 1) * 0.5 * T, cutwaterW: 10,
+              pilOffL: 2, pilOffR: T - 18, pilW: 16, hasArchHeader: false
+            });
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (!matched && lm.intakeTower) {
+        const b = lm.intakeTower;
+        if (b.y1 === cs.y0 - 1 && b.x0 === cs.x0 - 1 && b.x1 === cs.x1 + 1) {
+          specs.push({
+            kind: "intake", leftX: b.x0, rightX: b.x1, y0: cs.y0, y1: cs.y1,
+            centerCutwaterPx: null, cutwaterW: 0,
+            pilOffL: 4, pilOffR: T - 22, pilW: 18, hasArchHeader: false
+          });
+          matched = true;
+        }
+      }
+      if (!matched && lm.waterhouse) {
+        const b = lm.waterhouse;
+        if (b.y1 === cs.y0 - 1 && b.x0 === cs.x0 - 1 && b.x1 === cs.x1 + 1) {
+          specs.push({
+            kind: "waterhouse", leftX: b.x0, rightX: b.x1, y0: cs.y0, y1: cs.y1,
+            centerCutwaterPx: (b.x0 + b.x1 + 1) * 0.5 * T, cutwaterW: 12,
+            pilOffL: 2, pilOffR: T - 18, pilW: 16, hasArchHeader: false
+          });
+          matched = true;
+        }
+      }
+      if (!matched && lm.bridges) {
+        for (let j = 0; j < lm.bridges.length; j++) {
+          const br = lm.bridges[j];
+          if (br.orient === "h" && br.y1 === cs.y0 - 1 && br.x0 <= cs.x0 - 1 && br.x1 >= cs.x1 + 1) {
+            specs.push({
+              kind: "bridge", leftX: cs.x0 - 1, rightX: cs.x1 + 1, y0: cs.y0, y1: cs.y1,
+              centerCutwaterPx: null, cutwaterW: 0,
+              pilOffL: 2, pilOffR: T - 18, pilW: 16, hasArchHeader: true
+            });
+            break;
+          }
+        }
+      }
+    }
+    return specs;
+  }
+
+  function drawCascadePierShadowsInTile(ctx, sx, sy, r, c, t, lm) {
+    const specs = getCascadePierSpecs(lm);
+    if (!specs.length) return;
+    for (let i = 0; i < specs.length; i++) {
+      const sp = specs[i];
+      if (c < sp.leftX - 1 || c > sp.rightX + 1 || r < sp.y0 || r > sp.y1 + 1) continue;
+      const ox = sx - (c - sp.leftX) * T;
+      const oy = sy - (r - sp.y0) * T;
+      const pierH = (sp.y1 - sp.y0 + 1) * T;
+      const rx = ox + (sp.rightX - sp.leftX) * T;
+      const drift = ((t || 0) * 14 + i * 7) % 10;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+      // 1. Ombre portée verticale à droite du pilier droit (soleil haut-gauche)
+      const sg = ctx.createLinearGradient(rx + T, 0, rx + T + 12, 0);
+      sg.addColorStop(0, "rgba(8,46,60,0.34)");
+      sg.addColorStop(1, "rgba(8,46,60,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(rx + T, oy + 2, 12, pierH + 6);
+      // 2. Reflet sombre immergé sous chaque pilier & sous l'éperon central
+      const refl = (bx, bw) => {
+        const rg = ctx.createLinearGradient(0, oy + pierH, 0, oy + pierH + 11);
+        rg.addColorStop(0, "rgba(8,44,58,0.44)");
+        rg.addColorStop(1, "rgba(8,44,58,0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(bx, oy + pierH, bw, 11);
+        fr(ctx, "rgba(156,236,246,0.18)", bx + 3 + (drift % 4), oy + pierH + 4, Math.max(4, bw - 14), 1);
+        fr(ctx, "rgba(156,236,246,0.14)", bx + 6 + ((drift + 3) % 5), oy + pierH + 7, Math.max(3, bw - 18), 1);
+      };
+      refl(ox - 2, T + 4);
+      refl(rx - 2, T + 4);
+      if (sp.centerCutwaterPx !== null) {
+        const cx = ox + (sp.centerCutwaterPx - sp.leftX * T);
+        refl(cx - sp.cutwaterW * 0.5 - 2, sp.cutwaterW + 4);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawCascadePiersInTile(ctx, sx, sy, r, c, t, lm) {
+    const specs = getCascadePierSpecs(lm);
+    if (!specs.length) return;
+    for (let i = 0; i < specs.length; i++) {
+      const sp = specs[i];
+      if (c < sp.leftX - 1 || c > sp.rightX + 1 || r < sp.y0 || r > sp.y1 + 1) continue;
+      const ox = sx - (c - sp.leftX) * T;
+      const oy = sy - (r - sp.y0) * T;
+      const pierH = (sp.y1 - sp.y0 + 1) * T;
+      const rx = ox + (sp.rightX - sp.leftX) * T;
+      const p = osc(t, 3.0, sp.leftX * 0.7);
+      const midY = oy + Math.floor(pierH * 0.5) - 2;
+      const drawSidePier = (px, side) => {
+        const isL = side === "L";
+        // Maçonnerie calcaire 2 étages
+        if (!spr(ctx, isL ? "r7.w_wall_b0" : "r7.w_wall_b1", px, oy, T, T)) fr(ctx, P.ivory, px, oy, T, T);
+        if (!spr(ctx, isL ? "r7.w_wall_f0" : "r7.w_wall_f1", px, oy + T, T, T)) fr(ctx, P.ivoryDk, px, oy + T, T, T);
+        fr(ctx, "rgba(255,244,218,0.14)", px, oy, T, pierH);
+        // Ombre sous la corniche supérieure pour détacher l'étage haut
+        fr(ctx, "rgba(26,20,14,0.44)", px, oy, T, 3);
+        fr(ctx, "rgba(26,20,14,0.20)", px, oy + 3, T, 3);
+        // Pilastre cannelé continu aligné sur la façade supérieure
+        const pilX = px + (isL ? sp.pilOffL : sp.pilOffR);
+        drawCleanPilaster(ctx, pilX, oy + 2, sp.pilW, 28, side, "top");
+        drawCleanPilaster(ctx, pilX, oy + 35, sp.pilW, Math.max(12, pierH - 42), side, "bot");
+        // Niches en arc aveugle / drainage sur la moitié intérieure
+        const nW = sp.kind === "intake" ? 7 : 10;
+        const nX = isL ? (px + T - nW - 2) : (px + 2);
+        // Étage haut : arc plein cintre sombre
+        fr(ctx, "#423528", nX, oy + 9, nW, 18);
+        fr(ctx, "#2c231a", nX + 1, oy + 11, nW - 2, 15);
+        el(ctx, "#2c231a", nX + nW * 0.5, oy + 11, (nW - 2) * 0.5, 3);
+        fr(ctx, P.ivoryHi, nX, oy + 10, 1, 16);
+        fr(ctx, P.ivoryHi, nX - 1, oy + 26, nW + 2, 2);
+        // Étage bas : barbacane de drainage + filet humide
+        fr(ctx, "#423528", nX + 1, oy + 38, nW - 2, 13);
+        fr(ctx, "#2c231a", nX + 2, oy + 40, nW - 4, 10);
+        fr(ctx, "rgba(156,238,248,0.34)", nX + Math.floor(nW * 0.5) - 1, oy + 43, 2, 8);
+        fr(ctx, P.ivorySh, nX, oy + 50, nW, 2);
+        // Bandeau horizontal pierre & laiton à mi-hauteur
+        fr(ctx, P.ivoryHi, px - 1, midY, T + 2, 2);
+        fr(ctx, P.brLt, px - 1, midY + 2, T + 2, 1);
+        fr(ctx, P.brDk, px - 1, midY + 3, T + 2, 2);
+        fr(ctx, "rgba(26,20,14,0.28)", px, midY + 5, T, 3);
+        // Arêtes 3D & flanc humide côté cascade
+        fr(ctx, P.ivoryHi, px, oy, 2, pierH);
+        fr(ctx, P.ivorySh, px + T - 3, oy, 3, pierH);
+        fr(ctx, "rgba(14,72,90,0.24)", isL ? px + T - 3 : px, oy + 6, 3, pierH - 6);
+        // Petite touche de lierre au niveau du bandeau
+        sprClean(ctx, isL ? "r7.em_vine_l" : "r7.em_vine_d", px + (isL ? 4 : T - 18), midY + 1, 14, 16);
+        // Empattement évasé mouillé à la ligne d'eau
+        const footY = oy + pierH - 12;
+        fr(ctx, P.ivoryDk, px - 2, footY + 2, T + 4, 10);
+        fr(ctx, P.ivoryHi, px - 2, footY + 1, T + 4, 2);
+        fr(ctx, "rgba(14,96,116,0.34)", px - 2, footY + 4, T + 4, 4);
+        fr(ctx, "rgba(10,72,92,0.52)", px - 2, footY + 8, T + 4, 4);
+        fr(ctx, P.ivorySh, px - 2, oy + pierH - 2, T + 4, 2);
+        // Écume & clapotis animés au pied du pilier
+        el(ctx, `rgba(168,240,247,${(0.28 + 0.14 * p).toFixed(2)})`, px + T * 0.5, oy + pierH + 1, 17, 3.0);
+        ctx.strokeStyle = `rgba(232,253,255,${(0.46 + 0.24 * p).toFixed(2)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(px + T * 0.5, oy + pierH + 1, 18 + p * 2.5, 4.2 + p * 0.8, 0, 0, 6.2832);
+        ctx.stroke();
+        fr(ctx, `rgba(232,253,255,${(0.42 + 0.20 * p).toFixed(2)})`, px - 1, oy + pierH - 1, T + 2, 1.5);
+      };
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(sx, sy, T, T); ctx.clip();
+      drawSidePier(ox, "L");
+      drawSidePier(rx, "R");
+      // Corbeaux / voussoirs courbes d'arche en haut de la cascade
+      const archR = 11;
+      [[ox + T, 1], [rx, -1]].forEach(([ex, sgn]) => {
+        ctx.fillStyle = "rgba(10,48,60,0.28)";
+        ctx.beginPath();
+        ctx.moveTo(ex, oy + 2);
+        ctx.lineTo(ex + sgn * (archR + 2), oy + 2);
+        ctx.arcTo(ex, oy + 2, ex, oy + archR + 4, archR + 2);
+        ctx.lineTo(ex, oy + archR + 4);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = P.ivoryDk;
+        ctx.beginPath();
+        ctx.moveTo(ex, oy);
+        ctx.lineTo(ex + sgn * archR, oy);
+        ctx.arcTo(ex, oy, ex, oy + archR, archR);
+        ctx.lineTo(ex, oy + archR);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = P.ivorySh; ctx.lineWidth = 1.2; ctx.stroke();
+      });
+      // Linteau de viaduc en haut pour la cascade du Grand Pont Nord
+      if (sp.hasArchHeader) {
+        const hx = ox + T, hw = rx - hx;
+        fr(ctx, P.ivoryDk, hx, oy, hw, 8);
+        fr(ctx, P.ivoryHi, hx, oy, hw, 2);
+        fr(ctx, P.brLt, hx, oy + 5, hw, 1);
+        fr(ctx, P.brDk, hx, oy + 6, hw, 2);
+        fr(ctx, "rgba(12,38,52,0.40)", hx, oy + 8, hw, 3);
+      }
+      // Éperon central en pierre entre les doubles vannes (déversoir Est & Château d'Eau)
+      if (sp.centerCutwaterPx !== null) {
+        const cw = sp.cutwaterW;
+        const cx = ox + (sp.centerCutwaterPx - sp.leftX * T);
+        const ex = Math.round(cx - cw * 0.5);
+        // Ombre portée sur l'eau à droite
+        fr(ctx, "rgba(8,56,74,0.34)", ex + cw, oy + 2, 2, pierH - 2);
+        // Corps en pierre de taille ivoire
+        fr(ctx, P.ivory, ex, oy, cw, pierH);
+        fr(ctx, P.ivoryHi, ex, oy, 2, pierH);
+        fr(ctx, P.ivorySh, ex + cw - 2, oy, 2, pierH);
+        for (let jy = oy + 8; jy < oy + pierH - 10; jy += 8) {
+          fr(ctx, "rgba(74,58,40,0.36)", ex + 1, jy, cw - 2, 1);
+        }
+        // Chapiteau laiton & petits corbeaux formant deux baies voûtées
+        fr(ctx, P.brDk, ex - 2, oy, cw + 4, 3);
+        fr(ctx, P.brLt, ex - 1, oy + 1, cw + 2, 1);
+        [[ex, -1], [ex + cw, 1]].forEach(([vx, sgn]) => {
+          ctx.fillStyle = P.ivoryDk;
+          ctx.beginPath();
+          ctx.moveTo(vx, oy + 3);
+          ctx.lineTo(vx + sgn * 5, oy + 3);
+          ctx.lineTo(vx, oy + 9);
+          ctx.closePath(); ctx.fill();
+        });
+        // Bague laiton à mi-hauteur
+        fr(ctx, P.ivoryHi, ex - 1, midY + 1, cw + 2, 1);
+        fr(ctx, P.brLt, ex - 1, midY + 2, cw + 2, 1);
+        fr(ctx, P.brDk, ex - 1, midY + 3, cw + 2, 2);
+        // Socle évasé mouillé & gerbe d'écume à la ligne d'eau
+        fr(ctx, P.ivoryDk, ex - 2, oy + pierH - 10, cw + 4, 10);
+        fr(ctx, P.ivoryHi, ex - 2, oy + pierH - 10, cw + 4, 2);
+        fr(ctx, "rgba(10,72,92,0.48)", ex - 2, oy + pierH - 6, cw + 4, 6);
+        fr(ctx, P.ivorySh, ex - 2, oy + pierH - 2, cw + 4, 2);
+        ctx.strokeStyle = `rgba(232,253,255,${(0.54 + 0.24 * p).toFixed(2)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(cx, oy + pierH + 1, cw * 0.8 + 4 + p * 2, 3.6 + p * 0.7, 0, 0, 6.2832);
+        ctx.stroke();
+        el(ctx, "rgba(232,253,255,0.82)", cx, oy + pierH - 1, cw * 0.6 + 2, 2.0);
+      }
+      ctx.restore();
+    }
+  }
+
   /* === 3. EAU SOLAIRE ENRICHIE (COURANTS, OMBRES, ROUES, CASCADES) === */
   function drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc, th) {
     if (tile !== T_HAZARD) return false;
@@ -197,7 +445,9 @@
     }
     if (lm) {
       if (lm.waterwheels) drawWaterwheelsInTile(ctx, sx, sy, r, c, t, lm.waterwheels);
+      if (lm.cascades) drawCascadePierShadowsInTile(ctx, sx, sy, r, c, t, lm);
       if (lm.cascades) drawCascadesInTile(ctx, sx, sy, r, c, t, lm.cascades);
+      if (lm.cascades) drawCascadePiersInTile(ctx, sx, sy, r, c, t, lm);
     }
     return true;
   }
@@ -279,7 +529,7 @@
     if (!b || typeof document === "undefined") return null;
     const w = (b.x1 - b.x0 + 1) * T, h = (b.y1 - b.y0 + 1) * T;
     const rdy = (ready("r7.sol_pav_blue") && ready("r7.w_wall_f0") && ready("r7.w_tower_full") && ready("r7.cgrate_w_1") && ready("r7.sol_win_t1") && ready("r7.sol_rose_win") && ready("r7.w_bwin_0") && ready("r7.cwat_l_c_0")) ? 1 : 0;
-    const sig = `wh_v82c_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
+    const sig = `wh_v83r_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
     if (_waterhouseCache && _waterhouseCache.sig === sig) return _waterhouseCache.canvas;
     if (!rdy) return null;
 
@@ -296,9 +546,12 @@
       }
     }
     fr(o, "rgba(255,244,218,0.16)", 0, 68, w, h - 68);
-    // Assise humide en bas au bord de la cascade
-    fr(o, "rgba(18,108,128,0.28)", 0, h - 8, w, 8);
-    fr(o, P.ivorySh, 0, h - 2, w, 2);
+    // Corniche pierre & laiton sèche sur les flancs (les piliers descendent jusqu'à l'eau)
+    [0, w - 32].forEach(fx => {
+      fr(o, P.ivoryHi, fx, h - 5, 32, 2);
+      fr(o, P.brLt, fx, h - 3, 32, 1);
+      fr(o, P.brDk, fx, h - 2, 32, 2);
+    });
 
     // 2. Toiture bleu hydraulique à échelle 1:1 EXACTE (160×78 posé à y=18..96)
     sprClean(o, "r7.sol_pav_blue", 0, 18, 160, 78);
@@ -352,9 +605,12 @@
       fr(o, "rgba(255,255,255,0.68)", vx + 9, 157, 30, 2);
       o.restore();
     });
-    // Pilier de séparation net entre les deux grilles & cadre bas laiton
-    fr(o, P.ivorySh, 78, 124, 4, 34);
-    fr(o, P.ivoryHi, 79, 124, 2, 32);
+    // Pilier séparateur élargi (76..84) + bague laiton basse raccordée à l'éperon central
+    fr(o, P.ivorySh, 76, 124, 8, 36);
+    fr(o, P.ivory, 77, 124, 6, 34);
+    fr(o, P.ivoryHi, 77, 124, 2, 34);
+    fr(o, P.brLt, 75, h - 3, 10, 1);
+    fr(o, P.brDk, 75, h - 2, 10, 2);
     fr(o, P.brLt, 28, 122, 104, 2);
     fr(o, P.brDk, 28, 124, 104, 1);
 
@@ -368,7 +624,7 @@
     if (!b || typeof document === "undefined") return null;
     const w = (b.x1 - b.x0 + 1) * T, h = (b.y1 - b.y0 + 1) * T;
     const rdy = (ready("r7.w_wall_f0") && ready("r7.w_ramp_t") && ready("r7.w_pil_pair2") && ready("r7.cgrate_w_1") && ready("r7.cwat_l_c_0") && ready("r7.sol_well") && ready("r7.w_bwin_0")) ? 1 : 0;
-    const sig = `it_v82c_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
+    const sig = `it_v83r_${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
     if (_intakeCache && _intakeCache.sig === sig) return _intakeCache.canvas;
     if (!rdy) return null;
 
@@ -385,7 +641,6 @@
       }
     }
     fr(o, "rgba(255,244,218,0.16)", 0, 48, w, h - 48);
-    fr(o, "rgba(18,108,128,0.28)", 0, h - 8, w, 8);
 
     // 2. Bassin réservoir en crête (parapet w_ramp_* propre + eau turquoise + puits sol_well)
     for (let ry = 0; ry < 2; ry++) for (let rx = 0; rx < 4; rx++) {
@@ -430,7 +685,12 @@
     fr(o, "rgba(255,255,255,0.68)", cx - 22, h - 3, 44, 2);
     o.restore();
     fr(o, P.brLt, cx - 32, h - 46, 64, 2);
-    fr(o, P.ivorySh, 0, h - 2, w, 2);
+    // Corniche pierre & laiton sèche sur les flancs (enchaîne sur les piliers y=6..7)
+    [0, w - 32].forEach(fx => {
+      fr(o, P.ivoryHi, fx, h - 5, 32, 2);
+      fr(o, P.brLt, fx, h - 3, 32, 1);
+      fr(o, P.brDk, fx, h - 2, 32, 2);
+    });
 
     _intakeCache = { sig, canvas: cv };
     return cv;
@@ -487,8 +747,10 @@
       // Paroi Sud en calcaire ivoire solide
       if (!spr(ctx, "r7.w_wall_f" + ((r + c) % 3), sx, sy, T, T)) fr(ctx, P.ivoryDk, sx, sy, T, T);
       fr(ctx, "rgba(255,244,218,0.16)", sx, sy, T, T);
-      fr(ctx, "rgba(18,108,128,0.28)", sx, sy + T - 7, T, 7);
-      fr(ctx, P.ivorySh, sx, sy + T - 2, T, 2);
+      if (sp.kind !== "east") {
+        fr(ctx, "rgba(18,108,128,0.28)", sx, sy + T - 7, T, 7);
+        fr(ctx, P.ivorySh, sx, sy + T - 2, T, 2);
+      }
       if (sp.kind === "east" && isMidX) {
         // Vannes de déversement turquoise alignées sur la cascade (x=33..34)
         const p = osc(t, 3.4, c * 0.9);
@@ -498,9 +760,19 @@
         fr(ctx, `rgba(255,255,255,${(0.42 + 0.20 * p).toFixed(2)})`, sx + 19, sy + 8, 3, T - 8);
         ctx.restore();
         sprClean(ctx, "r7.cgrate_w_1", sx - 1, sy + 1, T + 2, T - 1);
-        // Petit avant-bec pierre entre les deux arches (zéro fente brune)
-        if (c === sp.x0 + 1) fr(ctx, P.ivoryHi, sx + T - 2, sy + 2, 2, T - 2);
-        if (c === sp.x1 - 1) fr(ctx, P.ivorySh, sx, sy + 2, 2, T - 2);
+        // Avant-bec central élargi (4 px par côté) & rebord laiton raccordé à l'éperon de 10 px
+        if (c === sp.x0 + 1) {
+          fr(ctx, P.ivory, sx + T - 4, sy + 2, 4, T - 2);
+          fr(ctx, P.ivoryHi, sx + T - 4, sy + 2, 2, T - 2);
+          fr(ctx, P.brLt, sx + T - 5, sy + T - 3, 5, 1);
+          fr(ctx, P.brDk, sx + T - 5, sy + T - 2, 5, 2);
+        }
+        if (c === sp.x1 - 1) {
+          fr(ctx, P.ivory, sx, sy + 2, 4, T - 2);
+          fr(ctx, P.ivorySh, sx + 2, sy + 2, 2, T - 2);
+          fr(ctx, P.brLt, sx, sy + T - 3, 5, 1);
+          fr(ctx, P.brDk, sx, sy + T - 2, 5, 2);
+        }
       } else if (sp.kind === "south" && isMidX) {
         // Arches à barreaux nettes de bastion-déversoir (lierre retiré des fenêtres!)
         if (c === sp.x0 + 2) {
@@ -511,6 +783,11 @@
         }
       } else {
         drawCleanPilaster(ctx, isLeft ? sx + 2 : sx + T - 18, sy, 16, T, isLeft ? "L" : "R");
+        if (sp.kind === "east") {
+          fr(ctx, P.ivoryHi, sx, sy + T - 5, T, 2);
+          fr(ctx, P.brLt, sx, sy + T - 3, T, 1);
+          fr(ctx, P.brDk, sx, sy + T - 2, T, 2);
+        }
         if (sp.kind === "east" && isRight) sprClean(ctx, "r7.em_vine_d", sx + 4, sy + 2, 16, 18);
         if (sp.kind === "south") sprClean(ctx, isLeft ? "r7.em_vine_l" : "r7.em_vine_d", sx + (isLeft ? 10 : 6), sy + 2, 16, 18);
       }
@@ -940,9 +1217,10 @@
   RS.registerZone("ruines_aqueduc", { drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere });
 
   WE.RUINES_AQUEDUC = {
-    VERSION: "V8.2c",
-    drawWaterwheelsInTile, drawCascadesInTile, drawSluicePlazaInTile,
-    getWaterhouseCanvas, getIntakeTowerCanvas, drawAqueductArch,
+    VERSION: "V8.3r",
+    drawWaterwheelsInTile, drawCascadesInTile,
+    getCascadePierSpecs, drawCascadePierShadowsInTile, drawCascadePiersInTile,
+    drawSluicePlazaInTile, getWaterhouseCanvas, getIntakeTowerCanvas, drawAqueductArch,
     drawGroundTile, drawGroundDecal, drawWallTile, drawReliefTile, drawAtmosphere
   };
 })();

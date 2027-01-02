@@ -1,6 +1,6 @@
 # SUIVI DE PROJET — SYNTHÈSE ARENA (V8.0 Modulaire)
 
-> **Version en ligne active :** `v83q` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
+> **Version en ligne active :** `v83r` (branche `main`, https://samuel63730-beep.github.io/synth-se-arena/)
 > **Mémoire centrale active.** Lire **uniquement** ce fichier + les fichiers ciblés (§5). Règles : `AGENTS.md` · Guides : `.agents/skills/`. *(Archives : `HISTORIQUE.md`, ne jamais ouvrir.)*
 
 ---
@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v83q — Fix motif interne roues & rosaces Ruines ✅)
+## 4. État actuel (V8.0-v83r — Piliers de hauteur sous les cascades Ruines Z2 ✅)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -46,7 +46,7 @@
 - **Biome 4 Désert ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `sand_tiger`).
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
 - **Biome 6 Glacier (`v79p→v81x`, Clos + polish visuel) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, `v81n`→`v81x` (chalet `Z1`, océan/icebergs `Z2`, lac `Z5`, rambarde `Z6`, vitrines `Z7`, refonte `Z9`, cohérence neige int./ext. `Z4`/`Z8` vs ext.).
-- **Biome 7 Ruines (`v77a→v83q`, Refonte visuelle 11/11 ✅) :** `11/11` (BFS `11/11`, `101` liens, Boss `steel_brute`, `0` avertissement), `biome_ruines_atlas.js` (`1334` `r7.*`, `0` OOB), `v81y` inventaire/atlas, `v82a..k` refonte & audit visuel complet `Z0..Z10` (`T=32`, `Z4/Z6/Z8/Z9/Z10` `grass=0`, Grand Trône Solaire `Z10`), `v83m` roues recentrées (`29`), `v83n` aqueducs `Z2` raccordés + rosace complète + fontaine `Z0` NE, `v83o` déversoirs `Z2` tombant franc dans le canal hors pilier + raccord tour Nord fondu, `v83p` arche Sud `Z4` retirée, `v83q` motifs internes des roues/rosaces ancrés au sol (`Z0/Z1/Z2/Z3/Z5/Z7/Z8`).
+- **Biome 7 Ruines (`v77a→v83r`, Refonte visuelle 11/11 ✅) :** `11/11` (BFS `11/11`, `101` liens, Boss `steel_brute`, `0` avertissement), `biome_ruines_atlas.js` (`1334` `r7.*`, `0` OOB), `v81y` inventaire/atlas, `v82a..k` refonte & audit visuel complet `Z0..Z10` (`T=32`, `Z4/Z6/Z8/Z9/Z10` `grass=0`, Grand Trône Solaire `Z10`), `v83m` roues recentrées (`29`), `v83n` aqueducs `Z2` raccordés + rosace complète + fontaine `Z0` NE, `v83o` déversoirs `Z2` tombant franc dans le canal hors pilier + raccord tour Nord fondu, `v83p` arche Sud `Z4` retirée, `v83q` motifs internes des roues/rosaces ancrés au sol (`Z0/Z1/Z2/Z3/Z5/Z7/Z8`), `v83r` piliers & éperons de hauteur sous les 4 bâtiments à cascades `Z2`.
 - **Biome 8 Sanctuaire (`v78a→v83l`, Refonte visuelle 12/12 ✅) :** `12/12` (BFS `12/12`, `38` liens, `97` passages, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,8 Ko`, `1018` `s8.*`, `0` OOB)**, `v82l` inventaire/atlas, `v83a..l` refonte & audit visuel complet `Z0..Z11` (`0` damier/canapé/objet moderne/herbe sous décor, `Z9/Z10/Z11` `grass=0`, Grand Astrolabe Solaire `Z10`/`Z11`, `0` avertissement).
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
 
