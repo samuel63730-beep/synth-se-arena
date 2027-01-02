@@ -205,23 +205,31 @@
   /* === Z8 — PONT DE L'ÉTHER (38×38, Île 3 Grand Viaduc Cosmique) === */
   function buildZ8() {
     const N = SIZES[8], g = createGrid(N, T_HAZARD), passages = [], chests = [], pois = [];
-    // Vide cosmique pur : culée Sud, palier Sud, octogone central, balcons O/E, culée Nord
-    fillEllipse(g, 21, 33, 10.6, 3.8, T_FLOOR); // Culée Sud (entrées Z6 & Z7)
-    fillEllipse(g, 19, 24, 5.4, 3.4, T_FLOOR);  // Palier Sud
-    fillEllipse(g, 19, 15, 7.2, 5.0, T_FLOOR);  // Grand palier central
-    fillEllipse(g, 6, 15, 4.0, 4.0, T_FLOOR);   // Balcon Ouest
-    fillEllipse(g, 32, 15, 4.0, 4.0, T_FLOOR);  // Balcon Est
-    fillEllipse(g, 19, 5, 6.2, 3.8, T_FLOOR);   // Culée Nord (vers Z9)
-    // Touches de flore céleste
-    fillEllipse(g, 13, 32, 1.8, 1.3, T_GRASS);
-    fillEllipse(g, 24, 32, 1.8, 1.3, T_GRASS);
-    fillEllipse(g, 15, 15, 1.5, 1.4, T_GRASS);
-    fillEllipse(g, 23, 15, 1.5, 1.4, T_GRASS);
-    // Viaduc principal de cristal + pont transversal vers balcons
-    drawPath(g, [[19, 34], [19, 1]], 3, T_PATH, true);
+    // Architecture symétrique nette (arêtes franches, zéro ellipses irrégulières) centrée sur x=19
+    // 1. Culée Nord ivoire/or (vers Z9 Vestibule des Astres, passage 19,1)
+    fillRect(g, 13, 2, 25, 8, T_FLOOR);
+    // 2. Grand Palier Central octogonal (croisement du viaduc et des balcons O/E)
+    fillRect(g, 14, 11, 24, 19, T_FLOOR);
+    fillRect(g, 13, 12, 25, 18, T_FLOOR);
+    // 3. Balcons de Cristal Ouest & Est (octogones strictement symétriques autour de x=19)
+    fillRect(g, 3, 13, 9, 17, T_FLOOR);
+    fillRect(g, 4, 12, 8, 18, T_FLOOR);
+    fillRect(g, 29, 13, 35, 17, T_FLOOR);
+    fillRect(g, 30, 12, 34, 18, T_FLOOR);
+    // 4. Palier Intermédiaire Sud (sanctuaire de repos)
+    fillRect(g, 14, 22, 24, 26, T_FLOOR);
+    // 5. Culée Sud (entrées Z6 azur à x=16 et Z7 solaire à x=28, milieu exact x=22)
+    fillRect(g, 12, 29, 32, 35, T_FLOOR);
+
+    // Parterres d'herbe sacrée proprement délimités hors des chemins
+    fillRect(g, 12, 30, 14, 33, T_GRASS);    // Jardinière azur SO (arbre céleste + fleurs)
+    fillRect(g, 20, 34, 24, 35, T_GRASS);    // Jardinière belvédère Sud entre Z6 et Z7
+
+    // Viaduc principal de cristal + ponts transversaux symétriques (largeur 3)
+    drawPath(g, [[19, 32], [19, 1]], 3, T_PATH, true);
     drawPath(g, [[16, 36], [16, 32], [28, 32], [28, 36]], 3, T_PATH, true);
     drawPath(g, [[6, 15], [32, 15]], 3, T_PATH, true);
-    fillRect(g, 17, 13, 21, 17, T_PATH);
+    fillRect(g, 17, 13, 21, 17, T_PATH);     // Sanctum central 5×5
     cleanHazardSpecks(g);
 
     ensurePassage(g, passages, { id: "s_z8_to_z6", axis: "x", x: Z8_S_TO_Z6.x, y: Z8_S_TO_Z6.y, approachDy: -1, target: 6, dir: "prev", kind: "bridge", label: "🪞 Bassin des Étoiles", destX: Z6_N_TO_Z8.x, destY: Z6_N_TO_Z8.y + 2, destDir: "down" });
@@ -238,17 +246,64 @@
 
     const lm = sanitizeLandmarks(g, {
       bridges: collectBridgeSpans(g, "crystal"),
-      runeCircles: [{ x: 19, y: 15, r: 48, style: "cyan" }],
-      stairs: [box(18, 3, 20, 5, { style: "astral" })],
-      pillars: pts(13, 30, 25, 30, 15, 22, 23, 22, 14, 12, 24, 12, 14, 18, 24, 18, 15, 3, 23, 3),
-      obelisks: pts(6, 17, 32, 17, 15, 13, 23, 13),
-      statues: tk([[16, 30, "celestial"], [22, 30, "celestial"], [16, 3, "celestial"], [22, 3, "celestial"]]),
-      crystals: pts(12, 34, 31, 34, 8, 17, 30, 17, 16, 26, 22, 26, 14, 5, 24, 5),
-      braziers: pts(16, 23, 22, 23, 16, 17, 22, 17, 16, 13, 22, 13, 17, 4, 21, 4, 21, 30),
-      lanterns: pts(13, 35, 25, 35, 31, 35),
-      banners: pts(17, 6, 21, 6, 17, 12, 21, 12, 17, 22, 21, 22),
-      props: tk([[22, 24, "astral_urn"], [7, 13, "star_shard"], [31, 13, "star_shard"]]),
-      signs: [{ x: 22, y: 31, text: "N : Vestibule des Astres" }]
+      runeCircles: [{ x: 19, y: 15, r: 52, style: "cyan" }],
+      stairs: [box(18, 3, 20, 5, { style: "solar" })],
+      // Colonnes strictement symétriques sur chaque palier (26,29 marque le seuil or de l'aile Z7)
+      pillars: pts(
+        14, 2, 24, 2,
+        14, 12, 24, 12, 14, 18, 24, 18,
+        14, 22, 24, 22,
+        12, 29, 26, 29, 32, 29
+      ),
+      // Obélisques runiques encadrant le sanctum, la tête Nord, les balcons et le seuil de l'alcôve dorée SE
+      obelisks: pts(
+        14, 4, 24, 4,
+        16, 12, 22, 12,
+        5, 17, 33, 17,
+        29, 29
+      ),
+      // Statues angéliques (solaires au Nord vers Z9, célestes à la porte Sud du viaduc)
+      statues: tk([[16, 3, "solar"], [22, 3, "solar"], [16, 29, "celestial"], [22, 29, "celestial"]]),
+      // Arbre céleste complet ancré sur la jardinière azur SO
+      trees: tk([[13, 31, "dojo_blue"]]),
+      // Cristaux lumineux symétriques
+      crystals: pts(
+        13, 7, 25, 7,
+        7, 17, 31, 17,
+        14, 26, 24, 26,
+        12, 34, 32, 34
+      ),
+      // Brasiers symétriques (or au Nord/SE, azur sur le viaduc & balcons)
+      braziers: pts(
+        16, 6, 22, 6,
+        17, 13, 21, 13, 17, 17, 21, 17,
+        8, 13, 8, 17, 30, 13, 30, 17,
+        16, 26, 22, 26,
+        17, 30, 21, 30,
+        31, 32
+      ),
+      // Vrais lampadaires sur socle (or au Nord et vers Z7, azur au centre et vers Z6)
+      lanterns: pts(
+        16, 7, 22, 7,
+        16, 18, 22, 18,
+        3, 15, 35, 15,
+        14, 34, 18, 34,
+        26, 34, 30, 34
+      ),
+      // Bannières sur mâts dorés parfaitement alignées (hors jardinières !)
+      banners: pts(
+        14, 6, 24, 6,
+        15, 11, 23, 11, 15, 19, 23, 19,
+        16, 22, 22, 22,
+        14, 29, 24, 29
+      ),
+      // Piédestaux & éclats d'étoiles équilibrés sans empilement vertical
+      props: tk([
+        [22, 24, "celestial_sundial"],
+        [7, 13, "star_shard"], [31, 13, "star_shard"],
+        [32, 31, "star_shard"]
+      ]),
+      signs: [{ x: 22, y: 30, text: "N : Vestibule · S : Bassin · SE : Cloître" }]
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }]);
     clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }]);
 
