@@ -316,32 +316,31 @@
   /* === Z9 — VESTIBULE DES ASTRES (36×36, Île 3 Esplanade du Portail Solaire) === */
   function buildZ9() {
     const N = SIZES[9], g = createGrid(N, T_HAZARD), passages = [], chests = [], pois = [];
-    // Esplanade solaire en calice flottant + 2 reliquaires O/E reliés par ponts de cristal
-    fillEllipse(g, 18, 17, 6.2, 8.2, T_FLOOR);  // Nef solaire centrale
-    fillRect(g, 14, 1, 22, 6, T_FLOOR);         // Parvis du Grand Portail Solaire (inclut 16,1 & 20,1)
-    fillEllipse(g, 20, 31, 9.6, 4.0, T_FLOOR);  // Culée d'arrivée Sud (Z8 & Z7)
-    fillEllipse(g, 5, 17, 4.0, 6.8, T_FLOOR);   // Reliquaire Ouest
-    fillEllipse(g, 31, 17, 4.0, 6.8, T_FLOOR);  // Reliquaire Est
-    // Touches de flore dorée
-    fillEllipse(g, 15, 17, 1.3, 1.7, T_GRASS);
-    fillEllipse(g, 21, 17, 1.3, 1.7, T_GRASS);
-    fillEllipse(g, 15, 30, 1.6, 1.3, T_GRASS);
-    fillEllipse(g, 24, 30, 1.6, 1.3, T_GRASS);
-    // Grande nef solaire + ponts latéraux de cristal
-    drawPath(g, [[18, 32], [18, 1]], 3, T_PATH, true);
-    drawPath(g, [[15, 34], [15, 29], [25, 29], [25, 34]], 3, T_PATH, true);
+    // Esplanade solaire royale en marbre pur (grass=0), strictement symétrique autour de x=18 (culée Sud centrée sur x=20 pour 15 & 25)
+    fillRect(g, 13, 1, 23, 7, T_FLOOR);         // Parvis Nord du Grand Portail Solaire (11×7)
+    fillRect(g, 14, 10, 22, 24, T_FLOOR);       // Nef solaire centrale (bras N/S 9×15)
+    fillRect(g, 12, 12, 24, 22, T_FLOOR);       // Nef solaire centrale (bras O/E 13×11)
+    fillRect(g, 2, 10, 8, 24, T_FLOOR);         // Reliquaire Ouest (7×15, aligné r=10..24)
+    fillRect(g, 28, 10, 34, 24, T_FLOOR);       // Reliquaire Est (miroir exact 7×15)
+    fillRect(g, 11, 28, 29, 34, T_FLOOR);       // Culée d'arrivée Sud (19×7, englobe 15,34 & 25,34)
+    // Grande voie royale + ponts cristallins N/S/O/E + allées des reliquaires
+    drawPath(g, [[18, 30], [18, 1]], 3, T_PATH, true);
+    drawPath(g, [[15, 34], [15, 30], [25, 30], [25, 34]], 3, T_PATH, true);
     drawPath(g, [[5, 17], [31, 17]], 3, T_PATH, true);
-    fillRect(g, 15, 2, 21, 6, T_PATH);
-    fillRect(g, 15, 15, 21, 19, T_PATH);
+    drawPath(g, [[5, 22], [5, 12]], 1, T_PATH, false);
+    drawPath(g, [[31, 22], [31, 12]], 1, T_PATH, false);
+    fillRect(g, 16, 2, 20, 3, T_PATH);          // Palier supérieur devant le Grand Portail
+    fillRect(g, 17, 4, 19, 6, T_PATH);          // Emprise exacte du grand escalier
+    fillRect(g, 16, 15, 20, 19, T_PATH);        // Dais solaire central 5×5
     cleanHazardSpecks(g);
 
     ensurePassage(g, passages, { id: "s_z9_to_z8", axis: "x", x: Z9_S_TO_Z8.x, y: Z9_S_TO_Z8.y, approachDy: -1, target: 8, dir: "prev", kind: "bridge", label: "🌉 Pont de l'Éther", destX: Z8_N_TO_Z9.x, destY: Z8_N_TO_Z9.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "s_z9_to_z7", axis: "x", x: Z9_SW_TO_Z7.x, y: Z9_SW_TO_Z7.y, approachDy: -1, target: 7, dir: "prev", kind: "bridge", label: "☀️ Cloître Solaire", destX: Z7_NE_TO_Z9.x, destY: Z7_NE_TO_Z9.y + 2, destDir: "down" });
     ensurePassage(g, passages, { id: "s_z9_to_z11", axis: "x", x: Z9_N_TO_Z11.x, y: Z9_N_TO_Z11.y, approachDy: 1, width: 3, target: 11, dir: "next", kind: "boss_gate", label: "👁️ Cœur d'Éther", destX: Z11_S_TO_Z9.x, destY: Z11_S_TO_Z9.y - 2, destDir: "up" });
-    // Mur support r=0, c=15..21 pour le Grand Portail Solaire (drawSolarGateWall)
-    sealVoidBorder(g, passages, [[15, 0], [16, 0], [17, 0], [18, 0], [19, 0], [20, 0], [21, 0]]);
-    // Garantir les 2 dalles latérales (16,1) et (20,1) marchables pour les braseros du Portail
-    g[1][16] = T_FLOOR; g[1][20] = T_FLOOR;
+    // Façade monumentale r=0, c=14..22 supportant le Grand Portail Solaire (9 tuiles de large)
+    sealVoidBorder(g, passages, [[14, 0], [15, 0], [16, 0], [17, 0], [18, 0], [19, 0], [20, 0], [21, 0], [22, 0]]);
+    // Garantir les dalles latérales marchables devant la façade et les braseros du Portail
+    g[1][15] = T_FLOOR; g[1][16] = T_FLOOR; g[1][20] = T_FLOOR; g[1][21] = T_FLOOR;
 
     const startX = 18, startY = 30;
     placeChest(chests, 5, 11, { rare: true });
@@ -353,18 +352,31 @@
     const lm = sanitizeLandmarks(g, {
       solarGate: { x0: 17, x1: 19, y: 1, cx: 18, width: 3, style: "solar", target: 11 },
       bridges: collectBridgeSpans(g, "crystal"),
-      runeCircles: [{ x: 18, y: 17, r: 50, style: "gold" }],
-      stairs: [box(17, 4, 19, 6, { style: "astral" })],
-      pillars: pts(14, 24, 22, 24, 14, 21, 22, 21, 14, 13, 22, 13, 14, 9, 22, 9, 15, 2, 21, 2),
-      obelisks: pts(13, 30, 27, 30, 14, 6, 22, 6),
-      statues: tk([[15, 5, "celestial"], [21, 5, "celestial"], [15, 20, "celestial"], [21, 20, "celestial"]]),
-      trees: tk([[3, 13, "golden"], [33, 13, "golden"], [3, 21, "dojo_blue"], [33, 21, "dojo_blue"]]),
-      crystals: pts(12, 28, 28, 28, 4, 15, 32, 15),
-      braziers: pts(16, 4, 20, 4, 16, 9, 20, 9, 16, 23, 20, 23, 13, 32, 27, 32),
-      lanterns: pts(11, 31, 29, 31, 4, 20, 32, 20),
-      banners: pts(15, 6, 21, 6, 15, 14, 21, 14, 15, 23, 21, 23, 15, 27, 21, 27),
-      props: tk([[14, 7, "astral_urn"], [22, 7, "astral_urn"], [18, 21, "celestial_sundial"]]),
-      signs: [{ x: 21, y: 29, text: "N : Grand Portail Solaire (Cœur d'Éther)" }]
+      runeCircles: [{ x: 18, y: 17, r: 58, style: "gold" }],
+      stairs: [box(17, 4, 19, 6, { style: "solar" })],
+      pillars: pts(
+        13, 2, 23, 2, 13, 7, 23, 7,
+        14, 10, 22, 10, 14, 14, 22, 14, 14, 20, 22, 20, 14, 24, 22, 24,
+        2, 10, 8, 10, 2, 24, 8, 24, 28, 10, 34, 10, 28, 24, 34, 24
+      ),
+      obelisks: pts(13, 4, 23, 4, 12, 28, 28, 28),
+      statues: tk([[15, 2, "solar"], [21, 2, "solar"], [12, 14, "solar"], [24, 14, "solar"], [12, 20, "solar"], [24, 20, "solar"]]),
+      trees: [],
+      crystals: pts(12, 12, 24, 12, 12, 22, 24, 22, 3, 12, 7, 12, 29, 12, 33, 12),
+      braziers: pts(
+        16, 6, 20, 6,
+        16, 10, 20, 10, 16, 14, 20, 14, 16, 20, 20, 20, 16, 24, 20, 24,
+        2, 14, 2, 20, 34, 14, 34, 20,
+        16, 28, 20, 28
+      ),
+      lanterns: pts(
+        13, 15, 23, 15, 13, 19, 23, 19,
+        8, 15, 8, 19, 28, 15, 28, 19,
+        12, 30, 28, 30, 12, 33, 28, 33
+      ),
+      banners: pts(15, 5, 21, 5, 15, 12, 21, 12, 15, 22, 21, 22),
+      props: tk([[16, 12, "astral_urn"], [20, 12, "astral_urn"], [20, 32, "celestial_sundial"]]),
+      signs: [{ x: 22, y: 28, text: "N : Grand Portail Solaire (Cœur d'Éther)" }]
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }]);
     clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }]);
 
