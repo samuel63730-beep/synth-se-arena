@@ -80,7 +80,10 @@ window._WE = window._WE || {};
   function isWalkable(grid, x, y) {
     if (!grid || y < 0 || x < 0 || y >= grid.length || x >= grid[y].length) return false;
     const t = grid[y][x];
-    return t !== T_WALL && t !== T_HAZARD;
+    if (t === T_WALL || t === T_HAZARD) return false;
+    const sm = grid._solidMap;
+    if (sm && sm[y * grid[0].length + x]) return false;
+    return true;
   }
 
   function findPath(grid, sx, sy, gx, gy) {

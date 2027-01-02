@@ -541,6 +541,9 @@
     const fVisX = f ? (f.visX !== undefined ? f.visX : f.x) : 0;
     const fVisY = f ? (f.visY !== undefined ? f.visY : f.y) : 0;
     const mapSize = rc.MAP_SIZE || session.mapSize || WORLD_MAP_SIZE;
+    const solidMap = session.grid && session.grid._solidMap;
+    const ySortSolid = Boolean(solidMap && biomeRenderer && biomeRenderer.ySortSolidDecors);
+    const smW = (session.grid && session.grid[0] && session.grid[0].length) || mapSize;
     for (let r = startRow; r <= endRow; r++) {
       const rowArr = session.grid[r];
       if (!rowArr) continue;
@@ -549,12 +552,13 @@
       for (let c = startCol; c <= endCol; c++) {
         const tile = rowArr[c], sx = Math.round(c * TILE_PX - camX), sy = Math.round(r * TILE_PX - camY);
         const tileAbove = rowAbove ? rowAbove[c] : T_WALL;
+        const isSolidDecor = ySortSolid && Boolean(solidMap[r * smW + c]);
         if (tile !== T_WALL && tile !== T_HAZARD && tile !== T_BRIDGE) {
           const nIsWall = tileAbove === T_WALL;
           const wIsWall = c > 0 && rowArr[c - 1] === T_WALL;
           const nwIsWall = c > 0 && (rowAbove ? rowAbove[c - 1] === T_WALL : true);
           if (!(biomeRenderer && biomeRenderer.skipWallCastShadow)) drawWallCastShadow(ctx, sx, sy, r, c, biomeId, isTower, nIsWall, wIsWall, nwIsWall);
-          if (biomeRenderer && biomeRenderer.drawGroundDecal) biomeRenderer.drawGroundDecal(ctx, sx, sy, r, c, tile, rc);
+          if (biomeRenderer && biomeRenderer.drawGroundDecal && (!isSolidDecor || tile === T_FOUNTAIN)) biomeRenderer.drawGroundDecal(ctx, sx, sy, r, c, tile, rc);
         } else if ((tile === T_HAZARD || tile === T_BRIDGE) && biomeRenderer && biomeRenderer.drawHazardDecal) {
           biomeRenderer.drawHazardDecal(ctx, sx, sy, r, c, tile, rc);
         }
@@ -590,11 +594,13 @@
             }
           }
         } else if (tile === T_FOUNTAIN) {
-          const fObj = findByTile(session.fountains, c, r);
-          const used = Boolean(fObj && fObj.used);
-          if (!(biomeRenderer && biomeRenderer.drawReliefTile && biomeRenderer.drawReliefTile(ctx, sx, sy, r, c, tile, rc, { fountain: fObj, used, isTower }))) {
-            drawGroundShadow(sx, sy, 12.5, 4.8, 26, 0.42);
-            drawFountainTile(ctx, sx, sy, used, t);
+          if (!isSolidDecor) {
+            const fObj = findByTile(session.fountains, c, r);
+            const used = Boolean(fObj && fObj.used);
+            if (!(biomeRenderer && biomeRenderer.drawReliefTile && biomeRenderer.drawReliefTile(ctx, sx, sy, r, c, tile, rc, { fountain: fObj, used, isTower }))) {
+              drawGroundShadow(sx, sy, 12.5, 4.8, 26, 0.42);
+              drawFountainTile(ctx, sx, sy, used, t);
+            }
           }
         } else if (tile === T_PASSAGE) {
           const psgInfo = findByTile(session.passages, c, r);
@@ -840,13 +846,23 @@
     const { ctx, session, camX, camY, startCol, endCol, startRow, endRow, isTower, biomeId, p, pMoving, pWalkPhase, t, biomeRenderer } = rc;
     const viewW = rc.viewW || LOGICAL_W, viewH = rc.viewH || LOGICAL_H;
     const mapSize = rc.MAP_SIZE || session.mapSize || WORLD_MAP_SIZE;
+    const solidMap = session.grid && session.grid._solidMap;
+    const ySortSolid = Boolean(solidMap && biomeRenderer && biomeRenderer.ySortSolidDecors);
+    const smW = (session.grid && session.grid[0] && session.grid[0].length) || mapSize;
     _yCount = 0;
 
     for (let r = startRow; r <= endRow; r++) {
       const rowArr = session.grid[r];
       if (!rowArr) continue;
       for (let c = startCol; c <= endCol; c++) {
-        if (rowArr[c] !== T_WALL) continue;
+        const cell = rowArr[c];
+        if (cell !== T_WALL) {
+          if (ySortSolid && solidMap[r * smW + c]) {
+            const sx = Math.round(c * TILE_PX - camX), sy = Math.round(r * TILE_PX - camY);
+            _pushYSlot((r + 1) * TILE_PX - 2, 8, sx, sy, r, c, cell, null);
+          }
+          continue;
+        }
         const sx = Math.round(c * TILE_PX - camX), sy = Math.round(r * TILE_PX - camY);
         const nb = getTileNeighbors(session.grid, r, c, mapSize);
         const mask =
@@ -912,6 +928,17 @@
           drawWallTileBiome(ctx, it.a, it.b, it.c, it.d, biomeId, isTower, t,
             Boolean(m & 1), Boolean(m & 2), Boolean(m & 4), Boolean(m & 8),
             Boolean(m & 16), Boolean(m & 32), Boolean(m & 64), Boolean(m & 128));
+        }
+      } else if (k === 8) {
+        if (it.e === T_FOUNTAIN) {
+          const fObj = findByTile(session.fountains, it.d, it.c);
+          const used = Boolean(fObj && fObj.used);
+          if (!(biomeRenderer && biomeRenderer.drawReliefTile && biomeRenderer.drawReliefTile(ctx, it.a, it.b, it.c, it.d, it.e, rc, { fountain: fObj, used, isTower }))) {
+            drawGroundShadow(it.a, it.b, 12.5, 4.8, 26, 0.42);
+            drawFountainTile(ctx, it.a, it.b, used, t);
+          }
+        } else if (biomeRenderer && biomeRenderer.drawGroundDecal) {
+          biomeRenderer.drawGroundDecal(ctx, it.a, it.b, it.c, it.d, it.e, rc);
         }
       } else if (k === 2) {
         if (!(biomeRenderer && biomeRenderer.drawPoiEntity && biomeRenderer.drawPoiEntity(ctx, it.ref, it.a, it.b, t, session))) {

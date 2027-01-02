@@ -240,6 +240,39 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     pruneIsolatedWalkablePockets(g, startX, startY);
     restoreSpecials();
     cleanHazardSpecks(g);
+    if (idx !== 9) {
+      const SOLID_DECOR_KEYS = [
+        "pillars", "brokenColumns", "statues", "braziers", "torches", "lanterns",
+        "banners", "fences", "trees", "signs", "props",
+        "jadeUrns", "sarcophagi", "signalBeacons", "citadelObelisks",
+        "sovereignGuards", "sovereignObelisks", "throneGuards", "throneObelisks"
+      ];
+      const prot = new Set([startX + "," + startY]);
+      for (const p of passages) prot.add(p.x + "," + p.y);
+      for (const c of chestSpots) prot.add(c.x + "," + c.y);
+      for (const po of poiSpots) prot.add(po.x + "," + po.y);
+      if (opts.campSpot) prot.add(opts.campSpot.x + "," + opts.campSpot.y);
+      if (opts.minibossSpot) prot.add(opts.minibossSpot.x + "," + opts.minibossSpot.y);
+      if (opts.guardianChestSpot) prot.add(opts.guardianChestSpot.x + "," + opts.guardianChestSpot.y);
+      if (opts.hasBoss && opts.bossX >= 0) prot.add(opts.bossX + "," + opts.bossY);
+      const lm = opts.landmarks || {};
+      const H = g.length, W = g[0].length, solidMap = new Uint8Array(H * W);
+      g._solidMap = solidMap;
+      const mark = (it, allowFountain) => {
+        if (!it || !Number.isFinite(it.x) || !Number.isFinite(it.y)) return;
+        const x = Math.round(it.x), y = Math.round(it.y);
+        if (!inB(g, x, y, 1) || prot.has(x + "," + y)) return;
+        const cur = g[y][x];
+        if (cur === T_WALL || cur === T_HAZARD || cur === T_PASSAGE || cur === T_CAMP || cur === T_ALTAR || (!allowFountain && cur === T_BRIDGE)) return;
+        if (cur === T_GRASS) g[y][x] = T_FLOOR;
+        solidMap[y * W + x] = 1;
+      };
+      for (const k of SOLID_DECOR_KEYS) {
+        const arr = lm[k];
+        if (Array.isArray(arr)) for (let i = 0; i < arr.length; i++) mark(arr[i], false);
+      }
+      if (lm.fountain) mark(lm.fountain, true);
+    }
     return {
       mapSize: g.length, grid: g, startX, startY,
       bossX: opts.hasBoss ? opts.bossX : -1, bossY: opts.hasBoss ? opts.bossY : -1,

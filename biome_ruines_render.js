@@ -1026,7 +1026,7 @@
   function mkRenderer(id) {
     const solarOf = th => { const rs = WE.RUINES_SOLAR; return (rs && rs.handles && rs.handles(th)) ? rs : null; };
     return {
-      id, skipWallCastShadow: true, ensureLoaded,
+      id, skipWallCastShadow: true, ySortSolidDecors: true, ensureLoaded,
       drawGroundTile(ctx, sx, sy, r, c, tile, nb, rc) {
         const s = rc && rc.session, th = resTh(id, s), t = (rc && rc.t) || 0, rb = WE.RUINES_BUILDINGS, rs = solarOf(th);
         setCtx(th, s);
@@ -1091,7 +1091,7 @@
   }
   ZONE_IDS.forEach(id => { WE.BIOME_RENDERERS[id] = mkRenderer(id); });
 
-  const R = { id: "ruines", skipWallCastShadow: true, zones: ZONE_IDS, ensureLoaded, resolve: s => WE.BIOME_RENDERERS[resTh(null, s)] || WE.BIOME_RENDERERS.ruines_portique };
+  const R = { id: "ruines", skipWallCastShadow: true, ySortSolidDecors: true, zones: ZONE_IDS, ensureLoaded, resolve: s => WE.BIOME_RENDERERS[resTh(null, s)] || WE.BIOME_RENDERERS.ruines_portique };
   ["drawGroundTile", "drawGroundDecal", "drawReliefTile", "drawTallGrassForeground", "drawWallTile", "drawWallCanopy", "drawAtmosphere"].forEach(m => {
     R[m] = function () {
       const s = m === "drawGroundTile" ? arguments[7] && arguments[7].session
