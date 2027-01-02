@@ -614,21 +614,37 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   /* === Z4 — VOÛTES ASTRALES (36×36, Île 2 Aile Ouest — Temple des Rêves) === */
   function buildZ4() {
     const g = createGrid(SIZES[4], T_HAZARD), passages = [], chests = [], pois = [];
-    // Temple des Rêves flottant dans l'éther violet (sans murs de grotte fermés)
-    fillEllipse(g, 18, 18, 8.6, 7.6, T_FLOOR);  // Nef des Rêves
-    fillEllipse(g, 7, 18, 4.4, 5.2, T_FLOOR);   // Balcon Ouest
-    fillEllipse(g, 18, 6, 5.2, 4.2, T_FLOOR);   // Seuil Nord (vers Z6)
-    fillEllipse(g, 30, 14, 4.6, 4.4, T_FLOOR);  // Pont Est (vers Z3)
-    fillEllipse(g, 29, 26, 4.6, 4.4, T_FLOOR);  // Îlot du portail SE (retour Île 1 Z1)
-    fillEllipse(g, 18, 29, 4.6, 3.8, T_FLOOR);  // Balcon Sud trésor
-    // Flore onirique
-    fillEllipse(g, 14, 21, 2.0, 1.6, T_GRASS);
-    fillEllipse(g, 22, 15, 2.0, 1.6, T_GRASS);
-    // Ponts de cristal violets reliant la nef aux ailes
-    drawPath(g, [[18, 1], [18, 29]], 3, T_PATH, true);
-    drawPath(g, [[7, 18], [22, 18], [22, 14], [34, 14]], 3, T_PATH, true);
-    drawPath(g, [[22, 22], [29, 22], [29, 26]], 3, T_PATH, true);
-    fillRect(g, 16, 16, 20, 20, T_PATH);
+    // Temple des Rêves symétrique flottant dans le vide violet (zero pics solitaires, 5 ponts droits)
+    fillRect(g, 13, 12, 23, 24, T_FLOOR); fillRect(g, 12, 13, 24, 23, T_FLOOR); // Nef centrale octogonale (18,18)
+    fillRect(g, 14, 3, 22, 8, T_FLOOR);   fillRect(g, 15, 2, 21, 9, T_FLOOR);   // Seuil Nord (vers Z6)
+    fillRect(g, 4, 15, 8, 21, T_FLOOR);   fillRect(g, 5, 14, 7, 22, T_FLOOR);   // Balcon Ouest (Trésor)
+    fillRect(g, 15, 27, 21, 32, T_FLOOR); fillRect(g, 14, 28, 22, 31, T_FLOOR); // Balcon Sud (Trésor)
+    fillRect(g, 28, 11, 33, 17, T_FLOOR); fillRect(g, 29, 10, 32, 16, T_FLOOR); // Aile Est (vers Z3)
+    fillRect(g, 26, 23, 32, 29, T_FLOOR); fillRect(g, 25, 24, 33, 28, T_FLOOR); fillRect(g, 27, 22, 31, 30, T_FLOOR); // Îlot Portail SE octogonal (29,26)
+
+    // 5 ponts de cristal strictement rectangulaires (balustrades uniquement sur le vide)
+    fillRect(g, 17, 10, 19, 11, T_BRIDGE); // Pont Nord (Nef ↔ Seuil Z6)
+    fillRect(g, 9, 17, 11, 19, T_BRIDGE);  // Pont Ouest (Nef ↔ Balcon Ouest)
+    fillRect(g, 17, 25, 19, 26, T_BRIDGE); // Pont Sud (Nef ↔ Balcon Sud)
+    fillRect(g, 25, 13, 27, 15, T_BRIDGE); // Pont Est (Nef ↔ Aile Z3)
+    fillRect(g, 28, 18, 30, 21, T_BRIDGE); // Pont SE (Portail Z1 ↔ Aile Z3)
+
+    // Allées cérémonielles de marbre argent-bleu & parvis sanctuaire
+    fillRect(g, 17, 1, 19, 9, T_PATH);     // Allée Nord → Z6
+    fillRect(g, 17, 12, 19, 24, T_PATH);   // Axe Nord-Sud de la Nef
+    fillRect(g, 12, 17, 24, 19, T_PATH);   // Axe Est-Ouest de la Nef
+    fillRect(g, 15, 15, 21, 21, T_PATH);   // Cœur sacré 7×7 de la Nef
+    fillRect(g, 17, 27, 19, 31, T_PATH);   // Allée Balcon Sud
+    fillRect(g, 5, 17, 8, 19, T_PATH);     // Allée Balcon Ouest
+    fillRect(g, 20, 13, 24, 15, T_PATH);   // Embranchement Nef → Pont Est
+    fillRect(g, 28, 13, 34, 15, T_PATH);   // Aile Est → passage Z3
+    fillRect(g, 28, 15, 30, 17, T_PATH);   // Descente vers Pont SE
+    fillRect(g, 28, 22, 30, 24, T_PATH);   // Arrivée Pont SE → Portail
+    fillRect(g, 27, 24, 31, 28, T_PATH);   // Parvis du Portail SE 5×5
+
+    // Deux jardinières symétriques bordées de pierre (aucune herbe parasite sur les dalles)
+    fillRect(g, 13, 21, 14, 22, T_GRASS);
+    fillRect(g, 22, 21, 23, 22, T_GRASS);
     cleanHazardSpecks(g);
 
     placeAstralPortal(g, passages, { id: "s_portal_z4_z1", x: Z4_E_TO_Z1.x, y: Z4_E_TO_Z1.y, approachDx: -1, target: 1, dir: "prev", label: "🏛️ Portail : Allée des Colonnes", destX: 8, destY: 20, destDir: "right" });
@@ -642,15 +658,16 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
 
     const lm = sanitizeLandmarks(g, {
       bridges: collectBridgeSpans(g, "crystal"),
-      runeCircles: [{ x: 18, y: 18, r: 48, style: "violet" }],
-      pillars: pts(14, 14, 22, 14, 14, 22, 22, 22, 16, 4, 20, 4),
-      obelisks: pts(12, 18, 24, 18),
-      statues: tk([[16, 7, "dreamer"], [20, 7, "dreamer"]]),
-      crystals: pts(7, 21, 16, 28, 20, 28, 30, 11),
-      braziers: pts(16, 16, 20, 16, 16, 20, 20, 20, 27, 24, 31, 28),
-      lanterns: pts(8, 15, 31, 16, 15, 29),
-      banners: pts(16, 8, 20, 8),
-      props: tk([[19, 23, "star_shard"], [15, 23, "astral_urn"], [5, 20, "glow_mushroom"]])
+      runeCircles: [{ x: 18, y: 18, r: 58, style: "violet" }],
+      stairs: [box(17, 5, 19, 7, { style: "astral" })],
+      pillars: pts(13, 12, 23, 12, 16, 2, 20, 2, 15, 29, 21, 29, 29, 11, 32, 11),
+      obelisks: pts(13, 16, 23, 16, 13, 20),
+      statues: tk([[16, 5, "throne"], [20, 5, "throne"], [15, 13, "dreamer"], [21, 13, "dreamer"]]),
+      crystals: pts(5, 20, 7, 20, 16, 30, 20, 30, 32, 17, 26, 24, 32, 24, 26, 28, 32, 28),
+      braziers: pts(16, 16, 20, 16, 16, 20, 20, 20, 27, 24, 31, 24, 27, 28, 31, 28, 16, 8, 20, 8, 33, 12, 33, 16),
+      lanterns: pts(8, 16, 8, 20, 16, 24, 20, 24, 27, 22, 31, 22, 31, 16, 16, 28, 20, 28),
+      banners: pts(15, 3, 21, 3, 16, 12, 20, 12),
+      props: tk([[15, 15, "ether_basin"], [21, 15, "ether_basin"], [15, 21, "ether_basin"], [21, 21, "ether_basin"], [29, 12, "ether_basin"], [32, 12, "ether_basin"], [6, 15, "astral_urn"], [6, 21, "astral_urn"], [15, 31, "astral_urn"], [21, 31, "astral_urn"], [15, 23, "glow_mushroom"], [21, 23, "glow_mushroom"]])
     }, [...passages, ...chests, ...pois, { x: startX, y: startY }]);
     clearGrassUnderDecors(g, lm, chests, pois, [{ x: startX, y: startY }]);
 
