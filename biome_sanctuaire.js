@@ -315,7 +315,7 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
   /* === Z0 — PARVIS DE L'AUBE (40×40, Île 1 Sud) === */
   function buildZ0() {
     const g = createGrid(SIZES[0], T_HAZARD), passages = [], chests = [], pois = [];
-    // Trèfle d'îles flottantes sur le vide étoilé + îlot Ouest du bivouac + îlot trésor NO
+    // Trèfle d'îles flottantes sur le vide étoilé + îlot Ouest du bivouac + îlots trésors NO/NE
     fillEllipse(g, 20, 32, 6.8, 4.8, T_FLOOR);
     fillEllipse(g, 20, 19, 8.6, 6.6, T_FLOOR);
     fillEllipse(g, 20, 8, 7.2, 4.8, T_FLOOR);
@@ -323,11 +323,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     fillEllipse(g, 9, 26, 4.8, 4.4, T_FLOOR);
     fillEllipse(g, 9, 11, 4.5, 4.2, T_FLOOR);
     fillEllipse(g, 32, 9, 4.4, 4.0, T_FLOOR);
-    // Touches de flore bleue lumineuse
-    fillEllipse(g, 16, 17, 2.2, 1.8, T_GRASS);
-    fillEllipse(g, 24, 21, 2.2, 1.8, T_GRASS);
+    // Palier d'angle propre pour le pont Ouest vers l'îlot trésor NO
+    fillRect(g, 8, 19, 10, 20, T_FLOOR);
+    // Touches de flore bleue lumineuse uniquement sur les îlots herbeux (jamais sur le marbre central)
     fillEllipse(g, 9, 10, 2.0, 1.6, T_GRASS);
     fillEllipse(g, 32, 10, 2.0, 1.6, T_GRASS);
+    fillEllipse(g, 6, 26, 1.5, 1.3, T_GRASS);
+    fillEllipse(g, 33, 22, 1.4, 1.2, T_GRASS);
     // Ponts de cristal reliant les îlots + sorties N (Z1) et E (Z2)
     drawPath(g, [[20, 35], [20, 1]], 3, T_PATH, true);
     drawPath(g, [[20, 20], [38, 20]], 3, T_PATH, true);
@@ -335,6 +337,10 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     drawPath(g, [[15, 19], [9, 19], [9, 11]], 2, T_PATH, true);
     drawPath(g, [[24, 9], [32, 9]], 2, T_PATH, true);
     fillRect(g, 18, 17, 22, 21, T_PATH);
+    // Chaussée Sud continue & allée Ouest du bivouac en dalles continues (seul le vrai pont sur le vide reste T_BRIDGE)
+    fillRect(g, 14, 25, 21, 27, T_PATH);
+    fillRect(g, 11, 19, 11, 20, T_PATH);
+    setT(g, 27, 10, T_PATH);
     cleanHazardSpecks(g);
 
     ensurePassage(g, passages, { id: "s_z0_to_z1", axis: "x", x: Z0_N_TO_Z1.x, y: Z0_N_TO_Z1.y, approachDy: 1, target: 1, dir: "next", kind: "bridge", label: "🏛️ Allée des Colonnes", destX: Z1_S_TO_Z0.x, destY: Z1_S_TO_Z0.y - 2, destDir: "up" });
@@ -350,8 +356,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       runeCircles: [{ x: 20, y: 32, r: 44, style: "cyan" }, { x: 20, y: 19, r: 40, style: "cyan" }],
       pillars: pts(17, 34, 23, 34, 17, 6, 23, 6, 35, 17, 35, 23),
       obelisks: pts(15, 16, 25, 16),
-      trees: tk([[6, 24, "dojo_blue"], [11, 29, "dojo_blue"], [14, 22, "dojo_blue"], [26, 17, "dojo_blue"], [15, 7, "dojo_blue"], [25, 7, "dojo_blue"], [34, 17, "dojo_blue"], [11, 12, "dojo_blue"], [30, 11, "golden"]]),
-      crystals: pts(14, 30, 26, 30, 13, 21, 27, 22, 34, 22),
+      trees: tk([[6, 24, "dojo_blue"], [11, 29, "dojo_blue"], [12, 22, "dojo_blue"], [27, 17, "dojo_blue"], [15, 7, "dojo_blue"], [25, 7, "dojo_blue"], [34, 17, "dojo_blue"], [11, 12, "dojo_blue"], [30, 11, "golden"]]),
+      crystals: pts(15, 31, 25, 31, 13, 21, 27, 22, 34, 22),
       braziers: pts(17, 30, 23, 30, 17, 18, 23, 18, 17, 9, 23, 9, 7, 27),
       lanterns: pts(12, 24, 29, 17, 29, 23),
       banners: pts(18, 10, 22, 10, 18, 29, 22, 29),
@@ -359,6 +365,8 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       signs: [{ x: 23, y: 32, text: "N : Observatoire · E : Bosquet d'Azur" }]
     }, [...passages, ...chests, ...pois, campSpot, { x: startX, y: startY }]);
     clearGrassUnderDecors(g, lm, chests, pois, [campSpot]);
+    // Sécurité : zéro herbe sur la terrasse centrale en marbre argent-bleu
+    for (let y = 14; y <= 24; y++) for (let x = 14; x <= 26; x++) if (g[y][x] === T_GRASS) g[y][x] = T_FLOOR;
 
     return makeResult(0, g, startX, startY, {
       campSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 3, levelShift: 0, sectorProgress: 0.04, landmarks: lm

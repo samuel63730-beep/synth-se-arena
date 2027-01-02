@@ -37,7 +37,7 @@
 
 ---
 
-## 4. État actuel (V8.0-v82l — Sanctuaire Étape 0 ✅)
+## 4. État actuel (V8.0-v83a — Sanctuaire Z0 refondue & auditée 1/12 ✅)
 
 - **Tour d'Éveil (`v79o`) ✅ :** `30×30`, 5 paliers cycliques ×5, fontaines/mana/autels/coffres, BFS `50/50`.
 - **Carrefour des Horizons (`v79j`) ✅ :** `28×29` (`298/298` BFS, `8/8` accès), `4` PNJ. **Grotte du Dojo (`v79h`) ✅ :** `22×20` (`114` cases).
@@ -47,14 +47,14 @@
 - **Biome 5 Volcan ✅ :** `10` zones `Z0..Z9` (BFS `10/10`, Boss `magma_brute`), `render`/`buildings`/`castle`/`boss`/`forge`.
 - **Biome 6 Glacier (`v79p→v81x`, Clos + polish visuel) ✅ :** `10/10` (BFS `10/10`, Boss `snow_hare`), **100 % vraies tuiles**, `v81n`→`v81x` (chalet `Z1`, océan/icebergs `Z2`, lac `Z5`, rambarde `Z6`, vitrines `Z7`, refonte `Z9`, cohérence neige int./ext. `Z4`/`Z8` vs ext.).
 - **Biome 7 Ruines (`v77a→v82k`, Refonte visuelle 11/11 ✅) :** `11/11` (BFS `11/11`, `101` liens, Boss `steel_brute`, `0` avertissement), `biome_ruines_atlas.js` (`1334` `r7.*`, `0` OOB), `v81y` inventaire/atlas, `v82a..k` refonte & audit visuel complet `Z0..Z10` (`T=32`, 0 sci-fi/canapé/herbe int., `Z4/Z6/Z8/Z9/Z10` `grass=0`, Grand Trône Solaire `Z10`).
-- **Biome 8 Sanctuaire (`v78a→v82l`) :** `12/12` (BFS `12/12`, `38` liens, `97` passages, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,8 Ko`, `1018` `s8.*`, `0` OOB)**, `11` modules tuiles, `v82l` inventaire complet + corrections atlas (`cfloor_w/s`, `cframe_w/s`, champignons non coupés, `obs_stair_d/u`).
+- **Biome 8 Sanctuaire (`v78a→v83a`) :** `12/12` (BFS `12/12`, `38` liens, `97` passages, Boss `solar_eye`), **`biome_sanctuaire_atlas.js` (`14,8 Ko`, `1018` `s8.*`, `0` OOB)**, `v82l` inventaire/atlas, `v83a` **Z0** (socle dalles/ponts/escaliers/bannières/piliers/fleurs propres).
 - **Passages (`v78m`) ✅ · Passes ant. ✅** *(archivé `HISTORIQUE.md`)*.
 
-### Grand Arc — Sanctuaire Astral : Passage en Vraies Tuiles (`6/6` Clos ✅)
-- **`1/6→6/6` (`v81b→v81g`) ✅ :** `11` modules **100 % vraies tuiles**, `0` herbe sous décor `Z0..Z11`, BFS `12/12`, `0` OOB.
-- **Refonte visuelle 12 zones :** `v82l` inventaire ✅ · `v83a..v83l` en cours (`0/12`).
+### Grand Arc — Sanctuaire Astral : Refonte & Audit Visuel (`1/12` ✅)
+- **`v81b→v81g` ✅ :** `11` modules **100 % vraies tuiles**, `0` herbe sous décor `Z0..Z11`, BFS `12/12`, `0` OOB.
+- **Refonte visuelle 12 zones :** `v82l` inventaire ✅ · `v83a` Z0 ✅ · `v83b..v83l` restantes (`1/12`).
 
-- **Prochaine étape :** **Sanctuaire Z0 Parvis de l'Aube (`v83a`)** — **Conserver `_tilesets_ref/` jusqu'à la fin du Sanctuaire.**
+- **Prochaine étape :** **Sanctuaire Z1 Allée des Colonnes (`v83b`)** — **Conserver `_tilesets_ref/` jusqu'à la fin du Sanctuaire.**
 
 ---
 
