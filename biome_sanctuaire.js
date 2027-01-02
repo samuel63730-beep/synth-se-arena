@@ -388,10 +388,13 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
     // Temple de l'Observatoire (7×7 murs + parvis 7×4)
     fillRect(g, 9, 5, 15, 11, T_WALL);
     fillRect(g, 9, 12, 15, 15, T_PATH);
-    // Flore bleue discrète
-    fillEllipse(g, 25, 24, 2.2, 1.8, T_GRASS);
-    fillEllipse(g, 26, 14, 2.0, 1.7, T_GRASS);
-    fillEllipse(g, 32, 11, 2.0, 1.6, T_GRASS);
+    // Comble le trou carré de vide au NE entre l'île centrale et l'îlot trésor NE (raccord harmonieux)
+    fillRect(g, 24, 10, 27, 13, T_FLOOR);
+    // Touches de flore bleue lumineuse uniquement dans les massifs jardins dédiés (jamais sur le parvis/colonnade)
+    fillEllipse(g, 26, 13, 1.5, 1.2, T_GRASS);
+    fillEllipse(g, 26, 26, 1.6, 1.2, T_GRASS);
+    fillEllipse(g, 33, 11, 1.4, 1.2, T_GRASS);
+    fillEllipse(g, 33, 30, 1.3, 1.1, T_GRASS);
     // Chaussées & ponts de cristal
     drawPath(g, [[20, 38], [20, 1]], 3, T_PATH, true);
     drawPath(g, [[6, 20], [38, 20]], 3, T_PATH, true);
@@ -420,20 +423,24 @@ window._WE.CONNECTED_BIOMES = window._WE.CONNECTED_BIOMES || {};
       observatoryBuilding: box(9, 5, 15, 11, { doorX0: 11, doorX1: 13, doorY: 12, parvisX0: 9, parvisY0: 12, parvisX1: 15, parvisY1: 15 }),
       fountain: { x: 20, y: 20, style: "astral" },
       bridges: collectBridgeSpans(g, "crystal"),
-      runeCircles: [{ x: 12, y: 15, r: 34, style: "gold" }],
-      pillars: pts(17, 11, 23, 11, 17, 25, 23, 25, 17, 34, 23, 34, 34, 17, 34, 23),
-      obelisks: pts(17, 17, 23, 17, 17, 23, 23, 23),
-      trees: tk([[12, 23, "dojo_blue"], [28, 8, "golden"], [28, 33, "dojo_blue"], [16, 32, "dojo_blue"], [25, 31, "dojo_blue"], [26, 11, "dojo_blue"]]),
-      crystals: pts(29, 11, 29, 30, 14, 26, 26, 26),
-      braziers: pts(10, 15, 14, 15, 18, 6, 22, 6, 18, 27, 22, 27, 4, 17, 4, 23),
-      lanterns: pts(8, 17, 8, 23, 30, 18, 30, 22, 23, 33),
-      banners: pts(17, 7, 23, 7, 9, 14, 15, 14),
+      runeCircles: [{ x: 12, y: 14, r: 30, style: "gold" }, { x: 20, y: 20, r: 62, style: "cyan" }],
+      pillars: pts(17, 10, 23, 10, 17, 15, 23, 15, 17, 25, 23, 25, 17, 30, 23, 30, 17, 34, 23, 34, 34, 17, 34, 23),
+      obelisks: pts(17, 18, 23, 18, 17, 22, 23, 22),
+      trees: tk([[12, 23, "dojo_blue"], [28, 8, "dojo_blue"], [28, 33, "dojo_blue"], [16, 32, "dojo_blue"], [25, 31, "dojo_blue"], [26, 11, "dojo_blue"]]),
+      crystals: pts(29, 10, 29, 30, 14, 26, 26, 25),
+      braziers: pts(10, 15, 14, 15, 18, 7, 22, 7, 18, 27, 22, 27, 4, 18, 4, 22, 8, 18, 8, 22),
+      lanterns: pts(16, 29, 24, 29, 33, 18, 33, 22),
+      banners: pts(17, 8, 23, 8, 18, 32, 22, 32, 9, 14, 15, 14),
       props: tk([[9, 15, "astral_urn"], [15, 15, "star_shard"], [29, 15, "celestial_sundial"]]),
       npcSpots,
       signs: [{ x: 23, y: 31, text: "O : Portail Île 2 · N : Degrés · E : Bosquet" }]
     }, [...passages, ...chests, ...pois, ...npcSpots, fountainSpot, { x: startX, y: startY }]);
 
     clearGrassUnderDecors(g, lm, chests, pois, [fountainSpot]);
+    // Sécurité : zéro herbe sur le parvis de l'Observatoire, la place de la Fontaine et le sanctuaire du Portail Ouest
+    for (let y = 12; y <= 15; y++) for (let x = 9; x <= 15; x++) if (g[y][x] === T_GRASS) g[y][x] = T_FLOOR;
+    for (let y = 16; y <= 24; y++) for (let x = 16; x <= 24; x++) if (g[y][x] === T_GRASS) g[y][x] = T_FLOOR;
+    for (let y = 17; y <= 23; y++) for (let x = 3; x <= 9; x++) if (g[y][x] === T_GRASS) g[y][x] = T_FLOOR;
 
     return makeResult(1, g, startX, startY, {
       fountainSpot, chestSpots: chests, poiSpots: pois, passages, patrolCount: 2, levelShift: 1, sectorProgress: 0.13, landmarks: lm

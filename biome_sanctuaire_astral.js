@@ -77,6 +77,14 @@
 
  /* 1. SOLS EN VRAIES TUILES */
  function isParvisTerrace(r,c){return r>=14&&r<=24&&c>=14&&c<=26;}
+ function isColGarden(r,c){
+  return(r>=10&&r<=14&&c>=25&&c<=28)||(r>=25&&r<=27&&c>=24&&c<=28)||
+   (r>=7&&r<=11&&c>=27&&c<=29)||(r>=30&&r<=34&&c>=27&&c<=29)||
+   (r>=22&&r<=24&&c>=11&&c<=13)||(r>=31&&r<=33&&c>=15&&c<=17)||
+   (r>=30&&r<=32&&c>=24&&c<=26)||(r>=10&&r<=12&&c>=32&&c<=34)||(r>=29&&r<=31&&c>=32&&c<=34);
+ }
+ function isColFountainPlaza(r,c){return r>=16&&r<=24&&c>=16&&c<=24;}
+ function isColPortalDais(r,c){return r>=18&&r<=22&&c>=4&&c<=8;}
  function drawAstralFloor(ctx,sx,sy,r,c,th,s,t){
   const h=tileHash(r,c,811),wv=Math.sin(r*0.26+c*0.22)+Math.cos(r*0.19-c*0.29);
   if(th==="sanctuaire_parvis"){
@@ -110,7 +118,45 @@
   }
   const ob=s&&s.landmarks&&s.landmarks.observatoryBuilding;
   const gold=ob&&c>=ob.x0-1&&c<=ob.x1+1&&r>=ob.y0&&r<=(ob.parvisY1||ob.y1+4);
-  if(gold){
+  if(th==="sanctuaire_colonnes"){
+   const obsFootprint=ob&&c>=ob.x0&&c<=ob.x1&&r>=ob.y0&&r<=(ob.parvisY1||ob.y1+4);
+   if(obsFootprint){
+    sprT(ctx,K_CF_S[0],sx,sy,P.slate);
+    fr(ctx,"rgba(18,30,68,0.22)",sx,sy,T,T);
+    if(r===ob.y0)fr(ctx,"rgba(253,224,71,0.34)",sx,sy,T,2);
+   }else if(isColGarden(r,c)){
+    const nG=isColGarden(r-1,c),sG=isColGarden(r+1,c),wG=isColGarden(r,c-1),eG=isColGarden(r,c+1);
+    sprT(ctx,"s8.egb_teal_c",sx,sy,P.teal);
+    fr(ctx,"rgba(8,26,56,0.34)",sx,sy,T,T);
+    if(h%9===0){ctx.save();ctx.globalAlpha=0.52;spr(ctx,"s8.egb_leaf_t",sx+4,sy+4,24,24);ctx.restore();}
+    if(!nG){fr(ctx,"rgba(186,214,242,0.58)",sx,sy,T,2);fr(ctx,"rgba(12,24,52,0.45)",sx,sy+2,T,1);}
+    if(!sG){fr(ctx,"rgba(12,24,52,0.52)",sx,sy+T-2,T,2);fr(ctx,"rgba(125,211,252,0.35)",sx,sy+T-3,T,1);}
+    if(!wG){fr(ctx,"rgba(186,214,242,0.52)",sx,sy,2,T);fr(ctx,"rgba(12,24,52,0.38)",sx+2,sy,1,T);}
+    if(!eG){fr(ctx,"rgba(12,24,52,0.48)",sx+T-2,sy,2,T);fr(ctx,"rgba(125,211,252,0.28)",sx+T-3,sy,1,T);}
+   }else if(isColPortalDais(r,c)){
+    const nD=isColPortalDais(r-1,c),sD=isColPortalDais(r+1,c),wD=isColPortalDais(r,c-1),eD=isColPortalDais(r,c+1);
+    sprT(ctx,K_STAR_V[0],sx,sy,"#1c1b42");
+    fr(ctx,"rgba(18,16,56,0.22)",sx,sy,T,T);
+    if(!nD){fr(ctx,"rgba(125,211,252,0.68)",sx,sy,T,2);fr(ctx,"rgba(253,224,71,0.36)",sx,sy+2,T,1);}
+    if(!sD){fr(ctx,"rgba(125,211,252,0.56)",sx,sy+T-2,T,2);fr(ctx,"rgba(253,224,71,0.28)",sx,sy+T-3,T,1);}
+    if(!wD){fr(ctx,"rgba(125,211,252,0.62)",sx,sy,2,T);fr(ctx,"rgba(253,224,71,0.30)",sx+2,sy,1,T);}
+    if(!eD){fr(ctx,"rgba(125,211,252,0.62)",sx+T-2,sy,2,T);fr(ctx,"rgba(253,224,71,0.30)",sx+T-3,sy,1,T);}
+   }else if(isColFountainPlaza(r,c)){
+    const nP=isColFountainPlaza(r-1,c),sP=isColFountainPlaza(r+1,c),wP=isColFountainPlaza(r,c-1),eP=isColFountainPlaza(r,c+1);
+    if(!nP||!sP||!wP||!eP)sprT(ctx,p9Key("s8.cfloor_s_",nP,sP,wP,eP),sx,sy,P.slate);
+    else if((r===17||r===23)&&(c===17||c===23))sprT(ctx,K_CREST_S[0],sx,sy,P.slate);
+    else if((r===18||r===22)&&(c===18||c===22))sprT(ctx,K_CF_S[2],sx,sy,P.slate);
+    else sprT(ctx,K_CF_S[0],sx,sy,P.slate);
+    fr(ctx,"rgba(16,32,74,0.22)",sx,sy,T,T);
+    if(!nP)fr(ctx,"rgba(253,224,71,0.34)",sx,sy,T,1);
+    if(!sP)fr(ctx,"rgba(253,224,71,0.26)",sx,sy+T-1,T,1);
+    if(!wP)fr(ctx,"rgba(253,224,71,0.30)",sx,sy,1,T);
+    if(!eP)fr(ctx,"rgba(253,224,71,0.30)",sx+T-1,sy,1,T);
+   }else{
+    sprT(ctx,h%17===0?K_CF_S[1]:K_CF_S[0],sx,sy,P.slate);
+    fr(ctx,"rgba(14,26,64,0.26)",sx,sy,T,T);
+   }
+  }else if(gold){
    sprT(ctx,h%9===0?K_CF_W[2]:(h%5===0?K_CF_W[1]:K_CF_W[0]),sx,sy,"#2c2b52");
    fr(ctx,"rgba(20,24,60,0.24)",sx,sy,T,T);fr(ctx,"rgba(253,224,71,0.06)",sx,sy,T,1);
   }else{
@@ -118,7 +164,7 @@
    fr(ctx,"rgba(14,26,64,0.28)",sx,sy,T,T);
   }
   if(s&&aWall(s,r-1,c)){fr(ctx,"rgba(6,12,28,0.32)",sx,sy,T,5);fr(ctx,"rgba(6,12,28,0.14)",sx,sy+5,T,4);}
-  if(h%23===0){const tw=osc(t,1.8,r*1.1+c*0.7);if(tw>0.45)star4(ctx,sx+9+(h%14),sy+9+((h>>4)%14),1.5+tw,`rgba(${gold?"253,230,138":"186,230,253"},${(0.22+0.30*tw).toFixed(2)})`);}
+  if(h%27===0){const tw=osc(t,1.8,r*1.1+c*0.7);if(tw>0.46)star4(ctx,sx+9+(h%14),sy+9+((h>>4)%14),1.4+tw,`rgba(${gold?"253,230,138":"186,230,253"},${(0.20+0.26*tw).toFixed(2)})`);}
   return true;
  }
 
@@ -142,10 +188,33 @@
   if(st)return drawAstralStair(ctx,sx,sy,r,c,st,gold,t);
   const n=isPath(s,r-1,c),sv=isPath(s,r+1,c),w=isPath(s,r,c-1),e=isPath(s,r,c+1),h=tileHash(r,c,211);
   const edge=!n||!sv||!w||!e;
-  const isParvis=th==="sanctuaire_parvis";
+  const isParvis=th==="sanctuaire_parvis",isCol=th==="sanctuaire_colonnes";
   if(gold){
-   sprT(ctx,edge?p9Key("s8.cfloor_w_",n,sv,w,e):(h%11===0?K_CF_W[2]:(h%7===0?K_CF_W[1]:K_CF_W[0])),sx,sy,P.pathGold);
-   fr(ctx,"rgba(28,22,58,0.20)",sx,sy,T,T);
+   if(isCol){
+    sprT(ctx,edge?p9Key("s8.cfloor_s_",n,sv,w,e):K_CF_S[0],sx,sy,P.path);
+    fr(ctx,"rgba(18,32,72,0.22)",sx,sy,T,T);
+    // Tapis royal bleu brodé d'or (9-slice exact : bl / b / br au bas !)
+    if(c>=11&&c<=13&&r>=12&&r<=15){
+     const rk=(r===15?(c===11?"bl":c===13?"br":"b"):(c===11?"l":c===13?"r":"m"));
+     spr(ctx,"s8.rug_blue_"+rk,sx,sy,T,T);
+    }
+   }else{
+    sprT(ctx,edge?p9Key("s8.cfloor_w_",n,sv,w,e):K_CF_W[0],sx,sy,P.pathGold);
+    fr(ctx,"rgba(22,26,56,0.22)",sx,sy,T,T);
+   }
+  }else if(isCol&&isColPortalDais(r,c)){
+   const nD=isColPortalDais(r-1,c),sD=isColPortalDais(r+1,c),wD=isColPortalDais(r,c-1),eD=isColPortalDais(r,c+1);
+   sprT(ctx,K_STAR_V[0],sx,sy,"#1c1b42");
+   fr(ctx,"rgba(18,16,56,0.22)",sx,sy,T,T);
+   if(!nD){fr(ctx,"rgba(125,211,252,0.68)",sx,sy,T,2);fr(ctx,"rgba(253,224,71,0.36)",sx,sy+2,T,1);}
+   if(!sD){fr(ctx,"rgba(125,211,252,0.56)",sx,sy+T-2,T,2);fr(ctx,"rgba(253,224,71,0.28)",sx,sy+T-3,T,1);}
+   if(!wD){fr(ctx,"rgba(125,211,252,0.62)",sx,sy,2,T);fr(ctx,"rgba(253,224,71,0.30)",sx+2,sy,1,T);}
+   if(!eD){fr(ctx,"rgba(125,211,252,0.62)",sx+T-2,sy,2,T);fr(ctx,"rgba(253,224,71,0.30)",sx+T-3,sy,1,T);}
+   return true;
+  }else if(isCol&&((c===20&&r>=3&&r<=36)||(r===20&&c>=9&&c<=36))){
+   const ax=(c===20&&!(r===20&&c>=9&&c<=36))?r:c;
+   sprT(ctx,(ax%4===0)?K_CREST_S[1]:((ax%4===2)?K_CF_S[2]:K_CF_S[0]),sx,sy,P.path);
+   fr(ctx,"rgba(14,32,74,0.20)",sx,sy,T,T);
   }else if(isParvis&&((c===20&&r>=4&&r<=34)||(r===20&&c>=24&&c<=36))){
    const ax=(c===20&&!(r===20&&c>=24&&c<=36))?r:c;
    sprT(ctx,(ax%4===0)?K_CREST_S[1]:((ax%4===2)?K_CF_S[2]:K_CF_S[0]),sx,sy,P.path);
@@ -154,15 +223,15 @@
    sprT(ctx,edge?p9Key("s8.cfloor_s_",n,sv,w,e):K_CF_S[0],sx,sy,P.path);
    fr(ctx,"rgba(16,34,76,0.22)",sx,sy,T,T);
   }else{
-   sprT(ctx,edge?p9Key("s8.cfloor_s_",n,sv,w,e):(h%13===0?K_CF_S[2]:(h%7===0?K_CF_S[1]:K_CF_S[0])),sx,sy,P.path);
+   sprT(ctx,edge?p9Key("s8.cfloor_s_",n,sv,w,e):(isCol?K_CF_S[0]:(h%13===0?K_CF_S[2]:(h%7===0?K_CF_S[1]:K_CF_S[0]))),sx,sy,P.path);
    fr(ctx,"rgba(16,34,76,0.22)",sx,sy,T,T);
   }
-  const trim=gold?"rgba(253,224,71,0.58)":"rgba(125,211,252,0.50)",hi=gold?"rgba(255,246,196,0.65)":"rgba(224,242,254,0.52)";
+  const trim=gold?"rgba(253,224,71,0.48)":"rgba(125,211,252,0.46)",hi=gold?"rgba(255,246,196,0.52)":"rgba(224,242,254,0.46)";
   if(!n){fr(ctx,trim,sx,sy,T,2);fr(ctx,hi,sx,sy+2,T,1);}
   if(!sv){fr(ctx,trim,sx,sy+T-2,T,2);}
   if(!w){fr(ctx,trim,sx,sy,2,T);fr(ctx,hi,sx+2,sy,1,T);}
   if(!e){fr(ctx,trim,sx+T-2,sy,2,T);}
-  if(h%13===0)el(ctx,`rgba(${gold?P.goldRgb:"186,232,255"},${(0.22+0.12*osc(t,2,r+c)).toFixed(2)})`,sx+16,sy+16,2.2,2.2);
+  if(!isCol&&h%13===0)el(ctx,`rgba(${gold?P.goldRgb:"186,232,255"},${(0.22+0.12*osc(t,2,r+c)).toFixed(2)})`,sx+16,sy+16,2.2,2.2);
   void nb;return true;
  }
 
@@ -231,43 +300,79 @@
   return true;
  }
 
- /* 5. TEMPLE DE L'OBSERVATOIRE EXT. Z1 (CACHE 7×7 = 224×224, VRAIES TUILES) */
+ /* 5. TEMPLE DE L'OBSERVATOIRE EXT. Z1 (CACHE 7×7 = 224×224, VRAIES TUILES, SYMÉTRIE PARFAITE) */
  let _obsCv=null;
  function getObsCanvas(b){
   if(!b||typeof document==="undefined")return null;
   const w=(b.x1-b.x0+1)*T,h=(b.y1-b.y0+1)*T;
-  const rdy=(ready("s8.fc_s_tower")?1:0)|(ready("s8.pav_blue")?2:0)|(ready("s8.cdoor_s_h")?4:0)|(ready("s8.fc_s_wall_f0")?8:0);
-  const sig=`v81b,${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
+  const rdy=(ready("s8.fc_s_tower")?1:0)|(ready("s8.pav_blue")?2:0)|(ready("s8.cdoor_s_o")?4:0)|(ready("s8.fc_s_wall_f0")?8:0)|(ready("s8.cwall_s")?16:0);
+  const sig=`v83d,${b.x0},${b.y0},${b.x1},${b.y1},${rdy}`;
   if(_obsCv&&_obsCv.sig===sig)return _obsCv.cv;
   const cv=document.createElement("canvas");cv.width=w;cv.height=h;
   const o=cv.getContext("2d");if(!o)return null;o.imageSmoothingEnabled=false;
   const cx=w>>1;
-  for(let ty=80;ty<h;ty+=T)for(let tx=0;tx<w;tx+=T){const ci=(tx/T|0)%3;if(!spr(o,ty>=h-T?K_WALL_B[ci]:K_WALL_F[ci],tx,ty,T,T))fr(o,"#1a2b52",tx,ty,T,T);}
-  fr(o,"rgba(10,18,46,0.34)",0,80,w,h-80);
-  sprClean(o,"s8.fc_s_tower",0,62,62,162);sprClean(o,"s8.fc_s_tower",w-62,62,62,162);
-  if(!sprClean(o,"s8.pav_blue",cx-94,10,188,92))fr(o,"#1c386e",20,14,w-40,84);
-  sprClean(o,"s8.pav_blue_sm",cx-44,0,88,66);fr(o,"rgba(16,28,68,0.18)",20,10,w-40,88);
-  fr(o,P.gold,28,96,w-56,3);fr(o,"#fff4c4",30,96,w-60,1);sprClean(o,"s8.rose_win",cx-18,48,36,36);
-  [48,72,w-88,w-64].forEach(px=>sprClean(o,"s8.fc_s_cpillar_v",px,108,18,114));
-  for(let i=0;i<4;i++)sprClean(o,K_CREST_S[i],30+i*44,100,18,18);
-  sprClean(o,"s8.win_r0",20,128,22,42);sprClean(o,"s8.win_r1",w-42,128,22,42);
-  sprClean(o,K_CWIN[0],50,124,20,26);sprClean(o,K_CWIN[1],w-70,124,20,26);
+  // Mur central continu en pierre argent-bleu + remplissage anti-fentes derrière la toiture
+  fr(o,"#293f6e",24,78,w-48,26);
+  for(let ty=88;ty<h;ty+=T)for(let tx=0;tx<w;tx+=T){
+   const ci=((tx/T)|0)%3;
+   if(!spr(o,ty>=h-T?K_WALL_B[ci]:K_WALL_F[ci],tx,ty,T,T))fr(o,"#1e315c",tx,ty,T,T);
+  }
+  fr(o,"rgba(16,32,68,0.22)",0,88,w,h-88);
+  // Corniche dorée continue reliant les tours et le pavillon
+  fr(o,"#283d6e",0,84,w,10);fr(o,P.gold,6,92,w-12,3);fr(o,"#fff4c4",8,92,w-16,1);
+  // Deux tours cylindriques parfaitement symétriques ancrées sur le parvis
+  sprClean(o,"s8.fc_s_tower",0,62,56,162);sprClean(o,"s8.fc_s_tower",w-56,62,56,162);
+  // Voûte et toiture céleste bleue s'appuyant exactement sur la corniche (zéro fente)
+  if(!sprClean(o,"s8.pav_blue",cx-96,18,192,86))fr(o,"#1c386e",16,20,w-32,82);
+  sprClean(o,"s8.pav_blue_sm",cx-42,2,84,64);
+  fr(o,"rgba(14,28,68,0.12)",16,16,w-32,86);
+  // Bandeau maçonné propre masquant les creux sous les avancées de toit
+  fr(o,"#30487a",52,96,w-104,14);
+  // Corniche d'avant-toit dorée + rosace lumineuse centrale
+  fr(o,P.gold,22,94,w-44,3);fr(o,"#fff6c8",24,94,w-48,1);
+  sprClean(o,"s8.rose_win",cx-18,48,36,36);
+  // Pilastres symétriques encadrant le portique (en-tête noir de 7px recadré proprement !)
+  if(!drawTall(o,"s8.fc_s_cpillar_v",52,102,18,122,0,7,16,41))sprClean(o,"s8.fc_s_cpillar_v",52,102,18,122);
+  if(!drawTall(o,"s8.fc_s_cpillar_v",w-70,102,18,122,0,7,16,41))sprClean(o,"s8.fc_s_cpillar_v",w-70,102,18,122);
+  // Vitraux bleus lumineux symétriques (win_r1 des deux côtés !)
+  sprClean(o,"s8.win_r1",17,124,22,42);
+  sprClean(o,"s8.win_r1",w-39,124,22,42);
+  // Grand portique central OUVERT et rayonnant menant à l'Observatoire Z10
   const pX0=(b.doorX0-b.x0)*T,pW=(b.doorX1-b.doorX0+1)*T,pCx=pX0+pW*0.5;
-  fr(o,"rgba(10,16,42,0.45)",pX0+6,134,pW-12,h-134);sprClean(o,"s8.dorb_v_o",pCx-28,140,56,42);
-  if(!sprClean(o,"s8.cdoor_s_h",pX0+4,h-62,pW-8,62))fr(o,"#0f1c3e",pX0+12,h-56,pW-24,56);
-  fr(o,P.gold,pX0+6,h-64,pW-12,3);fr(o,"#fff4c4",pX0+8,h-64,pW-16,1);
+  // Fronton sculpté doré du portique
+  fr(o,"#1f3362",pX0-4,132,pW+8,h-132);
+  for(let tx=pX0;tx<pX0+pW;tx+=T)spr(o,K_WALL_F[((tx/T)|0)%3],tx,134,Math.min(T,pX0+pW-tx),22);
+  fr(o,"rgba(24,42,84,0.34)",pX0-2,134,pW+4,24);
+  fr(o,P.gold,pX0-4,132,pW+8,3);fr(o,"#fff4c4",pX0-2,132,pW+4,1);
+  fr(o,P.gold,pX0-2,155,pW+4,2);
+  // Arche de pierre argent-bleu OUVERTE avec halo lumineux intérieur chaleureux
+  const dg=o.createLinearGradient(pCx,156,pCx,h);
+  dg.addColorStop(0,"#fef3c7");dg.addColorStop(0.35,"#7dd3fc");dg.addColorStop(0.75,"#2563eb");dg.addColorStop(1,"#0c1a40");
+  o.fillStyle=dg;o.fillRect(pX0+12,157,pW-24,h-157);
+  sprClean(o,"s8.cdoor_s_o",pX0+4,h-66,pW-8,66);
+  // Seuil en pierre dorée au bas de l'ouverture
+  fr(o,P.gold,pX0+6,h-4,pW-12,4);fr(o,"#fff6c8",pX0+10,h-4,pW-20,1);
+  // Blason sculpté encadré d'or au fronton au-dessus de la porte
+  fr(o,P.gold,pCx-13,103,26,26);fr(o,"#243966",pCx-11,105,22,22);
+  sprClean(o,"s8.crest_s_0",pCx-11,105,22,22);
+  fr(o,"rgba(253,224,71,0.52)",6,h-3,44,3);fr(o,"rgba(253,224,71,0.52)",w-50,h-3,44,3);
   return(_obsCv={sig,cv}).cv;
  }
  function drawObsTile(ctx,sx,sy,r,c,t,b){
   const cv=getObsCanvas(b);if(!cv)return false;
   ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,(c-b.x0)*T,(r-b.y0)*T,T,T,Math.round(sx),Math.round(sy),T,T);
-  if(r===b.y1-2&&(c===b.doorX0-1||c===b.doorX1+1))sprClean(ctx,K_BNR_SG[Math.floor((t||0)*2.4+c)%5],sx+7,sy+6,18,30);
+  // Halo chaleureux rayonnant depuis la porte ouverte
+  if(r===b.y1&&c>=b.doorX0&&c<=b.doorX1){
+   const p=osc(t,2.4,0.3);
+   if(c===((b.doorX0+b.doorX1)>>1))drawGlow(ctx,sx+16,sy+18,46,"253,224,132",0.26+0.09*p);
+  }
+  // Orbe astrolabe dorée animée au sommet du clocher
   if(r===b.y0&&c===((b.x0+b.x1)>>1)){
-   const p=osc(t,2.2,0.4),ang=(t||0)*0.85,cx=sx+16,cy=sy+6;
-   ctx.save();ctx.strokeStyle=`rgba(255,232,148,${(0.55+0.30*p).toFixed(2)})`;ctx.lineWidth=1.2;
-   ctx.beginPath();ctx.ellipse(cx,cy,10,3.6,ang,0,6.2832);ctx.stroke();
-   ctx.beginPath();ctx.ellipse(cx,cy,10,3.6,-ang*0.7,0,6.2832);ctx.stroke();
-   star4(ctx,cx,cy,3.5+p*1.4,"#fffbe0");ctx.restore();
+   const p=osc(t,2.2,0.4),ang=(t||0)*0.85,cx=sx+16,cy=sy+8;
+   ctx.save();ctx.strokeStyle=`rgba(255,232,148,${(0.58+0.30*p).toFixed(2)})`;ctx.lineWidth=1.3;
+   ctx.beginPath();ctx.ellipse(cx,cy,11,3.8,ang,0,6.2832);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(cx,cy,11,3.8,-ang*0.7,0,6.2832);ctx.stroke();
+   star4(ctx,cx,cy,3.8+p*1.4,"#fffbe0");ctx.restore();
   }
   return true;
  }
@@ -275,21 +380,28 @@
   const b=s&&s.landmarks&&s.landmarks.observatoryBuilding;
   if(!b||r!==b.doorY||c<b.doorX0||c>b.doorX1)return false;
   const mid=(b.doorX0+b.doorX1)>>1,p=osc(t,2.6,c*0.4);
-  fr(ctx,"rgba(10,16,42,0.46)",sx,sy,T,4);
-  fr(ctx,P.gold,sx+(c===b.doorX0?4:0),sy+4,T-(c===b.doorX0||c===b.doorX1?4:0),2);
-  if(c===mid){drawGlow(ctx,sx+16,sy+10,32,"255,226,138",0.28+0.10*p);drawChevron(ctx,sx,sy+4,"N",t,"255,244,196",0.2);}
+  if(c===mid){
+   drawGlow(ctx,sx+16,sy+6,40,"255,228,142",0.34+0.12*p);
+   drawChevron(ctx,sx,sy+2,"N",t,"255,248,214",0.2);
+  }
   return true;
  }
 
  /* 6. FONTAINE CÉLESTE, PNJ & PASSAGES */
  function drawAstralFountain(ctx,sx,sy,t){
   const p=osc(t,2.2,0);
-  drawRuneCircle(ctx,sx+16,sy+16,36,P.cyanRgb,P.goldRgb,t,0.6);
-  drawShadow(ctx,sx+16,sy+24,18,10,0.36);
-  if(!sprClean(ctx,"s8.fnt_lg",sx-11,sy-16,54,54)){el(ctx,"#243b70",sx+16,sy+17,14,9);el(ctx,P.cyan,sx+16,sy+17,9,6);}
-  sprClean(ctx,"s8.fnt_jet",sx+5,sy-12-Math.round(p*1.5),22,30);
-  fr(ctx,"rgba(125,211,252,0.16)",sx+4,sy+6,24,18);
-  drawGlow(ctx,sx+16,sy+12,36,P.cyanRgb,0.26+0.08*p);return true;
+  drawRuneCircle(ctx,sx+16,sy+16,44,P.cyanRgb,P.goldRgb,t,0.6);
+  drawShadow(ctx,sx+16,sy+24,24,13,0.34);
+  // Vasque octogonale pleine résolution 64×64 parfaitement centrée
+  if(!sprClean(ctx,"s8.fnt_lg",sx-16,sy-16,64,64)){el(ctx,"#243b70",sx+16,sy+17,16,11);el(ctx,P.cyan,sx+16,sy+17,11,8);}
+  // Jet d'eau cristallin animé + scintillements
+  sprClean(ctx,"s8.fnt_jet",sx+2,sy-18-Math.round(p*1.5),28,38);
+  const rx=24+Math.sin(t*2.8)*2.5;
+  ctx.save();ctx.strokeStyle=`rgba(186,238,255,${(0.28+0.18*p).toFixed(2)})`;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.ellipse(sx+16,sy+14,rx,rx*0.48,0,0,6.2832);ctx.stroke();ctx.restore();
+  drawGlow(ctx,sx+16,sy+12,48,P.cyanRgb,0.28+0.10*p);
+  if(p>0.55)star4(ctx,sx+16,sy-16,2.8,"#e0f8ff");
+  return true;
  }
  function drawAstralNpc(ctx,sx,sy,np,t){
   if(!np)return false;
@@ -317,10 +429,17 @@
   if(kd==="astral_portal"){
    if(arr){
     const cx=sx+16,cy=sy+16,f=Math.floor((t||0)*4)&3;
-    drawGlow(ctx,cx,cy,32,"56,189,248",0.34+0.12*p);
-    drawRuneCircle(ctx,cx,cy,19,P.cyanRgb,P.goldRgb,(t||0)*2,r+c);
-    sprClean(ctx,"s8.pad_v_"+f,sx-2,sy-2,T+4,T+4);sprClean(ctx,"s8.orb_vb_"+f,sx+6,sy+4,20,20);
-    for(let i=0;i<4;i++){const a=(t||0)*2.4+i*1.5708;star4(ctx,cx+Math.cos(a)*14,cy+Math.sin(a)*14,2.3,i&1?"#fde68a":"#bae6fd");}
+    drawGlow(ctx,cx,cy,62,"56,189,248",0.40+0.14*p);
+    drawGlow(ctx,cx,cy,32,"196,181,253",0.36+0.12*p);
+    drawRuneCircle(ctx,cx,cy,42,P.cyanRgb,P.goldRgb,(t||0)*1.3,r+c);
+    drawRuneCircle(ctx,cx,cy,26,P.goldRgb,P.cyanRgb,-(t||0)*1.9,r+c+1);
+    sprClean(ctx,"s8.pad_v_"+f,sx-4,sy-4,T+8,T+8);
+    // Vortex astral pur et lumineux (sans porte sombre devant !)
+    el(ctx,`rgba(56,189,248,${(0.45+0.18*p).toFixed(2)})`,cx,cy,17,17);
+    el(ctx,`rgba(196,181,253,${(0.55+0.20*p).toFixed(2)})`,cx,cy,12,12);
+    el(ctx,`rgba(255,252,235,${(0.80+0.18*p).toFixed(2)})`,cx,cy,6.5,6.5);
+    sprClean(ctx,"s8.orb_vb_"+f,sx+4,sy+2,24,24);
+    for(let i=0;i<6;i++){const a=(t||0)*2.1+i*1.0472;star4(ctx,cx+Math.cos(a)*28,cy+Math.sin(a)*22,2.6,i&1?"#fde68a":"#bae6fd");}
    }
    return true;
   }
@@ -388,6 +507,21 @@
  }
  function drawAstralLantern(ctx,sx,sy,r,c,t,it,th){
   const h=tileHash(r,c,829),f4=Math.floor((t||0)*4+h)&3,isR=(c&1)===1;
+  if(th==="sanctuaire_colonnes"){
+   // Lampadaire céleste sur socle de pierre et mât doré (zéro applique murale flottante !)
+   drawShadow(ctx,sx+16,sy+27,10,4.2,0.34);
+   fr(ctx,"#1f2f54",sx+10,sy+23,12,5);
+   fr(ctx,"#3a5486",sx+11,sy+22,10,2);
+   fr(ctx,P.gold,sx+10,sy+23,12,1);
+   fr(ctx,"#8a6822",sx+14.5,sy-8,3,31);
+   fr(ctx,P.gold,sx+14.5,sy-8,1.2,31);
+   fr(ctx,"#a87e28",sx+11,sy-9,10,2.5);
+   drawGlow(ctx,sx+16,sy-12,26,P.cyanRgb,0.32+0.10*osc(t,2.8,h));
+   el(ctx,"#38bdf8",sx+16,sy-12,4.4,5.2);
+   el(ctx,"#e0f8ff",sx+16,sy-12,2.4,3.0);
+   fr(ctx,P.gold,sx+13,sy-17,6,2);
+   void f4;void it;return;
+  }
   drawShadow(ctx,sx+16,sy+27,9,4,0.32);
   sprClean(ctx,isR?"s8.lantern_r":"s8.lantern_l",sx+2,sy-6,28,32);
   const lx=sx+(isR?10:19),ly=sy+11;
@@ -438,6 +572,13 @@
    }else{
     if(h%17===0)sprClean(ctx,(h%3===0?K_FLW_P:K_FLW_B)[h%4],sx+7,sy+9,16,16);
     else if(h%29===0)sprClean(ctx,K_BMUSH_S[h&3],sx+7,sy+10,16,16);
+   }
+  }else if(th==="sanctuaire_colonnes"){
+   if(isColGarden(r,c)){
+    if(h%7===0)sprClean(ctx,(h%3===0?K_FLW_P:K_FLW_B)[h%4],sx+8,sy+8,16,16);
+    else if(h%11===0)sprClean(ctx,K_BMUSH_S[h&3],sx+8,sy+9,16,16);
+   }else if(h%31===0&&osc(t,1.9,h)>0.46){
+    star4(ctx,sx+12+(h%8),sy+12+((h>>2)%8),1.7,"rgba(186,238,255,0.58)");
    }
   }
   else if(h%37===0)spr(ctx,K_CREST_S[h%5],sx+8,sy+8,16,16);
